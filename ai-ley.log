@@ -1,0 +1,44 @@
+================================================================================
+[2026-12-21T21:06:47.165Z] AI-Ley Extension Session Started
+[2026-12-21T21:06:47.165Z] Workspace: c:\Users\cfree\OneDrive\Desktop\strategy
+[2026-12-21T21:06:47.165Z] Log File: c:\Users\cfree\OneDrive\Desktop\strategy\ai-ley.log
+================================================================================
+[2026-12-21T21:06:47.166Z] Logging initialized successfully
+[2026-12-21T21:06:47.167Z] 
+================================================================================
+[2026-12-21T21:06:47.167Z] Processing workspace: c:\Users\cfree\OneDrive\Desktop\strategy
+[2026-12-21T21:06:47.168Z] Project name: strategy
+[2026-12-21T21:06:47.168Z] Configuration - Cache Directory: .cache/ai-ley
+[2026-12-21T21:06:47.177Z] Configuration - Auto-init New Projects: false
+[2026-12-21T21:06:47.177Z] Configuration - Auto-init Existing Projects: false
+[2026-12-21T21:06:47.177Z] Configuration - Project Pattern: .*
+[2026-12-21T21:06:48.598Z] Is parent ai-ley repository: false
+[2026-12-21T21:06:48.599Z] === shouldAutoInitialize START ===
+[2026-12-21T21:06:48.599Z] Workspace: c:\Users\cfree\OneDrive\Desktop\strategy
+[2026-12-21T21:06:48.599Z] Project Name: strategy
+[2026-12-21T21:06:48.600Z] Cache directory check: c:\Users\cfree\OneDrive\Desktop\strategy\.cache\ai-ley - Exists: false
+[2026-12-21T21:06:48.600Z] Is Initialized (.ai-ley exists): false
+[2026-12-21T21:06:48.600Z] Has Cache: false
+[2026-12-21T21:06:48.600Z] Auto-init for new projects: false
+[2026-12-21T21:06:48.601Z] ✗ SHOULD NOT INITIALIZE: New project but auto-init disabled
+[2026-12-21T21:06:48.601Z] === shouldAutoInitialize END ===
+[2026-12-21T21:06:48.601Z] Should auto-initialize: false
+[2026-12-21T21:06:48.602Z] === initializeManagers START ===
+[2026-12-21T21:06:48.602Z] Force initial sync: false
+[2026-12-21T21:06:48.602Z] Repository URL: https://github.com/armoin2018/ai-ley.git
+[2026-12-21T21:06:48.602Z] Repository Branch: main
+[2026-12-21T21:06:48.603Z] Cache Directory (configured): .cache/ai-ley
+[2026-12-21T21:06:48.603Z] Cache Path (resolved): c:\Users\cfree\OneDrive\Desktop\strategy\.cache\ai-ley
+[2026-12-21T21:06:48.603Z] Cache exists: false
+[2026-12-21T21:06:48.604Z] Managers initialized
+[2026-12-21T21:06:48.605Z] Update scheduler started
+[2026-12-21T21:06:48.606Z] === initializeManagers END ===
+[2026-12-21T21:06:48.606Z] AI-Ley managers initialized successfully
+[2026-12-21T21:06:48.607Z] Performing immediate cache check on activation
+[2026-12-21T21:06:48.608Z] 
+Checking workspace: c:\Users\cfree\OneDrive\Desktop\strategy
+[2026-12-21T21:06:48.608Z] Project Name: strategy
+[2026-12-21T21:06:48.760Z] Is parent repository: false
+[2026-12-21T21:06:48.761Z] Auto-init for existing projects: false
+[2026-12-21T21:06:48.762Z] Auto-init for existing projects is disabled
+[2026-12-21T21:06:48.762Z] Finished processing workspace: c:\Users\cfree\OneDrive\Desktop\strategy

@@ -1,0 +1,114 @@
+================================================================================
+BATTLEGROUND: EUROPE 1939 - WORLD WAR II STRATEGIC REAL-TIME SIMULATION
+================================================================================
+PROJECT OVERVIEW & ARCHITECTURE SPECIFICATION
+DOCUMENT: Project Blueprint & Gameplay Design Explanation
+TARGET PLATFORM: Ionic Framework (Angular + Capacitor / Web)
+ESTIMATED SCOPE: Real-Time Grand Strategy (Docuseries "Battleground" Style)
+
+--------------------------------------------------------------------------------
+1. CORE CONCEPT & INSPIRATION
+--------------------------------------------------------------------------------
+"Battleground: Europe 1939" is a hybrid mobile and web grand strategy simulation
+inspired by classic 1970s-1980s television military history documentaries (such
+as BBC's "Battleground" or "The World at War"). 
+
+Key distinguishing factors:
+- NO TACTICAL BATTLEFIELDS: Battles are resolved purely at the strategic level
+  on the map of Europe.
+- DOCUSERIES AESTHETIC: Armies are represented as historical colored military
+  rectangles (counters) with division counts, troop numbers, combat power, and
+  NATO-style tactical classification markings.
+- REAL-TIME SIMULATION WITH SPEED CONTROLS: Runs on a tick-based clock (days/hours)
+  with speed controls: Pause, 1x (Normal), 2x (Fast), 5x (Blitz).
+- RESOURCE MANAGEMENT: Operations rely on Manpower, Industrial Capacity (IC),
+  Supplies, and Fuel.
+- HISTORICAL FIDELITY: Starting armies are initialized with authentic 1939 sizes,
+  composition, and historical commander designations.
+
+--------------------------------------------------------------------------------
+2. FACTIONS & COUNTRIES (SEPTEMBER 1, 1939)
+--------------------------------------------------------------------------------
+Players can choose to play as any major nation from either coalition:
+
+AXIS POWERS:
+- GERMANY (Leader: OKW / Hitler)
+  * Heavy starting armored/mechanized superiority, high IC, high mobilization speed.
+  * Start: 6 armies (~1.5M troops), Army Groups North & South poised on Poland.
+- ITALY (Leader: Mussolini)
+  * Strong Mediterranean presence, decent manpower, but lower fuel/supply resilience.
+  * Start: 4 armies (~700k troops), facing French Alps and North Africa.
+
+ALLIED POWERS:
+- UNITED KINGDOM (Leader: Chamberlain / Churchill)
+  * Immense naval/supply baseline, expeditionary forces (BEF), high global resources.
+  * Start: BEF (~120k expeditionary) + Home defense & Royal units.
+- FRANCE (Leader: Daladier / Gamelin)
+  * Heavily dug-in along the Maginot Line, high starting manpower, slower offensive speed.
+  * Start: 5 armies (~900k troops), defensive posture.
+- POLAND (Leader: Rydz-Śmigły)
+  * Tough initial survival scenario, high morale, but outmatched in armored doctrine and IC.
+  * Start: 5 armies (~800k troops), surrounded on three fronts.
+- USSR (Leader: Stalin)
+  * Massive manpower reserves and vast geographical depth, delayed mobilization.
+  * Start: 6 front-level armies (~1.8M troops), poised for expansion.
+- UNITED STATES (Leader: FDR - Unlockable/Late Entry)
+  * Unmatched economic and industrial potential, low starting European deployment.
+
+--------------------------------------------------------------------------------
+3. GAMEPLAY MECHANICS & GAME LOOP
+--------------------------------------------------------------------------------
+- Time Tick Loop:
+  Each game tick represents 1 hour in-game. A day passes every 24 ticks.
+  Daily resource accumulation, weekly reinforcements, movement updates, and combat ticks.
+- Resource Economics:
+  * Manpower: Governs reinforcement of depleted armies and creation of new divisions.
+  * Industrial Capacity (IC): Determines production rate of supply, fuel, and equipment.
+  * Supplies: Consumed daily by armies. Low supplies drop combat strength (-50%).
+  * Fuel: Consumed during movement and armored offensive operations.
+- Army Counters (The "Rectangles"):
+  Armies have:
+  * Name & Sub-units (e.g., GER 4. Army, FRA 1ère Armée, BEF).
+  * Strength: Current manpower (e.g., 220,000 / 220,000).
+  * Divisions: Number of operational divisions (e.g., 20 Divs).
+  * Experience / Ability Factor: Historical doctrinal modifier (Germany: Blitzkrieg +20%, UK: Logistics +15%, France: Defensive +25%).
+  * Current Order: IDLE, DEFENDING, MOVING, ATTACKING, RETREATING.
+  * Location: Province / Region center.
+- Strategic Combat:
+  * When an army enters a hostile province containing enemy armies, a front battle commences.
+  * Represented by a flashing tactical conflict marker on the map.
+  * Combat formula: (Attacking Strength * Ability * Supply_Factor * Terrain) vs. (Defending Strength * Ability * Entrenchment * Supply_Factor).
+  * Casualties are deducted in real-time, morale degrades, and defeated armies retreat to adjacent friendly provinces.
+
+--------------------------------------------------------------------------------
+4. INITIAL CODEBASE STRUCTURE (IONIC + ANGULAR)
+--------------------------------------------------------------------------------
+The project is built using Ionic with Angular & TypeScript, structured as follows:
+
+├── package.json                   <- Project dependencies (Ionic, Angular, RxJS)
+├── src/
+│   ├── app/
+│   │   ├── models/
+│   │   │   └── game.types.ts      <- TypeScript interfaces for Army, Country, Battle, Province, Resources
+│   │   ├── services/
+│   │   │   ├── game-data.service.ts <- Historical 1939 setup, army sizes, abilities, province geography
+│   │   │   └── game-engine.service.ts <- Real-time game loop, speed control, tick logic, combat, resource updates
+│   │   ├── components/
+│   │   │   └── map/
+│   │   │       ├── map.component.ts   <- SVG/Canvas map rendering, army rectangles, dashed vector arrows, battles
+│   │   │       └── map.component.scss <- Styling for Europe theater tactical map
+│   │   ├── pages/
+│   │   │   └── game/
+│   │   │       ├── game.page.ts   <- Main screen, faction selection, speed controls, selected unit cards, orders
+│   │   │       ├── game.page.html <- Ionic ion-header, ion-content, faction select modal, sidebar panels, toolbar
+│   │   │       └── game.page.scss <- Dark tactical docuseries visual theme styling
+│   │   └── app.module.ts          <- Ionic Angular module configuration
+
+--------------------------------------------------------------------------------
+5. NEXT STEPS & ROADMAP
+--------------------------------------------------------------------------------
+1. Map Refinement: Expand SVG paths or TopoJSON for detailed European borders.
+2. AI Behavior: Implement basic strategic AI for non-player nations (e.g., German push into Poland/France, Soviet defensive buildup).
+3. Air/Naval Abstract: Add abstract convoy/air superiority rectangle markers.
+4. Historical Events: Scripted decisions (Molotov-Ribbentrop, Fall of France, Lend-Lease).
+================================================================================
