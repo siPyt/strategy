@@ -1,0 +1,170 @@
+================================================================================
+BATTLEGROUND: EUROPE 1939 - WORLD WAR II STRATEGIC REAL-TIME SIMULATION
+================================================================================
+PROJECT OVERVIEW & ARCHITECTURE SPECIFICATION
+DOCUMENT: Project Blueprint & Gameplay Design Explanation
+TARGET PLATFORM: Ionic Framework (Angular + Capacitor / Web)
+ESTIMATED SCOPE: Real-Time Grand Strategy Sandbox (Docuseries "Battleground" Style)
+
+--------------------------------------------------------------------------------
+1. CORE CONCEPT & INSPIRATION
+--------------------------------------------------------------------------------
+"Battleground: Europe 1939" is a hybrid mobile and web grand strategy simulation
+inspired by classic 1970s-1980s television military history documentaries (such
+as BBC's "Battleground" or "The World at War"). 
+
+Key distinguishing factors:
+- OPEN-WORLD HISTORICAL SANDBOX: September 1, 1939 is strictly the historical
+  starting point—not a scripted railroad. Once the simulation begins, neither the
+  player nor the AI is forced to follow historical events. You have complete
+  strategic freedom to rewrite history, forge alternate war paths, invade
+  unexpected fronts, or defend differently than historical commanders did.
+- NO TACTICAL BATTLEFIELDS: Battles are resolved purely at the strategic level
+  on the map of Europe.
+- DOCUSERIES AESTHETIC & INSIGNIA STANDARDS: Armies are represented as colored
+  military rectangles (counters) with division counts, troop numbers, combat
+  power, and NATO-style tactical markings. In keeping with strict project
+  guidelines, Germany uses the Iron Cross (✠) insignia and is represented
+  exclusively by its military high command (Oberkommando der Wehrmacht / OKW),
+  with zero mention or depiction of its political head of state. Other nations
+  feature their historical political leaders alongside their military commands.
+- AUTHENTIC GENERALS & DOCTRINAL ABILITIES: Every army counter is led by a real
+  historical general from the era, complete with authentic operational traits and
+  stat modifiers that reflect their real-world military doctrine.
+- REAL-TIME SIMULATION WITH SPEED CONTROLS: Runs on a tick-based clock (days/hours)
+  with speed controls: Pause, 1x (Normal), 2x (Fast), 5x (Blitz).
+- RESOURCE MANAGEMENT: Operations rely on Manpower, Industrial Capacity (IC),
+  Supplies, and Fuel.
+
+--------------------------------------------------------------------------------
+2. FACTIONS, LEADERS & HISTORICAL GENERALS (SEPTEMBER 1, 1939 BASELINE)
+--------------------------------------------------------------------------------
+Players select a major nation and assign real field generals to lead army
+rectangles across Europe:
+
+AXIS POWERS:
+- GERMANY (Insignia: Iron Cross ✠ | Leadership: OKW / General Staff)
+  * Heavy starting armored/mechanized superiority, high IC, high mobilization speed.
+  * Key Generals & Abilities:
+    - Heinz Guderian [Panzer Spearhead]: +25% Movement Speed, +20% Breakthrough Attack
+    - Erich von Manstein [Operational Genius]: +20% Tactical Combat Power, -15% Supply Usage
+    - Gerd von Rundstedt [Senior Strategist]: +15% Organization & Morale Recovery
+    - Erwin Rommel [Mobile Vanguard]: +25% Flanking/Pursuit Speed, +15% Reconnaissance
+    - Fedor von Bock [Relentless Assault]: +15% Sustained Offensive Power
+- ITALY (Insignia: Kingdom Shield | Leader: Benito Mussolini)
+  * Strong Mediterranean presence, decent manpower, lower fuel/supply resilience.
+  * Key Generals & Abilities:
+    - Giovanni Messe [Mobile Warfare Specialist]: +15% Armored/Motorized Effectiveness
+    - Pietro Badoglio [Entrenched Defense]: +20% Mountain & Fortified Defense
+    - Rodolfo Graziani [Colonial Logistics]: -15% Desert/Rough Terrain Attrition
+
+ALLIED POWERS:
+- UNITED KINGDOM (Insignia: Union Jack | Leader: Neville Chamberlain / Winston Churchill)
+  * Immense naval/supply baseline, expeditionary forces (BEF), high global resources.
+  * Key Generals & Abilities:
+    - Bernard Montgomery [Methodical Preparation]: +25% Defensive Line, +15% Supply Efficiency
+    - Alan Brooke [Master Coordinator]: +20% Artillery Support & Reinforcement Speed
+    - Harold Alexander [Coalition Commander]: +15% Allied Morale & Defense Resilience
+    - Archibald Wavell [Deception & Mobility]: +15% Outnumbered Combat Bonus
+- FRANCE (Insignia: French Tricolor | Leader: Édouard Daladier)
+  * Heavily dug-in along the Maginot Line, high starting manpower, slower offensive speed.
+  * Key Generals & Abilities:
+    - Charles de Gaulle [Armored Counter-Attack]: +20% Mechanized Shock Attack
+    - Alphonse Juin [Mountain & Maneuver]: +20% Rough Terrain Attack & Mobility
+    - Maxime Weygand [Elastic Defense]: +15% Entrenchment & Retreat Preservation
+    - Maurice Gamelin [Static Fortification]: +25% Fortified Defense, -10% Movement Speed
+- POLAND (Insignia: Polish White Eagle | Leader: Ignacy Mościcki / Edward Rydz-Śmigły)
+  * Tough initial survival scenario, high morale, outmatched in armored doctrine and IC.
+  * Key Generals & Abilities:
+    - Tadeusz Kutrzeba [Counter-Stroke Tactician]: +20% Counter-Attack Combat Power
+    - Władysław Anders [Mobile Cavalry/Armor]: +20% Movement Speed & Morale Resilience
+    - Kazimierz Sosnkowski [Desperate Defense]: +25% Urban & Encirclement Defense
+- USSR (Insignia: Red Star ★ | Leader: Joseph Stalin)
+  * Massive manpower reserves and vast geographical depth, delayed mobilization.
+  * Key Generals & Abilities:
+    - Georgy Zhukov [Deep Operations]: +25% Massed Offensive Power & Counter-Offensive
+    - Konstantin Rokossovsky [Pincer Architect]: +20% Breakthrough & Encirclement Bonus
+    - Aleksandr Vasilevsky [Strategic Coordination]: -20% Supply Consumption, +15% Reinforcement
+    - Ivan Konev [Artillery Shock]: +20% Fortification & Urban Assault
+- UNITED STATES (Insignia: White Star | Leader: Franklin D. Roosevelt - Late Entry / Sandbox Option)
+  * Unmatched economic and industrial potential, expeditionary deployment across the Atlantic.
+  * Key Generals & Abilities:
+    - Dwight D. Eisenhower [Supreme Logistics]: -20% Supply Usage, +20% Allied Coordination
+    - George S. Patton [Armored Pursuit]: +30% Movement Speed, +20% Offensive Shock
+    - Omar Bradley [Infantry Commander]: +20% Combined Arms & Defensive Resilience
+
+--------------------------------------------------------------------------------
+3. GAMEPLAY MECHANICS & SANDBOX GAME LOOP
+--------------------------------------------------------------------------------
+- Dynamic Open-World Divergence:
+  There are no invisible walls or forced historical capitulations. If France assigns
+  Charles de Gaulle to spearhead an offensive into the Rhineland in September 1939
+  and captures German industrial centers, Germany's war machine will organically
+  collapse. AI nations react dynamically to border threats, general abilities, and
+  resource shortages rather than following a preset timeline.
+- General Assignment & Trait Synergy:
+  Each Army Counter has an assigned Historical General whose real-world trait directly
+  modifies that rectangle's speed, fuel efficiency, terrain bonuses, and combat formula.
+  Generals gain experience during prolonged campaigns, sharpening their combat multiplier.
+- Time Tick Loop:
+  Each game tick represents 1 hour in-game. A day passes every 24 ticks.
+  Daily resource accumulation, weekly reinforcements, movement updates, and combat ticks.
+- Resource Economics:
+  * Manpower: Governs reinforcement of depleted armies and creation of new divisions.
+  * Industrial Capacity (IC): Determines production rate of supply, fuel, and equipment.
+    Capturing enemy cities and provinces dynamically transfers IC to the conqueror.
+  * Supplies: Consumed daily by armies. Low supplies drop combat strength (-50%).
+  * Fuel: Consumed during movement and armored offensive operations.
+- Army Counters (The "Rectangles"):
+  Armies have:
+  * Name & Insignia (e.g., ✠ GER 4. Army, FRA 1ère Armée, BEF).
+  * Assigned General & Trait (e.g., Gen. Guderian - Panzer Spearhead).
+  * Strength: Current manpower (e.g., 220,000 / 220,000).
+  * Divisions: Number of operational divisions (e.g., 20 Divs).
+  * Current Order: IDLE, DEFENDING, MOVING, ATTACKING, RETREATING.
+  * Location: Province / Region center.
+- Strategic Combat:
+  * When an army enters a hostile province containing enemy armies, a front battle commences.
+  * Represented by a flashing tactical conflict marker on the map.
+  * Combat formula:
+    (Attacking Strength * General_Attack_Modifier * Supply_Factor * Terrain)
+    vs.
+    (Defending Strength * General_Defense_Modifier * Entrenchment * Supply_Factor).
+  * Casualties are deducted in real-time, morale degrades, and defeated armies retreat
+    to adjacent friendly provinces.
+
+--------------------------------------------------------------------------------
+4. INITIAL CODEBASE STRUCTURE (IONIC + ANGULAR)
+--------------------------------------------------------------------------------
+The project is built using Ionic with Angular & TypeScript, structured as follows:
+
+├── package.json                   <- Project dependencies (Ionic, Angular, RxJS)
+├── src/
+│   ├── app/
+│   │   ├── models/
+│   │   │   └── game.types.ts      <- TypeScript interfaces for Army, General, Ability, Country, Province
+│   │   ├── services/
+│   │   │   ├── game-data.service.ts   <- 1939 baseline setup, leaders, real generals & traits, Iron Cross insignia
+│   │   │   └── game-engine.service.ts <- Real-time sandbox loop, speed control, general ability math, combat
+│   │   ├── components/
+│   │   │   └── map/
+│   │   │       ├── map.component.ts   <- SVG/Canvas map rendering, army rectangles, general tags, movement vectors
+│   │   │       └── map.component.scss <- Styling for Europe theater tactical map
+│   │   ├── pages/
+│   │   │   └── game/
+│   │   │       ├── game.page.ts   <- Main screen, country selection, speed controls, general assignment & orders
+│   │   │       ├── game.page.html <- Ionic ion-header, ion-content, faction select modal, sidebar panels, toolbar
+│   │   │       └── game.page.scss <- Dark tactical docuseries visual theme styling
+│   │   └── app.module.ts          <- Ionic Angular module configuration
+
+--------------------------------------------------------------------------------
+5. NEXT STEPS & ROADMAP
+--------------------------------------------------------------------------------
+1. Complete Core Files: Generate the full TypeScript models (including the General
+   and Ability interfaces), services, map component, and Ionic UI pages.
+2. General Reassignment UI: Allow the player to swap available historical generals
+   between armies in the sidebar command panel.
+3. Dynamic Sandbox Diplomacy & AI: Implement opportunistic AI that leverages its
+   generals' unique abilities to exploit weak borders dynamically.
+4. Air/Naval Abstract: Add abstract convoy/air superiority rectangle markers.
+================================================================================

@@ -1,0 +1,236 @@
+================================================================================
+BATTLEGROUND: EUROPE 1939 - WORLD WAR II STRATEGIC REAL-TIME SIMULATION
+================================================================================
+PROJECT OVERVIEW & ARCHITECTURE SPECIFICATION
+DOCUMENT: Project Blueprint & Gameplay Design Explanation
+TARGET PLATFORM: Ionic Framework (Angular + Capacitor / Web)
+ESTIMATED SCOPE: Real-Time Grand Strategy Sandbox (Docuseries "Battleground" Style)
+
+--------------------------------------------------------------------------------
+1. CORE CONCEPT & INSPIRATION
+--------------------------------------------------------------------------------
+"Battleground: Europe 1939" is a hybrid mobile and web grand strategy simulation
+inspired by classic 1970s-1980s television military history documentaries (such
+as BBC's "Battleground" or "The World at War"). 
+
+Key distinguishing factors:
+- OPEN-WORLD HISTORICAL SANDBOX: September 1, 1939 is strictly the historical
+  starting point—not a scripted railroad. Once the simulation begins, neither the
+  player nor the AI is forced to follow historical events. You have complete
+  strategic freedom to rewrite history, forge alternate war paths, remain at
+  peace to build up forces, or wage campaigns well into the 1950s, 1960s, and beyond.
+- CHRONOLOGICAL TECHNOLOGY TIMELINE & HARD CEILING: Technological advancements
+  (new tanks, weaponry, logistics, jet aviation, and atomic weapons) unlock
+  automatically along arbitrary real-world calendar dates—regardless of whether
+  a nation is at war or peace. Technology reaches a strict, permanent ceiling
+  with Germany possessing the sole jet fighter, the USA and Germany unlocking
+  the Atomic Bomb simultaneously in mid-1945, and the USSR unlocking its Atomic
+  Bomb in August 1949 (unless defeated beforehand). No further technological
+  advances occur beyond that threshold, even if the campaign stretches into the
+  1960s or later.
+- NO TACTICAL BATTLEFIELDS: Battles are resolved purely at the strategic level
+  on the map of Europe.
+- DOCUSERIES AESTHETIC & INSIGNIA STANDARDS: Armies are represented as colored
+  military rectangles (counters) with division counts, troop numbers, combat
+  power, and NATO-style tactical markings. In keeping with strict project
+  guidelines, Germany uses the Iron Cross (✠) insignia and is represented
+  exclusively by its military high command (Oberkommando der Wehrmacht / OKW),
+  with zero mention or depiction of its political head of state. Other nations
+  feature their historical political leaders alongside their military commands.
+- AUTHENTIC GENERALS & DOCTRINAL ABILITIES: Every army counter is led by a real
+  historical general from the era, complete with authentic operational traits and
+  stat modifiers that reflect their real-world military doctrine.
+- REAL-TIME SIMULATION WITH SPEED CONTROLS: Runs on a tick-based clock (days/hours)
+  with speed controls: Pause, 1x (Normal), 2x (Fast), 5x (Blitz).
+- RESOURCE MANAGEMENT: Operations rely on Manpower, Industrial Capacity (IC),
+  Supplies, and Fuel.
+
+--------------------------------------------------------------------------------
+2. FACTIONS, LEADERS & HISTORICAL GENERALS (SEPTEMBER 1, 1939 BASELINE)
+--------------------------------------------------------------------------------
+Players select a major nation and assign real field generals to lead army
+rectangles across Europe:
+
+AXIS POWERS:
+- GERMANY (Insignia: Iron Cross ✠ | Leadership: OKW / General Staff)
+  * Heavy starting armored/mechanized superiority, high IC, high mobilization speed.
+  * Key Generals & Abilities:
+    - Heinz Guderian [Panzer Spearhead]: +25% Movement Speed, +20% Breakthrough Attack
+    - Erich von Manstein [Operational Genius]: +20% Tactical Combat Power, -15% Supply Usage
+    - Gerd von Rundstedt [Senior Strategist]: +15% Organization & Morale Recovery
+    - Erwin Rommel [Mobile Vanguard]: +25% Flanking/Pursuit Speed, +15% Reconnaissance
+    - Fedor von Bock [Relentless Assault]: +15% Sustained Offensive Power
+- ITALY (Insignia: Kingdom Shield | Leader: Benito Mussolini)
+  * Strong Mediterranean presence, decent manpower, lower fuel/supply resilience.
+  * Key Generals & Abilities:
+    - Giovanni Messe [Mobile Warfare Specialist]: +15% Armored/Motorized Effectiveness
+    - Pietro Badoglio [Entrenched Defense]: +20% Mountain & Fortified Defense
+    - Rodolfo Graziani [Colonial Logistics]: -15% Desert/Rough Terrain Attrition
+
+ALLIED POWERS:
+- UNITED KINGDOM (Insignia: Union Jack | Leader: Neville Chamberlain / Winston Churchill)
+  * Immense naval/supply baseline, expeditionary forces (BEF), high global resources.
+  * Key Generals & Abilities:
+    - Bernard Montgomery [Methodical Preparation]: +25% Defensive Line, +15% Supply Efficiency
+    - Alan Brooke [Master Coordinator]: +20% Artillery Support & Reinforcement Speed
+    - Harold Alexander [Coalition Commander]: +15% Allied Morale & Defense Resilience
+    - Archibald Wavell [Deception & Mobility]: +15% Outnumbered Combat Bonus
+- FRANCE (Insignia: French Tricolor | Leader: Édouard Daladier)
+  * Heavily dug-in along the Maginot Line, high starting manpower, slower offensive speed.
+  * Key Generals & Abilities:
+    - Charles de Gaulle [Armored Counter-Attack]: +20% Mechanized Shock Attack
+    - Alphonse Juin [Mountain & Maneuver]: +20% Rough Terrain Attack & Mobility
+    - Maxime Weygand [Elastic Defense]: +15% Entrenchment & Retreat Preservation
+    - Maurice Gamelin [Static Fortification]: +25% Fortified Defense, -10% Movement Speed
+- POLAND (Insignia: Polish White Eagle | Leader: Ignacy Mościcki / Edward Rydz-Śmigły)
+  * Tough initial survival scenario, high morale, outmatched in armored doctrine and IC.
+  * Key Generals & Abilities:
+    - Tadeusz Kutrzeba [Counter-Stroke Tactician]: +20% Counter-Attack Combat Power
+    - Władysław Anders [Mobile Cavalry/Armor]: +20% Movement Speed & Morale Resilience
+    - Kazimierz Sosnkowski [Desperate Defense]: +25% Urban & Encirclement Defense
+- USSR (Insignia: Red Star ★ | Leader: Joseph Stalin)
+  * Massive manpower reserves and vast geographical depth, delayed mobilization.
+  * Key Generals & Abilities:
+    - Georgy Zhukov [Deep Operations]: +25% Massed Offensive Power & Counter-Offensive
+    - Konstantin Rokossovsky [Pincer Architect]: +20% Breakthrough & Encirclement Bonus
+    - Aleksandr Vasilevsky [Strategic Coordination]: -20% Supply Consumption, +15% Reinforcement
+    - Ivan Konev [Artillery Shock]: +20% Fortification & Urban Assault
+- UNITED STATES (Insignia: White Star | Leader: Franklin D. Roosevelt - Late Entry / Sandbox Option)
+  * Unmatched economic and industrial potential, expeditionary deployment across the Atlantic.
+  * Key Generals & Abilities:
+    - Dwight D. Eisenhower [Supreme Logistics]: -20% Supply Usage, +20% Allied Coordination
+    - George S. Patton [Armored Pursuit]: +30% Movement Speed, +20% Offensive Shock
+    - Omar Bradley [Infantry Commander]: +20% Combined Arms & Defensive Resilience
+
+--------------------------------------------------------------------------------
+3. CHRONOLOGICAL TECHNOLOGY SYSTEM & TERMINAL TECH CEILING
+--------------------------------------------------------------------------------
+Instead of a manual tech-tree clicking minigame, technological evolution runs on
+an automated historical timeline tied directly to the simulation's calendar clock.
+
+- Arbitrary Calendar Triggers (Survival Prerequisite Only):
+  Technologies and equipment generations unlock on fixed dates (Month/Year) for
+  each nation, completely decoupled from war participation or combat experience.
+  As long as a nation has not been defeated/eliminated before its milestone date,
+  its engineers roll out the breakthrough on schedule—even during total peace.
+- Chronological Tech Milestones:
+  * 1939 (Baseline): Panzer II/III (GER), Char B1 & Somua S35 (FRA), Matilda II (GBR),
+    BT-7 (SOV), 7TP (POL).
+  * 1940–1941: T-34 & KV-1 Armor (SOV - +25% Armored Shock), Spitfire Mk II / Radar
+    Integration (GBR), Improved Panzer IV & StuG III (GER), M3 Stuart/Lee (USA).
+  * 1942–1943: Tiger I & Panther Heavy Armor (GER - massive combat power boost,
+    +25% Fuel draw), M4 Sherman Mass Production (USA/ALLIES - lower IC reinforcement
+    cost), Katyusha Rocket Artillery (SOV), PIAT & 17-Pounder Anti-Tank (GBR),
+    ARL 44 / Modernized Heavy Doctrine (FRA - unlocks if undefeated).
+  * 1944 (Exclusive Jet Aviation):
+    - Me 262 Jet Fighter (GER ONLY - Mid-1944): Germany is the ONLY nation in the
+      entire game to ever develop and field jet fighters, granting permanent
+      theater air-superiority/interception bonuses and increased tactical strike
+      protection for German armies. No other nation ever unlocks jet aircraft.
+    - Conventional Late-War Armor: Tiger II (GER), IS-2 & T-34-85 (SOV), M26
+      Pershing (USA), Comet (GBR).
+  * July 1945 (Simultaneous Atomic Breakthrough - USA & GER):
+    - Both the United States and Germany (provided undefeated) unlock Atomic
+      Weapons simultaneously in July 1945. Atomic bombs are produced slowly via
+      high Industrial Capacity (IC) investment and can be deployed strategically
+      against enemy provinces to devastate entrenched army counters, Infrastructure,
+      and Industrial Capacity.
+  * August 1949 (Soviet Atomic Breakthrough - SOV):
+    - In August 1949 (matching the historical RDS-1 test date), the Soviet Union
+      unlocks Atomic Weapons—strictly on the condition that the USSR has not been
+      defeated prior to that date.
+- Hard Technological Ceiling (Post-1949 Frozen Era):
+  August 1949 is the absolute final technological event in the simulation. There
+  are NO Cold War jets for Allied/Soviet powers, NO thermonuclear/hydrogen bombs,
+  NO ICBMs, helicopters, or modern MBTs. Even if a grand sandbox campaign wages
+  on into the 1950s, 1960s, or beyond, warfare remains permanently locked in this
+  late-1940s WWII aesthetic of piston aircraft (plus German Me 262 jets), late-war
+  heavy armor, and strategic fission atomic bombs.
+- Impact on Army Rectangles & Strategic Operations:
+  When a milestone date arrives, an event log announces the breakthrough (e.g.,
+  "JUL 1944: Me 262 Jet Fighter enters exclusive German service" or "JUL 1945:
+  Atomic weapons operational in USA and Germany"). Surviving nations with
+  sufficient IC refit their army counters with upgraded combat multipliers and
+  gain access to strategic atomic deployment controls if unlocked.
+
+--------------------------------------------------------------------------------
+4. GAMEPLAY MECHANICS & SANDBOX GAME LOOP
+--------------------------------------------------------------------------------
+- Dynamic Open-World Divergence (No End-Date Limit):
+  There are no invisible walls, forced historical capitulations, or arbitrary
+  1945 game-over screens. Campaigns can run indefinitely into the 1960s and
+  beyond until a coalition achieves total continental victory or stalemate.
+- General Assignment & Trait Synergy:
+  Each Army Counter has an assigned Historical General whose real-world trait directly
+  modifies that rectangle's speed, fuel efficiency, terrain bonuses, and combat formula.
+  Generals gain experience during prolonged campaigns, sharpening their combat multiplier.
+- Time Tick Loop:
+  Each game tick represents 1 hour in-game. A day passes every 24 ticks.
+  Daily resource accumulation, calendar tech checks, atomic stockpile production,
+  weekly reinforcements, movement updates, and combat ticks.
+- Resource Economics:
+  * Manpower: Governs reinforcement of depleted armies and creation of new divisions.
+  * Industrial Capacity (IC): Determines production rate of supply, fuel, equipment
+    refits, and strategic Atomic Bomb assembly (post-1945/1949 for eligible powers).
+    Capturing enemy cities dynamically transfers IC to the conqueror.
+  * Supplies: Consumed daily by armies. Low supplies drop combat strength (-50%).
+  * Fuel: Consumed during movement, armored operations, and jet/air operations.
+  * Atomic Arsenal (GER/USA from Jul 1945; SOV from Aug 1949): Accumulated slowly
+    based on IC allocation once the calendar threshold is passed.
+- Army Counters (The "Rectangles"):
+  Armies have:
+  * Name & Insignia (e.g., ✠ GER 4. Army, FRA 1ère Armée, BEF).
+  * Assigned General & Trait (e.g., Gen. Guderian - Panzer Spearhead).
+  * Tech Tier / Equipment Badge (e.g., '39 Armor -> '43 Heavy Armor -> '44 Jet Cover).
+  * Strength: Current manpower (e.g., 220,000 / 220,000).
+  * Divisions: Number of operational divisions (e.g., 20 Divs).
+  * Current Order: IDLE, DEFENDING, MOVING, ATTACKING, RETREATING.
+  * Location: Province / Region center.
+- Strategic Combat & Atomic Strikes:
+  * Conventional Battle: When an army enters a hostile province containing enemy
+    armies, a front battle commences, represented by a flashing tactical conflict
+    marker on the map.
+  * Combat formula:
+    (Attacking Strength * Tech_Multiplier * Jet_Cover_Mod * General_Attack_Mod * Supply_Factor * Terrain)
+    vs.
+    (Defending Strength * Tech_Multiplier * Jet_Cover_Mod * General_Defense_Mod * Entrenchment * Supply_Factor).
+  * Atomic Strike Order: Eligible nuclear powers with an assembled bomb in stockpile
+    can target a hostile province within strategic range, inflicting massive instant
+    strength/organization losses on enemy army rectangles in that province and
+    reducing province IC.
+
+--------------------------------------------------------------------------------
+5. INITIAL CODEBASE STRUCTURE (IONIC + ANGULAR)
+--------------------------------------------------------------------------------
+The project is built using Ionic with Angular & TypeScript, structured as follows:
+
+├── package.json                   <- Project dependencies (Ionic, Angular, RxJS)
+├── src/
+│   ├── app/
+│   │   ├── models/
+│   │   │   └── game.types.ts      <- TypeScript interfaces for Army, General, TechMilestone, AtomicArsenal, Province
+│   │   ├── services/
+│   │   │   ├── game-data.service.ts   <- 1939 baseline, generals, exclusive German jets, 1945/1949 A-bomb milestones
+│   │   │   └── game-engine.service.ts <- Open-ended sandbox loop (1939-1960s+), tech cap logic, atomic strikes, combat
+│   │   ├── components/
+│   │   │   └── map/
+│   │   │       ├── map.component.ts   <- SVG/Canvas map rendering, army rectangles, movement vectors, atomic strike FX
+│   │   │       └── map.component.scss <- Styling for Europe theater tactical map
+│   │   ├── pages/
+│   │   │   └── game/
+│   │   │       ├── game.page.ts   <- Main screen, country selection, speed controls, orders & strategic atomic button
+│   │   │       ├── game.page.html <- Ionic ion-header, ion-content, faction select modal, sidebar panels, toolbar
+│   │   │       └── game.page.scss <- Dark tactical docuseries visual theme styling
+│   │   └── app.module.ts          <- Ionic Angular module configuration
+
+--------------------------------------------------------------------------------
+6. NEXT STEPS & ROADMAP
+--------------------------------------------------------------------------------
+1. Complete Core Files: Generate the full TypeScript models (including General,
+   TechMilestone, exclusive Me 262 jet modifier, and 1945/1949 Atomic Arsenal
+   mechanics), services, map component, and Ionic UI pages.
+2. Strategic Deterrence & Sandbox Diplomacy: Allow nations to declare war or hold
+   peace indefinitely into the 1950s/1960s, factoring atomic stockpiles into AI decisions.
+3. General Reassignment & Tech Timeline UI: Display active technologies and the
+   capped 1949 technological timeline in the nation sidebar.
+================================================================================

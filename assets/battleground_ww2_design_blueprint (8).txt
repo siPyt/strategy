@@ -1,0 +1,336 @@
+================================================================================
+BATTLEGROUND: EUROPE 1939 - WORLD WAR II STRATEGIC REAL-TIME SIMULATION
+================================================================================
+PROJECT OVERVIEW & ARCHITECTURE SPECIFICATION
+DOCUMENT: Project Blueprint & Gameplay Design Explanation
+TARGET PLATFORM: Ionic Framework (Angular + Capacitor / Web)
+ESTIMATED SCOPE: Real-Time Grand Strategy Sandbox (Docuseries "Battleground" Style)
+
+--------------------------------------------------------------------------------
+1. CORE CONCEPT & INSPIRATION
+--------------------------------------------------------------------------------
+"Battleground: Europe 1939" is a hybrid mobile and web grand strategy simulation
+inspired by classic 1970s-1980s television military history documentaries (such
+as BBC's "Battleground" or "The World at War"). 
+
+Key distinguishing factors:
+- OPEN-WORLD HISTORICAL SANDBOX & DYNAMIC DIPLOMACY: September 1, 1939 is strictly
+  the historical starting point—not a scripted railroad. Players and AI nations can
+  conduct real politics: forge alternate alliances, sway neutral nations (Spain,
+  Turkey, Sweden, Romania, Hungary, Finland), sign non-aggression pacts, negotiate
+  resource trade deals, demand military transit rights, or switch coalitions. You
+  have complete freedom to rewrite history or wage campaigns into the 1960s+.
+- FORWARD BASE ENGINEERING & DEEP STRIKE PROJECTION: Airpower and logistics have
+  realistic operational range radii. To strike deep into vast territories like the
+  Soviet Union—or project bombers across seas and mountain ranges—you dynamically
+  construct and upgrade forward Airstrips, Supply Depots, Radar Stations, Fortified
+  Lines, Synthetic Refineries, and Rocket Launch Sites in provinces you control or
+  conquer as your frontlines advance.
+- WAR-DECIDING NATURAL RESOURCES & TERRITORIAL CONQUEST: Resources are physically
+  tied to real-world European geography—not generated out of thin air. Controlling
+  the Ploiești oilfields in Romania, the Caucasus oil wells, Swedish/Kiruna iron
+  ore, Ruhr & Silesian coal/steel basins, Ukrainian "Breadbasket" grain, or rare
+  tungsten and uranium deposits directly dictates whether your war machine runs or
+  grinds to a halt.
+- NATURAL REALISM (TERRAIN, DYNAMIC WEATHER & ZOOMABLE THEATER MAP): The map of
+  Europe is a living physical environment. Smooth pinch/scroll zooming transitions
+  from a continental overview down into regional topographic detail—revealing
+  mountain ranges, dense forests, major river crossings, marshes, oilfields, player-
+  built forward airbases, fortified command bunkers (such as the Wolf's Lair in
+  East Prussia), V-weapon launch sites, and seasonal weather fronts. Storms ground
+  air wings and down planes, mud stalls armor, and blizzards freeze supply lines.
+- CHRONOLOGICAL TECHNOLOGY & V-WEAPONS TIMELINE: Technological advancements (new
+  tanks, logistics, V-1 flying bombs, V-2 ballistic rockets, jet aviation, atomic
+  weapons) and iconic landmarks (Wolf's Lair HQ) unlock automatically along real-
+  world calendar dates—regardless of war or peace. Technology reaches a permanent
+  ceiling with Germany possessing exclusive V-1/V-2 strike weapons and the sole
+  jet fighter (1944), the USA and Germany unlocking the Atomic Bomb simultaneously
+  in July 1945, and the USSR unlocking its Atomic Bomb in August 1949 (unless
+  defeated beforehand). No further tech advances occur beyond August 1949.
+- NO TACTICAL BATTLEFIELDS: Battles are resolved purely at the strategic level
+  on the zoomable map of Europe.
+- DOCUSERIES AESTHETIC & INSIGNIA STANDARDS: Armies are represented as colored
+  military rectangles (counters) with division counts, troop numbers, combat
+  power, and NATO-style tactical markings. Germany uses the Iron Cross (✠)
+  insignia and is represented exclusively by its military high command
+  (Oberkommando der Wehrmacht / OKW), with zero mention or depiction of its
+  political head of state. Other nations feature their historical political
+  leaders alongside their military commands.
+- AUTHENTIC GENERALS & DOCTRINAL ABILITIES: Every army counter is led by a real
+  historical general from the era with authentic operational traits.
+- REAL-TIME SIMULATION WITH SPEED CONTROLS: Runs on a tick-based clock (days/hours)
+  with speed controls: Pause, 1x (Normal), 2x (Fast), 5x (Blitz).
+
+--------------------------------------------------------------------------------
+2. FACTIONS, LEADERS, GENERALS & NEUTRAL POWERS (SEPT 1, 1939 BASELINE)
+--------------------------------------------------------------------------------
+Starting coalitions represent the Sept 1939 diplomatic snapshot, but alliances can
+shift dynamically through the Diplomacy & Politics system:
+
+AXIS POWERS (INITIAL):
+- GERMANY (Insignia: Iron Cross ✠ | Leadership: OKW / General Staff)
+  * Heavy starting armored/mechanized superiority, massive Ruhr/Silesian coal &
+    industrial base, lacks domestic crude oil. Exclusive chronological access to
+    Wolf's Lair HQ (1941), V-1/V-2 Rockets (1944), and Me 262 Jets (1944).
+  * Key Generals & Abilities:
+    - Heinz Guderian [Panzer Spearhead]: +25% Movement Speed on Plains, +20% Breakthrough Attack
+    - Erich von Manstein [Operational Genius]: +20% Tactical Combat Power, -15% Supply Usage
+    - Gerd von Rundstedt [Senior Strategist]: +15% Organization & Morale Recovery
+    - Erwin Rommel [Mobile Vanguard]: +25% Flanking/Pursuit Speed, +15% Reconnaissance
+    - Fedor von Bock [Relentless Assault]: +15% Sustained Offensive Power
+- ITALY (Insignia: Kingdom Shield | Leader: Benito Mussolini)
+  * Strong Mediterranean positioning, decent manpower, severe domestic shortages of
+    coal, iron, and crude oil. Starts non-belligerent/Axis-aligned with freedom to
+    join wars or negotiate separate diplomatic paths.
+  * Key Generals & Abilities:
+    - Giovanni Messe [Mobile Warfare Specialist]: +15% Armored/Motorized Effectiveness
+    - Pietro Badoglio [Entrenched Defense]: +20% Mountain & Fortified Defense
+    - Rodolfo Graziani [Colonial Logistics]: -15% Rough Terrain & Heat Attrition
+
+ALLIED POWERS (INITIAL):
+- UNITED KINGDOM (Insignia: Union Jack | Leader: Neville Chamberlain / Winston Churchill)
+  * Rich domestic coal, radar/naval defense network, global maritime resource imports.
+  * Key Generals & Abilities:
+    - Bernard Montgomery [Methodical Preparation]: +25% Defensive Line, +15% Supply Efficiency
+    - Alan Brooke [Master Coordinator]: +20% Artillery Support & Reinforcement Speed
+    - Harold Alexander [Coalition Commander]: +15% Allied Morale & Defense Resilience
+    - Archibald Wavell [Deception & Mobility]: +15% Outnumbered Combat Bonus
+- FRANCE (Insignia: French Tricolor | Leader: Édouard Daladier)
+  * Rich Lorraine iron ore, strong agricultural base, heavily fortified Maginot Line.
+  * Key Generals & Abilities:
+    - Charles de Gaulle [Armored Counter-Attack]: +20% Mechanized Shock Attack
+    - Alphonse Juin [Mountain & Maneuver]: +25% Mountain/Hills Attack & Mobility
+    - Maxime Weygand [Elastic Defense]: +15% Entrenchment & Retreat Preservation
+    - Maurice Gamelin [Static Fortification]: +25% Fortified Defense, -10% Movement Speed
+- POLAND (Insignia: Polish White Eagle | Leader: Ignacy Mościcki / Edward Rydz-Śmigły)
+  * Upper Silesian coal/zinc mines, Galician oil wells, surrounded on three fronts.
+  * Key Generals & Abilities:
+    - Tadeusz Kutrzeba [Counter-Stroke Tactician]: +20% Counter-Attack Combat Power
+    - Władysław Anders [Mobile Cavalry/Armor]: +20% Forest/Plains Mobility & Morale Resilience
+    - Kazimierz Sosnkowski [Desperate Defense]: +25% Urban & Encirclement Defense
+
+INDEPENDENT / NON-ALIGNED MAJOR & REGIONAL POWERS (DIPLOMATICALLY FLUID):
+- USSR (Insignia: Red Star ★ | Leader: Joseph Stalin)
+  * Starts non-aligned in Sept 1939! Can maintain neutrality, fight Axis, clash with
+    Allies, or forge unorthodox diplomatic pacts. Vast Baku oil, Donbas coal, Ural iron.
+  * Key Generals & Abilities:
+    - Georgy Zhukov [Deep Operations]: +25% Massed Offensive Power & Winter Counter-Offensive
+    - Konstantin Rokossovsky [Pincer Architect]: +20% Breakthrough & Marsh/Forest Maneuver
+    - Aleksandr Vasilevsky [Strategic Coordination]: -20% Supply Consumption, +15% Reinforcement
+    - Ivan Konev [Artillery Shock]: +20% Fortification & Urban Assault
+- UNITED STATES (Insignia: White Star | Leader: Franklin D. Roosevelt)
+  * Starts neutral/isolationist with massive economic clout; can enter alliances via
+    diplomacy, Lend-Lease entanglement, or direct war declarations.
+  * Key Generals & Abilities:
+    - Dwight D. Eisenhower [Supreme Logistics]: -20% Supply Usage, +20% Amphibious/Allied Coordination
+    - George S. Patton [Armored Pursuit]: +30% Movement Speed, +20% Offensive Shock
+    - Omar Bradley [Infantry Commander]: +20% Combined Arms & Bocage/Forest Resilience
+- STRATEGIC EUROPEAN NEUTRALS & MINORS (Courted via Politics or Invaded):
+  * Romania (Ploiești Oil), Sweden (Kiruna Iron), Spain (Francisco Franco - Tungsten/Gibraltar
+    flank), Turkey (İsmet İnönü - Chromium/Bosphorus Straits), Finland (Mannerheim - Nickel/
+    Northern flank), Hungary (Horthy - Bauxite/Grain), Yugoslavia, Greece, Norway, Portugal,
+    Switzerland, Belgium, Netherlands.
+
+--------------------------------------------------------------------------------
+3. FORWARD MILITARY ENGINEERING: AIRSTRIPS, BASES & LOGISTICS NETWORKS
+--------------------------------------------------------------------------------
+You cannot strike Moscow, Baku, or Ural factories from airfields back in Berlin—nor
+can bombers reach Berlin from distant rear bases without forward staging! As your
+armies advance, you dynamically invest IC, Steel (Iron+Coal), and Engineer manpower
+to build and upgrade province infrastructure on the map:
+
+- Constructible Province Installations (Tier 1 to Tier 3):
+  1. FORWARD AIRSTRIPS & AIRBASES:
+     * Operational Range Radius: Every aircraft type (tactical bombers, piston fighters,
+       Me 262 jets, strategic/atomic bombers) has a strict kilometer combat radius shown
+       as a subtle dashed circle when an airbase is selected.
+     * Deep-Strike Staging: As you push into vast territories (such as Belarus, Ukraine,
+       or Western Russia), you construct improvised Tier 1 Dirt Airstrips behind the
+       frontlines within days to keep fighter cover over advancing panzers, then upgrade
+       them into concrete Tier 2–3 Strategic Airbases capable of launching heavy bomber
+       raids deep into the Russian interior, the Urals, or Caucasus oilfields.
+     * Capacity & Vulnerability: Overcrowding a small airstrip slashes sortie efficiency.
+       Enemy armies that overrun a province capture intact airstrips unless you scorch them!
+  2. FORWARD SUPPLY DEPOTS & RAIL GAUGE HUBS:
+     * Deep penetrations into Russia, the Balkans, or North Africa suffer severe distance-
+       from-capital supply decay. Building Forward Supply Depots and converting rail hubs
+       extends full fuel/ammo flow to distant Spearhead armies and cushions winter attrition.
+  3. V-WEAPON ROCKET LAUNCH SITES (Special Strike Complexes - Post-1944):
+     * Concrete launch bunkers/ramps built in coastal or forward provinces (e.g., Pas-de-
+       Calais aimed at London, or forward Eastern bases aimed at Moscow/Leningrad) to fire
+       V-1 Flying Bombs and V-2 Ballistic Missiles at enemy cities, airbases, and depots.
+  4. RADAR & ANTI-AIRCRAFT (FLAK) NETWORKS:
+     * Built around key industrial regions (Ruhr, Ploiești, London) or forward airbases to
+       detect incoming air raids, shoot down strategic bombers, and intercept V-1 buzz bombs.
+  5. FORTIFICATIONS & COASTAL/NAVAL BASES:
+     * Field Bunkers / Fortified Lines: Built along rivers or borders to create custom
+       defensive walls (+20% to +50% Entrenchment).
+     * Naval Ports & Convoy Terminals: Expand amphibious landing staging and overseas
+       resource import throughput.
+
+--------------------------------------------------------------------------------
+4. DIPLOMACY, ALLIANCES & GEOPOLITICAL STATECRAFT
+--------------------------------------------------------------------------------
+Because 1939 is an open-world sandbox, politics and diplomacy give you powerful tools
+to win wars without firing a shot—or to build unexpected coalitions:
+
+- Diplomatic Actions & Treaties:
+  * FORM / INVITE TO ALLIANCE: Bring neutral or ideologically sympathetic nations into
+    your faction (e.g., courting Spain, Turkey, Finland, Romania, or Hungary; keeping
+    Italy neutral; or forging alternate-history great-power pacts). Allied nations share
+    victory tracking, coordinate fronts, and can base planes at each other's airstrips!
+  * NON-AGGRESSION PACTS (NAP): Secure quiet borders (e.g., maintaining peace between
+    Germany and the USSR indefinitely, or neutralizing the Western Front) with a formal
+    treaty cooldown penalty if broken early.
+  * MILITARY ACCESS & AIRBASE STAGING RIGHTS: Negotiate transit rights to march armies
+    through neutral territory or build/stage airstrips on an ally's soil (e.g., staging
+    bombers in Finland, Romania, or Turkey to strike deep into Soviet oil and cities).
+  * RESOURCE TRADE & EMBARGOES: Sign guaranteed Oil, Iron, Tungsten, or Grain import
+    contracts using IC/diplomatic clout—or pressure neutrals to embargo your enemies.
+  * LEND-LEASE & EXPEDITIONARY AID: Ship fuel, steel, or supplies to prop up a beleaguered
+    buffer state (like Poland or Finland) without formally entering the war yourself.
+  * ULTIMATUMS & TERRITORIAL DEMANDS: Threaten weaker neighbors with border concessions
+    or resource-rights treaties backed by mobilized armies on their frontier.
+  * SEPARATE PEACE / ARMISTICE NEGOTIATIONS: Unlike rigid total-war games, exhausted
+    nations whose War Support collapses (due to territory loss, resource starvation, or
+    sustained V-2 / strategic / atomic bombardment) can sue for a negotiated peace,
+    ceding conquered resource provinces or becoming demilitarized buffer states.
+
+- Diplomatic Influence & Alignment Drift:
+  * Nations track Opinion (-100 to +100), Threat/Belligerence, and Economic Dependence.
+  * Aggressive conquests spike global Threat (pushing fearful neutrals toward rival
+    alliances), while military strength on a neighbor's border increases Coercion weight.
+
+--------------------------------------------------------------------------------
+5. NATURAL GEOGRAPHY, COMMAND LANDMARKS, ZOOMABLE MAP & DYNAMIC WEATHER
+--------------------------------------------------------------------------------
+- Multi-Level Interactive Map Zooming (Pan & Semantic Zoom):
+  * Level 1 (Continental Theater View - 1.0x): Faction/alliance borders, major capitals,
+    primary resource icons, broad weather fronts, and Army Group/Army summary rectangles.
+  * Level 2 (Operational Front View - 2.0x to 3.5x): Topographic terrain relief, major
+    rivers (Rhine, Vistula, Elbe, Seine, Dnieper, Volga, Danube), mountain passes,
+    player-built Forward Airbases & Supply Depots (with toggleable air-range circles),
+    Wolf's Lair HQ, V-weapon sites, resource mines/wells, and detailed Army counters.
+  * Level 3 (Regional Tactical Counter View - 4.0x to 6.0x): Granular province terrain
+    textures (e.g., Masurian woods in East Prussia), airstrip tier & stationed plane
+    counts, radar/AA coverage, mine/oilfield damage %, local weather, and unit fuel bars.
+
+- Iconic Strategic Landmarks:
+  * The Wolf's Lair (Wolfsschanze - Rastenburg, East Prussia):
+    - Construction starts Autumn 1940; fully operational June 1941 automatically if
+      Germany holds East Prussia—EVEN IF Germany is allied with or never fights the USSR.
+    - Grants East Prussia +50% Fortified Forest defense, recon camouflage, bombing
+      resistance, and +15% Command/Supply throughput to nearby German armies.
+
+- Terrain & Weather Realism:
+  * Terrain: Plains (+20% armor speed, easy airstrip construction), Mountains (-60%
+    armor speed, +45% defense, slow/expensive airstrip building), Forests/Bocage (recon
+    concealment, -35% mech speed), Marshes (-70% armor speed), Urban (+50% infantry
+    defense), Major Rivers (-35% to -50% crossing attack penalty).
+  * Weather & Downed Planes:
+    - Clear Skies: 100% air efficiency and full range from forward airstrips.
+    - Heavy Rain & Storms: -75% air support; flying sorties suffers non-combat weather
+      attrition ("planes downed by storms/icing"). V-1 accuracy drops in high winds;
+      supersonic V-2 ballistic rockets can still launch through overcast weather!
+    - Dense Fog: Blocks recon, conventional strategic bombing, and atomic drops.
+    - Rasputitsa (Spring/Autumn Mud): -65% ground speed, 2x fuel burn, slows dirt
+      airstrip operations.
+    - Severe Winter & Blizzards: Freezes rivers, inflicts cold attrition on unsupplied
+      troops, grounds planes or downs forced sorties due to severe wing icing.
+
+--------------------------------------------------------------------------------
+6. GEOGRAPHIC NATURAL RESOURCES & WAR-DECIDING ECONOMICS
+--------------------------------------------------------------------------------
+Every resource deposit sits in its authentic European province:
+1. CRUDE OIL & SYNTHETIC FUEL: Ploiești (Romania), Baku/Grozny/Maikop (Caucasus),
+   Galicia (Poland), Hungary, Allied Convoys, German Coal-to-Oil refineries. Powers
+   panzers, forward airbase sorties, Me 262 jets, and V-weapon liquid-fuel propellants.
+2. IRON ORE & COAL (Steel Output): Kiruna (Sweden), Lorraine (France), Krivoy Rog/Urals
+   (USSR), Ruhr/Saar/Silesia (GER/POL), Donbas (USSR), Wales (UK). Required for tanks,
+   artillery, rail hubs, forward concrete airbases, and rocket bunkers.
+3. RARE METALS (Tungsten, Bauxite/Aluminum, Chromium/Nickel): Portugal/Spain (Tungsten),
+   Hungary/France/Balkans (Aluminum for aircraft & V-1 airframes), Turkey/Finland
+   (Chromium/Nickel for heavy armor & Me 262 / V-2 high-heat components).
+4. GRAIN & FOODSTUFFS: Ukraine/Kuban, France, Hungary, East Prussia. Sustains troop
+   stamina and civilian War Support.
+5. URANIUM & HEAVY WATER: Bohemia (Joachimsthal), Norway (Rjukan), Allied Convoys,
+   Urals. Required to assemble post-1945/1949 Atomic Bombs.
+
+--------------------------------------------------------------------------------
+7. CHRONOLOGICAL TECHNOLOGY, V-WEAPONS & ATOMIC CEILING (POST-1949 CAP)
+--------------------------------------------------------------------------------
+Blueprints unlock strictly by real-world calendar date (war or peace), while building
+and deploying them requires IC, forward bases, and natural resources:
+
+- 1939 (Baseline): Early-war armor (Panzer II/III, Char B1, Matilda, BT-7, 7TP),
+  piston fighters/bombers, Tier 1–2 airfields, Maginot & Siegfried Lines.
+- 1940–1941:
+  * June 1941 — Wolf's Lair Operational in East Prussia (GER).
+  * T-34 & KV-1 (SOV), Spitfire Mk II & Radar Chain (GBR), Panzer IV & Expanded
+    Synthetic Fuel Plants (GER), Long-Range Heavy Strategic Bombers (GBR/USA - Lancaster/B-17).
+- 1942–1943: Tiger I & Panther Heavy Armor (GER), M4 Sherman (USA/ALLIES), Katyusha
+  Rocket Artillery (SOV), Rapid Forward Combat Engineering (faster forward airstrip
+  construction across all majors).
+- 1944 (German V-Weapons & Exclusive Jet Aviation):
+  * June 1944 — V-1 Flying Bomb ("Buzz Bomb" - GER): Unmanned pulsejet cruise missile
+    launched from constructed Rocket Sites or Tier 2+ Airbases (range ~250–400 km).
+    Cheap IC/Aluminum cost; damages enemy cities, ports, airbases, and War Support,
+    though enemy fighters and AA/Radar networks can intercept a portion in flight.
+  * September 1944 — V-2 Ballistic Rocket (A4 - GER): World's first long-range
+    supersonic ballistic missile launched from forward Rocket Sites or mobile launch
+    crews (extended strategic range deep into enemy rear). UNINTERCEPTABLE by any
+    fighter or AA gun in the game, and immune to storm/fog grounding! Devastates
+    enemy industrial capacity, forward supply hubs, airfields, and national morale
+    at a high Fuel + Rare Metal + IC cost per salvo.
+  * Mid-1944 — Me 262 Jet Fighter (GER ONLY): Germany is the ONLY nation in the game
+    to ever unlock jet fighters, dominating air superiority within range of any
+    German home or forward concrete airbase (provided Fuel & Rare Alloys last).
+  * Conventional Late-War Armor: Tiger II (GER), IS-2 (SOV), M26 Pershing (USA), Comet (GBR).
+- July 1945 (Simultaneous Atomic Breakthrough - USA & GER):
+  * Both the United States and Germany (if undefeated) unlock Atomic Weapons at the
+    exact same time. Must be delivered by long-range bomber from a sufficiently large
+    home or forward Tier 3 Strategic Airbase within strike radius under clear skies.
+- August 1949 (Soviet Atomic Breakthrough - SOV):
+  * The USSR unlocks Atomic Weapons in August 1949 (historical RDS-1 date), strictly
+    provided the USSR has not been defeated prior to August 1949.
+- Hard Technological Ceiling (Post-1949 Frozen Era):
+  * Zero technological advances occur after August 1949—even if the game runs into the
+    1960s or 1970s. Forward airbases, V-2 salvos, Me 262 jet umbrellas, resource
+    empires, and shifting diplomatic alliances define the eternal late-war sandbox.
+
+--------------------------------------------------------------------------------
+8. INITIAL CODEBASE STRUCTURE (IONIC + ANGULAR)
+--------------------------------------------------------------------------------
+├── package.json                   <- Project dependencies (Ionic, Angular, RxJS)
+├── src/
+│   ├── app/
+│   │   ├── models/
+│   │   │   └── game.types.ts      <- Army, General, ProvinceBase (Airstrip/Depot/RocketSite/Radar/Fort), DiplomacyTreaty, ResourceNode, VWeaponStrike, Tech
+│   │   ├── services/
+│   │   │   ├── game-data.service.ts   <- 1939 setup, majors & neutrals, resources, Wolf's Lair, air ranges, generals
+│   │   │   ├── economy.service.ts     <- Resource extraction, base/airstrip construction queue, synthetic fuel, shortages
+│   │   │   ├── diplomacy.service.ts   <- Alliances, Non-Aggression Pacts, military/airbase access, resource trade, peace talks
+│   │   │   ├── weather.service.ts     <- Seasonal climate, mud/blizzards, weather plane-downing attrition
+│   │   │   └── game-engine.service.ts <- Real-time sandbox loop (1939-1960s+), airbase range projection, V-1/V-2 & A-bomb strikes, combat
+│   │   ├── components/
+│   │   │   └── map/
+│   │   │       ├── map.component.ts   <- Zoomable SVG/Canvas map, airstrip range circles, V-1/V-2 strike arcs, terrain, resources, army counters
+│   │   │       └── map.component.scss <- Topographic docuseries map styling, air-radius & diplomatic alliance overlays
+│   │   ├── pages/
+│   │   │   └── game/
+│   │   │       ├── game.page.ts   <- Main HUD, Engineering/Build panel (Airstrips/Bases/Rocket Sites), Diplomacy modal, Strike Command
+│   │   │       ├── game.page.html <- Ionic layout, faction picker, province builder drawer, diplomatic chancery, resource ledger
+│   │   │       └── game.page.scss <- Dark 1970s/80s military docuseries visual theme
+│   │   └── app.module.ts          <- Ionic Angular module configuration
+
+--------------------------------------------------------------------------------
+9. NEXT STEPS & ROADMAP
+--------------------------------------------------------------------------------
+1. Generate Core Codebase: Build TypeScript models, services (Economy, Diplomacy,
+   Weather, Data, Game Engine), and the interactive zoomable Map & HUD components.
+2. Interactive Base Construction & Air Range UI: Click any controlled or allied-access
+   province to build/upgrade Airstrips, Depots, Fortifications, or V-Weapon Sites,
+   with live range rings showing deep-strike reach into Russia, Britain, or Europe.
+3. Diplomatic Chancery Panel: Negotiate alliances, trade oil/iron, secure airbase
+   staging rights in neutral/allied countries, or broker peace treaties.
+================================================================================

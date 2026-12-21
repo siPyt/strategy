@@ -1,0 +1,453 @@
+================================================================================
+BATTLEGROUND: EUROPE 1939 - WORLD WAR II STRATEGIC REAL-TIME SIMULATION
+================================================================================
+PROJECT OVERVIEW & ARCHITECTURE SPECIFICATION
+DOCUMENT: Project Blueprint & Gameplay Design Explanation
+TARGET PLATFORM: Ionic Framework (Angular + Capacitor / Web)
+ESTIMATED SCOPE: Real-Time Grand Strategy Sandbox (Docuseries "Battleground" Style)
+
+--------------------------------------------------------------------------------
+1. CORE CONCEPT & INSPIRATION
+--------------------------------------------------------------------------------
+"Battleground: Europe 1939" is a hybrid mobile and web grand strategy simulation
+inspired by classic 1970s-1980s television military history documentaries (such
+as BBC's "Battleground" or "The World at War"). 
+
+Key distinguishing factors:
+- MEANINGFUL STRATEGY, ENCIRCLEMENTS & TROOP PSYCHOLOGY: Good operational strategy
+  is decisively rewarded, and reckless strategy is brutally punished. Seizing high
+  ground, cutting enemy rail arteries, and closing pincer encirclements ("Kessels")
+  physically severs enemy supply lines—leaving trapped armies hungry, out of ammo,
+  exhausted, and demoralized until they collapse or surrender en masse. Conversely,
+  overextending your own spearheads on thin supply lines leaves your troops exhausted
+  and vulnerable to devastating counter-strokes.
+- REAL TROOP MOVEMENT FRICTION & STRICT FOG OF WAR (NO CODE-BREAKING): Moving
+  hundreds of thousands of men is a massive logistical undertaking, not an effortless
+  click. Forced marches exhaust soldiers, rail transfers require intact track capacity,
+  motorized columns burn huge fuel reserves and jam narrow roads, and shifting fronts
+  takes real operational preparation. Furthermore, there is NO code-breaking (no
+  Ultra, Enigma decryption, or magical map-hacks) anywhere in the game for any
+  nation. Enemy positions and movements can ONLY be discovered through physical
+  reconnaissance (air recon sorties, cavalry/armored scouting screens, border
+  contact, and coastal radar).
+- OPEN-WORLD HISTORICAL SANDBOX & DYNAMIC DIPLOMACY: September 1, 1939 is strictly
+  the historical starting point—not a scripted railroad. Players and AI nations can
+  conduct real politics: forge alternate alliances, sway neutral nations (Spain,
+  Turkey, Sweden, Romania, Hungary, Finland), sign non-aggression pacts, negotiate
+  resource trade deals, demand military transit rights, or switch coalitions. You
+  have complete freedom to rewrite history or wage campaigns into the 1960s+.
+- FORWARD BASE ENGINEERING & DEEP STRIKE PROJECTION: Airpower and logistics have
+  realistic operational range radii. To strike deep into vast territories like the
+  Soviet Union—or project bombers across seas and mountain ranges—you dynamically
+  construct and upgrade forward Airstrips, Supply Depots, Radar Stations, Fortified
+  Lines, Synthetic Refineries, and Rocket Launch Sites in provinces you control or
+  conquer as your frontlines advance.
+- WAR-DECIDING NATURAL RESOURCES & TERRITORIAL CONQUEST: Resources are physically
+  tied to real-world European geography—not generated out of thin air. Controlling
+  the Ploiești oilfields in Romania, the Caucasus oil wells, Swedish/Kiruna iron
+  ore, Ruhr & Silesian coal/steel basins, Ukrainian "Breadbasket" grain, or rare
+  tungsten and uranium deposits directly dictates whether your war machine runs or
+  grinds to a halt.
+- NATURAL REALISM (ELEVATION, TERRAIN, WEATHER & ZOOMABLE THEATER MAP): The map of
+  Europe is a living physical environment. Smooth pinch/scroll zooming transitions
+  from a continental overview down into regional topographic detail—revealing
+  high-ground ridges, mountain passes, dense forests, major river crossings, marshes,
+  oilfields, player-built forward airbases, fortified command bunkers (such as the
+  Wolf's Lair in East Prussia), V-weapon launch sites, and seasonal weather fronts.
+  Storms ground air wings and down planes, mud stalls armor, and blizzards freeze
+  exposed armies.
+- CHRONOLOGICAL TECHNOLOGY & V-WEAPONS TIMELINE: Technological advancements (new
+  tanks, logistics, V-1 flying bombs, V-2 ballistic rockets, jet aviation, atomic
+  weapons) and iconic landmarks (Wolf's Lair HQ) unlock automatically along real-
+  world calendar dates—regardless of war or peace. Technology reaches a permanent
+  ceiling with Germany possessing exclusive V-1/V-2 strike weapons and the sole
+  jet fighter (1944), the USA and Germany unlocking the Atomic Bomb simultaneously
+  in July 1945, and the USSR unlocking its Atomic Bomb in August 1949 (unless
+  defeated beforehand). No further tech advances occur beyond August 1949.
+- NO TACTICAL BATTLEFIELDS: Battles are resolved purely at the strategic level
+  on the zoomable map of Europe, where positioning, elevation, flank vectors, supply
+  states, and troop psychology determine the outcome.
+- DOCUSERIES AESTHETIC & INSIGNIA STANDARDS: Armies are represented as colored
+  military rectangles (counters) with division counts, troop numbers, supply/morale/
+  fatigue indicators, and NATO-style tactical markings. Germany uses the Iron Cross
+  (✠) insignia and is represented exclusively by its military high command
+  (Oberkommando der Wehrmacht / OKW), with zero mention or depiction of its
+  political head of state. Other nations feature their historical political
+  leaders alongside their military commands.
+- AUTHENTIC GENERALS & DOCTRINAL ABILITIES: Every army counter is led by a real
+  historical general from the era with authentic operational traits.
+- REAL-TIME SIMULATION WITH SPEED CONTROLS: Runs on a tick-based clock (days/hours)
+  with speed controls: Pause, 1x (Normal), 2x (Fast), 5x (Blitz).
+
+--------------------------------------------------------------------------------
+2. FACTIONS, LEADERS, GENERALS & NEUTRAL POWERS (SEPT 1, 1939 BASELINE)
+--------------------------------------------------------------------------------
+Starting coalitions represent the Sept 1939 diplomatic snapshot, but alliances can
+shift dynamically through the Diplomacy & Politics system:
+
+AXIS POWERS (INITIAL):
+- GERMANY (Insignia: Iron Cross ✠ | Leadership: OKW / General Staff)
+  * Heavy starting armored/mechanized superiority, massive Ruhr/Silesian coal &
+    industrial base, lacks domestic crude oil. Exclusive chronological access to
+    Wolf's Lair HQ (1941), V-1/V-2 Rockets (1944), and Me 262 Jets (1944).
+  * Key Generals & Abilities:
+    - Heinz Guderian [Panzer Spearhead]: +25% Movement Speed on Plains, +20% Encirclement Breakthrough
+    - Erich von Manstein [Operational Genius]: +20% Flank/Counter-Stroke Power, -15% Supply Usage
+    - Gerd von Rundstedt [Senior Strategist]: +20% Morale Recovery & Exhaustion Reduction
+    - Erwin Rommel [Mobile Vanguard]: +25% Reconnaissance & Pursuit Speed, +15% Morale Aura
+    - Fedor von Bock [Relentless Assault]: +15% Sustained Offensive Power, slower Fatigue buildup
+- ITALY (Insignia: Kingdom Shield | Leader: Benito Mussolini)
+  * Strong Mediterranean positioning, decent manpower, severe domestic shortages of
+    coal, iron, and crude oil. Starts non-belligerent/Axis-aligned with freedom to
+    join wars or negotiate separate diplomatic paths.
+  * Key Generals & Abilities:
+    - Giovanni Messe [Mobile Warfare Specialist]: +15% Armored/Motorized Effectiveness & Morale
+    - Pietro Badoglio [High-Ground Defense]: +25% Elevation, Mountain & Fortified Defense
+    - Rodolfo Graziani [Harsh Terrain March]: -15% Rough Terrain & Supply-Thinning Attrition
+
+ALLIED POWERS (INITIAL):
+- UNITED KINGDOM (Insignia: Union Jack | Leader: Neville Chamberlain / Winston Churchill)
+  * Rich domestic coal, coastal radar/naval defense network, global maritime resource imports.
+  * Key Generals & Abilities:
+    - Bernard Montgomery [Methodical Preparation]: +25% Prepared Defense, -25% Troop Exhaustion Rate
+    - Alan Brooke [Master Coordinator]: +20% Artillery Support & Strategic Rail Redeployment Speed
+    - Harold Alexander [Steady Morale]: +20% Morale Resilience when outnumbered or thinned on supplies
+    - Archibald Wavell [Physical Deception & Recon]: +20% Scouting Screen & Outnumbered Combat Bonus
+- FRANCE (Insignia: French Tricolor | Leader: Édouard Daladier)
+  * Rich Lorraine iron ore, strong agricultural base, heavily fortified Maginot Line.
+  * Key Generals & Abilities:
+    - Charles de Gaulle [Armored Counter-Attack]: +20% Mechanized Shock & Pocket-Relief Breakout
+    - Alphonse Juin [High-Ground Master]: +25% Ridge/Mountain Elevation Attack & Mobility
+    - Maxime Weygand [Ordered Withdrawal]: +20% Morale Preservation during Retreats & Flank Defense
+    - Maurice Gamelin [Static Fortification]: +25% Fortified Defense, -15% Redeployment Reaction Speed
+- POLAND (Insignia: Polish White Eagle | Leader: Ignacy Mościcki / Edward Rydz-Śmigły)
+  * Upper Silesian coal/zinc mines, Galician oil wells, surrounded on three fronts.
+  * Key Generals & Abilities:
+    - Tadeusz Kutrzeba [Counter-Stroke Tactician]: +20% Flank Counter-Attack against overextended foes
+    - Władysław Anders [Cavalry Screen & Spirit]: +20% Forest Mobility, Physical Recon & Morale
+    - Kazimierz Sosnkowski [Pocket Holdout]: +30% Encirclement Morale & Urban Defense Resilience
+
+INDEPENDENT / NON-ALIGNED MAJOR & REGIONAL POWERS (DIPLOMATICALLY FLUID):
+- USSR (Insignia: Red Star ★ | Leader: Joseph Stalin)
+  * Starts non-aligned in Sept 1939! Can maintain neutrality, fight Axis, clash with
+    Allies, or forge unorthodox diplomatic pacts. Vast Baku oil, Donbas coal, Ural iron.
+  * Key Generals & Abilities:
+    - Georgy Zhukov [Deep Operations]: +25% Double-Envelopment Pincer Power & Winter Morale
+    - Konstantin Rokossovsky [Kessel Breaker]: +20% Breakthrough & Forest/Marsh Maneuver
+    - Aleksandr Vasilevsky [Strategic Logistics]: -20% Supply Line Thinning, +20% Rail Redeployment
+    - Ivan Konev [Artillery Shock]: +20% High-Ground/Fortification Assault & Enemy Morale Suppression
+- UNITED STATES (Insignia: White Star | Leader: Franklin D. Roosevelt)
+  * Starts neutral/isolationist with massive economic clout; can enter alliances via
+    diplomacy, Lend-Lease entanglement, or direct war declarations.
+  * Key Generals & Abilities:
+    - Dwight D. Eisenhower [Supreme Quartermaster]: -25% Supply Thinning over Distance, +20% Allied Cohesion
+    - George S. Patton [Relentless Pursuit]: +30% Motorized March Speed, shatters retreating enemy Morale
+    - Omar Bradley [Soldiers' General]: +20% Troop Morale Recovery, Hunger/Fatigue Prevention & Combined Arms
+- STRATEGIC EUROPEAN NEUTRALS & MINORS (Courted via Politics or Invaded):
+  * Romania (Ploiești Oil), Sweden (Kiruna Iron), Spain (Francisco Franco - Tungsten/Gibraltar
+    flank), Turkey (İsmet İnönü - Chromium/Bosphorus Straits), Finland (Mannerheim - Nickel/
+    Winter Forest Mastery), Hungary (Horthy - Bauxite/Grain), Yugoslavia, Greece, Norway,
+    Portugal, Switzerland (Alpine High-Ground Bastion), Belgium, Netherlands.
+
+--------------------------------------------------------------------------------
+3. STRATEGIC CONSEQUENCES: HIGH GROUND, ENCIRCLEMENTS, PSYCHOLOGY & MOVEMENT
+--------------------------------------------------------------------------------
+Strategy on the map carries authentic physical and human consequences. Armies are
+living formations of men, horses, trucks, and tanks—not tireless board-game tokens:
+
+A. ELEVATION & THE HIGH GROUND:
+   - Every province and border crossing has an Elevation Profile (Lowlands, Rolling
+     Hills, Commanding Ridges, High Mountain Passes).
+   - Holding the High Ground grants massive real advantages:
+     * Observation & Line-of-Sight: Units on hills, ridges, or mountains automatically
+       spot enemy troop movements in adjacent lowland provinces without needing air recon.
+     * Artillery & Fire Dominance: +25% to +50% defensive combat multiplier and +20%
+       artillery lethality against enemies attacking uphill; uphill attackers also
+       suffer 2x Fatigue buildup.
+     * Flanking the High Ground: Attacking a fortified ridge head-on bleeds manpower
+       and shatters attacker morale—rewarding smart commanders who pin the ridge and
+       sweep around lowland flanks to cut the defenders' rear supply roads instead.
+
+B. SUPPLY LINES, THINNED LOGISTICS & ENCIRCLEMENTS ("KESSELS"):
+   - Dynamic Supply Tracing: Every hour/day, each army traces an active overland rail/
+     road path (or open sea convoy lane) back to a friendly Supply Depot and national
+     core. Every province crossed without upgraded rail/depots "thins" supply throughput:
+     * Well-Supplied (80–100%): Full combat power, steady morale & stamina recovery.
+     * Thinned Supplies (40–79% - Overextended Spearheads): Rations and shells are
+       rationed. Offensive power drops -30%, vehicles stall periodically, and troops
+       cannot recover Fatigue while advancing.
+     * Severely Strained (1–39%): Mud, blown bridges, partisan raids, or extreme range
+       choke deliveries. Attack penalties hit -65%, hunger sets in, and morale erodes.
+   - Total Encirclement (0% External Supply - "In Pocket"):
+     * If your armored pincers meet behind an enemy army and cut all friendly land/port
+       connections, that enemy army is ENCIRCLED (highlighted on the docuseries map with
+       a pulsing red/black dashed encirclement ring around the trapped counters).
+     * Local Pocket Reserves: A trapped army immediately switches to burning whatever
+       internal unit rations, fuel, and ammo boxes it carried (lasting ~5–14 days
+       depending on division discipline and whether they are actively fighting).
+     * Airlift Relief Attempts: If the trapped faction controls an airstrip inside the
+       pocket and airbases within range, transport planes can attempt emergency air-drop
+       resupply—usually only trickling in 15–30% of needed tonnage, and suffering heavy
+       losses if enemy fighters or bad weather intervene.
+     * Breakout vs. Annihilation: Once internal food and ammo hit zero, starvation and
+       defenselessness set in rapidly. Unless a relief attack breaks the ring from
+       outside—or the trapped general orders a desperate breakout (abandoning heavy guns
+       and vehicles to save men)—the pocket collapses into mass surrender (POWs), wiping
+       the entire army rectangle off the Order of Battle permanently!
+
+C. TROOP PSYCHOLOGY: MORALE, EXHAUSTION & HUNGER:
+   Each army rectangle tracks three vital human state bars alongside troop numbers:
+   1. FATIGUE / EXHAUSTION (0% Rested -> 100% Spent):
+      * Accumulates from continuous multi-day combat, uphill/marsh assaults, forced
+        marches, mud, and sub-zero nights without shelter.
+      * Exhausted soldiers (>75% Fatigue) move at half speed, react sluggishly to enemy
+        ambushes (-40% tactical effectiveness), and suffer sharp morale drops. You MUST
+        rotate fresh reserve armies forward and rest spent divisions behind the line!
+   2. HUNGER & RATION STATE (Fed -> Rationed -> Hungry -> Starving):
+      * Driven directly by national Grain reserves and local Supply Line throughput.
+      * Hungry troops lose stamina twice as fast, succumb to winter frostbite/disease
+        attrition, and refuse suicidal offensive orders. Starving troops in cut-off
+        pockets lose thousands of men daily to desertion and collapse.
+   3. MORALE & COHESION (0–100% Psychological State):
+      * Boosted by victories, charismatic generals (Rommel, Patton, Zhukov, Montgomery),
+        hot food, air cover, and resting in secure quarters.
+      * Crushed by flanking attacks (being hit from 2+ province directions at once),
+        encirclement panic, heavy casualties without ground gained, relentless V-1/V-2
+        or bomber pounding, winter exposure, and watching neighboring units rout.
+      * Psychological Thresholds:
+        - Steady / Veteran (70–100%): Holds ground stubbornly even against superior odds.
+        - Shaken (40–69%): Suffers combat penalties; refuses reckless frontal charges.
+        - Demoralized / Wavering (15–39%): Prone to unauthorized retreats ("Routing")
+          when hit by armored shock, abandoning equipment on the road.
+        - Broken (<15%): Command cohesion shatters—if encircled, the entire formation
+          surrenders; if an escape path exists, it routs uncontrollably two provinces
+          rearward and takes weeks to reorganize.
+
+D. REALISTIC TROOP MOVEMENT & LOGISTICAL COMMITMENT:
+   Moving an army across Europe requires planning, infrastructure, and trade-offs:
+   - Movement Modes & Costs:
+     1. Standard Tactical March: Foot infantry & horse-drawn artillery move at realistic
+        daily speeds (~15–25 km/day on plains, far slower in mountains/mud), maintaining
+        formation and defensive readiness while burning moderate rations.
+     2. Motorized / Armored Advance: Fast breakthrough speed (~50–80 km/day on dry roads),
+        but burns heavy Fuel + Truck wear. Running out of fuel mid-advance strands armor
+        in the open!
+     3. Forced March (Emergency Toggle): Pushes troops +45% faster to close a gap or
+        escape an encirclement, at the cost of rapid Exhaustion buildup and disorganization
+        (vulnerable if caught in battle mid-march).
+     4. Strategic Rail Redeployment: Rapidly shifts armies across the continent (e.g.,
+        from France to the Eastern Front) along intact friendly railway networks using
+        locomotive/coal capacity. However, units entrained on flatcars have ZERO offensive
+        readiness and suffer catastrophic ambushes if unloaded directly onto an active
+        frontline—requiring 48–72 hours after detraining to reassemble artillery and
+        supply columns.
+   - Road Congestion & Stacking Bottlenecks: Cramming four giant armies down a single
+     narrow mountain pass, marsh causeway, or dirt forest road causes massive traffic
+     jams—halving movement speed and choking supply trucks behind them.
+   - De-Entrenchment Cost: Pulling a dug-in army out of trenches immediately forfeits
+     its hard-earned Entrenchment bonus, meaning hasty redeployments carry real risk.
+
+E. STRICT PHYSICAL FOG OF WAR (ZERO CODE-BREAKING ACROSS THE BOARD):
+   - Absolute Rule: NO code-breaking technology, signals decryption, Ultra, Bletchley
+     Park, or automated intelligence map-reveals exist for ANY country at ANY date.
+   - You only know what your forces can physically observe:
+     * Frontline Contact: Adjacent provinces show direct enemy front-line counters,
+       though exact reserve strength may be masked by forest/camouflage (like Wolf's Lair).
+     * High-Ground Observation: Units occupying mountains/ridges peer deeper into
+       neighboring lowland valleys.
+     * Air Reconnaissance Sorties: Dedicated recon flights from forward airstrips photograph
+       enemy rear rail hubs, gathering tank columns, and supply depots—provided storms,
+       fog, or enemy fighters don't blind or shoot down your recon planes!
+     * Coastal & Air-Defense Radar: Detects incoming aircraft formations and nearby surface
+       fleets, never inland land armies.
+   - Because there is no code-breaking, feints, screened troop concentrations in deep
+     forests, night/fog marches, and surprise flank offensives genuinely deceive both
+     human and AI commanders!
+
+--------------------------------------------------------------------------------
+4. FORWARD MILITARY ENGINEERING: AIRSTRIPS, BASES & LOGISTICS NETWORKS
+--------------------------------------------------------------------------------
+You cannot strike Moscow, Baku, or Ural factories from airfields back in Berlin—nor
+can you push armies 1,000 miles without building logistics behind them! As your armies
+advance, you invest IC, Steel (Iron+Coal), and Engineer manpower to construct province
+infrastructure on the map:
+
+- Constructible Province Installations (Tier 1 to Tier 3):
+  1. FORWARD AIRSTRIPS & AIRBASES:
+     * Operational Range Radius: Every aircraft type (recon planes, tactical bombers,
+       piston fighters, Me 262 jets, strategic/atomic bombers) has a strict kilometer
+       combat radius shown as a dashed circle when an airbase is selected.
+     * Deep-Strike & Recon Staging: Build improvised Tier 1 Dirt Airstrips behind
+       advancing spearheads within days to fly physical recon and fighter cover, then
+       upgrade to concrete Tier 2–3 Strategic Airbases to project heavy bombers deep
+       into the Russian interior, Urals, or Caucasus oilfields.
+     * Overrun Risk: Enemy armies that capture a province seize intact airstrips unless
+       retreating engineers execute a demolition/scorch order!
+  2. FORWARD SUPPLY DEPOTS & RAIL CORRIDORS:
+     * Essential to prevent "Supply Thinning" during deep campaigns! Building Forward
+       Supply Depots and upgrading rail trunk lines extends 100% food/ammo/fuel delivery
+       deep into Russia, the Balkans, or Western Europe—and stockpiles emergency local
+       tonnage in case the depot province is temporarily besieged.
+  3. V-WEAPON ROCKET LAUNCH SITES (Special Strike Complexes - Post-1944):
+     * Concrete launch bunkers/ramps built in coastal or forward provinces to fire V-1
+       Flying Bombs and V-2 Ballistic Missiles at enemy cities, airbases, and supply hubs.
+  4. RADAR & ANTI-AIRCRAFT (FLAK) NETWORKS:
+     * Built around key industrial regions, rail junctions, or forward airbases to spot
+       incoming air raids (without code-breaking!), shoot down enemy recon planes to hide
+       your troop build-ups, and intercept bombers or V-1 buzz bombs.
+  5. FORTIFICATIONS & COASTAL/NAVAL BASES:
+     * Field Bunkers / Fortified Lines: Built along ridges, rivers, or borders (+20% to
+       +50% Entrenchment and reduced winter exposure fatigue).
+     * Naval Ports & Convoy Terminals: Expand amphibious staging and allow coastal sea-
+       supply to rescue littoral armies cut off inland!
+
+--------------------------------------------------------------------------------
+5. DIPLOMACY, ALLIANCES & GEOPOLITICAL STATECRAFT
+--------------------------------------------------------------------------------
+Because 1939 is an open-world sandbox, politics and diplomacy give you powerful tools
+to win wars without firing a shot—or to build unexpected coalitions:
+
+- Diplomatic Actions & Treaties:
+  * FORM / INVITE TO ALLIANCE: Bring neutral or sympathetic nations into your faction
+    (Spain, Turkey, Finland, Romania, Hungary, Italy, or alternate great-power pacts).
+  * NON-AGGRESSION PACTS (NAP): Secure quiet borders so you can safely rail-redeploy
+    armies to another theater without exhausting border garrisons.
+  * MILITARY ACCESS & AIRBASE/SUPPLY STAGING RIGHTS: Negotiate transit rights to march
+    armies, trace supply lines, or build airstrips on an ally's soil (e.g., staging
+    supplies and bombers through Finland, Romania, or Turkey).
+  * RESOURCE TRADE & EMBARGOES: Sign guaranteed Oil, Iron, Tungsten, or Grain import
+    contracts (vital to keep your soldiers fed and tanks fueled!).
+  * LEND-LEASE & EXPEDITIONARY AID: Ship grain, fuel, steel, or munitions to keep a
+    buffer state's armies from starving or breaking without formally entering the war.
+  * ULTIMATUMS & SEPARATE PEACE NEGOTIATIONS: Coerce border concessions or sign armistices
+    when an enemy nation's War Support and front-line Army Morale fracture.
+
+--------------------------------------------------------------------------------
+6. NATURAL GEOGRAPHY, COMMAND LANDMARKS, ZOOMABLE MAP & DYNAMIC WEATHER
+--------------------------------------------------------------------------------
+- Multi-Level Interactive Map Zooming (Pan & Semantic Zoom):
+  * Level 1 (Continental Theater View - 1.0x): Faction/alliance borders, major capitals,
+    primary resource icons, broad weather fronts, Fog-of-War shading, and Army Group
+    summary rectangles.
+  * Level 2 (Operational Front View - 2.0x to 3.5x): Topographic elevation contours &
+    high-ground ridges, major rivers (Rhine, Vistula, Elbe, Seine, Dnieper, Volga, Danube),
+    rail supply arteries (color-coded Green -> Amber -> Red for thinned/cut supply!),
+    encirclement "Kessel" rings, Forward Airbases & Supply Depots, Wolf's Lair HQ,
+    V-weapon sites, and detailed Army counters.
+  * Level 3 (Regional Tactical Counter View - 4.0x to 6.0x): Granular province elevation
+    & terrain textures, road congestion indicators, airstrip tier & plane counts, and
+    per-army Morale, Fatigue, Hunger, and Supply bars directly on the rectangle counter.
+
+- Iconic Strategic Landmarks:
+  * The Wolf's Lair (Wolfsschanze - Rastenburg, East Prussia):
+    - Construction starts Autumn 1940; fully operational June 1941 automatically if
+      Germany holds East Prussia—EVEN IF Germany is allied with or never fights the USSR.
+    - Deep Masurian forest camouflage hides stationed reserve armies from enemy air recon,
+      while granting +50% Fortified Forest defense, bombing resistance, and +15% Command
+      Morale & Supply coordination to nearby German armies.
+
+- Terrain, Elevation & Weather Realism:
+  * High Ground (Hills / Ridges / Mountains): +25% to +50% defense, adjacent lowland
+    line-of-sight observation, heavy uphill attacker fatigue, -60% armor speed in peaks.
+  * Forests/Bocage & Marshes: Conceals troop counts from air recon (enabling genuine
+    surprise offensives since no code-breaking exists!), slows mechanized columns.
+  * Weather & Downed Planes:
+    - Clear Skies: 100% air support & physical air-recon visibility.
+    - Heavy Rain & Storms: Grounds recon or downs flying planes via storm/icing attrition.
+    - Dense Fog: Total concealment from air recon & bombing; ideal cover for stealthy
+      flank marches!
+    - Rasputitsa (Spring/Autumn Mud): -65% march speed, 2x truck fuel burn, severely
+      thins overland supply lines and exhausts marching infantry.
+    - Severe Winter & Blizzards: Freezes rivers, inflicts frostbite & exhaustion on
+      hungry/thinly supplied troops, downs forced airlift/combat sorties via wing icing.
+
+--------------------------------------------------------------------------------
+7. GEOGRAPHIC NATURAL RESOURCES & WAR-DECIDING ECONOMICS
+--------------------------------------------------------------------------------
+Every resource deposit sits in its authentic European province:
+1. CRUDE OIL & SYNTHETIC FUEL: Ploiești (Romania), Baku/Grozny/Maikop (Caucasus),
+   Galicia (Poland), Hungary, Allied Convoys, German Coal-to-Oil refineries. Dictates
+   whether motorized armies can execute fast encirclements, supply trucks can run long
+   routes, or recon/fighter wings can fly.
+2. IRON ORE & COAL (Steel & Rail Output): Kiruna (Sweden), Lorraine (France), Krivoy Rog/
+   Urals (USSR), Ruhr/Saar/Silesia (GER/POL), Donbas (USSR), Wales (UK). Powers tank/gun
+   replacements, rail locomotive redeployment capacity, concrete airbases, and bunkers.
+3. RARE METALS (Tungsten, Aluminum, Chromium/Nickel): Portugal/Spain, Hungary/France/
+   Balkans, Turkey/Finland. Required for armor-piercing rounds, aircraft, Me 262 jets,
+   and V-2 rockets.
+4. GRAIN & FOODSTUFFS: Ukraine/Kuban, France, Hungary, East Prussia. Directly feeds
+   front-line armies! Losing agricultural provinces or grain imports causes widespread
+   troop Hunger, slashing Stamina and Morale across your entire military.
+5. URANIUM & HEAVY WATER: Bohemia (Joachimsthal), Norway (Rjukan), Allied Convoys,
+   Urals. Required to assemble post-1945/1949 Atomic Bombs.
+
+--------------------------------------------------------------------------------
+8. CHRONOLOGICAL TECHNOLOGY, V-WEAPONS & ATOMIC CEILING (POST-1949 CAP)
+--------------------------------------------------------------------------------
+Blueprints unlock strictly by real-world calendar date (war or peace), with ZERO
+code-breaking or signals-decryption technologies anywhere in the timeline:
+
+- 1939 (Baseline): Early-war armor, piston fighters/recon planes, horse & rail logistics,
+  Tier 1–2 airfields, Maginot & Siegfried Lines.
+- 1940–1941:
+  * June 1941 — Wolf's Lair Operational in East Prussia (GER).
+  * T-34 & KV-1 (SOV), Spitfire Mk II & Physical Coastal Radar Chain (GBR), Panzer IV &
+    Expanded Synthetic Fuel Plants (GER), Long-Range Heavy Bombers (GBR/USA).
+- 1942–1943: Tiger I & Panther Heavy Armor (GER), M4 Sherman & Mechanized Supply Trucks
+  (USA/ALLIES - reduces overland supply thinning!), Katyusha Rocket Artillery (SOV -
+  inflicts heavy enemy Morale shock), Rapid Forward Airstrip Engineering.
+- 1944 (German V-Weapons & Exclusive Jet Aviation):
+  * June 1944 — V-1 Flying Bomb ("Buzz Bomb" - GER): Unmanned cruise missile launched
+    from Rocket Sites/Airbases; damages depots, ports, cities, and civilian/garrison morale.
+  * September 1944 — V-2 Ballistic Rocket (A4 - GER): Uninterceptable, all-weather
+    supersonic ballistic missile; shatters enemy rail junctions (thinning front-line
+    supplies!), forward depots, airbases, and national War Support.
+  * Mid-1944 — Me 262 Jet Fighter (GER ONLY): Germany's exclusive jet fighter; sweeps
+    enemy bombers and shoots down enemy air-recon sorties over German fronts.
+  * Late-War Heavy Armor: Tiger II (GER), IS-2 (SOV), M26 Pershing (USA), Comet (GBR).
+- July 1945 (Simultaneous Atomic Breakthrough - USA & GER):
+  * Both the USA and Germany (if undefeated) unlock Atomic Weapons simultaneously;
+    requires Tier 3 Strategic Airbase range, Uranium reserves, and clear weather.
+- August 1949 (Soviet Atomic Breakthrough - SOV):
+  * The USSR unlocks Atomic Weapons in August 1949 (unless defeated beforehand).
+- Hard Technological Ceiling (Post-1949 Frozen Era):
+  * Zero technological advances occur after August 1949—even into the 1960s+.
+
+--------------------------------------------------------------------------------
+9. INITIAL CODEBASE STRUCTURE (IONIC + ANGULAR)
+--------------------------------------------------------------------------------
+├── package.json                   <- Project dependencies (Ionic, Angular, RxJS)
+├── src/
+│   ├── app/
+│   │   ├── models/
+│   │   │   └── game.types.ts      <- Army (Morale, Fatigue, Hunger, SupplyState, MovementMode, PocketDays), Province (Elevation, Terrain, Bases, Resources), FogOfWar
+│   │   ├── services/
+│   │   │   ├── game-data.service.ts   <- 1939 setup, elevation & river topology, resources, Wolf's Lair, generals
+│   │   │   ├── logistics.service.ts   <- Supply line pathfinding, supply thinning, encirclement ("Kessel") detection, rail redeployment, road congestion
+│   │   │   ├── recon.service.ts       <- Physical-only Fog of War (high-ground sight, frontline contact, air recon sorties, radar — zero code-breaking)
+│   │   │   ├── economy.service.ts     <- Natural resource extraction, grain->ration feeding, base/airstrip construction, shortages
+│   │   │   ├── diplomacy.service.ts   <- Alliances, NAPs, staging/transit rights, resource trade, armistices
+│   │   │   ├── weather.service.ts     <- Seasonal mud/blizzards/fog, recon blinding, plane-downing storm attrition
+│   │   │   └── game-engine.service.ts <- Real-time tick loop, high-ground/flank/psychology combat resolution, pocket starvation & surrenders, V-1/V-2/A-bomb strikes
+│   │   ├── components/
+│   │   │   └── map/
+│   │   │       ├── map.component.ts   <- Zoomable topographic map, supply-line thickness/color vectors, Kessel encirclement rings, Fog-of-War shroud, unit counters with morale/supply bars
+│   │   │       └── map.component.scss <- Docuseries topographic relief, elevation ridges, dashed flank & encirclement styling
+│   │   ├── pages/
+│   │   │   └── game/
+│   │   │       ├── game.page.ts   <- Main HUD, Movement Mode selector (March/Forced/Rail), Engineering builder, Diplomacy Chancery, Recon & Strike commands
+│   │   │       ├── game.page.html <- Ionic layout, unit psychology/logistics inspector, supply overlay toggles, event ticker
+│   │   │       └── game.page.scss <- Authentic 1970s/80s military docuseries UI styling
+│   │   └── app.module.ts          <- Ionic Angular module configuration
+
+--------------------------------------------------------------------------------
+10. NEXT STEPS & ROADMAP
+--------------------------------------------------------------------------------
+1. Generate Core Codebase: Build TypeScript models and services—especially
+   `logistics.service.ts` (supply pathfinding, thinning & encirclements),
+   `recon.service.ts` (strict physical Fog of War), and the psychology-driven combat
+   engine in `game-engine.service.ts`.
+2. Visual Strategic Feedback on the Map: Render supply lines turning amber/red as
+   they thin out, pulsing encirclement "Kessel" rings around cut-off pockets,
+   high-ground ridge indicators, and Morale/Fatigue/Supply bars on every army rectangle.
+================================================================================

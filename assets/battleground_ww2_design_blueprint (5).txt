@@ -1,0 +1,290 @@
+================================================================================
+BATTLEGROUND: EUROPE 1939 - WORLD WAR II STRATEGIC REAL-TIME SIMULATION
+================================================================================
+PROJECT OVERVIEW & ARCHITECTURE SPECIFICATION
+DOCUMENT: Project Blueprint & Gameplay Design Explanation
+TARGET PLATFORM: Ionic Framework (Angular + Capacitor / Web)
+ESTIMATED SCOPE: Real-Time Grand Strategy Sandbox (Docuseries "Battleground" Style)
+
+--------------------------------------------------------------------------------
+1. CORE CONCEPT & INSPIRATION
+--------------------------------------------------------------------------------
+"Battleground: Europe 1939" is a hybrid mobile and web grand strategy simulation
+inspired by classic 1970s-1980s television military history documentaries (such
+as BBC's "Battleground" or "The World at War"). 
+
+Key distinguishing factors:
+- OPEN-WORLD HISTORICAL SANDBOX: September 1, 1939 is strictly the historical
+  starting point—not a scripted railroad. Once the simulation begins, neither the
+  player nor the AI is forced to follow historical events. You have complete
+  strategic freedom to rewrite history, forge alternate war paths, remain at
+  peace to build up forces, or wage campaigns well into the 1950s, 1960s, and beyond.
+- NATURAL REALISM (TERRAIN, DYNAMIC WEATHER & ZOOMABLE THEATER MAP): The map of
+  Europe is a living physical environment. Smooth pinch/scroll zooming transitions
+  from a continental overview down into regional topographic detail—revealing
+  mountain ranges, dense forests, major river crossings, marshes, and seasonal
+  weather fronts. Storms ground air wings and down planes through operational
+  attrition, autumn rains turn dirt roads into tank-bogging mud (Rasputitsa),
+  and harsh winter blizzards freeze supply lines and sap unequipped armies.
+- CHRONOLOGICAL TECHNOLOGY TIMELINE & HARD CEILING: Technological advancements
+  (new tanks, weaponry, logistics, jet aviation, and atomic weapons) unlock
+  automatically along arbitrary real-world calendar dates—regardless of whether
+  a nation is at war or peace. Technology reaches a strict, permanent ceiling
+  with Germany possessing the sole jet fighter, the USA and Germany unlocking
+  the Atomic Bomb simultaneously in mid-1945, and the USSR unlocking its Atomic
+  Bomb in August 1949 (unless defeated beforehand). No further technological
+  advances occur beyond that threshold, even if the campaign stretches into the
+  1960s or later.
+- NO TACTICAL BATTLEFIELDS: Battles are resolved purely at the strategic level
+  on the zoomable map of Europe.
+- DOCUSERIES AESTHETIC & INSIGNIA STANDARDS: Armies are represented as colored
+  military rectangles (counters) with division counts, troop numbers, combat
+  power, and NATO-style tactical markings. In keeping with strict project
+  guidelines, Germany uses the Iron Cross (✠) insignia and is represented
+  exclusively by its military high command (Oberkommando der Wehrmacht / OKW),
+  with zero mention or depiction of its political head of state. Other nations
+  feature their historical political leaders alongside their military commands.
+- AUTHENTIC GENERALS & DOCTRINAL ABILITIES: Every army counter is led by a real
+  historical general from the era, complete with authentic operational traits and
+  stat modifiers that reflect their real-world military doctrine.
+- REAL-TIME SIMULATION WITH SPEED CONTROLS: Runs on a tick-based clock (days/hours)
+  with speed controls: Pause, 1x (Normal), 2x (Fast), 5x (Blitz).
+- RESOURCE MANAGEMENT: Operations rely on Manpower, Industrial Capacity (IC),
+  Supplies, and Fuel.
+
+--------------------------------------------------------------------------------
+2. FACTIONS, LEADERS & HISTORICAL GENERALS (SEPTEMBER 1, 1939 BASELINE)
+--------------------------------------------------------------------------------
+Players select a major nation and assign real field generals to lead army
+rectangles across Europe:
+
+AXIS POWERS:
+- GERMANY (Insignia: Iron Cross ✠ | Leadership: OKW / General Staff)
+  * Heavy starting armored/mechanized superiority, high IC, high mobilization speed.
+  * Key Generals & Abilities:
+    - Heinz Guderian [Panzer Spearhead]: +25% Movement Speed on Plains, +20% Breakthrough Attack
+    - Erich von Manstein [Operational Genius]: +20% Tactical Combat Power, -15% Supply Usage
+    - Gerd von Rundstedt [Senior Strategist]: +15% Organization & Morale Recovery
+    - Erwin Rommel [Mobile Vanguard]: +25% Flanking/Pursuit Speed, +15% Reconnaissance
+    - Fedor von Bock [Relentless Assault]: +15% Sustained Offensive Power
+- ITALY (Insignia: Kingdom Shield | Leader: Benito Mussolini)
+  * Strong Mediterranean presence, decent manpower, lower fuel/supply resilience.
+  * Key Generals & Abilities:
+    - Giovanni Messe [Mobile Warfare Specialist]: +15% Armored/Motorized Effectiveness
+    - Pietro Badoglio [Entrenched Defense]: +20% Mountain & Fortified Defense
+    - Rodolfo Graziani [Colonial Logistics]: -15% Rough Terrain & Heat Attrition
+
+ALLIED POWERS:
+- UNITED KINGDOM (Insignia: Union Jack | Leader: Neville Chamberlain / Winston Churchill)
+  * Immense naval/supply baseline, expeditionary forces (BEF), high global resources.
+  * Key Generals & Abilities:
+    - Bernard Montgomery [Methodical Preparation]: +25% Defensive Line, +15% Supply Efficiency
+    - Alan Brooke [Master Coordinator]: +20% Artillery Support & Reinforcement Speed
+    - Harold Alexander [Coalition Commander]: +15% Allied Morale & Defense Resilience
+    - Archibald Wavell [Deception & Mobility]: +15% Outnumbered Combat Bonus
+- FRANCE (Insignia: French Tricolor | Leader: Édouard Daladier)
+  * Heavily dug-in along the Maginot Line, high starting manpower, slower offensive speed.
+  * Key Generals & Abilities:
+    - Charles de Gaulle [Armored Counter-Attack]: +20% Mechanized Shock Attack
+    - Alphonse Juin [Mountain & Maneuver]: +25% Mountain/Hills Attack & Mobility
+    - Maxime Weygand [Elastic Defense]: +15% Entrenchment & Retreat Preservation
+    - Maurice Gamelin [Static Fortification]: +25% Fortified Defense, -10% Movement Speed
+- POLAND (Insignia: Polish White Eagle | Leader: Ignacy Mościcki / Edward Rydz-Śmigły)
+  * Tough initial survival scenario, high morale, outmatched in armored doctrine and IC.
+  * Key Generals & Abilities:
+    - Tadeusz Kutrzeba [Counter-Stroke Tactician]: +20% Counter-Attack Combat Power
+    - Władysław Anders [Mobile Cavalry/Armor]: +20% Forest/Plains Mobility & Morale Resilience
+    - Kazimierz Sosnkowski [Desperate Defense]: +25% Urban & Encirclement Defense
+- USSR (Insignia: Red Star ★ | Leader: Joseph Stalin)
+  * Massive manpower reserves and vast geographical depth, winter resilience.
+  * Key Generals & Abilities:
+    - Georgy Zhukov [Deep Operations]: +25% Massed Offensive Power & Winter Counter-Offensive
+    - Konstantin Rokossovsky [Pincer Architect]: +20% Breakthrough & Marsh/Forest Maneuver
+    - Aleksandr Vasilevsky [Strategic Coordination]: -20% Supply Consumption, +15% Reinforcement
+    - Ivan Konev [Artillery Shock]: +20% Fortification & Urban Assault
+- UNITED STATES (Insignia: White Star | Leader: Franklin D. Roosevelt - Late Entry / Sandbox Option)
+  * Unmatched economic and industrial potential, expeditionary deployment across the Atlantic.
+  * Key Generals & Abilities:
+    - Dwight D. Eisenhower [Supreme Logistics]: -20% Supply Usage, +20% Amphibious/Allied Coordination
+    - George S. Patton [Armored Pursuit]: +30% Movement Speed, +20% Offensive Shock
+    - Omar Bradley [Infantry Commander]: +20% Combined Arms & Bocage/Forest Resilience
+
+--------------------------------------------------------------------------------
+3. NATURAL GEOGRAPHY, ZOOMABLE THEATER MAP & DYNAMIC WEATHER
+--------------------------------------------------------------------------------
+To deliver an authentic military command-room feel, physical geography and
+meteorology play a decisive role in every campaign:
+
+- Multi-Level Interactive Map Zooming (Pan & Semantic Zoom):
+  * Built with hardware-accelerated SVG/Canvas pan-and-zoom (mouse wheel on desktop,
+    pinch-to-zoom on mobile/tablet via Ionic gestures).
+  * Level 1 (Continental Theater View - 1.0x): Clean political/faction borders,
+    major capitals, broad weather fronts, and Army Group/Army summary rectangles.
+  * Level 2 (Operational Front View - 2.0x to 3.5x): Topographic relief shading,
+    major rivers (Rhine, Vistula, Elbe, Seine, Dnieper, Volga, Po), mountain
+    passes, fortified belts (Maginot Line, Siegfried Line), supply rail arteries,
+    and detailed Army counters showing general names, troop strength, and active orders.
+  * Level 3 (Regional Tactical Counter View - 4.0x to 6.0x): Granular province terrain
+    textures, exact river-crossing chokepoints, airfield status icons, local weather
+    conditions (rain/snow/fog overlays), air attrition popups, and detailed supply
+    draw bars on every unit rectangle.
+
+- Authentic European Terrain Types & Operational Modifiers:
+  * Open Plains (Northern European Plain, Ukraine): Ideal tank country (+20% Armored
+    speed & breakthrough; minimal natural defensive cover).
+  * Mountains (Alps, Carpathians, Pyrenees, Norwegian Fjords, Balkans): Severe
+    penalties to armored attack (-50%) and movement speed (-60%); +45% Defender
+    bonus; heightened winter supply attrition.
+  * Dense Forests & Bocage (Ardennes, Black Forest, Pripyat Woodlands): Conceals
+    unit strength from enemy recon; slows mechanized movement (-35%); neutralizes
+    air-support bonuses by 40%.
+  * Marshes & Swamps (Pripyat Marshes): Virtually impassable for heavy armor (-70%
+    speed, high fuel waste); infantry-only favorable defense (+35%).
+  * Urban Metropolises (Berlin, Paris, London, Warsaw, Moscow, Stalingrad, Rome):
+    High Victory Points & Industrial Capacity; brutal street-fighting modifiers
+    (+50% Infantry defense, heavy armored casualties, prolonged siege ticks).
+  * Major River Crossings & Amphibious Straits (Rhine, Vistula, English Channel):
+    Attacking across a major river or sea strait inflicts a -35% to -50% crossing
+    penalty and requires extra supply/fuel expenditure unless a bridgehead is secured.
+
+- Dynamic Seasonal Weather & Aviation/Ground Attrition:
+  Weather fronts move dynamically across European climate zones (Atlantic Marine,
+  Central Continental, Mediterranean, Eastern Steppe, Arctic North) based on the
+  time of year:
+  * Clear Skies: 100% Air operational efficiency, full ground movement speed.
+  * Heavy Rain & Thunderstorms: Grounds tactical air support (-75% air combat
+    modifier). Active air wings/interceptors caught flying missions suffer
+    non-combat weather attrition ("planes downed by storms/icing/low visibility"),
+    costing IC/supplies and weakening air cover.
+  * Dense Fog / Overcast (Common in English Channel, Ardennes, North Sea): Blocks
+    aerial reconnaissance (hiding enemy army counter numbers) and prevents
+    strategic bombing or atomic bomber sorties until skies clear.
+  * Rasputitsa (Spring Thaw & Autumn Mud in Eastern/Central Europe): Turns unpaved
+    provinces into deep mud—slashing movement speed by 65%, doubling fuel consumption
+    for motorized/armored armies, and stalling blitzkrieg offensives.
+  * Severe Winter & Blizzards (Nov–Mar in Eastern Europe, Scandinavia, Alps):
+    Freezes rivers (reducing river-crossing penalties for light forces) while
+    inflicting severe cold attrition on armies lacking winter supply reserves.
+    Blizzards ground aircraft and heavily down planes attempting forced sorties
+    due to wing icing and zero-visibility crashes.
+
+--------------------------------------------------------------------------------
+4. CHRONOLOGICAL TECHNOLOGY SYSTEM & TERMINAL TECH CEILING
+--------------------------------------------------------------------------------
+Instead of a manual tech-tree clicking minigame, technological evolution runs on
+an automated historical timeline tied directly to the simulation's calendar clock.
+
+- Arbitrary Calendar Triggers (Survival Prerequisite Only):
+  Technologies and equipment generations unlock on fixed dates (Month/Year) for
+  each nation, completely decoupled from war participation or combat experience.
+  As long as a nation has not been defeated/eliminated before its milestone date,
+  its engineers roll out the breakthrough on schedule—even during total peace.
+- Chronological Tech Milestones:
+  * 1939 (Baseline): Panzer II/III (GER), Char B1 & Somua S35 (FRA), Matilda II (GBR),
+    BT-7 (SOV), 7TP (POL).
+  * 1940–1941: T-34 & KV-1 Armor (SOV - +25% Armored Shock & superior mud/snow handling),
+    Spitfire Mk II / Radar Integration (GBR - improved foul-weather home defense),
+    Improved Panzer IV & StuG III (GER), M3 Stuart/Lee (USA).
+  * 1942–1943: Tiger I & Panther Heavy Armor (GER - massive combat power boost,
+    +25% Fuel draw, heavier penalties in mud/marshes), M4 Sherman Mass Production
+    (USA/ALLIES - lower IC reinforcement cost), Katyusha Rocket Artillery (SOV),
+    PIAT & 17-Pounder Anti-Tank (GBR), ARL 44 Heavy Doctrine (FRA - if undefeated).
+  * 1944 (Exclusive Jet Aviation):
+    - Me 262 Jet Fighter (GER ONLY - Mid-1944): Germany is the ONLY nation in the
+      entire game to ever develop and field jet fighters, granting permanent
+      theater air-superiority/interception bonuses in clear/moderate weather (though
+      still vulnerable to grounding and crashes during severe blizzards/storms).
+      No other nation ever unlocks jet aircraft.
+    - Conventional Late-War Armor: Tiger II (GER), IS-2 & T-34-85 (SOV), M26
+      Pershing (USA), Comet (GBR).
+  * July 1945 (Simultaneous Atomic Breakthrough - USA & GER):
+    - Both the United States and Germany (provided undefeated) unlock Atomic
+      Weapons simultaneously in July 1945. Atomic bombs are produced slowly via
+      high Industrial Capacity (IC) investment and require clear or light-cloud
+      weather over the target province to execute a strategic bomber drop.
+  * August 1949 (Soviet Atomic Breakthrough - SOV):
+    - In August 1949 (matching the historical RDS-1 test date), the Soviet Union
+      unlocks Atomic Weapons—strictly on the condition that the USSR has not been
+      defeated prior to that date.
+- Hard Technological Ceiling (Post-1949 Frozen Era):
+  August 1949 is the absolute final technological event in the simulation. There
+  are NO Cold War jets for Allied/Soviet powers, NO thermonuclear/hydrogen bombs,
+  NO ICBMs, all-weather missiles, helicopters, or modern MBTs. Even if a grand
+  sandbox campaign wages on into the 1950s, 1960s, or beyond, warfare remains
+  permanently locked in this late-1940s WWII aesthetic—meaning heavy storms and
+  blizzards will always restrict bomber runs and down aircraft, even in 1965.
+
+--------------------------------------------------------------------------------
+5. GAMEPLAY MECHANICS & SANDBOX GAME LOOP
+--------------------------------------------------------------------------------
+- Dynamic Open-World Divergence (No End-Date Limit):
+  There are no invisible walls, forced historical capitulations, or arbitrary
+  1945 game-over screens. Campaigns can run indefinitely into the 1960s and
+  beyond until a coalition achieves total continental victory or stalemate.
+- Time Tick Loop:
+  Each game tick represents 1 hour in-game. A day passes every 24 ticks.
+  Hourly movement/combat ticks, daily weather-front shifts & plane-downing checks,
+  daily resource accumulation, calendar tech checks, and weekly reinforcements.
+- Resource & Air Wing Economics:
+  * Manpower: Governs reinforcement of depleted armies and creation of new divisions.
+  * Industrial Capacity (IC): Determines production rate of supply, fuel, aircraft
+    replacements (replacing planes downed in combat or storms), equipment refits,
+    and strategic Atomic Bomb assembly.
+  * Supplies: Consumed daily by armies (increased during harsh winter blizzards).
+  * Fuel: Consumed during movement, armored operations, mud traversal, and air sorties.
+  * Air Strength / Wings: Abstracted theater air support attached to sectors/armies.
+    Flying missions in storms or blizzards causes automatic plane losses logged in
+    the ticker (e.g., "SEVERE STORM OVER ENGLISH CHANNEL: 28 RAF aircraft lost to weather").
+- Army Counters (The "Rectangles"):
+  Armies display clean tactical clarity scaled to your current map zoom level:
+  * Name & Insignia (e.g., ✠ GER 4. Army, FRA 1ère Armée, BEF).
+  * Assigned General & Trait (e.g., Gen. Guderian - Panzer Spearhead).
+  * Active Terrain & Weather Status Icons (e.g., ⛰️ Mountain, 🌧️ Storm/Mud, ❄️ Blizzard).
+  * Air Cover Indicator (Piston Air Support, ✠ Exclusive Jet Cover, or ⚠️ Grounded by Weather).
+  * Strength & Divisions (e.g., 220,000 troops | 20 Divs).
+  * Current Order: IDLE, DEFENDING, MOVING, ATTACKING, RETREATING.
+- Strategic Combat & Environmental Formula:
+  * Conventional Battle Formula:
+    (Attacking Strength * Tech_Mod * Air_Cover_Weather_Mod * General_Mod * Terrain_Attack_Mod * River_Penalty * Supply_Factor)
+    vs.
+    (Defending Strength * Tech_Mod * Air_Cover_Weather_Mod * General_Mod * Terrain_Defense_Mod * Entrenchment * Supply_Factor).
+  * Atomic Strike Order: Requires an assembled bomb in stockpile AND operable
+    flying weather over the target province; inflicts devastating strength/organization
+    losses on enemy army rectangles and cripples local IC.
+
+--------------------------------------------------------------------------------
+6. INITIAL CODEBASE STRUCTURE (IONIC + ANGULAR)
+--------------------------------------------------------------------------------
+The project is built using Ionic with Angular & TypeScript, structured as follows:
+
+├── package.json                   <- Project dependencies (Ionic, Angular, RxJS)
+├── src/
+│   ├── app/
+│   │   ├── models/
+│   │   │   └── game.types.ts      <- Interfaces for Army, General, Terrain, WeatherSystem, AirWing, TechMilestone
+│   │   ├── services/
+│   │   │   ├── game-data.service.ts   <- 1939 baseline, topographic provinces, rivers, generals, tech timeline
+│   │   │   ├── weather.service.ts     <- Seasonal European climate engine, mud/blizzards, weather plane-downing attrition
+│   │   │   └── game-engine.service.ts <- Sandbox game loop (1939-1960s+), terrain/river combat math, tech cap, A-bombs
+│   │   ├── components/
+│   │   │   └── map/
+│   │   │       ├── map.component.ts   <- Pinch/wheel pan-and-zoom SVG/Canvas map, terrain relief, weather overlays, counters
+│   │   │       └── map.component.scss <- Topographic docuseries map styling, zoom LOD transitions, weather animations
+│   │   ├── pages/
+│   │   │   └── game/
+│   │   │       ├── game.page.ts   <- Main HUD, zoom controls, weather map-layer toggle, speed controls, unit/air orders
+│   │   │       ├── game.page.html <- Ionic layout, faction modal, tactical sidebar, province terrain/weather inspector
+│   │   │       └── game.page.scss <- Dark 1970s/80s military docuseries visual theme
+│   │   └── app.module.ts          <- Ionic Angular module configuration
+
+--------------------------------------------------------------------------------
+7. NEXT STEPS & ROADMAP
+--------------------------------------------------------------------------------
+1. Generate Core Codebase: Build `game.types.ts`, `weather.service.ts`,
+   `game-data.service.ts`, `game-engine.service.ts`, and the zoomable `map.component`
+   with terrain, rivers, weather fronts, and plane-attrition mechanics.
+2. Map Layer Toggles: Allow players to toggle Political View, Topographic Terrain
+   View, Weather/Air Conditions View, and Supply Lines View.
+3. AI Environmental Awareness: Program AI generals to halt armor pushes during
+   autumn mud/blizzards and stand down air wings during severe storms to save planes.
+================================================================================

@@ -1,0 +1,368 @@
+================================================================================
+BATTLEGROUND: EUROPE 1939 - WORLD WAR II STRATEGIC REAL-TIME SIMULATION
+================================================================================
+PROJECT OVERVIEW & ARCHITECTURE SPECIFICATION
+DOCUMENT: Project Blueprint & Gameplay Design Explanation
+TARGET PLATFORM: Ionic Framework (Angular + Capacitor / Web)
+ESTIMATED SCOPE: Real-Time Grand Strategy Sandbox (Docuseries "Battleground" Style)
+
+--------------------------------------------------------------------------------
+1. CORE CONCEPT & INSPIRATION
+--------------------------------------------------------------------------------
+"Battleground: Europe 1939" is a hybrid mobile and web grand strategy simulation
+inspired by classic 1970s-1980s television military history documentaries (such
+as BBC's "Battleground" or "The World at War"). 
+
+Key distinguishing factors:
+- OPEN-WORLD HISTORICAL SANDBOX: September 1, 1939 is strictly the historical
+  starting point—not a scripted railroad. Once the simulation begins, neither the
+  player nor the AI is forced to follow historical events. You have complete
+  strategic freedom to rewrite history, forge alternate war paths, remain at
+  peace to build up forces, or wage campaigns well into the 1950s, 1960s, and beyond.
+- WAR-DECIDING NATURAL RESOURCES & TERRITORIAL CONQUEST: Resources are physically
+  tied to real-world European geography—not generated out of thin air. Controlling
+  the Ploiești oilfields in Romania, the Caucasus oil wells, Swedish/Kiruna iron
+  ore, Ruhr & Silesian coal/steel basins, Ukrainian "Breadbasket" grain, or rare
+  tungsten and uranium deposits directly dictates whether your war machine runs or
+  grinds to a halt. Starving an enemy of oil immobilizes their panzers and grounds
+  their planes; seizing iron and coal doubles tank and artillery output.
+- NATURAL REALISM (TERRAIN, DYNAMIC WEATHER & ZOOMABLE THEATER MAP): The map of
+  Europe is a living physical environment. Smooth pinch/scroll zooming transitions
+  from a continental overview down into regional topographic detail—revealing
+  mountain ranges, dense forests, major river crossings, marshes, oilfields, mines,
+  fortified command bunkers (such as the Wolf's Lair in East Prussia), and seasonal
+  weather fronts. Storms ground air wings and down planes through operational
+  attrition, autumn rains turn dirt roads into tank-bogging mud (Rasputitsa), and
+  harsh winter blizzards freeze supply lines and sap unequipped armies.
+- CHRONOLOGICAL TECHNOLOGY & INFRASTRUCTURE TIMELINE: Technological advancements
+  (new tanks, weaponry, logistics, jet aviation, atomic weapons) and iconic
+  military installations (like the Wolf's Lair HQ in East Prussia) unlock
+  automatically along arbitrary real-world calendar dates—regardless of whether
+  a nation is at war, at peace, or fighting on completely different fronts.
+  Technology reaches a strict, permanent ceiling with Germany possessing the sole
+  jet fighter, the USA and Germany unlocking the Atomic Bomb simultaneously in
+  mid-1945, and the USSR unlocking its Atomic Bomb in August 1949 (unless
+  defeated beforehand). No further technological advances occur beyond that
+  threshold, even if the campaign stretches into the 1960s or later.
+- NO TACTICAL BATTLEFIELDS: Battles are resolved purely at the strategic level
+  on the zoomable map of Europe.
+- DOCUSERIES AESTHETIC & INSIGNIA STANDARDS: Armies are represented as colored
+  military rectangles (counters) with division counts, troop numbers, combat
+  power, and NATO-style tactical markings. In keeping with strict project
+  guidelines, Germany uses the Iron Cross (✠) insignia and is represented
+  exclusively by its military high command (Oberkommando der Wehrmacht / OKW),
+  with zero mention or depiction of its political head of state. Other nations
+  feature their historical political leaders alongside their military commands.
+- AUTHENTIC GENERALS & DOCTRINAL ABILITIES: Every army counter is led by a real
+  historical general from the era, complete with authentic operational traits and
+  stat modifiers that reflect their real-world military doctrine.
+- REAL-TIME SIMULATION WITH SPEED CONTROLS: Runs on a tick-based clock (days/hours)
+  with speed controls: Pause, 1x (Normal), 2x (Fast), 5x (Blitz).
+
+--------------------------------------------------------------------------------
+2. FACTIONS, LEADERS & HISTORICAL GENERALS (SEPTEMBER 1, 1939 BASELINE)
+--------------------------------------------------------------------------------
+Players select a major nation and assign real field generals to lead army
+rectangles across Europe:
+
+AXIS POWERS:
+- GERMANY (Insignia: Iron Cross ✠ | Leadership: OKW / General Staff)
+  * Heavy starting armored/mechanized superiority, massive Ruhr/Silesian coal &
+    industrial base, but critically lacks domestic crude oil (relying on synthetic
+    coal-liquefaction plants, trade, or conquest of Romanian/Caucasus oilfields).
+  * Special Command Site: Wolf's Lair (OKW Forward HQ in East Prussia - unlocks
+    automatically on the historical calendar even if peacefully aligned with USSR).
+  * Key Generals & Abilities:
+    - Heinz Guderian [Panzer Spearhead]: +25% Movement Speed on Plains, +20% Breakthrough Attack
+    - Erich von Manstein [Operational Genius]: +20% Tactical Combat Power, -15% Supply Usage
+    - Gerd von Rundstedt [Senior Strategist]: +15% Organization & Morale Recovery
+    - Erwin Rommel [Mobile Vanguard]: +25% Flanking/Pursuit Speed, +15% Reconnaissance
+    - Fedor von Bock [Relentless Assault]: +15% Sustained Offensive Power
+- ITALY (Insignia: Kingdom Shield | Leader: Benito Mussolini)
+  * Strong Mediterranean positioning, decent manpower, severe domestic shortages of
+    coal, iron, and crude oil—forcing aggressive expansion or Axis resource imports.
+  * Key Generals & Abilities:
+    - Giovanni Messe [Mobile Warfare Specialist]: +15% Armored/Motorized Effectiveness
+    - Pietro Badoglio [Entrenched Defense]: +20% Mountain & Fortified Defense
+    - Rodolfo Graziani [Colonial Logistics]: -15% Rough Terrain & Heat Attrition
+
+ALLIED POWERS:
+- UNITED KINGDOM (Insignia: Union Jack | Leader: Neville Chamberlain / Winston Churchill)
+  * Rich domestic coal and global maritime trade imports (oil, rubber, tungsten,
+    foodstuffs), vulnerable only if Atlantic/Mediterranean sea lanes are severed.
+  * Key Generals & Abilities:
+    - Bernard Montgomery [Methodical Preparation]: +25% Defensive Line, +15% Supply Efficiency
+    - Alan Brooke [Master Coordinator]: +20% Artillery Support & Reinforcement Speed
+    - Harold Alexander [Coalition Commander]: +15% Allied Morale & Defense Resilience
+    - Archibald Wavell [Deception & Mobility]: +15% Outnumbered Combat Bonus
+- FRANCE (Insignia: French Tricolor | Leader: Édouard Daladier)
+  * Rich Lorraine iron ore, strong agricultural base, heavily dug-in along the
+    Maginot Line, reliant on imported crude oil for mechanized reserves.
+  * Key Generals & Abilities:
+    - Charles de Gaulle [Armored Counter-Attack]: +20% Mechanized Shock Attack
+    - Alphonse Juin [Mountain & Maneuver]: +25% Mountain/Hills Attack & Mobility
+    - Maxime Weygand [Elastic Defense]: +15% Entrenchment & Retreat Preservation
+    - Maurice Gamelin [Static Fortification]: +25% Fortified Defense, -10% Movement Speed
+- POLAND (Insignia: Polish White Eagle | Leader: Ignacy Mościcki / Edward Rydz-Śmigły)
+  * Valuable Upper Silesian coal/zinc mines, Galician oil wells (Drohobycz/Borysław),
+    and agricultural plains, surrounded on three fronts.
+  * Key Generals & Abilities:
+    - Tadeusz Kutrzeba [Counter-Stroke Tactician]: +20% Counter-Attack Combat Power
+    - Władysław Anders [Mobile Cavalry/Armor]: +20% Forest/Plains Mobility & Morale Resilience
+    - Kazimierz Sosnkowski [Desperate Defense]: +25% Urban & Encirclement Defense
+- USSR (Insignia: Red Star ★ | Leader: Joseph Stalin)
+  * Virtually self-sufficient continental resource giant: Baku/Caucasus oil, Donbas
+    coal, Krivoy Rog & Ural iron, Nikopol manganese, and Ukrainian grain—vulnerable
+    if western industrial and agricultural heartlands are overrun.
+  * Key Generals & Abilities:
+    - Georgy Zhukov [Deep Operations]: +25% Massed Offensive Power & Winter Counter-Offensive
+    - Konstantin Rokossovsky [Pincer Architect]: +20% Breakthrough & Marsh/Forest Maneuver
+    - Aleksandr Vasilevsky [Strategic Coordination]: -20% Supply Consumption, +15% Reinforcement
+    - Ivan Konev [Artillery Shock]: +20% Fortification & Urban Assault
+- UNITED STATES (Insignia: White Star | Leader: Franklin D. Roosevelt - Late Entry / Sandbox Option)
+  * Unmatched domestic oil, steel, grain, and industrial surplus capable of fueling
+    Allied armies via Atlantic convoy corridors.
+  * Key Generals & Abilities:
+    - Dwight D. Eisenhower [Supreme Logistics]: -20% Supply Usage, +20% Amphibious/Allied Coordination
+    - George S. Patton [Armored Pursuit]: +30% Movement Speed, +20% Offensive Shock
+    - Omar Bradley [Infantry Commander]: +20% Combined Arms & Bocage/Forest Resilience
+
+--------------------------------------------------------------------------------
+3. NATURAL GEOGRAPHY, COMMAND LANDMARKS, ZOOMABLE MAP & DYNAMIC WEATHER
+--------------------------------------------------------------------------------
+To deliver an authentic military command-room feel, physical geography, resource
+extraction basins, command landmarks, and meteorology shape every strategic plan:
+
+- Multi-Level Interactive Map Zooming (Pan & Semantic Zoom):
+  * Built with hardware-accelerated SVG/Canvas pan-and-zoom (mouse wheel on desktop,
+    pinch-to-zoom on mobile/tablet via Ionic gestures).
+  * Level 1 (Continental Theater View - 1.0x): Clean political/faction borders,
+    major capitals, primary strategic resource icons (major oilfields/iron basins),
+    broad weather fronts, and Army Group/Army summary rectangles.
+  * Level 2 (Operational Front View - 2.0x to 3.5x): Topographic relief shading,
+    major rivers (Rhine, Vistula, Elbe, Seine, Dnieper, Volga, Danube, Po), mountain
+    passes, fortified belts (Maginot Line, Siegfried Line), special HQ complexes
+    (Wolf's Lair in East Prussia), resource extraction nodes, rail supply arteries,
+    and detailed Army counters.
+  * Level 3 (Regional Tactical Counter View - 4.0x to 6.0x): Granular province terrain
+    textures (e.g., Masurian woods & lakes in East Prussia), exact river-crossing
+    chokepoints, oil derrick / mine damage status, bunker/HQ emblems, airfield status,
+    local weather conditions, and detailed fuel/supply draw bars on every unit counter.
+
+- Iconic Strategic Landmarks & Command Complexes:
+  * The Wolf's Lair (Wolfsschanze - Rastenburg, East Prussia):
+    - Located deep within the dense Masurian forests and lakes of East Prussia.
+    - Construction begins in Autumn 1940 and the complex becomes fully operational in
+      June 1941—strictly as long as Germany controls East Prussia, EVEN IF Germany
+      never attacks, borders, or fights the Soviet Union (or is at total peace).
+    - Gameplay Effect: Functions as an OKW Supreme Command Bunker landmark visible
+      on Operational & Regional map zoom levels. Grants East Prussia extreme
+      Fortified Forest defense (+50% Entrenchment, Camouflage against aerial recon,
+      and Bombing Resistance) plus a regional Command & Supply Logistics aura
+      (+15% Organization recovery and supply throughput for German armies in
+      Eastern/Central Europe).
+
+- Authentic European Terrain Types & Operational Modifiers:
+  * Open Plains (Northern European Plain, Ukraine): Ideal tank country (+20% Armored
+    speed & breakthrough; prime agricultural grain output; minimal defensive cover).
+  * Mountains (Alps, Carpathians, Pyrenees, Norwegian Fjords, Caucasus, Balkans):
+    Rich in ore/minerals; severe penalties to armored attack (-50%) and movement
+    speed (-60%); +45% Defender bonus; heightened winter supply attrition.
+  * Dense Forests & Bocage (East Prussian Masurian Woods, Ardennes, Black Forest,
+    Pripyat Woodlands): Conceals unit strength and HQ bunkers from enemy recon;
+    slows mechanized movement (-35%); neutralizes air-support bonuses by 40%.
+  * Marshes & Swamps (Pripyat Marshes, Masurian Lake District): Virtually impassable
+    for heavy armor (-70% speed, high fuel waste); infantry-only favorable defense (+35%).
+  * Urban & Industrial Metropolises (Ruhr Valley, Berlin, Paris, London, Warsaw,
+    Moscow, Stalingrad, Milan/Turin): High Victory Points, steel/factory centers;
+    brutal street-fighting modifiers (+50% Infantry defense, heavy armored casualties).
+  * Major River Crossings & Amphibious Straits (Rhine, Vistula, Danube, English Channel):
+    Attacking across a major river or sea strait inflicts a -35% to -50% crossing
+    penalty and requires extra supply/fuel expenditure unless a bridgehead is secured.
+
+- Dynamic Seasonal Weather & Aviation/Ground Attrition:
+  * Clear Skies: 100% Air operational efficiency, full ground movement speed.
+  * Heavy Rain & Thunderstorms: Grounds tactical air support (-75% air combat
+    modifier). Active air wings/interceptors caught flying missions suffer
+    non-combat weather attrition ("planes downed by storms/icing/low visibility"),
+    costing aluminum/IC and weakening air cover.
+  * Dense Fog / Overcast: Blocks aerial reconnaissance and prevents strategic
+    bombing of oilfields/factories or atomic bomber sorties until skies clear.
+  * Rasputitsa (Spring Thaw & Autumn Mud): Slashes movement speed by 65%, doubles
+    fuel burn for motorized/armored armies, and stalls blitzkrieg offensives.
+  * Severe Winter & Blizzards: Freezes rivers while inflicting severe cold attrition
+    on armies lacking winter rations/supplies. Grounds aircraft and downs planes
+    attempting forced sorties due to wing icing and zero-visibility crashes.
+
+--------------------------------------------------------------------------------
+4. GEOGRAPHIC NATURAL RESOURCES, CONQUEST & WAR-DECIDING ECONOMICS
+--------------------------------------------------------------------------------
+Wars in "Battleground: Europe 1939" are won or lost on physical access to raw
+materials. Every resource deposit sits in its real historical European province
+and can be traded (with neutrals/allies), bombed from the air, scorched during
+retreats, or seized by military conquest.
+
+- Core Natural & Strategic Resources on the Map:
+  1. CRUDE OIL & SYNTHETIC FUEL (Refined into Aviation & Panzer Fuel):
+     * Major Geographic Sources: Ploiești (Romania), Baku/Grozny/Maikop (Caucasus, USSR),
+       Galicia/Drohobycz (Poland), Lake Balaton/Nagykanizsa (Hungary), Atlantic Maritime
+       Import Terminals (UK/USA), plus German Synthetic Coal-to-Oil refineries (Leuna/Ruhr).
+     * War Determination: Without fuel, armored armies lose 70% movement speed and
+       50% breakthrough power (tanks abandoned or static), and air wings (including
+       late-war Me 262 jets) cannot fly sorties regardless of how many planes you own.
+  2. IRON ORE & COAL (Smelted together to power Heavy Industry & Steel Output):
+     * Major Geographic Sources:
+       - Iron Ore: Kiruna/Gällivare (Northern Sweden, shipped via Narvik or Baltic),
+         Lorraine/Briey (Eastern France), Krivoy Rog & Urals (USSR), Bilbao (Spain).
+       - Coal: Ruhr & Saar Valleys (Germany), Upper Silesia (Germany/Poland border),
+         Wales & Midlands (UK), Donbas Basin (Ukraine/USSR), Nord-Pas-de-Calais (France).
+     * War Determination: Factories (IC) CANNOT build heavy tanks (Tigers, Panthers,
+       T-34s, Shermans), artillery shells, or reinforce mechanized divisions without
+       steady Iron + Coal inputs. Losing the Ruhr, Silesia, or Swedish iron shipments
+       collapses military equipment replacement rates.
+  3. RARE METALS & STRATEGIC ALLOYS (Tungsten, Chromium, Bauxite/Aluminum, Nickel):
+     * Major Geographic Sources:
+       - Tungsten (Armor-piercing shells & machine tools): Portugal & NW Spain.
+       - Bauxite/Aluminum (Airframes): Hungary, Southern France, Yugoslavia/Dalmatia.
+       - Chromium & Nickel (High-grade tank armor & jet turbines): Turkey, Petsamo
+         (Northern Finland), Balkans/Greece, Urals.
+     * War Determination: Aluminum shortages cap aircraft replacement rates (making
+       weather-downed planes painful to replace). Lack of Tungsten/Chromium imposes
+       a -20% armor-piercing & late-war heavy tank quality penalty (and restricts
+       German Me 262 jet engine readiness).
+  4. GRAIN & AGRICULTURAL FOODSTUFFS (Sustains Army Rations & National Morale):
+     * Major Geographic Sources: Ukraine & Kuban Steppe ("Breadbasket of Europe"),
+       French Beauce/Loire Plains, Hungarian Puszta/Danube Basin, East Prussia &
+       Pomerania, Overseas Allied Maritime Convoys.
+     * War Determination: Feeds mobilized millions. Severe food deficits drain
+       national War Support/Morale, slow manpower mobilization, and trigger daily
+       stamina/organization decay across frontline infantry armies.
+  5. URANIUM ORE & HEAVY WATER (Late-War Atomic Program Inputs, Post-1942):
+     * Major Geographic Sources: Erzgebirge / Joachimsthal (Bohemia/Czechoslovakia),
+       Rjukan Heavy Water Facility (Telemark, Norway), Allied Maritime Congo/Canadian
+       Imports (UK/USA), Fergana/Ural deposits (USSR).
+     * War Determination: Even when July 1945 (USA/GER) or August 1949 (SOV) arrives
+       on the calendar, assembling physical Atomic Bombs requires controlling or
+       importing fissile/heavy-water inputs alongside massive IC allocation.
+
+- Conquest, Occupation & Scorched-Earth Mechanics:
+  * Conquest Yield & Repair: When an army conquers a resource-rich province (e.g.,
+    Germany seizing Lorraine iron, Ukrainian grain, or Caucasus oil; or the Allies
+    seizing the Ruhr), retreating defenders damage extraction facilities to 30–40%
+    capacity. Over 4–8 game weeks, engineers repair mines, wells, and rail links up
+    to full conquered extraction capacity—provided an unbroken land or sea supply
+    corridor connects the province back to your industrial heartland.
+  * Neutral Resource Trade & Blockades: Peaceful neutrals (like Sweden for Iron,
+    Romania pre-war for Oil, Portugal/Spain for Tungsten, Turkey for Chromium) export
+    resources to adjacent or sea-connected powers unless coerced, blockaded, or invaded.
+  * Strategic Raids: Clear-weather bomber strikes on enemy oilfields, synthetic fuel
+    plants, or rail hubs temporarily slash extraction output, forcing defenders to
+    station interceptors and AA defenses over vital economic regions.
+
+--------------------------------------------------------------------------------
+5. CHRONOLOGICAL TECHNOLOGY & INFRASTRUCTURE TIMELINE (HARD CEILING)
+--------------------------------------------------------------------------------
+Technological blueprints and landmark installations unlock on an automated
+historical calendar—completely decoupled from war or peace—while physical
+production of those advanced weapons still depends on your nation's resources!
+
+- Chronological Milestones:
+  * 1939 (Baseline): Panzer II/III (GER), Char B1 & Somua S35 (FRA), Matilda II (GBR),
+    BT-7 (SOV), 7TP (POL), Maginot Line & Siegfried Line active.
+  * 1940–1941:
+    - June 1941 — Wolf's Lair (Wolfsschanze) Operational in East Prussia (GER):
+      Automatically commissioned in the East Prussian woods if Germany holds East
+      Prussia, regardless of relations or peace with the Soviet Union. Establishes
+      the fortified OKW Forward Command HQ bunker on the map.
+    - T-34 & KV-1 Armor (SOV), Spitfire Mk II / Radar Integration (GBR), Improved
+      Panzer IV & StuG III + Expanded Synthetic Coal-to-Fuel Refining (GER), M3 Lee (USA).
+  * 1942–1943: Tiger I & Panther Heavy Armor (GER - massive combat boost, but
+    demands high Iron/Steel, Rare Alloys, and +30% Fuel draw), M4 Sherman Mass
+    Production (USA/ALLIES), Katyusha Rocket Artillery (SOV), PIAT & 17-Pounder (GBR),
+    ARL 44 Heavy Doctrine (FRA - if undefeated).
+  * 1944 (Exclusive Jet Aviation):
+    - Me 262 Jet Fighter (GER ONLY - Mid-1944): Germany is the ONLY nation in the
+      entire game to ever develop jet fighters, granting decisive air-superiority
+      bonuses—provided Germany has the Aluminum, Rare Alloys (Nickel/Chromium), and
+      Fuel to build and fly them! No other nation ever unlocks jet aircraft.
+    - Conventional Late-War Armor: Tiger II (GER), IS-2 & T-34-85 (SOV), M26
+      Pershing (USA), Comet (GBR).
+  * July 1945 (Simultaneous Atomic Breakthrough - USA & GER):
+    - Both the United States and Germany (provided undefeated) unlock Atomic
+      Weapons simultaneously in July 1945. Building each bomb requires Uranium/Heavy
+      Water access + heavy IC investment, and dropping one requires clear/moderate
+      flying weather over the target province.
+  * August 1949 (Soviet Atomic Breakthrough - SOV):
+    - In August 1949 (matching the historical RDS-1 test date), the Soviet Union
+      unlocks Atomic Weapons—strictly on the condition that the USSR has not been
+      defeated prior to that date.
+- Hard Technological Ceiling (Post-1949 Frozen Era):
+  August 1949 is the absolute final technological event in the simulation. Even if
+  a sandbox campaign stretches into the 1960s or beyond, technology remains locked
+  at this late-1940s WWII ceiling—meaning natural resources like coal, iron, and
+  crude oilfields remain the eternal lifeblood of continental supremacy.
+
+--------------------------------------------------------------------------------
+6. GAMEPLAY MECHANICS & SANDBOX GAME LOOP
+--------------------------------------------------------------------------------
+- Dynamic Open-World Divergence (No End-Date Limit):
+  No scripted forced surrenders or 1945 end-screen cutoffs. You can conquer neutral
+  resource basins, fight alternate coalition wars, or hold defensive empires for decades.
+- Time Tick Loop:
+  Each game tick = 1 hour in-game (24 ticks = 1 day).
+  Hourly movement/combat ticks; daily resource extraction, synthetic fuel conversion,
+  supply/ration distribution, weather-front shifts & plane-downing checks; monthly
+  calendar tech/landmark checks and damaged oilfield/mine repairs.
+- Army Counters (The "Rectangles"):
+  Armies display clean tactical clarity scaled to your current map zoom level:
+  * Name & Insignia (e.g., ✠ GER 4. Army, FRA 1ère Armée, BEF).
+  * Assigned General & Trait (e.g., Gen. Guderian - Panzer Spearhead).
+  * Resource & Logistics Readiness Bars: Fuel gauge, Ammunition/Steel supply, Rations.
+    (Flashes ⚠️ LOW FUEL or ⚠️ STEEL SHORTAGE if national stockpiles run dry).
+  * Active Terrain & Weather Icons (⛰️ Mountain, 🌧️ Storm/Mud, ❄️ Blizzard).
+  * Air Cover Indicator (Piston Support, ✠ Exclusive Jet Cover, or ⚠️ Grounded by Weather/Fuel).
+  * Strength & Divisions (e.g., 220,000 troops | 20 Divs).
+- Strategic Combat & Resource-Driven Formula:
+  * Conventional Battle Formula:
+    (Attacking Strength * Tech_Mod * Resource_Equip_Quality * Fuel_Mobility_Mod * Air_Cover_Weather_Mod * General_Mod * Terrain_Attack_Mod * River_Penalty)
+    vs.
+    (Defending Strength * Tech_Mod * Resource_Equip_Quality * Air_Cover_Weather_Mod * General_Mod * Terrain_Defense_Mod * Landmark_Bunker_Mod * Entrenchment).
+
+--------------------------------------------------------------------------------
+7. INITIAL CODEBASE STRUCTURE (IONIC + ANGULAR)
+--------------------------------------------------------------------------------
+The project is built using Ionic with Angular & TypeScript, structured as follows:
+
+├── package.json                   <- Project dependencies (Ionic, Angular, RxJS)
+├── src/
+│   ├── app/
+│   │   ├── models/
+│   │   │   └── game.types.ts      <- Interfaces for Army, General, ResourceNode (Oil/Iron/Coal/Grain/Rare/Uranium), Terrain, LandmarkHQ, Weather, Tech
+│   │   ├── services/
+│   │   │   ├── game-data.service.ts   <- 1939 setup, authentic European resource map (Ploiești, Ruhr, Kiruna, Baku, Ukraine, etc.), East Prussia/Wolf's Lair, generals
+│   │   │   ├── economy.service.ts     <- Resource extraction, conquered mine/oilfield repair, coal-to-oil refining, trade routes, shortage combat penalties
+│   │   │   ├── weather.service.ts     <- Seasonal European climate engine, mud/blizzards, weather plane-downing attrition
+│   │   │   └── game-engine.service.ts <- Sandbox game loop (1939-1960s+), calendar unlocks, resource-driven combat, A-bombs
+│   │   ├── components/
+│   │   │   └── map/
+│   │   │       ├── map.component.ts   <- Pinch/wheel pan-and-zoom SVG/Canvas map, resource deposit icons, terrain, HQ landmarks, weather, army counters
+│   │   │       └── map.component.scss <- Topographic docuseries map styling, resource & weather overlay styling
+│   │   ├── pages/
+│   │   │   └── game/
+│   │   │       ├── game.page.ts   <- Main HUD, resource stockpile & deficit bar, zoom controls, map-layer toggles (Resources/Terrain/Weather), unit orders
+│   │   │       ├── game.page.html <- Ionic layout, faction modal, economic & resource ledger, province inspector
+│   │   │       └── game.page.scss <- Dark 1970s/80s military docuseries visual theme
+│   │   └── app.module.ts          <- Ionic Angular module configuration
+
+--------------------------------------------------------------------------------
+8. NEXT STEPS & ROADMAP
+--------------------------------------------------------------------------------
+1. Generate Core Codebase: Build `game.types.ts`, `economy.service.ts`,
+   `weather.service.ts`, `game-data.service.ts`, `game-engine.service.ts`, and the
+   zoomable `map.component` with real resource nodes, terrain, weather, and counters.
+2. Strategic Map Overlays: Toggle between Political View, Natural Resources View
+   (highlighting Oil, Iron, Coal, Grain, Rare Metals, Uranium), Terrain View, and Weather View.
+3. Resource-Smart AI: Program AI nations to prioritize defending or conquering
+   vital resource bottlenecks (like Ploiești oil, Swedish iron routes, or Donbas/Ruhr coal)
+   whenever their stockpiles run low.
+================================================================================
