@@ -1,12 +1,38 @@
-<ion-app>
+﻿<ion-app>
   @if(g){
   <header>
-    <img src="assets/images/command.svg" alt="" />
-    <h1>BATTLEGROUND</h1>
-    <strong>{{date}}</strong>
-    @for(n of speeds;track n){<button [class.active]="speed===n" (click)="speed=n">
-      <ico [name]="n===0?'Pause':n===1?'Play':'FastForward'" />{{n?n+'×':'Pause'}}</button
-    >}
+    <div class="brand">
+      <img src="assets/images/command.svg" alt="" />
+      <div>
+        <h1>BATTLEGROUND</h1>
+        <small>EUROPE 1939</small>
+      </div>
+    </div>
+    <button class="stocks" (click)="show('National report')" title="National report">
+      @for(r of
+      [['Users','Manpower',count(nation.reserve)],['Factory','Industry',industry],['Package','Steel',count(nation.stock.steel)],['Fuel','Fuel',count(nation.stock.oil)],['Shield','War
+      support',round(nation.support)+'%']];track r[1]){
+      <span
+        ><ico [name]="''+r[0]" /><span><small>{{r[1]}}</small><b>{{r[2]}}</b></span></span
+      >}
+    </button>
+    <div class="clock">
+      <strong>{{dateAt(g.hour)}}</strong
+      ><small>{{timeAt(g.hour)}} · {{speed?'Running':'Paused'}}</small>
+    </div>
+    <div class="speed">
+      @for(n of speeds;track n){
+      <button
+        [class.active]="speed===n"
+        [attr.aria-label]="n?n+'x speed':'Pause'"
+        (click)="speedTo(n)"
+      >
+        <ico [name]="n===0?'Pause':n===1?'Play':'FastForward'" />{{n?n+'×':''}}</button
+      >}
+    </div>
+    <button class="menu" aria-label="Campaign menu" (click)="show('Campaign')">
+      <ico name="Menu" />
+    </button>
   </header>
   <main>
     <battle-map
@@ -15,11 +41,348 @@
       [army]="army"
       [hour]="g.hour"
       [revision]="revision"
+      [panel]="panel"
+      [targeting]="!!banner"
+      [highlight]="tab==='Industry'||tab==='Province'?location:target"
+      [circle]="tab==='Air ops' && base?{at:base,range:range}:undefined"
       (pick)="pick($event)"
     />
+    @if(panel){
+    <section class="panel sheet">
+      <div class="nation">
+        <button (click)="show('Choose nation')" title="Choose nation">
+          <span class="flag" [class.german]="g.player==='DE'"
+            >{{g.player==='DE'?'✠':g.player}}</span
+          >
+          <div>
+            <h2>{{nation.name}}</h2>
+            <div class="hint">{{nation.side}} · {{nation.leader}}</div>
+          </div>
+          <ico name="ChevronDown" />
+        </button>
+        <button aria-label="Close panel" (click)="togglePanel()"><ico name="X" /></button>
+      </div>
+      <nav>
+        @for(t of tabs;track t[0]){<button
+          [class.on]="tab===t[0]||t[0]==='Army' && (tab==='Roster'||tab==='Orders')"
+          (click)="switchTab(t[0])"
+        >
+          <ico [name]="t[1]" />{{t[0]}}</button
+        >}
+      </nav>
+      <div class="scroll">
+        @if(tab==='Army' && army;as a){
+        <div class="unit">
+          <button class="eyebrow" (click)="switchTab('Roster')">
+            <ico name="List" />Field armies · {{armies.length}} <ico name="ChevronDown" />
+          </button>
+          <h2>{{a.name}}</h2>
+          <button class="commander" (click)="switchTab('Roster')" [title]="a.trait">
+            <ico name="Medal" />{{a.commander}}
+          </button>
+        </div>
+        <div class="inner">
+          <div class="totals">
+            <span><b>{{quantity(a.troops)}}</b> Troops</span
+            ><span><b>{{divisions(a)}}</b> Divisions</span>
+          </div>
+          <div class="bars">
+            @for(s of stats;track s.name){
+            <div>
+              <ico [name]="s.icon" />{{s.name}}<i
+                ><em [style.width.%]="s.value" [style.background]="s.color"></em></i
+              ><b>{{round(s.value)}}%</b>
+            </div>
+            }
+          </div>
+          <div class="row location">
+            <button (click)="map?.focus(a.at)"><ico name="MapPin" />{{a.at}}</button
+            ><span
+              >{{g.land[a.at].weather}} ·
+              {{a.hunger>70?'Starving':a.hunger>35?'Hungry':a.hunger?'Rationed':'Fed'}}</span
+            >
+          </div>
+          <div class="orders">
+            <div class="row">
+              <small>Orders</small><span [class.danger]="a.pocket||a.fighting">{{status}}</span>
+            </div>
+            <button class="primary" (click)="switchTab('Orders')">
+              <ico name="MoveRight" />Move / Attack<ico name="ChevronRight" />
+            </button>
+            <div class="grid">
+              <button (click)="stop(true)"><ico name="Shovel" />Dig in</button>
+              <button (click)="resupply()" title="20 steel · 7 days">
+                <ico name="ShieldPlus" />Reinforce
+              </button>
+              <button (click)="stop()"><ico name="CircleStop" />Halt</button>
+              <button (click)="cycle(1)"><ico name="ChevronRight" />Next army</button>
+            </div>
+          </div>
+        </div>
+        }@else{
+        <div class="inner content">
+          @switch(tab){ @case('Army'){
+          <p>No active army. Raise reserves in Industry.</p>
+          } @case('Orders'){
+          <h2>Movement orders</h2>
+          <p>{{army?.name}} · Select a mode, then a province.</p>
+          @for(m of modes;track m[0]){<button
+            class="entry"
+            [class.on]="mode===m[0]"
+            (click)="arm(m[0])"
+          >
+            <ico [name]="m[1]" /><span>{{m[0]}}<sub>{{m[2]}}</sub></span></button
+          >} <button (click)="switchTab('Army')">Cancel</button>} @case('Roster'){
+          <h2>Field armies</h2>
+          @for(a of armies;track a.id){<button class="entry" (click)="chooseArmy(a)">
+            <span
+              >{{a.name}} · {{count(a.troops)}}<sub>{{a.at}} · {{a.commander}}</sub
+              ><sub>{{a.training?a.training+'d training':a.trait}}</sub></span
+            ></button
+          >} } @case('Province'){
+          <h2>{{location}}</h2>
+          <p>{{g.countries[place.owner].name}} · {{place.terrain}} · {{place.weather}}</p>
+          <div class="row">
+            {{resources[place.resource]}} production <b>{{round(100-place.damage)}}%</b>
+          </div>
+          @if(isHQ){<b>Wolf’s Lair headquarters</b>} @for(k of sites;track k){@if(place.sites[k]){
+          <div class="row">{{buildings[k][0]}} <b>Lv. {{place.sites[k]}}</b></div>
+          }} @if(inspected;as unit){
+          <p>
+            {{unit.name}} · {{unit.commander}}<br />{{quantity(unit.troops)}} troops ·
+            {{round(unit.morale)}}% morale
+          </p>
+          } @if(army && location!==army.at){<button
+            class="primary"
+            (click)="order(location,army.armor?'Motorized':'March')"
+          >
+            {{isWar && place.owner===foreign?'Attack':'Move to'}} {{location}}
+          </button>
+          <p>Selected force · {{army.name}}</p>
+          } @if(place.owner===g.player){<button (click)="switchTab('Industry')">Build here</button
+          >}@else{<button (click)="switchTab('Diplomacy')">Open diplomacy</button>} }
+          @case('Industry'){
+          <h2>Industry</h2>
+          <p>{{industry}} free IC · {{count(nation.stock.steel)}} steel</p>
+          <button (click)="raise()"><ico name="Users" />Raise reserves · 50k / 90 steel</button>
+          <small>Engineering</small>
+          <select
+            aria-label="Construction province"
+            [value]="location"
+            (change)="inspect($any($event.target).value)"
+          >
+            @for(p of controlled;track p.name){
+            <option [value]="p.name">{{p.name}}{{p.works?' · building':''}}</option>
+            }
+          </select>
+          <p>Each project uses 12 IC and 500 engineers.</p>
+          @if(place.works;as w){<b>{{buildings[w.site][0]}} · {{w.remaining}} days left</b>} @for(k
+          of sites;track k){@if(k!=='port'||place.coast){<button
+            class="entry"
+            [disabled]="!!place.works||place.sites[k]>=3"
+            (click)="construct(k)"
+            [title]="buildings[k][3]"
+          >
+            <ico name="Hammer" /><span
+              >{{cost(k).name}} · Lv. {{place.sites[k]}}<sub
+                >{{cost(k).steel}} steel · {{cost(k).days}} days</sub
+              ></span
+            ></button
+          >}} } @case('Diplomacy'){
+          <h2>Diplomacy</h2>
+          <select
+            aria-label="Foreign government"
+            [value]="foreign"
+            (change)="foreign=$any($event.target).value"
+          >
+            @for(c of countries;track c.id){@if(c.id!==g.player){
+            <option [value]="c.id">{{c.name}}</option>
+            }}
+          </select>
+          <p>{{other.leader}} · {{other.side}}</p>
+          <div class="row">War support <b>{{round(other.support)}}%</b></div>
+          <div class="row">
+            Alignment
+            <b>{{other.lean<0?'Axis':'Allies'}} {{other.lean<0?-other.lean:other.lean}}</b>
+          </div>
+          <div class="row">Readiness <b>{{other.readiness}}%</b></div>
+          @if(other.defeated){
+          <p>Capitulated</p>
+          }@else if(isWar){
+          <h3>At war</h3>
+          <button (click)="relations('Armistice')">Seek armistice</button>}@else{
+          <div class="grid">
+            @for(d of actions;track d[0]){<button (click)="relations(d[0])">
+              {{actionTitle(d[0],d[1])}}</button
+            >}
+          </div>
+          <p>Influence costs 2 support. Lend-lease sends 35 fuel and 35 steel.</p>
+          @if(other.side!==nation.side||other.side==='Neutral'){<button
+            class="danger"
+            (click)="relations('Declare war')"
+          >
+            <ico name="Swords" />Declare war</button
+          >}}
+          <button (click)="map?.focus(other.capital)">Locate {{other.capital}}</button>
+          } @case('Air ops'){
+          <h2>Air operations</h2>
+          <p>Wing strength {{round(nation.wing)}}% · {{airCost}}</p>
+          <div class="grid">
+            @for(m of missions;track m){<button
+              [disabled]="!canUse(m)"
+              [class.on]="mission===m"
+              (click)="chooseMission(m)"
+            >
+              {{m}}</button
+            >}
+          </div>
+          <small>Launch site</small>
+          @if(bases.length){
+          <select
+            aria-label="Launch site"
+            [value]="base"
+            (change)="base=$any($event.target).value;map?.focus(base)"
+          >
+            @for(p of bases;track p.name){
+            <option [value]="p.name">{{p.name}}</option>
+            }
+          </select>
+          <p>Operational range · {{range}} km</p>
+          <button (click)="aim()">
+            <ico name="Crosshair" />{{target||'Select target'}} {{target?distance+' km':''}}
+          </button>
+          <button class="primary" [disabled]="!target" (click)="launch()">
+            Launch {{mission}}
+          </button>
+          }@else{
+          <p>Build a compatible launch site in Industry.</p>
+          }
+          <button (click)="show('Technology')">Technology timeline</button>
+          } }
+        </div>
+        }
+      </div>
+    </section>
+    }@else if(!banner){<button class="open sheet" (click)="togglePanel()">
+      <ico name="Swords" />{{army?.name||nation.name}}<ico name="ChevronDown" /></button
+    >} @if(banner){<button class="banner sheet" (click)="resetTarget();panel=true">
+      {{banner}} <ico name="X" /></button
+    >}
   </main>
-  <footer>{{error||g.log[0].message}}</footer>
-  }@else {
-  <div>{{error||'Preparing the European theater…'}}</div>
+  <footer>
+    <button (click)="show('War log')">
+      <ico name="Radio" /><small>War log</small><b>{{timeAt(g.log[0].hour)}}</b
+      ><span>{{g.log[0].message}}</span><ico name="ChevronUp" />
+    </button>
+    <button aria-label="Field manual" (click)="show('Field manual')">
+      <ico name="CircleHelp" />
+    </button>
+  </footer>
+  @if(dialog){
+  <div class="shade" (click)="close()">
+    <section
+      class="dialog sheet"
+      role="dialog"
+      aria-modal="true"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="row">
+        <h2>{{dialog}}</h2>
+        <button aria-label="Close" (click)="close()"><ico name="X" /></button>
+      </div>
+      <div class="content">
+        @switch(dialog){ @case('Campaign'){
+        <div class="art"></div>
+        <button class="primary" (click)="save()"><ico name="Save" />Save campaign</button>
+        <button [disabled]="!hasSave" (click)="load()">
+          <ico name="FolderOpen" />Load campaign
+        </button>
+        @for(t of menu;track t[0]){<button (click)="show(t[0])">
+          <ico [name]="t[1]" />{{t[0]}}</button
+        >} } @case('Choose nation'){
+        <p>Start a new campaign on 1 September 1939. Unsaved progress will be lost.</p>
+        <select
+          aria-label="Choose nation"
+          [value]="choice"
+          (change)="choice=$any($event.target).value"
+        >
+          @for(c of countries;track c.id){
+          <option [value]="c.id">{{c.name}}</option>
+          }
+        </select>
+        <h3>{{g.countries[choice].name}} · {{g.countries[choice].capital}}</h3>
+        <button class="primary" (click)="startNew()">Start campaign</button>} @case ('War log'){@for(e of g.log;track $index){
+        <article [class.danger]="e.urgent">
+          <small>{{dateAt(e.hour)}} · {{timeAt(e.hour)}}</small>{{e.message}}
+        </article>
+        }} @case('Field manual'){
+        <div class="art"></div>
+        <h3>Command the front</h3>
+        <p>
+          Choose your country from the nation panel. Time starts paused. Press Space or use the
+          speed controls to advance. Germany begins with standing orders.
+        </p>
+        <p>
+          Select a counter, then Move / Attack and a destination. Right-click for a quick order.
+          Counter numbers show divisions. Crossed lines mean infantry, an oval means armor. Your
+          selected force has a gold border.
+        </p>
+        <p>
+          Drag to pan, pinch or scroll to zoom. Switch map layers to inspect resources and supply.
+          Only contact, observation and reconnaissance reveal enemy troops.
+        </p>
+        <p>
+          Take the enemy capital and break their army or war support. Keep a route to your capital
+          or a working convoy port. Encircled troops can surrender in days. Halt to recover fatigue
+          and reinforce. Evacuation saves troops at the cost of most equipment.
+        </p>
+        <p>
+          Use the campaign menu to save locally, load or switch nations. New campaigns replace
+          unsaved progress.
+        </p>
+        } @case('Technology'){@for(t of tech;track t[0]){
+        <article [class.on]="currentTech>=t[0]">
+          <small
+            >{{(''+t[0]).slice(0,4)}} · {{(''+t[0]).slice(4)}} {{currentTech>=t[0]?' /
+            Reached':''}}</small
+          >{{t[1]}}
+        </article>
+        }} @case('National report'){
+        <h3>{{nation.name}} · {{nation.side}}</h3>
+        <p>At war with {{enemies}}</p>
+        <p>
+          Manpower {{quantity(nation.reserve)}} · Free IC {{industry}} · Support
+          {{round(nation.support)}}%
+        </p>
+        <p>
+          Cadre {{round(nation.cadre)}}% · Prisoners {{quantity(nation.pows)}}<br />Captured
+          commanders · {{nation.captured.join(', ')||'None'}}
+        </p>
+        <small>Stockpiles and daily change</small>
+        @for(k of materials;track k){
+        <div class="row">
+          {{resources[k]}}<b
+            >{{quantity(nation.stock[k])}}
+            ({{nation.daily[k]>=0?'+':''}}{{nation.daily[k].toFixed(1)}})</b
+          >
+        </div>
+        } } @case('Confirm war'){
+        <p>
+          Declare war on {{other.name}}? Invaded neutrals mobilize and join the opposing coalition.
+        </p>
+        <button class="danger" (click)="relations('Declare war')">Confirm declaration</button>}
+        @case('Campaign result'){
+        <h2>{{g.outcome}}</h2>
+        <p>{{nation.name}} · {{dateAt(g.hour)}}</p>
+        @if(g.outcome==='Victory'){<button (click)="g.outcome='';close()">Continue sandbox</button>}
+        <button (click)="show('Choose nation')">New campaign</button>} }
+      </div>
+    </section>
+  </div>
+  } @if(notice){<button class="toast sheet" role="status" (click)="notice=''">
+    {{notice}}<ico name="X" /></button
+  >} }@else{
+  <h2>{{failure||'Preparing the European theater…'}}</h2>
   }
 </ion-app>
+

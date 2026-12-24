@@ -1,233 +1,491 @@
-import {Component,HostListener,OnDestroy,OnInit,ViewChild} from '@angular/core';
-import {IonApp} from '@ionic/angular/standalone';
-import {MapComponent} from '../../components/map/map.component';
-import {Icon} from '../../components/icon.component';
-import {Action,Atlas,Game,Army,Country,Province,Installation,Mode,Mission,Resource,armyOf,atWar,dateCode,friendly,km,now,report,tech,wolf} from '../../models/game.types';
-import {campaign,tick} from '../../services/game-engine.service';
-import {assign,maritime,refreshSupply} from '../../services/logistics.service';
-import {available,build,buildings,economy,quote,recruit,reinforce,resources} from '../../services/economy.service';
-import {negotiate} from '../../services/diplomacy.service';
-import {isRocket,missions,radius,sortie,unlocked,visible} from '../../services/recon.service';
-import {saveCampaign,loadCampaign} from '../../services/campaign-storage';
+import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { IonApp } from '@ionic/angular/standalone';
+import { MapComponent } from '../../components/map/map.component';
+import { Icon } from '../../components/icon.component';
+import {
+  Action,
+  Atlas,
+  Game,
+  Army,
+  Country,
+  Province,
+  Installation,
+  Mode,
+  Mission,
+  Resource,
+  armyOf,
+  atWar,
+  dateCode,
+  friendly,
+  km,
+  now,
+  report,
+  tech,
+  wolf,
+} from '../../models/game.types';
+import { campaign, tick } from '../../services/game-engine.service';
+import { assign, maritime, refreshSupply } from '../../services/logistics.service';
+import {
+  available,
+  build,
+  buildings,
+  economy,
+  quote,
+  recruit,
+  reinforce,
+  resources,
+} from '../../services/economy.service';
+import { negotiate } from '../../services/diplomacy.service';
+import {
+  isRocket,
+  missions,
+  radius,
+  sortie,
+  unlocked,
+  visible,
+} from '../../services/recon.service';
+import { saveCampaign, loadCampaign } from '../../services/campaign-storage';
 
-type Tab='Army'|'Industry'|'Diplomacy'|'Air ops'|'Province'|'Orders'|'Roster';
-type Dialog='Campaign'|'Choose nation'|'War log'|'Field manual'|'Technology'|'National report'|'Confirm war'|'Campaign result';
-const fmtDate=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
-const fmtNumber=new Intl.NumberFormat('en-US');
+type Tab = 'Army' | 'Industry' | 'Diplomacy' | 'Air ops' | 'Province' | 'Orders' | 'Roster';
+type Dialog =
+  | 'Campaign'
+  | 'Choose nation'
+  | 'War log'
+  | 'Field manual'
+  | 'Technology'
+  | 'National report'
+  | 'Confirm war'
+  | 'Campaign result';
+const fmtDate = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const fmtNumber = new Intl.NumberFormat('en-US');
 
-@Component({selector:'battle-game',imports:[IonApp,MapComponent,Icon],templateUrl:'./game.page.html',styleUrl:'./game.page.scss'})
-export class GamePage implements OnInit,OnDestroy{
- @ViewChild(MapComponent) map?:MapComponent;
- atlas!:Atlas;g!:Game;army?:Army;inspected?:Army;
- tab:Tab='Army'; dialog?:Dialog; panel=innerWidth>720;
- location='';foreign='';base='';mission:Mission='Recon';
- mode?:Mode;airTarget=false;choice='DE';target='';
- revision=0;speed=0;previous=1;speeds=[0,1,2,5];notice='';failure='';hasSave=false;
- private timer=0;private dismiss=0;
- readonly tabs: [Tab,string][]=[['Army','Swords'],['Industry','Factory'],['Diplomacy','Handshake'],['Air ops','Plane']];
- readonly actions: [Action,string][]=[['Influence','Influence'],['Lend-lease','Lend-lease'],['Invite','Alliance'],['Pact','Pact'],['Staging','Staging rights'],['Trade','Trade'],['Embargo','Embargo']];
- readonly modes:[Mode,string,string][]=[
-  ['March','Footprints','22 km/day · standard advance'],['Motorized','Truck','68 km/day · burns fuel'],
-  ['Forced','ChevronsUp','+45% speed · high fatigue'],['Rail','TrainFront','20 coal · 3 days to reassemble'],
-  ['Transport','Anchor','24 fuel · embark at a port'],['Evacuate','Shield','Return by sea · lose 88% equipment']];
- readonly buildings=buildings; readonly sites=Object.keys(buildings) as Installation[];
- readonly resources=resources; readonly materials=Object.keys(resources) as Resource[];
- readonly missions=missions;readonly tech=tech;
- readonly menu:[Dialog,string][]=[['Choose nation','Flag'],['National report','ChartNoAxesColumn'],['Technology','Radar'],['Field manual','BookOpen']];
- readonly round=Math.round;readonly ceil=Math.ceil;
- readonly quantity=(v:number)=>fmtNumber.format(Math.round(v));
- readonly count=(v:number)=>v>=1000000?(v/1000000).toFixed(1)+'M':v>=1000?(v/1000).toFixed(0)+'k':String(Math.round(v));
- readonly divisions=(a:Army)=>Math.max(1,Math.ceil(a.troops/13500));
- readonly dateAt=(hour:number)=>fmtDate.format(new Date(Date.UTC(1939,8,1,6+hour)));
- readonly timeAt=(hour:number)=>String((6+hour)%24).padStart(2,'0')+':00';
- get nation(){return this.g.countries[this.g.player]}
- get other(){return this.g.countries[this.foreign]}
- get place(){return this.g.land[this.location]}
- get countries(){return Object.values(this.g.countries)}
- get armies(){return armyOf(this.g,this.g.player)}
- get industry(){return available(this.g,this.nation)}
- get enemies(){return this.nation.wars.map(k=>this.g.countries[k].name).join(', ')||'None'}
- get controlled(){return Object.values(this.g.land).filter(p=>p.owner===this.g.player)}
- get bases(){return Object.values(this.g.land).filter(p=>friendly(this.g,this.g.player,p.owner)&&radius(this.g,p,this.mission)>0)}
- get range(){return this.g.land[this.base]?radius(this.g,this.g.land[this.base],this.mission):0}
- get currentTech(){return dateCode(this.g)}
- get isHQ(){return this.location==='Rastenburg'&&wolf(this.g)}
- get isWar(){return atWar(this.g,this.g.player,this.foreign)}
- get isMobile(){return window.innerWidth<=720||window.innerHeight<=510}
- get stats(){
-   const a=this.army!;
-   return [
-    {name:'Morale',icon:'Shield',value:a.morale,color:'#85c392'},
-    {name:'Supply',icon:'Package',value:a.supply,color:'#81b5d9'},
-    {name:'Fatigue',icon:'Zap',value:a.fatigue,color:'#ddac6e'},
-    {name:'Equipment',icon:'Wrench',value:a.equipment,color:'#b3bbc1'},
-   ];
- }
- get status(){
-   const a=this.army;
-   if(!a)return '';
-   if(a.pocket)return 'Encircled · '+(a.reserveDays-a.pocket)+' days of rations';
-   if(a.assembling)return 'Refitting · '+a.assembling+'d remaining';
-   if(a.fighting)return 'In combat at '+a.at;
-   if(a.order)return a.order.mode+' to '+a.order.path.at(-1);
-   return a.dug?'Dug in at '+a.at:'Holding at '+a.at;
- }
- get banner(){
-   if(this.mode)return this.mode+' · Select destination';
-   if(this.airTarget)return this.mission+' · Select target';
-   return '';
- }
- async ngOnInit(){
-  try{
-    const res=await fetch('assets/theater.json');
-    if(!res.ok)throw new Error();
-    this.atlas=await res.json();
-    this.hasSave=!!loadCampaign(this.atlas);
-    this.begin(campaign(this.atlas));
-    this.timer=window.setInterval(()=>{
-     if(this.speed&&!this.dialog&&!document.hidden){
-       tick(this.g,this.speed);
-       if(!this.army||!this.g.armies.includes(this.army))this.army=this.armies[0];
-       if(this.inspected&&(!this.g.armies.includes(this.inspected)||!visible(this.g,this.inspected)))this.inspected=undefined;
-       if(this.g.outcome){this.speed=0;this.dialog='Campaign result';}
-     }
-    },125);
-  }catch{this.failure='Could not load the theater. Reload the page to retry.'}
- }
- ngOnDestroy(){clearInterval(this.timer);clearTimeout(this.dismiss)}
- begin(g:Game){
-   this.g=g;this.speed=0;this.previous=1;this.choice=g.player;this.army=this.armies[0];
-   this.location=this.army?.at??this.nation.capital;this.foreign=g.player==='DE'?'PL':'DE';
-   this.tab='Army';this.dialog=g.outcome?'Campaign result':undefined;this.mission='Recon';
-   this.base=this.nation.capital;this.inspected=undefined;this.panel=!this.isMobile;
-   this.resetTarget();this.notice='';this.revision++;
- }
- speedTo(n:number){
-   if(this.dialog)return;
-   this.speed=n;if(n)this.previous=n;
- }
- toast(message:string){
-   this.notice=message;clearTimeout(this.dismiss);
-   this.dismiss=window.setTimeout(()=>this.notice='',3600);
- }
- refresh(message?:string){
-   this.revision++;refreshSupply(this.g);economy(this.g,false);
-   this.toast(message||this.g.log[0].message);
- }
- save(){
-   if(saveCampaign(this.g)){this.hasSave=true;this.dialog=undefined;this.toast('Campaign saved on this device.')}
-   else this.toast('Storage unavailable. Campaign was not saved.');
- }
- load(){
-   const g=loadCampaign(this.atlas);
-   if(g)this.begin(g);else this.toast('No compatible save found.');
- }
- show(name:Dialog){this.dialog=name;this.choice=this.g.player;}
- close(){
-   if(this.dialog==='Campaign result'&&this.g.outcome==='Defeat'){this.dialog='Campaign';return}
-   this.dialog=undefined;
- }
- togglePanel(){
-   this.panel=!this.panel;this.resetTarget();
-   if(this.panel&&this.isMobile&&this.army)this.map?.focus(this.army.at);
- }
- resetTarget(){this.mode=undefined;this.airTarget=false;this.target='';}
- switchTab(tab:Tab){
-   this.tab=tab;this.panel=true;this.resetTarget();
-   if(tab==='Army')this.location=this.army?.at??this.nation.capital;
-   if(tab==='Industry'&&this.place.owner!==this.g.player)this.location=this.nation.capital;
-   if(tab==='Air ops')this.chooseMission(this.mission);
- }
- chooseArmy(a:Army,focus=true){
-   this.army=a;this.switchTab('Army');if(focus)this.map?.focus(a.at);
- }
- cycle(direction:number){
-   const list=this.armies;if(!list.length)return;
-   this.chooseArmy(list[(list.indexOf(this.army!)+direction+list.length)%list.length]);
- }
- pick({province:p,army,quick}:{province:Province;army?:Army;quick:boolean}){
-   if(this.dialog)return;
-   if(this.airTarget){
-     this.target=p.name;this.airTarget=false;this.panel=true;return;
-   }
-   if((this.mode||quick)&&this.army){this.order(p.name,this.mode??(this.army.armor?'Motorized':'March'));return}
-   if(this.tab==='Industry'&&this.panel&&p.owner===this.g.player){this.location=p.name;return;}
-   if(this.tab==='Diplomacy'&&this.panel&&p.owner!==this.g.player){this.foreign=p.owner;return;}
-   if(this.tab==='Air ops'&&this.panel){
-     if(this.bases.some(b=>b.name===p.name))this.base=p.name;
-     else this.target=p.name;
-     return;
-   }
-   if(army?.nation===this.g.player){this.chooseArmy(army,false);return}
-   this.location=p.name;this.inspected=army;
-   if(p.owner!==this.g.player)this.foreign=p.owner;
-   this.switchTab('Province');
- }
- arm(mode:Mode){
-   this.mode=mode;this.airTarget=false;
-   if(this.isMobile)this.panel=false;
- }
- order(name:string,mode:Mode){
-   if(!this.army)return;
-   const error=assign(this.g,this.army,name,mode);
-   if(error){this.toast(error);return;}
-   report(this.g,this.army.name+' · '+mode+' to '+name+'.');
-   this.switchTab('Army');if(this.isMobile)this.panel=false;this.refresh();
- }
- stop(dig=false){
-   const a=this.army;if(!a)return;
-   if(a.order&&maritime(a.order.mode))return this.toast('Embarkation is already under way.');
-   a.order=undefined;a.dug=dig?Math.max(1,a.dug):0;
-   report(this.g,a.name+(dig?' is entrenching at ':' halted at ')+a.at+'.');this.refresh();
- }
- resupply(){if(this.army)this.refresh(reinforce(this.g,this.army))}
- raise(){
-   const error=recruit(this.g);
-   if(!error)this.chooseArmy(this.armies.at(-1)!);
-   this.refresh(error);
- }
- cost(k:Installation){return quote(this.g,this.place,k)}
- construct(k:Installation){this.refresh(build(this.g,this.place,k))}
- inspect(key:string){this.location=key;this.map?.focus(key)}
- relations(action:Action){
-   if(action==='Declare war'&&this.dialog!=='Confirm war'){this.show('Confirm war');return;}
-   this.dialog=undefined;
-   this.refresh(negotiate(this.g,this.foreign,action));
- }
- actionTitle(action:Action,label:string){
-   const existing=action==='Embargo'?this.nation.embargo:action==='Trade'?this.nation.trade:action==='Pact'?this.nation.pact:action==='Staging'?this.nation.access:[];
-   if(action==='Invite')return this.nation.side==='Neutral'?'Join coalition':'Invite to alliance';
-   return (existing.includes(this.foreign)?'End ':'')+label;
- }
- chooseMission(m:Mission){
-   this.resetTarget();this.mission=m;
-   if(!this.bases.some(p=>p.name===this.base))this.base=this.bases[0]?.name??'';
- }
- canUse(m:Mission){return unlocked(this.g,m)}
- get airCost(){return '12 fuel'+(isRocket(this.mission)?' · 8 rare metals':this.mission==='Atomic'?' · 40 uranium':'')}
- get distance(){return this.target&&this.base?Math.round(km(this.g.land[this.target],this.g.land[this.base])):0}
- aim(){this.airTarget=true;this.target='';if(this.isMobile)this.panel=false;this.map?.focus(this.base)}
- launch(){
-   const error=sortie(this.g,this.base,this.target,this.mission);
-   if(!error)this.target='';this.refresh(error);
- }
- @HostListener('window:keydown',['$event']) keys(e:KeyboardEvent){
-   if(e.target instanceof HTMLSelectElement||e.altKey||e.metaKey||e.ctrlKey)return;
-   if(e.key==='Escape'){
-     if(this.dialog)this.close();
-     else if(this.mode||this.airTarget){this.resetTarget();this.panel=true;}
-     else if(this.map?.layersOpen)this.map.layersOpen=false;
-     else this.togglePanel();
-     return;
-   }
-   if(this.dialog||!this.g)return;
-   if(e.code==='Space'){e.preventDefault();if(!e.repeat)this.speedTo(this.speed?0:this.previous)}
-   if(['1','2','5'].includes(e.key))this.speedTo(+e.key);
-   if(e.key==='+'||e.key==='=')this.map?.zoomBy(1.25);
-   if(e.key==='-')this.map?.zoomBy(.8);
-   if(e.key==='ArrowRight')this.map?.pan(65,0);
-   if(e.key==='ArrowLeft')this.map?.pan(-65,0);
-   if(e.key==='ArrowDown')this.map?.pan(0,65);
-   if(e.key==='ArrowUp')this.map?.pan(0,-65);
- }
+@Component({
+  selector: 'battle-game',
+  imports: [IonApp, MapComponent, Icon],
+  templateUrl: './game.page.html',
+  styleUrl: './game.page.scss',
+})
+export class GamePage implements OnInit, OnDestroy {
+  @ViewChild(MapComponent) map?: MapComponent;
+  atlas!: Atlas;
+  g!: Game;
+  army?: Army;
+  inspected?: Army;
+  tab: Tab = 'Army';
+  dialog?: Dialog;
+  panel = innerWidth > 720;
+  location = '';
+  foreign = '';
+  base = '';
+  mission: Mission = 'Recon';
+  mode?: Mode;
+  airTarget = false;
+  choice = 'DE';
+  target = '';
+  revision = 0;
+  speed = 0;
+  previous = 1;
+  speeds = [0, 1, 2, 5];
+  notice = '';
+  failure = '';
+  hasSave = false;
+  private timer = 0;
+  private dismiss = 0;
+  readonly tabs: [Tab, string][] = [
+    ['Army', 'Swords'],
+    ['Industry', 'Factory'],
+    ['Diplomacy', 'Handshake'],
+    ['Air ops', 'Plane'],
+  ];
+  readonly actions: [Action, string][] = [
+    ['Influence', 'Influence'],
+    ['Lend-lease', 'Lend-lease'],
+    ['Invite', 'Alliance'],
+    ['Pact', 'Pact'],
+    ['Staging', 'Staging rights'],
+    ['Trade', 'Trade'],
+    ['Embargo', 'Embargo'],
+  ];
+  readonly modes: [Mode, string, string][] = [
+    ['March', 'Footprints', '22 km/day · standard advance'],
+    ['Motorized', 'Truck', '68 km/day · burns fuel'],
+    ['Forced', 'ChevronsUp', '+45% speed · high fatigue'],
+    ['Rail', 'TrainFront', '20 coal · 3 days to reassemble'],
+    ['Transport', 'Anchor', '24 fuel · embark at a port'],
+    ['Evacuate', 'Shield', 'Return by sea · lose 88% equipment'],
+  ];
+  readonly buildings = buildings;
+  readonly sites = Object.keys(buildings) as Installation[];
+  readonly resources = resources;
+  readonly materials = Object.keys(resources) as Resource[];
+  readonly missions = missions;
+  readonly tech = tech;
+  readonly menu: [Dialog, string][] = [
+    ['Choose nation', 'Flag'],
+    ['National report', 'ChartNoAxesColumn'],
+    ['Technology', 'Radar'],
+    ['Field manual', 'BookOpen'],
+  ];
+  readonly round = Math.round;
+  readonly ceil = Math.ceil;
+  readonly quantity = (v: number) => fmtNumber.format(Math.round(v));
+  readonly count = (v: number) =>
+    v >= 1000000
+      ? (v / 1000000).toFixed(1) + 'M'
+      : v >= 1000
+        ? (v / 1000).toFixed(0) + 'k'
+        : String(Math.round(v));
+  readonly divisions = (a: Army) => Math.max(1, Math.ceil(a.troops / 13500));
+  readonly dateAt = (hour: number) => fmtDate.format(new Date(Date.UTC(1939, 8, 1, 6 + hour)));
+  readonly timeAt = (hour: number) => String((6 + hour) % 24).padStart(2, '0') + ':00';
+  get nation() {
+    return this.g.countries[this.g.player];
+  }
+  get other() {
+    return this.g.countries[this.foreign];
+  }
+  get place() {
+    return this.g.land[this.location];
+  }
+  get countries() {
+    return Object.values(this.g.countries);
+  }
+  get armies() {
+    return armyOf(this.g, this.g.player);
+  }
+  get industry() {
+    return available(this.g, this.nation);
+  }
+  get enemies() {
+    return this.nation.wars.map((k) => this.g.countries[k].name).join(', ') || 'None';
+  }
+  get controlled() {
+    return Object.values(this.g.land).filter((p) => p.owner === this.g.player);
+  }
+  get bases() {
+    return Object.values(this.g.land).filter(
+      (p) => friendly(this.g, this.g.player, p.owner) && radius(this.g, p, this.mission) > 0,
+    );
+  }
+  get range() {
+    return this.g.land[this.base] ? radius(this.g, this.g.land[this.base], this.mission) : 0;
+  }
+  get currentTech() {
+    return dateCode(this.g);
+  }
+  get isHQ() {
+    return this.location === 'Rastenburg' && wolf(this.g);
+  }
+  get isWar() {
+    return atWar(this.g, this.g.player, this.foreign);
+  }
+  get isMobile() {
+    return window.innerWidth <= 720 || window.innerHeight <= 510;
+  }
+  get stats() {
+    const a = this.army!;
+    return [
+      { name: 'Morale', icon: 'Shield', value: a.morale, color: '#85c392' },
+      { name: 'Supply', icon: 'Package', value: a.supply, color: '#81b5d9' },
+      { name: 'Fatigue', icon: 'Zap', value: a.fatigue, color: '#ddac6e' },
+      { name: 'Equipment', icon: 'Wrench', value: a.equipment, color: '#b3bbc1' },
+    ];
+  }
+  get status() {
+    const a = this.army;
+    if (!a) return '';
+    if (a.pocket) return 'Encircled · ' + (a.reserveDays - a.pocket) + ' days of rations';
+    if (a.assembling) return 'Refitting · ' + a.assembling + 'd remaining';
+    if (a.fighting) return 'In combat at ' + a.at;
+    if (a.order) return a.order.mode + ' to ' + a.order.path.at(-1);
+    return a.dug ? 'Dug in at ' + a.at : 'Holding at ' + a.at;
+  }
+  get banner() {
+    if (this.mode) return this.mode + ' · Select destination';
+    if (this.airTarget) return this.mission + ' · Select target';
+    return '';
+  }
+  async ngOnInit() {
+    try {
+      const res = await fetch('assets/theater.json');
+      if (!res.ok) throw new Error();
+      this.atlas = await res.json();
+      this.hasSave = !!loadCampaign(this.atlas);
+      this.begin(campaign(this.atlas));
+      this.timer = window.setInterval(() => {
+        if (this.speed && !this.dialog && !document.hidden) {
+          tick(this.g, this.speed);
+          if (!this.army || !this.g.armies.includes(this.army)) this.army = this.armies[0];
+          if (
+            this.inspected &&
+            (!this.g.armies.includes(this.inspected) || !visible(this.g, this.inspected))
+          )
+            this.inspected = undefined;
+          if (this.g.outcome) {
+            this.speed = 0;
+            this.dialog = 'Campaign result';
+          }
+        }
+      }, 125);
+    } catch {
+      this.failure = 'Could not load the theater. Reload the page to retry.';
+    }
+  }
+  ngOnDestroy() {
+    clearInterval(this.timer);
+    clearTimeout(this.dismiss);
+  }
+  startNew() {
+    this.begin(campaign(this.atlas, this.choice));
+  }
+  begin(g: Game) {
+    this.g = g;
+    this.speed = 0;
+    this.previous = 1;
+    this.choice = g.player;
+    this.army = this.armies[0];
+    this.location = this.army?.at ?? this.nation.capital;
+    this.foreign = g.player === 'DE' ? 'PL' : 'DE';
+    this.tab = 'Army';
+    this.dialog = g.outcome ? 'Campaign result' : undefined;
+    this.mission = 'Recon';
+    this.base = this.nation.capital;
+    this.inspected = undefined;
+    this.panel = !this.isMobile;
+    this.resetTarget();
+    this.notice = '';
+    this.revision++;
+  }
+  speedTo(n: number) {
+    if (this.dialog) return;
+    this.speed = n;
+    if (n) this.previous = n;
+  }
+  toast(message: string) {
+    this.notice = message;
+    clearTimeout(this.dismiss);
+    this.dismiss = window.setTimeout(() => (this.notice = ''), 3600);
+  }
+  refresh(message?: string) {
+    this.revision++;
+    refreshSupply(this.g);
+    economy(this.g, false);
+    this.toast(message || this.g.log[0].message);
+  }
+  save() {
+    if (saveCampaign(this.g)) {
+      this.hasSave = true;
+      this.dialog = undefined;
+      this.toast('Campaign saved on this device.');
+    } else this.toast('Storage unavailable. Campaign was not saved.');
+  }
+  load() {
+    const g = loadCampaign(this.atlas);
+    if (g) this.begin(g);
+    else this.toast('No compatible save found.');
+  }
+  show(name: Dialog) {
+    this.dialog = name;
+    this.choice = this.g.player;
+  }
+  close() {
+    if (this.dialog === 'Campaign result' && this.g.outcome === 'Defeat') {
+      this.dialog = 'Campaign';
+      return;
+    }
+    this.dialog = undefined;
+  }
+  togglePanel() {
+    this.panel = !this.panel;
+    this.resetTarget();
+    if (this.panel && this.isMobile && this.army) this.map?.focus(this.army.at);
+  }
+  resetTarget() {
+    this.mode = undefined;
+    this.airTarget = false;
+    this.target = '';
+  }
+  switchTab(tab: Tab) {
+    this.tab = tab;
+    this.panel = true;
+    this.resetTarget();
+    if (tab === 'Army') this.location = this.army?.at ?? this.nation.capital;
+    if (tab === 'Industry' && this.place.owner !== this.g.player)
+      this.location = this.nation.capital;
+    if (tab === 'Air ops') this.chooseMission(this.mission);
+  }
+  chooseArmy(a: Army, focus = true) {
+    this.army = a;
+    this.switchTab('Army');
+    if (focus) this.map?.focus(a.at);
+  }
+  cycle(direction: number) {
+    const list = this.armies;
+    if (!list.length) return;
+    this.chooseArmy(list[(list.indexOf(this.army!) + direction + list.length) % list.length]);
+  }
+  pick({ province: p, army, quick }: { province: Province; army?: Army; quick: boolean }) {
+    if (this.dialog) return;
+    if (this.airTarget) {
+      this.target = p.name;
+      this.airTarget = false;
+      this.panel = true;
+      return;
+    }
+    if ((this.mode || quick) && this.army) {
+      this.order(p.name, this.mode ?? (this.army.armor ? 'Motorized' : 'March'));
+      return;
+    }
+    if (this.tab === 'Industry' && this.panel && p.owner === this.g.player) {
+      this.location = p.name;
+      return;
+    }
+    if (this.tab === 'Diplomacy' && this.panel && p.owner !== this.g.player) {
+      this.foreign = p.owner;
+      return;
+    }
+    if (this.tab === 'Air ops' && this.panel) {
+      if (this.bases.some((b) => b.name === p.name)) this.base = p.name;
+      else this.target = p.name;
+      return;
+    }
+    if (army?.nation === this.g.player) {
+      this.chooseArmy(army, false);
+      return;
+    }
+    this.location = p.name;
+    this.inspected = army;
+    if (p.owner !== this.g.player) this.foreign = p.owner;
+    this.switchTab('Province');
+  }
+  arm(mode: Mode) {
+    this.mode = mode;
+    this.airTarget = false;
+    if (this.isMobile) this.panel = false;
+  }
+  order(name: string, mode: Mode) {
+    if (!this.army) return;
+    const error = assign(this.g, this.army, name, mode);
+    if (error) {
+      this.toast(error);
+      return;
+    }
+    report(this.g, this.army.name + ' · ' + mode + ' to ' + name + '.');
+    this.switchTab('Army');
+    if (this.isMobile) this.panel = false;
+    this.refresh();
+  }
+  stop(dig = false) {
+    const a = this.army;
+    if (!a) return;
+    if (a.order && maritime(a.order.mode)) return this.toast('Embarkation is already under way.');
+    a.order = undefined;
+    a.dug = dig ? Math.max(1, a.dug) : 0;
+    report(this.g, a.name + (dig ? ' is entrenching at ' : ' halted at ') + a.at + '.');
+    this.refresh();
+  }
+  resupply() {
+    if (this.army) this.refresh(reinforce(this.g, this.army));
+  }
+  raise() {
+    const error = recruit(this.g);
+    if (!error) this.chooseArmy(this.armies.at(-1)!);
+    this.refresh(error);
+  }
+  cost(k: Installation) {
+    return quote(this.g, this.place, k);
+  }
+  construct(k: Installation) {
+    this.refresh(build(this.g, this.place, k));
+  }
+  inspect(key: string) {
+    this.location = key;
+    this.map?.focus(key);
+  }
+  relations(action: Action) {
+    if (action === 'Declare war' && this.dialog !== 'Confirm war') {
+      this.show('Confirm war');
+      return;
+    }
+    this.dialog = undefined;
+    this.refresh(negotiate(this.g, this.foreign, action));
+  }
+  actionTitle(action: Action, label: string) {
+    const existing =
+      action === 'Embargo'
+        ? this.nation.embargo
+        : action === 'Trade'
+          ? this.nation.trade
+          : action === 'Pact'
+            ? this.nation.pact
+            : action === 'Staging'
+              ? this.nation.access
+              : [];
+    if (action === 'Invite')
+      return this.nation.side === 'Neutral' ? 'Join coalition' : 'Invite to alliance';
+    return (existing.includes(this.foreign) ? 'End ' : '') + label;
+  }
+  chooseMission(m: Mission) {
+    this.resetTarget();
+    this.mission = m;
+    if (!this.bases.some((p) => p.name === this.base)) this.base = this.bases[0]?.name ?? '';
+  }
+  canUse(m: Mission) {
+    return unlocked(this.g, m);
+  }
+  get airCost() {
+    return (
+      '12 fuel' +
+      (isRocket(this.mission)
+        ? ' · 8 rare metals'
+        : this.mission === 'Atomic'
+          ? ' · 40 uranium'
+          : '')
+    );
+  }
+  get distance() {
+    return this.target && this.base
+      ? Math.round(km(this.g.land[this.target], this.g.land[this.base]))
+      : 0;
+  }
+  aim() {
+    this.airTarget = true;
+    this.target = '';
+    if (this.isMobile) this.panel = false;
+    this.map?.focus(this.base);
+  }
+  launch() {
+    const error = sortie(this.g, this.base, this.target, this.mission);
+    if (!error) this.target = '';
+    this.refresh(error);
+  }
+  @HostListener('window:keydown', ['$event']) keys(e: KeyboardEvent) {
+    if (e.target instanceof HTMLSelectElement || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.key === 'Escape') {
+      if (this.dialog) this.close();
+      else if (this.mode || this.airTarget) {
+        this.resetTarget();
+        this.panel = true;
+      } else if (this.map?.layersOpen) this.map.layersOpen = false;
+      else this.togglePanel();
+      return;
+    }
+    if (this.dialog || !this.g) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (!e.repeat) this.speedTo(this.speed ? 0 : this.previous);
+    }
+    if (['1', '2', '5'].includes(e.key)) this.speedTo(+e.key);
+    if (e.key === '+' || e.key === '=') this.map?.zoomBy(1.25);
+    if (e.key === '-') this.map?.zoomBy(0.8);
+    if (e.key === 'ArrowRight') this.map?.pan(65, 0);
+    if (e.key === 'ArrowLeft') this.map?.pan(-65, 0);
+    if (e.key === 'ArrowDown') this.map?.pan(0, 65);
+    if (e.key === 'ArrowUp') this.map?.pan(0, -65);
+  }
 }
