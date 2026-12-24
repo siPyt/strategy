@@ -11,6 +11,14 @@ import {
 } from '../models/game.types';
 import { assign, route } from './logistics.service';
 
+// Apply to standing orders too. Borders and mandates can change during a long march.
+export function authorized(g: Game, c: Country, p: Province) {
+  return (
+    friendly(g, c.id, p.owner) ||
+    (atWar(g, c.id, p.owner) && (p.core === c.id || c.invasions.includes(p.owner)))
+  );
+}
+
 export function posture(g: Game, c: Country) {
   if (!c.wars.length) return 'Neutral watch';
   if (Object.values(g.land).some((p) => p.core === c.id && atWar(g, c.id, p.owner)))
@@ -105,7 +113,7 @@ export function plan(g: Game, c: Country) {
     }
     const available = strength(a);
     const priorities = front.filter(
-      (q) => q.core === c.id || (!occupied.length && c.invasions.includes(q.owner)),
+      (q) => authorized(g, c, q) && (!occupied.length || q.core === c.id),
     );
     const value = (q: Province) => {
       const defending =

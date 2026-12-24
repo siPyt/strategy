@@ -331,6 +331,11 @@ export function initialState(atlas: Atlas, player = 'DE'): Game {
     g.countries.DE.wars.push(id);
     g.countries[id].wars.push('DE');
   }
-  report(g, 'Germany opens the Polish campaign. Polish armies hold their frontier.');
+  report(
+    g,
+    player === 'DE'
+      ? 'Five German orders advance into Poland. Open Briefing to halt all.'
+      : 'Germany opens the Polish campaign. Polish armies hold their frontier.',
+  );
   return g;
 }

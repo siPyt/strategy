@@ -36,20 +36,29 @@ export function centerline(start: Province, end: Province): Point[] {
   return path;
 }
 
-export function position(g: Game, a: Army): Point {
+// Cut the traveled section from the road so the moving counter and the route stay aligned.
+export function remainingLeg(g: Game, a: Army): Point[] {
   const p = g.land[a.at],
     o = a.order;
-  if (!o || !o.progress || o.progress >= 1) return p;
+  if (!o) return [p];
   const dest = g.land[o.path[0]];
   const line = centerline(p, dest);
-  let left = road(p, dest).distance * o.progress;
+  const length = line.slice(1).reduce((s, p, i) => s + km(line[i], p), 0);
+  let left = length * Math.min(a.fighting ? 0.9 : 1, o.progress);
   for (let i = 1; i < line.length; i++) {
     const from = line[i - 1],
       to = line[i],
       d = km(from, to);
     if (left <= d && d > 0)
-      return { x: from.x + ((to.x - from.x) * left) / d, y: from.y + ((to.y - from.y) * left) / d };
+      return [
+        { x: from.x + ((to.x - from.x) * left) / d, y: from.y + ((to.y - from.y) * left) / d },
+        ...line.slice(i),
+      ];
     left -= d;
   }
-  return dest;
+  return [dest];
+}
+
+export function position(g: Game, a: Army) {
+  return remainingLeg(g, a)[0];
 }

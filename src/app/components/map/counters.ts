@@ -1,9 +1,8 @@
-import { Army, Game, Point, Province, clamp, km, Layer, wolf } from '../../models/game.types';
+import { Army, Game, Point, km, Layer, wolf } from '../../models/game.types';
 import { visible } from '../../services/recon.service';
 import { congestion } from '../../services/logistics.service';
 import { Box, overlaps } from './cartography';
-import { position, centerline } from '../../services/geography.service';
-import { organization } from '../../services/formations.service';
+import { position, centerline, remainingLeg } from '../../services/geography.service';
 import type { Marker } from './subcommands';
 
 export interface Token extends Box {
@@ -16,7 +15,7 @@ export function counters(g: Game, screen: (p: Point) => Point, zoom: number, sel
     .filter((a) => visible(g, a))
     .sort((a, b) => Number(b === selected) - Number(a === selected))) {
     const p = g.land[a.at];
-    const pos = screen(a.nation === g.player && a.order && !a.fighting ? position(g, a) : p),
+    const pos = screen(a.nation === g.player && a.order ? position(g, a) : p),
       important = a === selected;
     const small = zoom < 1.95;
     const w = small ? 38 : zoom >= 4 ? 77 : important ? 65 : 51,
@@ -41,50 +40,52 @@ export function counters(g: Game, screen: (p: Point) => Point, zoom: number, sel
   return list;
 }
 
-function arrow(
+function drawLeg(
   ctx: CanvasRenderingContext2D,
-  from: Point,
-  to: Point,
-  progress: number,
-  selected: boolean,
+  line: Point[],
+  color: string,
+  width: number,
+  heading: boolean,
 ) {
-  const d = km(from, to);
-  if (d < 27) return;
-  const color = selected ? '#9c3222' : '#842f27e8';
+  if (line.length < 2) return;
   ctx.save();
-  ctx.translate(from.x, from.y);
-  ctx.rotate(Math.atan2(to.y - from.y, to.x - from.x));
-  const length = d - 6,
-    bend = Math.min(d * 0.13, 32);
+  ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.quadraticCurveTo(length * 0.5, -bend, length - 10, 0);
-  ctx.lineWidth = selected ? 6 : 5;
-  ctx.strokeStyle = '#ffedd479';
+  ctx.moveTo(line[0].x, line[0].y);
+  for (const p of line.slice(1)) ctx.lineTo(p.x, p.y);
+  ctx.lineWidth = width + 3;
+  ctx.strokeStyle = '#fff3dada';
   ctx.stroke();
-  ctx.lineWidth = selected ? 4 : 3;
+  ctx.lineWidth = width;
   ctx.strokeStyle = color;
-  ctx.setLineDash([8, 5]);
+  ctx.setLineDash([10, 4]);
   ctx.stroke();
-  ctx.setLineDash([]);
-  if (progress > 0) {
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(
-      length * 0.5 * progress,
-      -bend * progress,
-      (length - 10) * progress,
-      -bend * 2 * progress * (1 - progress),
-    );
-    ctx.stroke();
+  if (heading) {
+    const distances = line.slice(1).map((p, i) => km(line[i], p));
+    let left = distances.reduce((s, d) => s + d, 0) * 0.52;
+    for (const [i, d] of distances.entries()) {
+      if (d > 0 && left <= d) {
+        const a = line[i],
+          b = line[i + 1];
+        ctx.translate(a.x + ((b.x - a.x) * left) / d, a.y + ((b.y - a.y) * left) / d);
+        ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+        ctx.beginPath();
+        ctx.moveTo(11, 0);
+        ctx.lineTo(-8, 9);
+        ctx.lineTo(-5, 0);
+        ctx.lineTo(-8, -9);
+        ctx.closePath();
+        ctx.setLineDash([]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#fff4d6';
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.fill();
+        break;
+      }
+      left -= d;
+    }
   }
-  ctx.beginPath();
-  ctx.moveTo(length + 1, 1);
-  ctx.lineTo(length - 14, -9);
-  ctx.lineTo(length - 13, 5);
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
   ctx.restore();
 }
 
@@ -94,43 +95,61 @@ export function vectors(
   tokens: Token[],
   layer: Layer,
   screen: (p: Point) => Point,
+  preview: string[],
 ) {
+  const planning = preview.length > 0;
   for (const t of tokens) {
     const a = t.army;
-    if (a.nation !== g.player) continue;
-    if (layer === 'Supply') {
-      ctx.save();
-      ctx.strokeStyle = a.supply >= 80 ? '#267049' : a.supply >= 40 ? '#ad6917' : '#a42819';
-      ctx.lineWidth = t.selected ? 5 : 3;
-      ctx.setLineDash([10, 4]);
-      ctx.beginPath();
-      ctx.moveTo(t.x, t.y);
-      for (const k of a.chain) {
-        const p = screen(g.land[k]);
-        ctx.lineTo(p.x, p.y);
+    if (a.nation !== g.player || (planning && !t.selected)) continue;
+    const supplying = layer === 'Supply' && !planning;
+    const path = planning
+      ? preview
+      : supplying
+        ? a.chain.slice(1)
+        : a.fighting
+          ? []
+          : a.order?.path;
+    if (!path?.length) continue;
+    const color = supplying
+      ? a.supply >= 80
+        ? '#267049'
+        : a.supply >= 40
+          ? '#ad6917'
+          : '#a42819'
+      : planning
+        ? '#8b3317'
+        : t.selected
+          ? '#9c3222'
+          : '#842f27e8';
+    let source = g.land[a.at];
+    for (const [i, key] of path.entries()) {
+      const target = g.land[key];
+      const line =
+        i === 0 && !planning && !supplying ? remainingLeg(g, a) : centerline(source, target);
+      const points = line.map(screen);
+      if (i === 0) {
+        if (supplying || planning) points.unshift(t);
+        else points[0] = t;
       }
-      ctx.stroke();
-      ctx.restore();
-    } else if (a.order) {
-      let prev: Point = t;
-      for (const [i, k] of a.order.path.entries()) {
-        const end = tokens.find((b) => b.army.at === k) ?? screen(g.land[k]);
-        const length = km(prev, end);
-        if (length > 0) {
-          const space = 'army' in end ? (end as Token).w * 0.4 : 0;
-          arrow(
-            ctx,
-            prev,
-            {
-              x: end.x + ((prev.x - end.x) * space) / length,
-              y: end.y + ((prev.y - end.y) * space) / length,
-            },
-            i ? 0 : a.order.progress,
-            t.selected,
-          );
-        }
-        prev = end;
+      drawLeg(ctx, points, color, planning ? 5 : t.selected ? 4 : 3, !supplying);
+      if (planning && i < path.length - 1) {
+        const p = screen(target);
+        ctx.save();
+        ctx.fillStyle = '#222d32';
+        ctx.strokeStyle = '#ffda88';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffedd3';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = 'bold 12px "IBM Plex Sans"';
+        ctx.fillText(String(i + 1), p.x, p.y);
+        ctx.restore();
       }
+      source = target;
     }
   }
 }
@@ -157,6 +176,15 @@ export function drawCounter(
   const command = branch && branch !== a.formation ? branch : a.formation;
   const strength =
     command === a.formation ? a.troops : markers.reduce((sum, m) => sum + m.troops, 0);
+  const root = a.formation;
+  const divisions =
+    root.level === 'Army'
+      ? root.children.reduce((n, u) => n + u.children.length, 0)
+      : root.level === 'Corps'
+        ? root.children.length
+        : root.level === 'Division'
+          ? 1
+          : 0;
   const mini = w < 45,
     big = w > 70;
   ctx.save();
@@ -218,7 +246,13 @@ export function drawCounter(
   ctx.fillStyle = '#fff8e7';
   ctx.font = '700 ' + (mini ? 13 : big ? 21 : 18) + 'px "Barlow Condensed"';
   ctx.fillText(
-    branch ? 'HQ' : String(Math.max(1, Math.ceil(a.troops / 13500))),
+    branch
+      ? 'HQ'
+      : !friendly
+        ? String(Math.max(1, Math.ceil(a.troops / 13500)))
+        : divisions
+          ? String(divisions)
+          : 'III',
     w * 0.255,
     mid + 1,
   );
@@ -245,8 +279,7 @@ export function drawCounter(
       ? 'In combat'
       : big
         ? (branch ? command.name + ' · ' : a.training ? 'Green · ' : 'Regular · ') +
-          Math.round(strength / 1000) +
-          'k'
+          (strength < 10000 ? strength.toLocaleString('en-US') : Math.round(strength / 1000) + 'k')
         : a.name;
     const size = ctx.measureText(title).width + 16;
     ctx.fillStyle = a.fighting ? '#882a1b' : '#17212bed';

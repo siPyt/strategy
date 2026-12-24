@@ -17,6 +17,7 @@ import { Terrain } from './terrain';
 import { drawTree, subcommands, Marker, branch } from './subcommands';
 import { detailZoom, levels, zoomLevel } from '../../services/formations.service';
 import { position } from '../../services/geography.service';
+import { visible } from '../../services/recon.service';
 import { Echelon } from '../../models/game.types';
 
 @Component({
@@ -33,7 +34,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Output() zoomChange = new EventEmitter<number>();
   @Input() code = 'HQ';
   @Input() preview: string[] = [];
-  @Input() objective = '';
+
   readonly levels = levels;
   get echelon() {
     return zoomLevel(this.zoom);
@@ -117,6 +118,14 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     }, 120);
   }
   ngOnChanges() {
+    if (
+      this.hover?.a &&
+      (this.g !== this.initGame ||
+        !this.g.armies.includes(this.hover.a) ||
+        this.hover.a.at !== this.hover.p.name ||
+        !visible(this.g, this.hover.a))
+    )
+      this.hover = undefined;
     if (this.initGame !== this.g) {
       this.initGame = this.g;
       this.initial = true;
@@ -156,7 +165,32 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.centerOn(p);
   }
   focusArmy(a: Army) {
-    this.centerOn(a.fighting ? this.g.land[a.at] : position(this.g, a));
+    this.centerOn(position(this.g, a));
+  }
+  fit(points: Point[]) {
+    const xs = points.map((p) => p.x),
+      ys = points.map((p) => p.y);
+    const x = Math.min(...xs),
+      y = Math.min(...ys);
+    const w = Math.max(...xs) - x,
+      h = Math.max(...ys) - y;
+    const desktop = this.width > 720;
+    const factor = this.scale / this.zoom;
+    this.zoom = Math.max(
+      1,
+      Math.min(
+        16,
+        (this.width - (desktop ? 550 : 120)) / ((w + 25) * factor),
+        (this.h * (desktop ? 0.66 : 0.31)) / ((h + 25) * factor),
+      ),
+    );
+    this.zoomChange.emit(this.zoom);
+    this.center = {
+      x: x + w / 2 - (desktop ? 115 : 0) / this.scale,
+      y: y + h / 2 + (desktop ? 28 : this.h * 0.24) / this.scale,
+    };
+    this.hover = undefined;
+    this.render();
   }
   detail(level: Echelon, a = this.army) {
     this.zoom = detailZoom[level];
@@ -208,7 +242,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.center.y,
       s,
       this.layer,
-      ...Object.values(this.g.land).map((p) => p.owner),
+      ...Object.values(this.g.land).map((p) => p.owner + (p.damage > 20 ? '!' : '')),
     ].join(',');
     const origin = this.screen({ x: 0, y: 0 });
     if (hash !== this.key) {
@@ -255,7 +289,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     ];
     lettering(ctx, this.g, this.screen, this.zoom, occupied);
     if (this.zoom >= 4) this.terrain?.names(ctx, this.screen, this.zoom, occupied);
-    vectors(ctx, this.g, list, this.layer, this.screen);
+    vectors(ctx, this.g, list, this.layer, this.screen, this.preview);
     annotations(ctx, this.g, this.screen, this.layer, this.zoom);
     drawTree(ctx, this.markers, list);
     for (const token of [...list].reverse())

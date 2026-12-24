@@ -67,7 +67,7 @@
       <div>{{ m.unit.name }} · {{ m.troops.toLocaleString('en-US') }}</div>
       <div>{{ m.parent?.name }}</div>
     } @else if (o.a) {
-      <div>{{ o.a.name }} · {{ (o.a.troops / 1000).toFixed(0) }}k</div>
+      <div>{{ o.a.name }} · {{ o.a.troops.toLocaleString('en-US') }}</div>
     }
     <div>{{ o.p.terrain }} · {{ o.p.weather }} · {{ o.p.resource }}</div>
     @if (o.altitude) {

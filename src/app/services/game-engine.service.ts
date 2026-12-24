@@ -17,11 +17,19 @@
   wolf,
 } from '../models/game.types';
 import { initialState } from './game-data.service';
-import { assign, dailyCondition, maritime, refreshSupply, travelHours } from './logistics.service';
+import {
+  assign,
+  dailyCondition,
+  maritime,
+  refreshSupply,
+  travelHours,
+  movementDelay,
+  congestion,
+} from './logistics.service';
 import { economy } from './economy.service';
 import { momentum, peace } from './diplomacy.service';
 import { weather } from './weather.service';
-import { plan } from './planning.service';
+import { plan, authorized } from './planning.service';
 import { recordContacts } from './recon.service';
 import { resolveObjectives } from './operations.service';
 import { encounter, finishBattle, closeReports, updateForces } from './battle.service';
@@ -101,7 +109,7 @@ function retreat(g: Game, a: Army, victor?: string) {
       )
       .sort((u, v) => km(g.land[u], g.land[c.capital]) - km(g.land[v], g.land[c.capital]));
   const first = exits(start)[0];
-  if (!first || a.supply === 0 || a.troops < 1000) {
+  if (!first || a.supply === 0 || a.troops < Math.min(1000, a.strength * 0.1)) {
     surrender(g, a, victor);
     return;
   }
@@ -195,19 +203,22 @@ function battle(g: Game, a: Army, b: Army, p: Province) {
     [b, ratio, a],
   ] as const) {
     const risk = unit.stance === 'Assault' ? 1.24 : unit.stance === 'Cautious' ? 0.78 : 1;
+    // A small detachment can pin part of a larger force, but cannot fire on the entire front.
+    const exposed = Math.min(unit.troops, other.troops * 3);
+    const pressure = exposed / Math.max(1, unit.troops);
     const loss = Math.min(
       unit.troops,
-      Math.ceil(unit.troops * (0.0006 + 0.001 * stress) * (0.8 + chance(g) * 0.4) * risk),
+      Math.ceil(exposed * (0.0006 + 0.001 * stress) * (0.8 + chance(g) * 0.4) * risk),
     );
     unit.losses += loss;
     if (unit.nation === g.player) g.ops.losses += loss;
     unit.experience = clamp(unit.experience + 0.09);
     unit.troops = Math.max(0, unit.troops - loss);
-    unit.equipment = clamp(unit.equipment - 0.08 * stress);
+    unit.equipment = clamp(unit.equipment - 0.08 * stress * pressure);
     unit.morale = clamp(
-      unit.morale - (0.26 + 0.55 * stress) * (unit === b && flanks > 1 ? 1.5 : 1),
+      unit.morale - (0.26 + 0.55 * stress) * pressure * (unit === b && flanks > 1 ? 1.5 : 1),
     );
-    if (unit.morale < 15 || unit.troops < 1000) {
+    if (unit.morale < 15 || unit.troops < Math.min(1000, unit.strength * 0.1)) {
       other.victories++;
       other.experience = clamp(other.experience + 6);
       if (record) {
@@ -233,6 +244,7 @@ function advance(g: Game, a: Army) {
   const blockedRail = order.mode === 'Rail' && (origin.damage > 20 || end.damage > 20);
   if (
     blockedRail ||
+    (a.nation !== g.player && !authorized(g, c, end)) ||
     (!friendlyEnd &&
       (!atWar(g, a.nation, end.owner) ||
         order.path.length > 1 ||
@@ -261,11 +273,9 @@ function advance(g: Game, a: Army) {
   }
   if (!maritime(order.mode) && order.mode !== 'Rail')
     order.duration = travelHours(g, a, end, order.mode);
-  const traffic = g.armies.some((b) => a !== b && a.at === b.at && b.order?.path[0] === end.name);
+  const traffic = congestion(g, a);
   order.progress +=
-    (1 / order.duration) *
-    (a.fatigue > 75 ? 0.5 : 1) *
-    (traffic ? 0.5 : 1) *
+    (1 / (order.duration * movementDelay(a.fatigue, traffic))) *
     (a.supply < 80 && order.elapsed % 4 === 0 ? 0 : 1);
   if (order.progress < 0.999999) return;
   order.progress = 1;

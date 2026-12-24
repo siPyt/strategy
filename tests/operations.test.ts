@@ -12,6 +12,8 @@ import {
 } from '../src/app/services/formations.service';
 import { checkRoute, assign, travelHours } from '../src/app/services/logistics.service';
 import { plan, posture } from '../src/app/services/planning.service';
+import { estimate, Estimate } from '../src/app/services/estimate.service';
+import { dailyFuel, hoursLeft, refreshSupply } from '../src/app/services/logistics.service';
 import {
   useStores,
   resolveObjectives,
@@ -75,6 +77,59 @@ describe('Geography and planning', () => {
     expect(posture(g, g.countries.PL)).toMatch(/Recover/);
     plan(g, g.countries.PL);
   });
+  it('recovers a lost Polish sector but refuses orders across the German frontier', () => {
+    const g = start();
+    for (const a of armyOf(g, 'DE')) a.order = undefined;
+    const force = armyOf(g, 'PL')[0];
+    expect(assign(g, force, 'Breslau', 'March')).toBe('');
+    force.order!.progress = 1;
+    tick(g);
+    expect(force.order).toBeUndefined();
+    expect(g.ops.battles).toHaveLength(0);
+    force.at = 'Łódź';
+    g.land.Poznań.owner = 'DE';
+    refreshSupply(g);
+    plan(g, g.countries.PL);
+    const relief = armyOf(g, 'PL').find((a) => a.order?.path.at(-1) === 'Poznań');
+    expect(relief?.intent).toBe('Recover Poznań');
+  });
+  it('estimates an intact train journey before committing resources', () => {
+    const g = start(),
+      a = g.armies[0],
+      coal = g.countries.DE.stock.coal;
+    const previous = structuredClone(a.order);
+    const forecast = estimate(g, a, 'Dresden', 'Rail') as Estimate;
+    expect(forecast.distance).toBeGreaterThan(0);
+    expect(a.order).toEqual(previous);
+    expect(g.countries.DE.stock.coal).toBe(coal);
+    expect(assign(g, a, 'Dresden', 'Rail')).toBe('');
+    expect(g.countries.DE.stock.coal).toBe(coal - forecast.coal);
+    tick(g, forecast.hours - 1);
+    expect(a.at).not.toBe('Dresden');
+    tick(g);
+    expect(a.at).toBe('Dresden');
+    expect(a.assembling).toBe(3);
+  });
+  it('models contact, terrain, traffic, logistics and hourly rest in route forecasts', () => {
+    const g = start(),
+      a = g.armies[0];
+    expect(typeof estimate(g, a, 'Breslau', 'March')).toBe('string');
+    const forecast = estimate(g, a, 'Poznań', 'Motorized') as Estimate;
+    expect(forecast.enemy).toBeGreaterThan(0);
+    expect(forecast.ratio).toBeGreaterThan(0);
+    expect(forecast.warnings.join(' ')).toContain('Oder');
+    expect(forecast.fuel).toBe(Math.ceil((forecast.hours / 24) * dailyFuel(a)));
+    const column = g.armies[1];
+    column.at = a.at;
+    assign(g, column, 'Poznań', 'Motorized');
+    const delayed = estimate(g, a, 'Poznań', 'Motorized') as Estimate;
+    expect(delayed.hours).toBeGreaterThan(forecast.hours);
+    expect(delayed.legs[0].traffic).toBe(true);
+    expect(hoursLeft(3, 0, false, 55)).toBe(3);
+    expect(hoursLeft(4, 0, false, 55)).toBe(5);
+    expect(hoursLeft(4, 0, false, 55, 0.75, 3)).toBe(2);
+    expect(hoursLeft(4, 80, true, 90)).toBe(16);
+  });
   it('never grants a neutral defender authority to invade after a declaration', () => {
     const g = start();
     negotiate(g, 'CH', 'Declare war');
@@ -121,6 +176,17 @@ describe('Independent formations', () => {
     expect(a.strength).toBe(initial);
     expect(a.morale).toBeLessThan(92);
   });
+  it('conserves motor transport demand after detaching a small reconnaissance battalion', () => {
+    const g = start(),
+      a = g.armies[0];
+    a.order = undefined;
+    const before = dailyFuel(a);
+    const scout = elements(a, 'Regiment').find((s) => s.unit.arm === 'Recon')!;
+    const child = detach(g, a, scout.unit.code) as Army;
+    expect(child.trait).toBe('Cavalry Screen');
+    expect(dailyFuel(a) + dailyFuel(child)).toBeCloseTo(before);
+    expect(dailyFuel(child)).toBeLessThan(0.1);
+  });
   it('persists a detachment, battle data, and legacy saves without serializing geometry', () => {
     let data = '';
     vi.stubGlobal('localStorage', {
@@ -138,7 +204,10 @@ describe('Independent formations', () => {
       const raw = JSON.parse(data);
       delete raw.ops;
       delete raw.armies[1].formation;
+      delete raw.countries.PL.invasions;
+      raw.armies.find((a: Army) => a.nation === 'PL').order = { path: ['Breslau'], mode: 'March' };
       data = JSON.stringify(raw);
+      expect(armyOf(loadCampaign(atlas)!, 'PL')[0].order).toBeUndefined();
       expect(loadCampaign(atlas)?.armies[1].formation.children.length).toBeGreaterThan(0);
       data = 'bad';
       expect(loadCampaign(atlas)).toBeUndefined();

@@ -1,0 +1,343 @@
+<div class="veil" (click)="dismiss.emit()">
+  <section
+    role="dialog"
+    aria-modal="true"
+    aria-label="Headquarters"
+    class="sheet"
+    (click)="$event.stopPropagation()"
+  >
+    <header>
+      <img src="assets/images/command.svg" alt="" />
+      <div>
+        <small>{{ c.name }} · General staff</small>
+        <h2>Headquarters</h2>
+      </div>
+      <div class="stamp">{{ date(g.hour) }}<br />Europe · {{ c.side }}</div>
+      <button aria-label="Close headquarters" (click)="dismiss.emit()"><ico name="X" /></button>
+    </header>
+    <nav>
+      @for (d of desks; track d[0]) {
+        <button [class.active]="active === d[0]" (click)="switch.emit(d[0]); body.scrollTop = 0">
+          <ico [name]="d[1]" />{{ d[0] }}
+        </button>
+      }
+    </nav>
+    <div class="body" #body>
+      @switch (active) {
+        @case ('Briefing') {
+          <div class="hero">
+            <small>Campaign directive</small>
+            <h2>{{ orders[0] }}</h2>
+            <p>{{ orders[1] }}</p>
+          </div>
+          <div class="cols">
+            <div>
+              <h3>Staff objectives</h3>
+              @for (o of goals; track o.id) {
+                <button class="entry goal" (click)="o.place ? go(o.place) : switch.emit('Battles')">
+                  <ico [name]="ops.completed[o.id] !== undefined ? 'Check' : 'Target'" />
+                  <div>
+                    <strong>{{ o.title }}</strong>
+                    <p>{{ o.detail }}</p>
+                    @if (ops.completed[o.id] !== undefined) {
+                      <small>Reached · {{ date(ops.completed[o.id]) }}</small>
+                    } @else {
+                      <progress [value]="o.progress" [max]="o.goal"></progress> {{ o.progress }} /
+                      {{ o.goal }}
+                    }
+                  </div>
+                  <ico name="ChevronRight" />
+                </button>
+              }
+            </div>
+            <div>
+              <h3>{{ plan }}</h3>
+              <p>{{ count(men) }} troops · {{ forces.length }} field commands</p>
+              @for (o of commitments; track o.id) {
+                <button class="entry" (click)="go(o.capital)">
+                  <ico name="Flag" />
+                  <div>
+                    {{ o.name }}
+                    <p>
+                      {{
+                        c.invasions.includes(o.id)
+                          ? 'Offensive authorized'
+                          : o.invasions.includes(c.id)
+                            ? 'Repel invasion'
+                            : 'Coalition conflict'
+                      }}
+                      · {{ o.support.toFixed(0) }}% support
+                    </p>
+                  </div>
+                </button>
+              }
+              @if (marching) {
+                <button class="outline" (click)="clearOrders()">
+                  <ico name="CircleStop" />Halt all unengaged land orders
+                </button>
+              }
+              <h3>Cabinet decisions</h3>
+              @for (p of pending; track p.id) {
+                <article>
+                  <strong>{{ p.title }}</strong>
+                  <p>{{ p.body }}</p>
+                  @for (option of p.options; track option; let first = $first) {
+                    <button class="outline" (click)="choose(p.id, first)">{{ option }}</button>
+                  }
+                </article>
+              } @empty {
+                <p>
+                  No decisions awaiting orders. Mobilization and supply crises can require
+                  intervention.
+                </p>
+              }
+              @for (id of ['industry', 'reserves', 'relief']; track id) {
+                @if (ops.decisions[id]) {
+                  <p class="good">✓ {{ ops.decisions[id] }}</p>
+                }
+              }
+            </div>
+          </div>
+        }
+        @case ('Battles') {
+          <div class="stats">
+            <span
+              >Active<b>{{ fighting }}</b></span
+            ><span
+              >Won / lost<b>{{ ops.victories }} / {{ ops.defeats }}</b></span
+            ><span
+              >Own losses<b>{{ count(ops.losses) }}</b></span
+            ><span
+              >Prisoners taken<b>{{ count(ops.captured) }}</b></span
+            >
+          </div>
+          @if (current; as b) {
+            <div class="cols battles">
+              <div>
+                <h3>Field reports</h3>
+                @for (r of ops.battles; track r; let i = $index) {
+                  <button class="entry" [class.selected]="selected === i" (click)="selected = i">
+                    <ico name="Swords" />
+                    <div>
+                      {{ r.place }} · {{ r.result }}
+                      <p>{{ date(r.start) }} · {{ r.attacking ? 'Attack' : 'Defense' }}</p>
+                    </div>
+                  </button>
+                }
+              </div>
+              <article class="battle">
+                <small
+                  >{{ b.result }} · {{ b.last - b.start + 1 }}
+                  {{ b.last === b.start ? 'hour' : 'hours' }}</small
+                >
+                <h2>{{ b.place }}</h2>
+                <p>
+                  {{ b.conditions }} · {{ b.fronts }} attack
+                  {{ b.fronts > 1 ? 'directions' : 'direction' }}
+                  {{ b.river ? ' · ' + b.river + ' crossing' : '' }}
+                </p>
+                <div class="split">
+                  <span>Attacker · {{ share(b) }}%</span
+                  ><span>{{ 100 - share(b) }}% · Defender</span>
+                </div>
+                <div class="balance"><i [style.width.%]="share(b)"></i></div>
+                <div class="pair">
+                  @for (f of b.forces; track f.id) {
+                    <div>
+                      <small>{{ g.countries[f.nation].name }}</small>
+                      <h3>{{ f.name }}</h3>
+                      <p>{{ f.commander }} · {{ f.stance }}</p>
+                      <dl>
+                        <dt>Initial troops</dt>
+                        <dd>{{ count(f.initial) }}</dd>
+                        <dt>Losses</dt>
+                        <dd class="red">{{ count(f.losses) }}</dd>
+                        <dt>Morale</dt>
+                        <dd>{{ round(f.morale) }}%</dd>
+                        <dt>Supply</dt>
+                        <dd>{{ round(f.supply) }}%</dd>
+                        <dt>Equipment</dt>
+                        <dd>{{ round(f.equipment) }}%</dd>
+                      </dl>
+                    </div>
+                  }
+                </div>
+                <p>
+                  Balance compares effective combat power at last contact. Losses cover this
+                  engagement only.
+                </p>
+                <button class="outline" (click)="go(b.place)">
+                  <ico name="LocateFixed" />Locate battlefield
+                </button>
+              </article>
+            </div>
+          } @else {
+            <h3>Awaiting first contact</h3>
+            <p>
+              Battle reports begin when opposing formations meet. No enemy orders are visible here.
+            </p>
+            @for (a of forces; track a.id) {
+              <button class="entry" (click)="go(a.at, 'Political', a)">
+                <ico name="Navigation" />
+                <div>
+                  {{ a.name }}
+                  <p>
+                    {{ a.at }} ·
+                    {{
+                      a.order
+                        ? a.order.mode + ' to ' + a.order.path.at(-1)
+                        : a.dug
+                          ? 'Entrenched'
+                          : 'Holding'
+                    }}
+                  </p>
+                </div>
+              </button>
+            }
+          }
+        }
+        @case ('Supply') {
+          <div class="cols">
+            <div>
+              <h3>Supply routes</h3>
+              @for (a of forces; track a.id) {
+                <button class="entry" (click)="go(a.at, 'Supply', a)">
+                  <ico [name]="a.supply ? 'Truck' : 'ShieldAlert'" />
+                  <div>
+                    {{ a.name }}
+                    <p>
+                      {{ flow(a) }} ·
+                      {{
+                        a.chain.join(' → ') || 'Rations for ' + (a.reserveDays - a.pocket) + ' days'
+                      }}
+                    </p>
+                  </div>
+                  <b [class.red]="a.supply < 40" [class.good]="a.supply >= 80">{{ a.supply }}%</b>
+                </button>
+              }
+            </div>
+            <div>
+              <h3>Daily balance</h3>
+              @for (r of resources; track r[0]) {
+                <div class="split stock">
+                  {{ r[1] }}<strong>{{ balance(r[0]) }}</strong>
+                </div>
+              }
+              <p>
+                Days remaining assume current consumption. Rail lines close above 20% damage. An
+                isolated depot cannot replace the route to the capital.
+              </p>
+              <h3>Field stores</h3>
+              @for (k of kits; track k) {
+                <div class="split stock">
+                  {{ gear[k].name }}<b>{{ ops.stores[k] }}</b>
+                </div>
+              }
+              <button class="outline" (click)="switch.emit('Production')">Order equipment</button>
+            </div>
+          </div>
+        }
+        @case ('Production') {
+          <div class="stats">
+            <span
+              >Capacity<b>{{ total }} IC</b></span
+            ><span
+              >Available<b>{{ remaining }} IC</b></span
+            ><span
+              >Steel<b>{{ count(c.stock.steel) }}</b></span
+            ><span
+              >Delivered<b>{{ ops.production }}</b></span
+            >
+          </div>
+          <div class="cols">
+            <div>
+              <h3>Equipment orders</h3>
+              <p>Each batch holds 8 IC. Deploy equipment in the selected army’s command panel.</p>
+              @for (k of kits; track k) {
+                <button
+                  class="entry"
+                  [disabled]="remaining < 8 || gear[k].steel > c.stock.steel"
+                  (click)="make(k)"
+                >
+                  <ico [name]="gear[k].icon" />
+                  <div>
+                    Order {{ gear[k].name }} × {{ gear[k].amount }}
+                    <p>{{ gear[k].effect }}</p>
+                    <small>{{ gear[k].steel }} steel · {{ gear[k].days }} days</small>
+                  </div>
+                  <ico name="Plus" />
+                </button>
+              }
+            </div>
+            <div>
+              <h3>Active lines</h3>
+              @for (l of ops.lines; track l; let i = $index) {
+                <article>
+                  <div class="split">
+                    <strong>{{ gear[l.kit].name }}</strong
+                    ><button aria-label="Cancel batch" (click)="cancel(i)"><ico name="X" /></button>
+                  </div>
+                  <p>{{ i >= slots ? 'Suspended · IC shortage' : l.days + ' days left' }} · 8 IC</p>
+                  <progress [value]="gear[l.kit].days - l.days" [max]="gear[l.kit].days"></progress>
+                </article>
+              } @empty {
+                <p>No equipment batches in production.</p>
+              }
+              <h3>Engineering</h3>
+              @for (p of works; track p.name) {
+                @if (p.works; as w) {
+                  <button class="entry" (click)="go(p.name, 'Supply')">
+                    <ico name="Hammer" />
+                    <div>
+                      {{ p.name }} · {{ buildings[w.site][0] }}
+                      <p>{{ w.remaining }} days left · 12 IC</p>
+                    </div>
+                  </button>
+                }
+              } @empty {
+                <p>Start construction from the Industry tab.</p>
+              }
+            </div>
+          </div>
+        }
+        @case ('Intelligence') {
+          <div class="split">
+            <h3>Contact register</h3>
+            <button class="filter" (click)="hostileOnly = !hostileOnly">
+              {{ hostileOnly ? 'Show all' : 'Hostiles only' }}
+            </button>
+          </div>
+          <p>
+            Reports remain for seven days after contact is lost. Stale positions are not live
+            sightings.
+          </p>
+          <div class="pair">
+            @for (c of contacts; track c) {
+              <button class="entry" (click)="go(c.at)">
+                <ico [name]="c.hour === g.hour ? 'Eye' : 'Clock'" />
+                <div>
+                  {{ g.countries[c.nation].name }} · {{ c.name }}
+                  <p>{{ c.at }} · {{ count(c.troops) }} · {{ c.armor ? 'Armor' : 'Infantry' }}</p>
+                  <small
+                    >{{ c.source }} ·
+                    {{ c.hour === g.hour ? 'Current' : g.hour - c.hour + 'h ago' }}</small
+                  >
+                </div>
+              </button>
+            } @empty {
+              <p>No matching field reports.</p>
+            }
+          </div>
+          <h3>Air observation</h3>
+          @for (r of recon; track r[0]) {
+            <button class="entry" (click)="go(r[0])">
+              {{ r[0] }} · {{ r[1] - g.hour }} hours remaining
+            </button>
+          } @empty {
+            <p>No active patrols. Launch reconnaissance from Air ops.</p>
+          }
+        }
+      }
+    </div>
+  </section>
+</div>

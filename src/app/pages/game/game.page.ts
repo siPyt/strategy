@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+﻿import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { IonApp } from '@ionic/angular/standalone';
 import { MapComponent } from '../../components/map/map.component';
 import { Icon } from '../../components/icon.component';
@@ -28,7 +28,13 @@ import {
   wolf,
 } from '../../models/game.types';
 import { campaign, tick } from '../../services/game-engine.service';
-import { assign, maritime, refreshSupply } from '../../services/logistics.service';
+import {
+  assign,
+  maritime,
+  refreshSupply,
+  hoursLeft,
+  congestion,
+} from '../../services/logistics.service';
 import {
   available,
   build,
@@ -60,7 +66,11 @@ import {
 import { branch } from '../../components/map/subcommands';
 import { equipment, kits, useStores } from '../../services/operations.service';
 import { posture } from '../../services/planning.service';
-import { attachGeography } from '../../services/geography.service';
+import { attachGeography, centerline } from '../../services/geography.service';
+import { StaffComponent, Desk, desks, Locate } from '../../components/staff/staff.component';
+import { Estimate, estimate } from '../../services/estimate.service';
+import { resolveObjectives } from '../../services/operations.service';
+import { recordContacts } from '../../services/recon.service';
 
 type Tab =
   'Army' | 'Industry' | 'Diplomacy' | 'Air ops' | 'Province' | 'Orders' | 'Roster' | 'Command';
@@ -83,11 +93,105 @@ const fmtNumber = new Intl.NumberFormat('en-US');
 
 @Component({
   selector: 'battle-game',
-  imports: [IonApp, MapComponent, Icon],
+  imports: [IonApp, MapComponent, Icon, StaffComponent],
   templateUrl: './game.page.html',
   styleUrl: './game.page.scss',
 })
 export class GamePage implements OnInit, OnDestroy {
+  readonly desks = desks;
+  readonly emptyPath: string[] = [];
+  desk?: Desk;
+  plan?: Estimate;
+  pauseOnContact = true;
+  get activeBattles() {
+    return this.g.ops.battles.filter((b) => b.result === 'Engaged').length;
+  }
+  get destinations() {
+    return Object.values(this.g.land)
+      .filter(
+        (p) =>
+          this.army?.at !== p.name &&
+          (friendly(this.g, this.g.player, p.owner) || atWar(this.g, this.g.player, p.owner)) &&
+          (!this.mode || !maritime(this.mode) || p.sites.port),
+      )
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+  get routeStatus() {
+    const o = this.army?.order;
+    return !o ? '' : o.path[0] + ' · ' + Math.round(o.progress * 100) + '%';
+  }
+  get nextHours() {
+    const a = this.army,
+      o = a?.order;
+    if (!o || !a) return 0;
+    return hoursLeft(o.duration, a.fatigue, congestion(this.g, a), a.supply, o.progress, o.elapsed);
+  }
+  showDesk(d: Desk) {
+    this.resetTarget();
+    this.desk = d;
+    this.dialog = undefined;
+  }
+  locate({ key, layer, army }: Locate) {
+    this.desk = undefined;
+    this.resetTarget();
+    if (!this.map) return;
+    this.map.layer = layer;
+    if (army) this.chooseArmy(army, false);
+    else {
+      this.location = key;
+      this.inspected = undefined;
+      if (this.place.owner !== this.g.player) this.foreign = this.place.owner;
+      this.switchTab('Province');
+    }
+    this.map.focus(key);
+    if (this.isMobile) this.panel = false;
+  }
+  propose(target: string, mode: Mode) {
+    if (!this.army || !target) return;
+    const plan = estimate(this.g, this.army, target, mode);
+    if (typeof plan === 'string') {
+      this.toast(plan);
+      return;
+    }
+    this.speed = 0;
+    this.switchTab('Orders');
+    this.plan = plan;
+    this.target = target;
+    if (this.map) {
+      const path = [this.army.at, ...plan.path];
+      this.map.fit(plan.path.flatMap((k, i) => centerline(this.g.land[path[i]], this.g.land[k])));
+      document.querySelector('.panel .scroll')?.scrollTo(0, 0);
+    }
+  }
+  advanceTime(n: number) {
+    if (this.dialog || this.desk || this.plan || !this.g) return;
+    for (let i = 0; i < n; i++) {
+      const start = this.g.hour;
+      tick(this.g);
+      if (this.g.outcome) {
+        this.speed = 0;
+        this.dialog = 'Campaign result';
+        break;
+      }
+      if (this.pauseOnContact && this.g.log.some((e) => e.hour > start && e.urgent)) {
+        this.speed = 0;
+        this.toast('Clock paused · ' + this.g.log.find((e) => e.hour > start && e.urgent)!.message);
+        break;
+      }
+    }
+    if (!this.army || !this.g.armies.includes(this.army)) {
+      this.army = this.armies[0];
+      this.code = 'HQ';
+      this.resetTarget();
+    }
+    if (
+      this.inspected &&
+      (this.inspected.at !== this.location ||
+        !this.g.armies.includes(this.inspected) ||
+        !visible(this.g, this.inspected))
+    )
+      this.inspected = undefined;
+  }
   @ViewChild(MapComponent) map?: MapComponent;
   atlas!: Atlas;
   g!: Game;
@@ -321,20 +425,8 @@ export class GamePage implements OnInit, OnDestroy {
       this.hasSave = !!loadCampaign(this.atlas);
       this.begin(campaign(this.atlas));
       this.timer = window.setInterval(() => {
-        if (this.speed && !this.dialog && !document.hidden) {
-          tick(this.g, this.speed);
-          if (!this.army || !this.g.armies.includes(this.army)) this.army = this.armies[0];
-          if (
-            this.inspected &&
-            (!this.g.armies.includes(this.inspected) || !visible(this.g, this.inspected))
-          )
-            this.inspected = undefined;
-          if (this.g.outcome) {
-            this.speed = 0;
-            this.dialog = 'Campaign result';
-          }
-        }
-      }, 125);
+        if (this.speed && !document.hidden) this.advanceTime(this.speed);
+      }, 500);
     } catch {
       this.failure = 'Could not load the theater. Reload the page to retry.';
     }
@@ -347,6 +439,8 @@ export class GamePage implements OnInit, OnDestroy {
     this.begin(campaign(this.atlas, this.choice));
   }
   begin(g: Game) {
+    this.desk = undefined;
+    recordContacts(g);
     this.code = 'HQ';
     this.zoom = 2.85;
     this.g = g;
@@ -367,7 +461,7 @@ export class GamePage implements OnInit, OnDestroy {
     this.revision++;
   }
   speedTo(n: number) {
-    if (this.dialog) return;
+    if (this.dialog || this.desk || this.plan) return;
     this.speed = n;
     if (n) this.previous = n;
   }
@@ -378,6 +472,8 @@ export class GamePage implements OnInit, OnDestroy {
   }
   refresh(message?: string) {
     this.revision++;
+    recordContacts(this.g);
+    resolveObjectives(this.g);
     refreshSupply(this.g);
     economy(this.g, false);
     this.toast(message || this.g.log[0].message);
@@ -411,6 +507,7 @@ export class GamePage implements OnInit, OnDestroy {
     if (this.panel && this.isMobile && this.army) this.map?.focus(this.army.at);
   }
   resetTarget() {
+    this.plan = undefined;
     this.mode = undefined;
     this.airTarget = false;
     this.target = '';
@@ -444,8 +541,9 @@ export class GamePage implements OnInit, OnDestroy {
       this.panel = true;
       return;
     }
-    if ((this.mode || quick) && this.army) {
-      this.order(p.name, this.mode ?? (this.army.armor ? 'Motorized' : 'March'));
+    if ((this.mode || this.plan || quick) && this.army) {
+      if (quick) this.order(p.name, this.army.armor ? 'Motorized' : 'March');
+      else this.propose(p.name, this.mode ?? this.plan!.mode);
       return;
     }
     if (this.tab === 'Industry' && this.panel && p.owner === this.g.player) {
@@ -471,6 +569,8 @@ export class GamePage implements OnInit, OnDestroy {
     this.switchTab('Province');
   }
   arm(mode: Mode) {
+    this.plan = undefined;
+    this.target = '';
     this.mode = mode;
     this.airTarget = false;
     if (this.isMobile) this.panel = false;
@@ -574,7 +674,9 @@ export class GamePage implements OnInit, OnDestroy {
   @HostListener('window:keydown', ['$event']) keys(e: KeyboardEvent) {
     if (e.target instanceof HTMLSelectElement || e.altKey || e.metaKey || e.ctrlKey) return;
     if (e.key === 'Escape') {
-      if (this.dialog) this.close();
+      if (this.desk) this.desk = undefined;
+      else if (this.plan) this.switchTab('Orders');
+      else if (this.dialog) this.close();
       else if (this.mode || this.airTarget) {
         this.resetTarget();
         this.panel = true;
@@ -582,7 +684,12 @@ export class GamePage implements OnInit, OnDestroy {
       else this.togglePanel();
       return;
     }
-    if (this.dialog || !this.g) return;
+    if (this.dialog || this.desk || !this.g || this.plan) return;
+    if (e.key === '.' || e.key === '>') {
+      this.speed = 0;
+      this.advanceTime(e.shiftKey ? 24 : 1);
+      return;
+    }
     if (e.code === 'Space') {
       e.preventDefault();
       if (!e.repeat) this.speedTo(this.speed ? 0 : this.previous);

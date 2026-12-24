@@ -11,7 +11,7 @@ import {
   clamp,
 } from '../models/game.types';
 import { stocks, makeArmy } from './game-data.service';
-import { openPort } from './logistics.service';
+import { openPort, dailyFuel } from './logistics.service';
 import { equipment } from './operations.service';
 
 export const resources: Record<Resource, string> = {
@@ -177,8 +177,8 @@ export function economy(g: Game, apply = true) {
   for (const a of g.armies) {
     const delta = g.countries[a.nation].daily;
     delta.grain -= a.troops / 80000;
-    if (a.order?.mode === 'Motorized') delta.oil -= a.armor ? 9 : 5;
-    if (a.fighting) delta.steel -= 1.5;
+    if (a.order?.mode === 'Motorized') delta.oil -= dailyFuel(a);
+    if (a.fighting) delta.steel -= (1.5 * a.troops) / 100000;
   }
   for (const c of countries) {
     if (c.defeated) continue;

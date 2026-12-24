@@ -1,0 +1,167 @@
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Army, Battle, Game, Kit, Layer, armyOf, atWar, report } from '../../models/game.types';
+import {
+  directives,
+  objectives,
+  decisions,
+  enact,
+  kits,
+  equipment,
+} from '../../services/operations.service';
+import {
+  available,
+  capacity,
+  afterConstruction,
+  commission,
+  cancelBatch,
+  resources,
+  buildings,
+} from '../../services/economy.service';
+import { posture } from '../../services/planning.service';
+import { maritime } from '../../services/logistics.service';
+import { Icon } from '../icon.component';
+
+export type Desk = 'Briefing' | 'Battles' | 'Supply' | 'Production' | 'Intelligence';
+export const desks: [Desk, string][] = [
+  ['Briefing', 'BookOpen'],
+  ['Battles', 'Swords'],
+  ['Supply', 'Route'],
+  ['Production', 'Factory'],
+  ['Intelligence', 'Binoculars'],
+];
+export interface Locate {
+  key: string;
+  layer: Layer;
+  army?: Army;
+}
+
+@Component({
+  selector: 'battle-staff',
+  imports: [Icon],
+  templateUrl: './staff.component.html',
+  styleUrl: './staff.component.scss',
+})
+export class StaffComponent {
+  @Input({ required: true }) g!: Game;
+  @Input({ required: true }) active!: Desk;
+  @Output() dismiss = new EventEmitter<void>();
+  @Output() locate = new EventEmitter<Locate>();
+  @Output() changed = new EventEmitter<string>();
+  @Output() switch = new EventEmitter<Desk>();
+  readonly desks = desks;
+  readonly kits = kits;
+  readonly gear = equipment;
+  readonly buildings = buildings;
+  readonly round = Math.round;
+  readonly max = Math.max;
+  readonly count = (n: number) => Math.round(n).toLocaleString('en-US');
+  readonly resources = Object.entries(resources);
+  readonly date = (h: number) => new Date(Date.UTC(1939, 8, 1, 6 + h)).toUTCString().slice(5, 22);
+  selected = 0;
+  hostileOnly = false;
+  get ops() {
+    return this.g.ops;
+  }
+  get c() {
+    return this.g.countries[this.g.player];
+  }
+  get orders() {
+    return directives[this.g.player];
+  }
+  get plan() {
+    return posture(this.g, this.c);
+  }
+  get goals() {
+    return objectives(this.g);
+  }
+  get pending() {
+    return decisions(this.g);
+  }
+  get forces() {
+    return armyOf(this.g, this.c.id).sort((a, b) => a.supply - b.supply);
+  }
+  get men() {
+    return this.forces.reduce((s, a) => s + a.troops, 0);
+  }
+  get fighting() {
+    return this.ops.battles.filter((b) => b.result === 'Engaged').length;
+  }
+  get current() {
+    return this.ops.battles[this.selected];
+  }
+  get remaining() {
+    return available(this.g, this.c);
+  }
+  get slots() {
+    return Math.floor(afterConstruction(this.g, this.c) / 8);
+  }
+  get total() {
+    return capacity(this.g, this.c);
+  }
+  get works() {
+    return Object.values(this.g.land).filter((p) => p.works && p.owner === this.c.id);
+  }
+  get contacts() {
+    return Object.values(this.ops.contacts)
+      .filter((c) => !this.hostileOnly || this.enemy(c.nation))
+      .sort((a, b) => b.hour - a.hour);
+  }
+  get recon() {
+    return Object.entries(this.g.sightings).filter(([_, t]) => t > this.g.hour);
+  }
+  get commitments() {
+    return Object.values(this.g.countries).filter((c) => this.c.wars.includes(c.id));
+  }
+  enemy(id: string) {
+    return atWar(this.g, this.g.player, id);
+  }
+  go(key: string, layer: Layer = 'Political', army?: Army) {
+    this.locate.emit({ key, layer, army });
+  }
+  flow(a: Army) {
+    if (!a.chain.length) return 'Isolated';
+    return a.chain.some((name, i) => i > 0 && !this.g.land[name].links.includes(a.chain[i - 1]))
+      ? 'Convoy'
+      : 'Overland';
+  }
+  choose(id: string, left: boolean) {
+    this.changed.emit(enact(this.g, id, left));
+  }
+  make(k: Kit) {
+    this.changed.emit(commission(this.g, k));
+  }
+  cancel(i: number) {
+    cancelBatch(this.g, i);
+    this.changed.emit('');
+  }
+  clearOrders() {
+    let count = 0;
+    for (const a of this.forces)
+      if (a.order && !maritime(a.order.mode) && !a.fighting) {
+        a.order = undefined;
+        count++;
+      }
+    report(this.g, count + ' unengaged formations ordered to hold position.');
+    this.changed.emit('');
+  }
+  get marching() {
+    return this.forces.some((a) => a.order && !maritime(a.order.mode) && !a.fighting);
+  }
+  share(b: Battle) {
+    const [a, d] = b.forces;
+    return Math.round((100 * a.power) / Math.max(1, a.power + d.power));
+  }
+  balance(key: string) {
+    const k = key as keyof typeof this.c.stock;
+    const v = this.c.daily[k],
+      stock = this.c.stock[k];
+    return (
+      this.count(stock) +
+      '  (' +
+      (v > 0 ? '+' : '') +
+      v.toFixed(1) +
+      ')' +
+      (v < 0 ? ' · ' + Math.ceil(stock / -v) + 'd' : '')
+    );
+  }
+}

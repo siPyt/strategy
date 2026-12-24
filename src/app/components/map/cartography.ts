@@ -153,7 +153,7 @@ export class Cartography {
       }
       ctx.fillStyle = '#90aeb5';
       ctx.fill(this.lakes, 'evenodd');
-      pen('#4e849d96', Math.max(0.85, 1.5 * scale));
+      pen('#4e849d96', Math.min(4, Math.max(0.85, 1.5 * scale)));
       ctx.stroke(this.rivers);
       pen('#4f717977', 0.65);
       ctx.stroke(this.lakes);

@@ -131,8 +131,8 @@ export function detach(g: Game, a: Army, code: string): Army | string {
     )
   )
     return 'Rejoin the detached subunits of this formation first.';
-  if (parent.children.length === 1 || a.troops - troops < 5000 || troops < 1200)
-    return 'Retain a command nucleus and at least 1,200 troops in the detachment.';
+  if (parent.children.length === 1 || a.troops - troops < 5000 || troops < 600)
+    return 'Retain a command nucleus and at least 600 troops in the detachment.';
   const index = parent.children.indexOf(unit);
   parent.children.splice(index, 1);
   const child: Army = {

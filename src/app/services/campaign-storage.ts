@@ -1,6 +1,7 @@
 import { Atlas, Game } from '../models/game.types';
 import { operations, serviceRecord } from './game-data.service';
 import { organize } from './formations.service';
+import { authorized } from './planning.service';
 
 const key = 'battleground.europe.campaign.v1';
 
@@ -34,6 +35,16 @@ export function loadCampaign(atlas: Atlas): Game | undefined {
     g.armies.forEach((a, i) => (a.formation ??= organize(a.name, a.strength, a.armor, i)));
     for (const c of Object.values(g.countries))
       c.invasions ??= c.id === 'DE' && c.wars.includes('PL') ? ['PL'] : [];
+    for (const a of g.armies) {
+      if (
+        a.nation !== g.player &&
+        a.order?.path.some((key) => !authorized(g, g.countries[a.nation], g.land[key]))
+      ) {
+        a.order = undefined;
+        a.fighting = false;
+        a.intent = 'Hold the frontier';
+      }
+    }
     return g;
   } catch {
     return;

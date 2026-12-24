@@ -63,9 +63,28 @@ export function route(
   return [];
 }
 
-export const congestion = (g: Game, a: Army) =>
-  !!a.order &&
-  g.armies.some((b) => a !== b && b.at === a.at && b.order?.path[0] === a.order!.path[0]);
+export const congestion = (g: Game, a: Army, from = a.at, next = a.order?.path[0]) =>
+  !!next &&
+  g.armies.some(
+    (b) => a !== b && b.nation === a.nation && b.at === from && b.order?.path[0] === next,
+  );
+
+export const dailyFuel = (a: Army) => ((a.armor ? 9 : 5) * a.troops) / 100000;
+export const movementDelay = (fatigue: number, traffic: boolean) =>
+  (fatigue > 75 ? 2 : 1) * (traffic ? 2 : 1);
+// Low-supply columns lose every fourth hour. Count only pauses before the last moving hour.
+export function hoursLeft(
+  duration: number,
+  fatigue: number,
+  traffic: boolean,
+  supply: number,
+  progress = 0,
+  elapsed = 0,
+) {
+  const moving = Math.ceil((1 - progress) * duration * movementDelay(fatigue, traffic) - 0.00001);
+  if (moving <= 0) return 0;
+  return moving + (supply < 80 ? Math.floor((moving - 1 + (elapsed % 4)) / 3) : 0);
+}
 
 // Trace back to the national capital. A depot shortens the exposed part but never supplies an isolated pocket.
 export function trace(g: Game, a: Army) {
