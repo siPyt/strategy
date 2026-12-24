@@ -16,7 +16,7 @@ import { negotiate, momentum } from '../src/app/services/diplomacy.service';
 import { sortie, unlocked, visible, radius } from '../src/app/services/recon.service';
 
 const atlas: Atlas = JSON.parse(readFileSync('src/assets/theater.json', 'utf8'));
-const start = (id = 'DE') => campaign(atlas, id);
+const start = (id = 'DE') => campaign(atlas, id, { openingOrders: true, pace: 'Standard' });
 function goTo(g: Game, year: number, month: number) {
   g.hour = (Date.UTC(year, month - 1, 1, 6) - Date.UTC(1939, 8, 1, 6)) / 3600000;
 }

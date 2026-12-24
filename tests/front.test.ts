@@ -10,7 +10,7 @@ import { attachGeography } from '../src/app/services/geography.service';
 const atlas: Atlas = JSON.parse(readFileSync('src/assets/theater.json', 'utf8'));
 attachGeography(atlas, JSON.parse(readFileSync('src/assets/atlas-detail.json', 'utf8')));
 function collision() {
-  const g = campaign(atlas);
+  const g = campaign(atlas, 'DE', { pace: 'Standard' });
   const [a, , , , b] = armyOf(g, 'DE');
   const [c, d] = armyOf(g, 'PL');
   g.armies = [a, b, c, d];

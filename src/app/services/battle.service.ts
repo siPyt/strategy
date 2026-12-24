@@ -146,7 +146,12 @@ function encounter(g: Game, p: Province, line: Line, fronts: number) {
             ' reached the objective under your ' +
             (lead.order?.schedule ? 'operation' : 'field') +
             ' orders.'
-          : nation.name + ' has opened an offensive against ' + g.countries[p.owner].name + '.';
+          : nation.firstStrike && p.owner === g.player && g.difficulty === 'Medium'
+            ? nation.name +
+              ' is counterattacking after your strike at ' +
+              nation.firstStrike.place +
+              '.'
+            : nation.name + ' has opened an offensive against ' + g.countries[p.owner].name + '.';
     record = {
       place: p.name,
       cause,

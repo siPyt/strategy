@@ -1,6 +1,7 @@
 import {
   Army,
   Atlas,
+  CampaignRules,
   Country,
   Game,
   Province,
@@ -27,25 +28,47 @@ import {
 import { economy } from './economy.service';
 import { momentum, peace } from './diplomacy.service';
 import { weather } from './weather.service';
-import { plan, authorized, callReserves } from './planning.service';
+import { plan, callReserves } from './planning.service';
+import { authorized, recordAttack } from './campaign-rules';
 import { recordContacts } from './recon.service';
 import { resolveObjectives } from './operations.service';
 import { fight, closeReports } from './battle.service';
 import { releaseOrders } from './orders.service';
 export { power } from './battle.service';
 
-export function campaign(atlas: Atlas, player = 'DE') {
-  const g = initialState(atlas, player);
-  // Standing orders can be changed before the first hour passes.
-  for (const [index, dest] of [
-    'Częstochowa',
-    'Mława',
-    'Bydgoszcz',
-    'Katowice',
-    'Poznań',
-  ].entries()) {
-    const a = g.armies[index];
-    assign(g, a, dest, a.armor ? 'Motorized' : 'March');
+export function campaign(
+  atlas: Atlas,
+  player = 'DE',
+  options: Partial<CampaignRules> & { openingOrders?: boolean } = {},
+) {
+  const g = initialState(atlas, player, options);
+  if (player === 'DE' ? options.openingOrders : g.difficulty === 'Hard') {
+    const german = armyOf(g, 'DE');
+    g.countries.DE.invasions.push('PL');
+    for (const [index, dest] of [
+      'Częstochowa',
+      'Mława',
+      'Bydgoszcz',
+      'Katowice',
+      'Poznań',
+    ].entries()) {
+      const a = german[index];
+      assign(g, a, dest, a.armor ? 'Motorized' : 'March');
+    }
+    report(
+      g,
+      player === 'DE'
+        ? 'Five armies have orders to enter Poland. Open Briefing to halt them.'
+        : 'German armies are advancing into Poland.',
+    );
+  } else {
+    report(
+      g,
+      g.difficulty +
+        ' · ' +
+        g.pace +
+        ' campaign. Your armies await orders. Open Campaign to change the rules.',
+    );
   }
   refreshSupply(g);
   economy(g, false);
@@ -135,7 +158,8 @@ function advance(g: Game, a: Army) {
   if (
     blockedRail ||
     (!!order.relief && !friendly(g, c.id, g.land[order.path.at(-1)!].owner)) ||
-    (a.nation !== g.player && !authorized(g, c, end)) ||
+    (a.nation !== g.player &&
+      (!authorized(g, c, end) || !authorized(g, c, g.land[order.path.at(-1)!]))) ||
     (!friendlyEnd &&
       (!atWar(g, a.nation, end.owner) ||
         order.path.length > 1 ||
@@ -226,6 +250,10 @@ function resolveMovement(g: Game) {
       (a) => a.order?.progress === 1 && g.armies.includes(a) && !a.fighting,
     );
     if (!attackers.length) continue;
+    const playerForce = attackers.find((a) => a.nation === g.player);
+    if (playerForce && atWar(g, g.player, p.owner)) {
+      recordAttack(g, p, maritime(playerForce.order!.mode) ? 'Landing' : 'Land');
+    }
     const defenders = g.armies
       .filter(
         (b) =>
@@ -259,6 +287,7 @@ function status(g: Game, c: Country) {
   if (!friendly(g, c.id, capital.owner) && (!armyOf(g, c.id).length || c.support <= 15)) {
     const victor = g.countries[capital.owner];
     c.defeated = true;
+    c.firstStrike = undefined;
     c.invasions = [];
     for (const a of armyOf(g, c.id)) surrender(g, a, victor.id);
     for (const p of Object.values(g.land))

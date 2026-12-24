@@ -33,7 +33,7 @@ import { negotiate } from '../src/app/services/diplomacy.service';
 
 const atlas: Atlas = JSON.parse(readFileSync('src/assets/theater.json', 'utf8'));
 attachGeography(atlas, JSON.parse(readFileSync('src/assets/atlas-detail.json', 'utf8')));
-const start = () => campaign(atlas);
+const start = () => campaign(atlas, 'DE', { openingOrders: true, pace: 'Standard' });
 describe('Geography and planning', () => {
   it('models both directions of each corridor, with asymmetric climbs and reversible crossings', () => {
     const g = start();

@@ -11,20 +11,22 @@ import {
 } from '../models/game.types';
 import { assign, route, travelHours, hoursLeft, dailyFuel, congestion } from './logistics.service';
 import { directions, frontage } from './battle.service';
-
-// Apply to standing orders too. Borders and mandates can change during a long march.
-export function authorized(g: Game, c: Country, p: Province) {
-  return (
-    friendly(g, c.id, p.owner) ||
-    (atWar(g, c.id, p.owner) && (p.core === c.id || c.invasions.includes(p.owner)))
-  );
-}
+import { authorized, canInvade } from './campaign-rules';
 
 export function posture(g: Game, c: Country) {
   if (!c.wars.length) return 'Neutral watch';
-  if (Object.values(g.land).some((p) => p.core === c.id && atWar(g, c.id, p.owner)))
+  if (
+    Object.values(g.land).some(
+      (p) => p.core === c.id && atWar(g, c.id, p.owner) && authorized(g, c, p),
+    )
+  )
     return 'Recover home territory';
-  if (c.invasions.some((id) => c.wars.includes(id))) return 'Offensive operations';
+  if (c.id === g.player)
+    return c.invasions.some((id) => c.wars.includes(id))
+      ? 'Offensive operations'
+      : 'Territorial defense';
+  if (c.wars.some((id) => canInvade(g, c, id)))
+    return g.difficulty === 'Hard' ? 'Offensive operations' : 'Counterattack authorized';
   return 'Territorial defense';
 }
 
@@ -142,7 +144,7 @@ export function callReserves(g: Game, p: Province, attackers: Army[], defenders:
 // Commanders only estimate opposition at friendly frontiers and in direct contact.
 // Defense and liberation never silently become authority to invade another state.
 export function plan(g: Game, c: Country) {
-  if (!c.wars.length || c.defeated) return;
+  if (c.id === g.player || !c.wars.length || c.defeated) return;
   const units = armyOf(g, c.id);
   const sectors = Object.values(g.land);
   const home = sectors.filter((p) => p.core === c.id);
@@ -263,7 +265,7 @@ export function plan(g: Game, c: Country) {
     // Amphibious action needs a declared offensive, fuel and a coastal objective.
     if (p.sites.port && c.stock.oil > 50 && !occupied.length && !priorities.length) {
       const landing = sectors
-        .filter((q) => q.sites.port && c.invasions.includes(q.owner) && atWar(g, c.id, q.owner))
+        .filter((q) => q.sites.port && canInvade(g, c, q.owner))
         .sort((a, b) => km(p, a) - km(p, b))[0];
       if (landing && !assign(g, a, landing.name, 'Transport')) {
         a.intent = 'Establish a beachhead';

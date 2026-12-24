@@ -42,6 +42,7 @@ export function peace(g: Game, a: Country, b: Country) {
   ]) {
     remove(c.wars, d.id);
     remove(c.invasions, d.id);
+    if (d.id === g.player) c.firstStrike = undefined;
     add(c.pact, d.id);
     if (!c.wars.length) {
       c.reserve += c.pows;

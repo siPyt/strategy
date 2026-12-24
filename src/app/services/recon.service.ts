@@ -14,6 +14,7 @@ import {
   report,
   wolf,
 } from '../models/game.types';
+import { recordAttack } from './campaign-rules';
 
 export function observation(g: Game, p: Province): string {
   if (g.sightings[p.name] > g.hour) return 'Air patrol';
@@ -127,6 +128,7 @@ export function sortie(g: Game, base: string, target: string, m: Mission) {
   c.airReady = g.hour + (isRocket(m) ? 48 : 24);
   if (isRocket(m)) c.stock.rare -= 8;
   if (m === 'Atomic') c.stock.uranium -= 40;
+  if (m === 'Bombing' || m === 'Atomic' || isRocket(m)) recordAttack(g, p, m);
   const jets = p.owner === 'DE' && dateCode(g) >= 194406;
   const intercept =
     p.sites.radar * 0.13 +

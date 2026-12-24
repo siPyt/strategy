@@ -1,4 +1,5 @@
-import { Army, Atlas, Game, Operations, Resource, Side, report } from '../models/game.types';
+import { Army, Atlas, CampaignRules, Game, Operations, Resource, Side } from '../models/game.types';
+import { defaults } from './campaign-rules';
 import { organize } from './formations.service';
 
 export function operations(): Operations {
@@ -233,8 +234,14 @@ export function stocks(value = 0): Record<Resource, number> {
   return { oil: value, steel: value, coal: value, grain: value, rare: value, uranium: value };
 }
 
-export function initialState(atlas: Atlas, player = 'DE'): Game {
+export function initialState(
+  atlas: Atlas,
+  player = 'DE',
+  rules: Partial<CampaignRules> = {},
+): Game {
   const g: Game = {
+    difficulty: rules.difficulty ?? defaults.difficulty,
+    pace: rules.pace ?? defaults.pace,
     ops: operations(),
     countries: {},
     land: {},
@@ -273,7 +280,7 @@ export function initialState(atlas: Atlas, player = 'DE'): Game {
       },
       daily: stocks(),
       wars: [],
-      invasions: id === 'DE' ? ['PL'] : [],
+      invasions: [],
       access: [],
       trade: [],
       pact: [],
@@ -331,11 +338,5 @@ export function initialState(atlas: Atlas, player = 'DE'): Game {
     g.countries.DE.wars.push(id);
     g.countries[id].wars.push('DE');
   }
-  report(
-    g,
-    player === 'DE'
-      ? 'Five armies have orders to enter Poland. Open Briefing to halt them.'
-      : 'Germany opens the Polish campaign. Polish armies hold their frontier.',
-  );
   return g;
 }

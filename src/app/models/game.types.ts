@@ -1,4 +1,12 @@
 export type Side = 'Axis' | 'Allies' | 'Neutral';
+export const difficulties = ['Easy', 'Medium', 'Hard'] as const;
+export type Difficulty = (typeof difficulties)[number];
+export const paces = ['Long', 'Standard'] as const;
+export type Pace = (typeof paces)[number];
+export interface CampaignRules {
+  difficulty: Difficulty;
+  pace: Pace;
+}
 export type Resource = 'grain' | 'steel' | 'coal' | 'oil' | 'rare' | 'uranium';
 export type Weather = 'Clear' | 'Storm' | 'Fog' | 'Mud' | 'Blizzard';
 export type Terrain = 'plains' | 'forest' | 'hills' | 'ridge' | 'mountain' | 'marsh';
@@ -145,6 +153,8 @@ export interface Province extends Sector {
   raidUntil: number;
 }
 export interface Country {
+  firstStrike?: { place: string; hour: number; method: 'Land' | 'Landing' | Mission };
+  capitalLostAt?: number;
   invasions: string[];
   id: string;
   name: string;
@@ -234,7 +244,7 @@ export interface Dispatch {
   message: string;
   urgent: boolean;
 }
-export interface Game {
+export interface Game extends CampaignRules {
   ops: Operations;
   countries: Record<string, Country>;
   land: Record<string, Province>;
