@@ -1,3 +1,11 @@
+# 2026.12.24-00005 · 24 December 2026
+
+Added three difficulty modes, optional German opening orders, long campaigns,
+rear supply bases, replacement drafts and separate weekly autosaves. Added a
+theater ruler, troop blocks, mileage, supply distances and a day-by-day travel
+comparison. Followed the shared global, Angular and TypeScript guides with
+the Expert Prompt Engineer and JavaScript Game Developer personas.
+
 # 2026.12.24-00004 · 24 December 2026
 
 Added timed operations, conditional reserves, an operation map and computer relief

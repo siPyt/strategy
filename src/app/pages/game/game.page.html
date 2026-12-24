@@ -71,7 +71,7 @@
         <ico name="Menu" />
       </button>
     </header>
-    <main>
+    <main [class.surveying]="surveying">
       <battle-map
         [atlas]="atlas"
         [g]="g"
@@ -81,6 +81,7 @@
         [group]="operationGroup"
         (unitPicked)="focusSubunit($event)"
         (zoomChange)="zoomChanged($event)"
+        (surveyChange)="setSurvey($event)"
         [hour]="g.hour"
         [revision]="revision"
         [panel]="panel"
@@ -194,6 +195,12 @@
                     }}</span
                   >
                 </div>
+                @if (a.chain.length > 1) {
+                  <div class="row location">
+                    <button (click)="showDesk('Supply')"><ico name="Route" />Supply line</button>
+                    <span>{{ distanceText(supplyDistance(g, a)) }}</span>
+                  </div>
+                }
                 <div class="orders">
                   @if (a.order) {
                     <div class="travel"><em [style.width.%]="a.order.progress * 100"></em></div>
@@ -355,9 +362,9 @@
                         </select>
                       }
                       <div class="row">
-                        <b>{{ route.distance }} km</b
-                        ><span
-                          >{{ route.hours }}h · {{ dateAt(g.hour + route.hours) }}
+                        <b>{{ distanceText(route.distance) }}</b><span
+                          >{{ floor(route.hours / 24) }}d {{ route.hours % 24 }}h ·
+                          {{ dateAt(g.hour + route.hours) }}
                           {{ timeAt(g.hour + route.hours) }}</span
                         >
                       </div>
@@ -397,7 +404,10 @@
                           (click)="inspectLeg(i)"
                           [attr.aria-label]="'Inspect route to ' + leg.key"
                         >
-                          <b>{{ i + 1 }} · {{ leg.key }} · {{ leg.km }} km · {{ leg.hours }}h</b>
+                          <b
+                            >{{ i + 1 }} · {{ leg.key }} · {{ distanceText(leg.km) }} ·
+                            {{ leg.hours }}h</b
+                          >
                           @if (leg.elevations.length) {
                             <svg
                               class="profile"
@@ -666,10 +676,10 @@
                           <option [value]="p.name">{{ p.name }}</option>
                         }
                       </select>
-                      <p>Operational range · {{ range }} km</p>
+                      <p>Operational range · {{ distanceText(range) }}</p>
                       <button (click)="aim()">
                         <ico name="Crosshair" />{{ target || 'Select target' }}
-                        {{ target ? distance + ' km' : '' }}
+                        {{ target ? distanceText(distance) : '' }}
                       </button>
                       @if (
                         target &&
@@ -856,6 +866,11 @@
               @case ('Field manual') {
                 <div class="art"></div>
                 <h3>Command the front</h3>
+                <p>
+                  Open Scale (R) to see each thousand troops and the span of your armies. Across
+                  Europe compares a march with a motor column. Drag the day slider or choose Measure
+                  and tap two sectors to compare their distances. The simulation stays paused.
+                </p>
                 <p>
                   Open Plans to coordinate an operation. Pick the objective and field commands, then
                   choose movement and release conditions. Timed columns aim to arrive together.

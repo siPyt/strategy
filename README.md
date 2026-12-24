@@ -1,21 +1,53 @@
 # Battleground · Europe 1939
 
 Run `npm ci` and `npm start` with Node 24. Open http://127.0.0.1:4200.
-The game starts paused on 1 September 1939. Five German commands have standing
-orders to enter Poland. To keep them on home ground, open **Briefing** and choose
-**Halt all unengaged land orders** before starting the clock.
+The game starts paused on 1 September 1939, with **Medium** difficulty and
+**Long** pacing. Open **Campaign** in the top right to change either setting
+while playing, or choose a nation to start again. Your troops wait for orders.
+Germany's five opening marches into Poland are optional when you play Germany.
+
+## Difficulty and campaign length
+
+| Difficulty | What computer commanders may do |
+| --- | --- |
+| Easy | Defend their positions, reinforce, withdraw and evacuate. They never enter hostile sectors, even to retake lost ground. |
+| Medium | Defend until you attack their country. Only that country can counterattack you. It can also recover its own land under your occupation. |
+| Hard | Attack first on land or by sea against existing enemies. A computer-controlled Germany opens the campaign against Poland. Neutral borders still apply. |
+
+Land and naval attacks count when your troops reach enemy territory, including
+unguarded sectors. Offensive air and missile missions count at launch, even if
+intercepted. Reconnaissance, declarations, canceled marches and liberating your
+own home territory do not trigger retaliation. The first strike is recorded across
+difficulty changes and cleared by an armistice. See **Diplomacy** or **Briefing**
+for each country's position. Lowering difficulty cancels prohibited enemy orders.
+
+In **Long** campaigns, hourly combat exposure is one third of Standard. After
+opening orders each computer nation can send one new offensive column every
+14 days. Defense and recovery of home ground have no such delay. Every 14 days,
+resting formations with at least 60% supply and no hunger can draw up to 2% of
+authorized strength, capped at 5,000 soldiers. Each thousand replacements or
+fraction thereof uses one steel, with 20 steel kept in reserve.
+
+A country in Long mode can relocate supply to a remaining home sector. Its
+capital must be occupied for 90 continuous days and its support must fall to 15%
+or lower or its army must be eliminated before it capitulates. Liberation resets
+the clock. **Standard** uses the original battle pace, immediate capital checks
+and manual reinforcement. Neither pace has an end date. Continue after victory
+to stay in the same world.
 
 ## Commanding an army
 
-Choose a nation from the flag panel. The campaign menu saves or loads one campaign on
-this device. Loading an earlier save adds its subordinate formations and cancels any
-computer orders that conflict with the new rules for entering foreign territory.
+Choose a nation from the flag panel. The campaign menu offers a manual save and a
+separate rolling autosave every seven game days. Both are local to the browser.
+Saves predating difficulty use Medium and Standard. Existing player orders remain
+in place. Inspect **Briefing** to halt unengaged land orders before resuming.
 
 | Control | Effect |
 | --- | --- |
 | Space, 1, 2, 5 | Pause, resume or set speed |
 | Period or Shift + Period | Advance one hour or up to one day. Urgent reports pause time by default. |
 | Wheel, pinch, + and − | Zoom from 1× to 40× |
+| R or Scale | Pause to view your army's spread, compare travel or measure a route. Escape restores the previous camera. |
 | Double-click a friendly counter or select a level above the map | Open corps at 4×, divisions at 8× and regiments or support battalions at 16× |
 | Move / Attack | Select a destination, optionally route through a friendly sector, inspect the terrain and compare movement modes |
 | Right-click a destination | Send a quick march or motorized order immediately |
@@ -25,6 +57,21 @@ counters show the command hierarchy. They travel together until detached. Halt a
 supplied formation outside combat, select the subordinate unit and choose **Detach for
 independent orders**. Halt both forces in supply in the same sector to rejoin.
 Survivors return to the parent with their losses, fatigue and equipment condition.
+
+## Reading the scale of the theater
+
+Open **Scale** below the zoom controls. **Army span** groups your field troops
+at their current positions. Each full gold square represents 1,000 people.
+The line connects your two farthest commands. The opening German deployment
+has 1,652,000 troops across seven commands spanning about 658 miles.
+
+**Across Europe** traces the modeled road network from Lisbon to Baku. Drag
+the day slider to compare foot travel at 22 km/day with a motor column at
+68 km/day. **Measure** lets you select any two sector centers. The ruler ignores
+borders and delays, issues no orders and reports direct distance when there
+is no connected road. For real operational forecasts use **Move / Attack**.
+Distances are approximate. Ocean crossings use the American ports' geographic
+positions instead of the compressed staging inset.
 
 ## Planning an operation
 
@@ -67,10 +114,8 @@ small scouting party from granting an entire army a flanking advantage.
 
 ## How decisions are made
 
-- War status and permission to invade are separate. The computer defends its home
-  territory and can try to recover occupied sectors. It weighs visible pressure,
-  nearby reserves, terrain, supply and the strength of the defenders before issuing
-  orders. Germany has the opening offensive mandate against Poland.
+- Computer commanders weigh visible pressure, nearby reserves, terrain, supply
+  and defender strength before issuing orders allowed by the difficulty setting.
 - Every six hours during combat, computer commanders compare the estimated time
   until the defenders break with relief travel times. They can send available
   reserves, protect a road to the capital or keep their existing positions.

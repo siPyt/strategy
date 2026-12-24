@@ -2,7 +2,7 @@
   #field
   class="field"
   aria-label="European theater. Drag to pan, scroll to zoom, select a province or army."
-  [class.aim]="targeting"
+  [class.aim]="targeting || !!survey"
   [class.over]="hover"
   (pointerdown)="down($event)"
   (pointermove)="move($event)"
@@ -13,20 +13,40 @@
   (wheel)="wheel($event)"
   (dblclick)="drill($event)"
 ></canvas>
-<aside class="zoom">
+<aside class="zoom" [class.measuring]="survey">
   <div class="sheet">
     <button aria-label="Zoom in" title="Zoom in (+)" (click)="zoomBy(1.35)" [disabled]="zoom >= 40">
       <ico name="Plus" />
     </button>
-    <button aria-label="Zoom out" title="Zoom out (-)" (click)="zoomBy(0.8)" [disabled]="zoom <= 1">
+    <button
+      aria-label="Zoom out"
+      title="Zoom out (-)"
+      (click)="zoomBy(0.8)"
+      [disabled]="zoom <= (survey ? 0.15 : 1)"
+    >
       <ico name="Minus" />
     </button>
   </div>
-  <button class="sheet" aria-label="Center map" title="Center map" (click)="home()">
+  <button
+    class="sheet"
+    aria-label="Center map"
+    title="Center map"
+    (click)="survey ? fitSurvey() : home()"
+  >
     <ico name="LocateFixed" />
   </button>
+  @if (!survey && !targeting && !group) {
+    <button
+      class="sheet ruler"
+      aria-label="Theater scale"
+      title="Theater scale and distances (R)"
+      (click)="openSurvey()"
+    >
+      <ico name="Ruler" /><span>Scale</span>
+    </button>
+  }
 </aside>
-<aside class="corner">
+<aside class="corner" [style.display]="survey ? 'none' : null">
   @if (layersOpen) {
     <div class="layerlist sheet">
       @for (item of layers; track item) {
@@ -62,7 +82,121 @@
     ></canvas>
   </div>
 </aside>
-<div class="scale" [style.width.px]="scaleLength * scale">{{ scaleLength }} km</div>
+@if (survey; as s) {
+  <section class="scope sheet" aria-label="Theater scale">
+    @for (option of s.options; track option) {
+      <button [attr.aria-pressed]="s.mode === option" (click)="viewSurvey(option)">
+        {{ option }}
+      </button>
+    }
+    <button aria-label="Exit theater scale" (click)="closeSurvey()"><ico name="X" /></button>
+  </section>
+  <section class="measurement sheet" aria-label="Distance report" aria-live="polite">
+    @if (s.mode === 'Army span') {
+      <div class="summary">
+        <div>
+          <small>{{ g.countries[g.player].name }} · {{ s.commands }} commands</small>
+          <strong>{{ s.count(s.troops) }} troops</strong>
+        </div>
+        <div>
+          <small>Widest deployment</small> <strong>{{ s.format(s.span.direct) }}</strong>
+        </div>
+        <div class="supply">
+          <small>Longest supply line</small> <strong>{{ s.format(s.supply) }}</strong>
+        </div>
+      </div>
+      <p>
+        <i></i> Each full square represents 1,000 troops.
+        @if (s.span.direct) {
+          {{ s.span.from }} to {{ s.span.to }} is equivalent to {{ s.span.march }} days on foot.
+        } @else if (s.troops) {
+          Forces are concentrated at {{ s.span.from }}.
+        }
+      </p>
+    } @else {
+      @if (s.mode === 'Measure') {
+        <div class="endpoints">
+          <select
+            aria-label="Measure from"
+            (change)="s.change($any($event.target).value, true); fitSurvey()"
+          >
+            <option value="" disabled [selected]="!s.start">Choose start</option>
+            @for (p of s.places; track p.name) {
+              <option [value]="p.name" [selected]="p.name === s.start?.name">{{ p.name }}</option>
+            }
+          </select>
+          <ico name="ArrowRight" />
+          <select
+            aria-label="Measure to"
+            [disabled]="!s.start"
+            (change)="s.change($any($event.target).value, false); fitSurvey()"
+          >
+            <option value="" disabled [selected]="!s.result">Choose end</option>
+            @for (p of s.places; track p.name) {
+              <option
+                [value]="p.name"
+                [disabled]="p === s.start"
+                [selected]="p.name === s.result?.to"
+              >
+                {{ p.name }}
+              </option>
+            }
+          </select>
+        </div>
+      }
+      @if (s.result; as r) {
+        <div class="summary">
+          <div>
+            <small>{{ r.from }} → {{ r.to }}</small> <strong>{{ s.format(r.distance) }}</strong>
+          </div>
+          @if (r.sectors) {
+            <div>
+              <small>On foot</small><strong>{{ r.march }} days</strong>
+            </div>
+            <div>
+              <small>By truck</small><strong>{{ r.motor }} days</strong>
+            </div>
+          }
+        </div>
+        @if (r.sectors) {
+          <p>
+            {{ r.sectors }} road legs · {{ r.crossings }} river crossings ·
+            {{ s.format(r.direct) }} direct
+          </p>
+          <label class="march-day"
+            >Day {{ s.day }}
+            <input
+              type="range"
+              min="0"
+              [max]="r.march"
+              [value]="s.day"
+              aria-label="Days of travel"
+              (input)="s.day = +$any($event.target).value; render()"
+          /></label>
+          <p class="pace">
+            Foot · {{ s.foot >= r.distance ? 'Arrived' : s.count(miles(s.foot)) + ' mi' }}
+            <span
+              >Truck ·
+              {{ s.truck >= r.distance ? 'Arrived' : s.count(miles(s.truck)) + ' mi' }}</span
+            >
+          </p>
+          <p>At 22 or 68 km/day. Ignores borders, weather and delays.</p>
+        } @else {
+          <p>Direct distance. No connected overland route. The US coast is shown in an inset.</p>
+        }
+      } @else {
+        <p>
+          Tap {{ s.start ? 'a destination' : 'two sectors' }} on the map or choose places above.
+          Measurements follow sector centers and issue no orders.
+        </p>
+      }
+    }
+  </section>
+} @else {
+  <div class="scale" [style.width.px]="scaleLength * scale">
+    <span>{{ miles(scaleLength) }} mi · {{ scaleLength }} km</span>
+  </div>
+}
 @if (hover; as o) {
   <div class="tooltip sheet" [style.left.px]="o.x" [style.top.px]="o.y">
     <strong>{{ o.p.name }} · {{ g.countries[o.p.owner].name }}</strong>

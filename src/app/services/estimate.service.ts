@@ -1,4 +1,4 @@
-import { Army, Game, Mode, atWar, km, height } from '../models/game.types';
+import { Army, Game, Mode, atWar, height } from '../models/game.types';
 import { retaliationWarning } from './campaign-rules';
 import {
   checkRoute,
@@ -10,7 +10,7 @@ import {
   progressPerHour,
   congestion,
 } from './logistics.service';
-import { road } from './geography.service';
+import { directDistance, road } from './geography.service';
 import { observation, visible } from './recon.service';
 import { power, deployment } from './battle.service';
 
@@ -100,7 +100,7 @@ export function estimate(
       }
     }
     const duration = order.elapsed;
-    const d = sea ? Math.round(km(p, from)) : profile.distance;
+    const d = sea ? Math.round(directDistance(p, from)) : profile.distance;
     if (traffic) warnings.add('Road congestion near ' + from.name + ' halves speed.');
     if (!sea && !rail && (p.weather === 'Blizzard' || p.weather === 'Mud'))
       warnings.add(p.weather + ' near ' + key + ' slows this route.');

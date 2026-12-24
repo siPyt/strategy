@@ -78,7 +78,12 @@ import { branch } from '../../components/map/subcommands';
 import { equipment, kits, useStores } from '../../services/operations.service';
 import { posture } from '../../services/planning.service';
 import { reserveStatus } from '../../services/orders.service';
-import { attachGeography, centerline } from '../../services/geography.service';
+import {
+  attachGeography,
+  centerline,
+  distanceText,
+  supplyDistance,
+} from '../../services/geography.service';
 import { StaffComponent, Desk, desks, Locate } from '../../components/staff/staff.component';
 import { Estimate, estimate } from '../../services/estimate.service';
 import { resolveObjectives } from '../../services/operations.service';
@@ -117,6 +122,14 @@ export class GamePage implements OnInit, OnDestroy {
   plan?: Estimate;
   pauseOnContact = true;
   operationGroup = '';
+  surveying = false;
+  setSurvey(open: boolean) {
+    this.surveying = open;
+    if (open) {
+      this.speed = 0;
+      this.notice = '';
+    }
+  }
   get tracking() {
     return this.operationGroup
       ? this.armies.filter((a) => a.order?.schedule?.group === this.operationGroup)
@@ -235,7 +248,7 @@ export class GamePage implements OnInit, OnDestroy {
     }
   }
   advanceTime(n: number) {
-    if (this.dialog || this.desk || this.plan || !this.g) return;
+    if (this.dialog || this.desk || this.plan || !this.g || this.surveying) return;
     for (let i = 0; i < n; i++) {
       const start = this.g.hour;
       tick(this.g);
@@ -438,6 +451,8 @@ export class GamePage implements OnInit, OnDestroy {
   ];
   readonly round = Math.round;
   readonly floor = Math.floor;
+  readonly distanceText = distanceText;
+  readonly supplyDistance = supplyDistance;
   readonly ceil = Math.ceil;
   readonly quantity = (v: number) => fmtNumber.format(Math.round(v));
   readonly count = (v: number) =>
@@ -547,6 +562,7 @@ export class GamePage implements OnInit, OnDestroy {
     );
   }
   begin(g: Game) {
+    this.surveying = false;
     this.desk = undefined;
     recordContacts(g);
     this.code = 'HQ';
@@ -569,7 +585,7 @@ export class GamePage implements OnInit, OnDestroy {
     this.revision++;
   }
   speedTo(n: number) {
-    if (this.dialog || this.desk || this.plan) return;
+    if (this.dialog || this.desk || this.plan || this.surveying) return;
     this.speed = n;
     if (n) this.previous = n;
   }
@@ -599,6 +615,7 @@ export class GamePage implements OnInit, OnDestroy {
     else this.toast('No compatible save found.');
   }
   show(name: Dialog) {
+    if (this.surveying) this.map?.closeSurvey();
     this.dialog = name;
     this.openingOrders = false;
     this.rules = { difficulty: this.g.difficulty, pace: this.g.pace };
@@ -786,11 +803,19 @@ export class GamePage implements OnInit, OnDestroy {
     this.refresh(error);
   }
   @HostListener('window:keydown', ['$event']) keys(e: KeyboardEvent) {
-    if (e.target instanceof HTMLSelectElement || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (
+      (e.key !== 'Escape' &&
+        (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement)) ||
+      e.altKey ||
+      e.metaKey ||
+      e.ctrlKey
+    )
+      return;
     if (e.key === 'Escape') {
       if (this.desk) this.desk = undefined;
       else if (this.plan) this.switchTab('Orders');
       else if (this.dialog) this.close();
+      else if (this.surveying) this.map?.closeSurvey();
       else if (this.operationGroup) this.leaveOverview();
       else if (this.mode || this.airTarget) {
         this.resetTarget();
@@ -800,6 +825,11 @@ export class GamePage implements OnInit, OnDestroy {
       return;
     }
     if (this.dialog || this.desk || !this.g || this.plan) return;
+    if (e.key.toLowerCase() === 'r' && !this.banner && !this.operationGroup) {
+      if (this.surveying) this.map?.closeSurvey();
+      else this.map?.openSurvey();
+      return;
+    }
     if (e.key === '.' || e.key === '>') {
       this.speed = 0;
       this.advanceTime(e.shiftKey ? 24 : 1);

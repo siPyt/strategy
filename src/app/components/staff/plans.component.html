@@ -154,7 +154,9 @@
             } @else {
               <em>{{ roles[c.role] }} · from {{ c.approach }}</em>
             }
-            <em>{{ c.route.distance }} km · {{ c.route.fatigue }}% fatigue on arrival</em>
+            <em
+              >{{ distanceText(c.route.distance) }} · {{ c.route.fatigue }}% fatigue on arrival</em
+            >
           }
         </div>
         @for (w of s.warnings; track w) {

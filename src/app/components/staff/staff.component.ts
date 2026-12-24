@@ -21,6 +21,7 @@ import { posture } from '../../services/planning.service';
 import { canInvade, occupationLeft, supplyBase } from '../../services/campaign-rules';
 import { attackShare } from '../../services/battle.service';
 import { maritime } from '../../services/logistics.service';
+import { distanceText, supplyDistance } from '../../services/geography.service';
 import { Icon } from '../icon.component';
 import { PlansComponent } from './plans.component';
 
@@ -58,6 +59,8 @@ export class StaffComponent {
   readonly canInvade = canInvade;
   readonly occupationLeft = occupationLeft;
   readonly supplyBase = supplyBase;
+  readonly distanceText = distanceText;
+  readonly supplyDistance = supplyDistance;
   readonly kits = kits;
   readonly gear = equipment;
   readonly buildings = buildings;

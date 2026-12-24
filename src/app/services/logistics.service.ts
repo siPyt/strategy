@@ -11,7 +11,7 @@ import {
   wolf,
   dateCode,
 } from '../models/game.types';
-import { road } from './geography.service';
+import { corridorPath, directDistance, road } from './geography.service';
 import { combatRate, supplyBase } from './campaign-rules';
 
 export function openPort(p: Province, g: Game) {
@@ -28,40 +28,14 @@ export function route(
   army?: Army,
   mode: Mode = 'March',
 ): string[] {
-  if (!g.land[start] || !g.land[end] || start === end) return [];
-  const queue = [start],
-    costs = new Map([[start, 0]]),
-    visited = new Set<string>(),
-    parent = new Map<string, string>([[start, '']]);
-  while (queue.length) {
-    queue.sort((a, b) => costs.get(b)! - costs.get(a)!);
-    const key = queue.pop()!;
-    visited.add(key);
-    if (key === end) {
-      const result: string[] = [];
-      for (let cursor = end; cursor !== start; cursor = parent.get(cursor)!) result.unshift(cursor);
-      return result;
-    }
-    for (const next of g.land[key].links) {
-      if (visited.has(next)) continue;
-      const p = g.land[next];
-      if (rail && (p.damage > 20 || p.terrain === 'marsh')) continue;
-      if (friendly(g, nation, p.owner) || (!rail && next === end && atWar(g, nation, p.owner))) {
-        const source = g.land[key];
-        const cost =
-          costs.get(key)! +
-          (army
-            ? travelHours(g, army, p, mode, source)
-            : road(source, p).distance * (1 + p.damage / 100 + (p.weather === 'Mud' ? 0.5 : 0)) +
-              30);
-        if (cost >= (costs.get(next) ?? Infinity)) continue;
-        if (!parent.has(next)) queue.push(next);
-        parent.set(next, key);
-        costs.set(next, cost);
-      }
-    }
-  }
-  return [];
+  return corridorPath(g, start, end, (source, p) => {
+    if (rail && (p.damage > 20 || p.terrain === 'marsh')) return Infinity;
+    if (!friendly(g, nation, p.owner) && (rail || p.name !== end || !atWar(g, nation, p.owner)))
+      return Infinity;
+    return army
+      ? travelHours(g, army, p, mode, source)
+      : road(source, p).distance * (1 + p.damage / 100 + (p.weather === 'Mud' ? 0.5 : 0)) + 30;
+  });
 }
 
 export const congestion = (g: Game, a: Army, from = a.at, next = a.order?.path[0]) =>
@@ -166,7 +140,7 @@ export function refreshSupply(g: Game) {
 export const maritime = (m: Mode) => m === 'Transport' || m === 'Evacuate';
 export function travelHours(g: Game, a: Army, end: Province, mode: Mode, start = g.land[a.at]) {
   const profile = road(start, end),
-    d = maritime(mode) ? km(start, end) : profile.distance;
+    d = maritime(mode) ? directDistance(start, end) : profile.distance;
   const transit = a.trait === 'Master Coordinator' || a.trait === 'Strategic Logistics' ? 1.2 : 1;
   if (maritime(mode)) return Math.ceil(((8 - start.sites.port * 1.7) * 24 + d / 28) / transit);
   if (mode === 'Rail') return Math.ceil((10 + d / 18) / transit);

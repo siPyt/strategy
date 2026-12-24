@@ -8,6 +8,9 @@ main {
   position: relative;
   min-height: 0;
 }
+main.surveying > :not(battle-map) {
+  display: none;
+}
 header,
 footer,
 .brand,

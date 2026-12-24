@@ -16,7 +16,9 @@ import { Token, counters, drawCounter, vectors, annotations } from './counters';
 import { Terrain } from './terrain';
 import { drawTree, subcommands, Marker, branch } from './subcommands';
 import { detailZoom, levels, zoomLevel } from '../../services/formations.service';
-import { position } from '../../services/geography.service';
+import { miles, position } from '../../services/geography.service';
+import { Theater, View } from './theater';
+import { Block, drawTheater } from './draw-theater';
 import { visible, observation } from '../../services/recon.service';
 import { Echelon } from '../../models/game.types';
 
@@ -32,6 +34,63 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Output() pick = new EventEmitter<{ province: Province; army?: Army; quick: boolean }>();
   @Output() unitPicked = new EventEmitter<string>();
   @Output() zoomChange = new EventEmitter<number>();
+  @Output() surveyChange = new EventEmitter<boolean>();
+  readonly miles = (k: number) => Math.round(miles(k));
+  survey?: Theater;
+  private blocks: Block[] = [];
+  private previous?: { center: Point; zoom: number; layer: Layer };
+
+  openSurvey() {
+    this.previous = { center: this.center, zoom: this.zoom, layer: this.layer };
+    this.survey = new Theater(this.g);
+    this.layersOpen = false;
+    this.layer = 'Political';
+    this.surveyChange.emit(true);
+    this.viewSurvey('Army span');
+  }
+  closeSurvey() {
+    if (this.previous) {
+      this.center = this.previous.center;
+      this.zoom = this.previous.zoom;
+      this.layer = this.previous.layer;
+    }
+    this.previous = undefined;
+    this.survey = undefined;
+    this.blocks = [];
+    this.hover = undefined;
+    this.surveyChange.emit(false);
+    this.render();
+  }
+  viewSurvey(mode: View) {
+    this.survey?.view(mode);
+    this.fitSurvey();
+  }
+  fitSurvey() {
+    this.hover = undefined;
+    this.render();
+    const data = this.survey;
+    if (!data?.result) return;
+    const forces = data.mode === 'Army span';
+    const points = forces && data.sites.length ? data.sites : data.result.line;
+    const xs = points.map((p) => p.x),
+      ys = points.map((p) => p.y);
+    const minX = Math.min(...xs),
+      maxX = Math.max(...xs),
+      minY = Math.min(...ys),
+      maxY = Math.max(...ys);
+    const small = this.width < 700;
+    const top = forces ? (small ? 100 : 115) : 160,
+      bottom = forces ? (small ? 215 : 175) : data.mode === 'Measure' ? 280 : 235;
+    const factor = this.scale / this.zoom;
+    const spaceX = Math.max(80, this.width - (small ? 130 : forces ? 310 : 220));
+    const spaceY = Math.max(80, this.h - top - bottom);
+    this.zoom = Math.min(
+      14,
+      spaceX / (Math.max(10, maxX - minX) * factor),
+      spaceY / (Math.max(10, maxY - minY) * factor),
+    );
+    this.center = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 + (bottom - top) / 2 / this.scale };
+  }
   @Input() code = 'HQ';
   @Input() preview: string[] = [];
   @Input() group = '';
@@ -130,6 +189,9 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     )
       this.hover = undefined;
     if (this.initGame !== this.g) {
+      this.survey = undefined;
+      this.previous = undefined;
+      this.blocks = [];
       this.initGame = this.g;
       this.initial = true;
       this.key = '';
@@ -153,6 +215,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.initial = false;
       this.home();
     }
+    if (this.survey) this.fitSurvey();
     this.refresh();
   }
   home() {
@@ -219,8 +282,8 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
   zoomBy(amount: number, anchor: Point = { x: this.width / 2, y: this.h / 2 }) {
     const before = this.world(anchor);
-    this.zoom = Math.min(40, Math.max(1, this.zoom * amount));
-    this.zoomChange.emit(this.zoom);
+    this.zoom = Math.min(40, Math.max(this.survey ? 0.15 : 1, this.zoom * amount));
+    if (!this.survey) this.zoomChange.emit(this.zoom);
     const after = this.world(anchor);
     this.pan((before.x - after.x) * this.scale, (before.y - after.y) * this.scale);
     this.hover = undefined;
@@ -274,6 +337,14 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     }
     ctx.resetTransform();
     ctx.drawImage(this.base, 0, 0);
+    if (this.survey) {
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+      this.tokens = [];
+      this.markers = [];
+      lettering(ctx, this.g, this.screen, this.zoom, []);
+      this.blocks = drawTheater(ctx, this.survey, this.screen, this.width, this.h);
+      return;
+    }
     ctx.setTransform(s * d, 0, 0, s * d, origin.x * d, origin.y * d);
     if (this.highlight && this.geo.paths[this.highlight]) {
       const path = this.geo.paths[this.highlight];
@@ -365,6 +436,15 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
   private find(pos: Point) {
+    if (this.survey?.mode === 'Army span') {
+      const block = this.blocks.find(
+        (b) => Math.abs(b.x - pos.x) <= b.w / 2 && Math.abs(b.y - pos.y) <= b.h / 2,
+      );
+      if (block) {
+        const a = block.site.units[0];
+        return { p: this.g.land[a.at], a, marker: undefined };
+      }
+    }
     const marker = this.markers.find(
       (m) => Math.abs(m.x - pos.x) <= m.w / 2 + 4 && Math.abs(m.y - pos.y) <= m.h / 2 + 6,
     );
@@ -435,6 +515,12 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   select(e: MouseEvent) {
     e.preventDefault();
     const found = this.find(this.locate(e));
+    if (this.survey) {
+      if (e.type === 'contextmenu' || !found) return;
+      this.survey.select(found.p);
+      this.fitSurvey();
+      return;
+    }
     if (found?.marker && e.type !== 'contextmenu') {
       this.unitPicked.emit(found.marker.unit.code);
       this.hover = undefined;
@@ -446,7 +532,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
   wheel(e: WheelEvent) {
     e.preventDefault();
-    if (e.deltaY < 0 && !this.targeting) {
+    if (e.deltaY < 0 && !this.targeting && !this.survey) {
       const hit = this.find(this.locate(e));
       if (hit?.a?.nation === this.g.player && hit.a !== this.army)
         this.pick.emit({ province: hit.p, army: hit.a, quick: false });
@@ -455,6 +541,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.zoomBy(e.deltaY < 0 ? 1.16 : 1 / 1.16, this.locate(e));
   }
   drill(e: MouseEvent) {
+    if (this.survey) return;
     const hit = this.find(this.locate(e));
     if (hit?.a?.nation !== this.g.player || this.targeting) return;
     if (hit.marker) this.unitPicked.emit(hit.marker.unit.code);

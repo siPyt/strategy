@@ -1,6 +1,7 @@
 import { Component, ElementRef, Input, OnChanges, inject } from '@angular/core';
 import {
   createElement,
+  Ruler,
   Menu,
   Users,
   Factory,
@@ -87,6 +88,7 @@ import {
 } from 'lucide';
 
 const glyphs: Record<string, IconNode> = {
+  Ruler,
   Menu,
   Users,
   Factory,

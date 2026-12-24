@@ -294,6 +294,9 @@
                     {{ a.name }}
                     <p>
                       {{ flow(a) }} ·
+                      @if (a.chain.length > 1) {
+                        {{ distanceText(supplyDistance(g, a)) }} ·
+                      }
                       {{
                         a.chain.join(' → ') || 'Rations for ' + (a.reserveDays - a.pocket) + ' days'
                       }}
@@ -312,7 +315,7 @@
               }
               <p>
                 Days remaining assume current consumption. Rail lines close above 20% damage. An
-                isolated depot cannot replace the route to the capital.
+                isolated depot needs a route to the supply base at {{ supplyBase(g, c) }}.
               </p>
               <h3>Field stores</h3>
               @for (k of kits; track k) {

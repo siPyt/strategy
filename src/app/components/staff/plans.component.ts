@@ -10,6 +10,7 @@ import {
   cancelDirective,
 } from '../../services/orders.service';
 import { Icon } from '../icon.component';
+import { distanceText } from '../../services/geography.service';
 import type { Locate } from './staff.component';
 
 @Component({
@@ -28,6 +29,7 @@ export class PlansComponent implements OnInit {
   error = '';
   editing = false;
   readonly unavailable = unavailable;
+  readonly distanceText = distanceText;
   readonly reserveStatus = reserveStatus;
   readonly count = (n: number) => n.toLocaleString('en-US');
   readonly date = (h: number) => new Date(Date.UTC(1939, 8, 1, 6 + h)).toUTCString().slice(5, 22);
