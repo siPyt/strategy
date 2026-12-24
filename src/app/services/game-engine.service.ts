@@ -31,6 +31,7 @@ import { plan, authorized } from './planning.service';
 import { recordContacts } from './recon.service';
 import { resolveObjectives } from './operations.service';
 import { fight, closeReports } from './battle.service';
+import { releaseOrders } from './orders.service';
 export { power } from './battle.service';
 
 export function campaign(atlas: Atlas, player = 'DE') {
@@ -104,7 +105,10 @@ function retreat(g: Game, a: Army, victor?: string) {
       .filter(
         (k) =>
           friendly(g, c.id, g.land[k].owner) &&
-          !g.armies.some((b) => b.order?.path[0] === k && atWar(g, c.id, b.nation)),
+          !g.armies.some(
+            (b) =>
+              !b.order?.schedule?.waiting && b.order?.path[0] === k && atWar(g, c.id, b.nation),
+          ),
       )
       .sort((u, v) => km(g.land[u], g.land[c.capital]) - km(g.land[v], g.land[c.capital]));
   const first = exits(start)[0];
@@ -122,7 +126,7 @@ function retreat(g: Game, a: Army, victor?: string) {
 
 function advance(g: Game, a: Army) {
   const order = a.order;
-  if (!order || a.assembling) return;
+  if (!order || a.assembling || order.schedule?.waiting) return;
   const c = g.countries[a.nation],
     end = g.land[order.path[0]],
     origin = g.land[a.at];
@@ -277,6 +281,7 @@ export function tick(g: Game, hours = 1) {
       if (entry) report(g, entry[1] + '.');
       if (dateCode(g) === 194005) g.countries.GB.leader = 'Winston Churchill';
     }
+    releaseOrders(g);
     for (const a of g.armies) a.fighting = false;
     resolveMovement(g);
     closeReports(g);

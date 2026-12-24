@@ -66,7 +66,12 @@ export function route(
 export const congestion = (g: Game, a: Army, from = a.at, next = a.order?.path[0]) =>
   !!next &&
   g.armies.some(
-    (b) => a !== b && b.nation === a.nation && b.at === from && b.order?.path[0] === next,
+    (b) =>
+      a !== b &&
+      b.nation === a.nation &&
+      b.at === from &&
+      !b.order?.schedule?.waiting &&
+      b.order?.path[0] === next,
   );
 
 export const dailyFuel = (a: Army) => ((a.armor ? 9 : 5) * a.troops) / 100000;
@@ -137,7 +142,7 @@ export function trace(g: Game, a: Army) {
   if (dateCode(g) >= 194307) cost *= 0.84;
   if (a.trait === 'Operational Genius') cost *= 0.85;
   if (wolf(g) && km(start, g.land.Rastenburg) < 220 && a.nation === 'DE') cost -= 15;
-  if (congestion(g, a)) cost += 23;
+  if (!a.order?.schedule?.waiting && congestion(g, a)) cost += 23;
   if (a.truckUntil > g.hour) cost -= 20;
   return {
     supply: Math.round(clamp(100 - Math.min(92, Math.max(0, cost) + (sea ? 12 : 0)))),
@@ -259,7 +264,7 @@ export function assign(g: Game, a: Army, destination: string, mode: Mode, via = 
 export function dailyCondition(g: Game, a: Army) {
   const c = g.countries[a.nation],
     p = g.land[a.at];
-  const rest = !a.order && !a.fighting;
+  const rest = (!a.order || a.order.schedule?.waiting) && !a.fighting;
   if (a.supply > 0) a.pocket = 0;
   else a.pocket++;
   if (a.assembling > 0) a.assembling--;

@@ -171,7 +171,19 @@ export interface Country {
   airReady: number;
   recruits: number;
 }
+export type Release = 'Timed' | 'Contact' | 'Secured';
+export interface Schedule {
+  group: string;
+  release: Release;
+  waiting: boolean;
+  issued: number;
+  depart: number;
+  arrival: number;
+  expires: number;
+  enemy?: string;
+}
 export interface Order {
+  schedule?: Schedule;
   mode: Mode;
   path: string[];
   elapsed: number;

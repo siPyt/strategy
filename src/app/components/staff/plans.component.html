@@ -1,0 +1,223 @@
+<div class="title">
+  <div>
+    <small>Field orders</small>
+    <h2>{{ editing ? 'Plan an operation' : 'Standing operations' }}</h2>
+  </div>
+  @if (!editing) {
+    <button class="outline" (click)="create()"><ico name="Plus" />New plan</button>
+  } @else if (groups.length) {
+    <button class="outline" (click)="editing = false">Active plans</button>
+  }
+</div>
+@if (editing) {
+  <div class="options">
+    <label
+      >Objective
+      <select aria-label="Operation objective" (change)="objective($any($event.target).value)">
+        @for (list of destinations; track $index; let first = $first) {
+          <optgroup [label]="first ? 'Enemy frontier' : 'Friendly territory'">
+            @for (p of list; track p.name) {
+              <option [selected]="p.name === draft.target" [value]="p.name">
+                {{ p.name }} · {{ p.owner }}
+              </option>
+            }
+          </optgroup>
+        }
+      </select>
+    </label>
+    <label
+      >Preparation
+      <select
+        aria-label="Preparation time"
+        (change)="draft.preparation = +$any($event.target).value; refresh()"
+      >
+        @for (h of delays; track h) {
+          <option [value]="h">{{ h ? h + ' hours' : 'No delay' }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  <div class="workspace">
+    <div>
+      <div class="title">
+        <h3>Field commands</h3>
+        <small>{{ draft.columns.length }} selected</small>
+      </div>
+      @for (a of forces; track a.id) {
+        <div class="choice" [class.assigned]="assignment(a)">
+          <button
+            class="pick"
+            (click)="toggle(a)"
+            [disabled]="!!unavailable(a) || a.at === draft.target"
+            [attr.aria-pressed]="!!assignment(a)"
+            [attr.aria-label]="'Assign ' + a.name"
+          >
+            <span class="check">
+              @if (assignment(a)) {
+                <ico name="Check" />
+              }
+            </span>
+            <span
+              >{{ a.name
+              }}<em
+                >{{ a.at }} ·
+                {{
+                  unavailable(a) || (a.at === draft.target ? 'At objective' : a.supply + '% supply')
+                }}</em
+              ></span
+            >
+            <b>{{ count(a.troops) }}</b>
+          </button>
+          @if (assignment(a); as c) {
+            <div class="selectors">
+              <select
+                [attr.aria-label]="a.name + ' movement'"
+                (change)="c.mode = $any($event.target).value; refresh()"
+              >
+                @for (m of ['March', 'Motorized', 'Forced']; track m) {
+                  <option [selected]="m === c.mode" [value]="m">{{ m }}</option>
+                }
+              </select>
+              <select
+                [attr.aria-label]="a.name + ' release'"
+                (change)="c.release = $any($event.target).value; refresh()"
+              >
+                <option value="Timed" [selected]="c.release === 'Timed'">Timed arrival</option>
+                <option value="Contact" [selected]="c.release === 'Contact'">On contact</option>
+                @if (hostile) {
+                  <option value="Secured" [selected]="c.release === 'Secured'">
+                    After capture
+                  </option>
+                }
+              </select>
+            </div>
+          }
+        </div>
+      }
+      <p>
+        Timed columns depart at different hours to arrive together. Reserves wait for a battle at
+        the objective or for its capture, then start their march.
+      </p>
+    </div>
+    <article>
+      @if (schedule; as s) {
+        <small>{{ hasTimed ? 'Estimated arrival' : 'Reserve watch' }}</small>
+        <h2>{{ hasTimed ? date(s.arrival) : draft.target }}</h2>
+        <div class="metrics">
+          <span
+            >In line<b>{{ count(s.committed) }}</b></span
+          ><span
+            >Reserve<b>{{ count(s.reserve) }}</b></span
+          >
+          <span
+            >Fuel<b>{{ count(s.fuel) }}</b></span
+          >
+        </div>
+        @if (hasTimed) {
+          <div class="row">
+            Frontage
+            <b
+              >{{ count(s.frontage) }} · {{ s.fronts }}
+              {{ s.fronts > 1 ? 'approaches' : 'approach' }}</b
+            >
+          </div>
+          @if (s.behind) {
+            <div class="row">
+              Behind the line<b>{{ count(s.behind) }}</b>
+            </div>
+          }
+        }
+        @if (s.hostile) {
+          <div class="row">
+            Observed defenders
+            <b>{{ s.opposition === undefined ? 'Unknown' : count(s.opposition) }}</b>
+          </div>
+          @if (s.ratio) {
+            <div class="row">
+              Power at contact <b>{{ s.ratio.toFixed(2) }} to 1</b>
+            </div>
+          }
+        }
+        <div class="timeline">
+          @for (c of s.columns; track c.army.id) {
+            <div class="row">
+              <strong>{{ c.army.name }}</strong><b>{{ c.route.hours }}h</b>
+            </div>
+            @if (c.role === 'Timed') {
+              <div class="track">
+                <i
+                  [style.left.%]="(100 * (c.depart - g.hour)) / (s.arrival - g.hour)"
+                  [style.width.%]="(100 * c.route.hours) / (s.arrival - g.hour)"
+                ></i>
+              </div>
+              <em>Depart {{ date(c.depart) }} · from {{ c.approach }}</em>
+            } @else {
+              <em>{{ roles[c.role] }} · from {{ c.approach }}</em>
+            }
+            <em>{{ c.route.distance }} km · {{ c.route.fatigue }}% fatigue on arrival</em>
+          }
+        </div>
+        @for (w of s.warnings; track w) {
+          <p class="warn">{{ w }}</p>
+        }
+        <p>
+          Weather and congestion can separate columns. Only troops actually in position contribute
+          to a flank.
+        </p>
+      }
+      @if (error) {
+        <p class="warn" role="alert">{{ error }}</p>
+      }
+    </article>
+  </div>
+  @if (schedule; as s) {
+    <div class="confirm">
+      <div>
+        <strong>{{ draft.target }} · {{ count(s.committed + s.behind + s.reserve) }} troops</strong>
+        <em
+          >{{ s.warnings.length ? s.warnings.length + ' staff warnings' : 'Orders ready' }} ·
+          {{ draft.columns.length }} selected</em
+        >
+      </div>
+      <button class="issue" (click)="issue()"><ico name="Flag" />Issue operation</button>
+    </div>
+  }
+} @else {
+  @for (group of groups; track group[0].order?.schedule?.group) {
+    @if (group[0].order; as lead) {
+      <article class="current">
+        <div class="title">
+          <h2>{{ lead.path.at(-1) }}</h2>
+          <small>{{ group.length }} {{ group.length === 1 ? 'command' : 'commands' }}</small>
+        </div>
+        @for (a of group; track a.id) {
+          @if (a.order; as o) {
+            <div class="row">
+              <strong>{{ a.name }}</strong><b>{{
+                a.fighting ? 'Engaged' : reserveStatus(o, g.hour)
+              }}</b>
+            </div>
+            <em>{{ o.mode }} · {{ a.at }} → {{ o.path.join(' → ') }}</em>
+            @if (o.schedule; as s) {
+              @if (s.waiting) {
+                <em>{{
+                  s.release === 'Timed'
+                    ? 'Departure ' + date(s.depart)
+                    : 'Watch ends ' + date(s.expires)
+                }}</em>
+              } @else {
+                <div class="track"><i [style.width.%]="o.progress * 100"></i></div>
+              }
+            }
+          }
+        }
+        <div class="actions">
+          <button class="outline" (click)="show(group[0])"><ico name="Map" />Show routes</button>
+          <button class="outline" (click)="cancel(group[0])">
+            <ico name="CircleStop" />Recall unengaged
+          </button>
+        </div>
+      </article>
+    }
+  }
+}

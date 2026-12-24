@@ -24,6 +24,14 @@
     </nav>
     <div class="body" #body>
       @switch (active) {
+        @case ('Plans') {
+          <battle-plans
+            [g]="g"
+            [selected]="selectedArmy"
+            (locate)="locate.emit($event)"
+            (changed)="changed.emit($event); body.scrollTop = 0"
+          />
+        }
         @case ('Briefing') {
           <div class="hero">
             <small>Campaign directive</small>
@@ -232,11 +240,13 @@
                   <p>
                     {{ a.at }} ·
                     {{
-                      a.order
-                        ? a.order.mode + ' to ' + a.order.path.at(-1)
-                        : a.dug
-                          ? 'Entrenched'
-                          : 'Holding'
+                      a.order?.schedule?.waiting
+                        ? 'Standing by for ' + a.order?.path?.at(-1)
+                        : a.order
+                          ? a.order.mode + ' to ' + a.order.path.at(-1)
+                          : a.dug
+                            ? 'Entrenched'
+                            : 'Holding'
                     }}
                   </p>
                 </div>

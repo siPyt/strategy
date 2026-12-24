@@ -34,7 +34,7 @@ export function power(g: Game, a: Army, target: Province, attack: boolean, flank
   if (a.training > 0) result *= 0.65;
   if (a.assembling > 0) result *= 0.42;
   if (a.order?.mode === 'Rail') return 0;
-  if (a.order?.mode === 'Forced') result *= 0.8;
+  if (a.order?.mode === 'Forced' && !a.order.schedule?.waiting) result *= 0.8;
   if (a.supply < 80) result *= a.supply < 40 ? 0.35 : 0.7;
   if (a.hunger > 50) result *= 0.78;
   if (attack) {

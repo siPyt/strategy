@@ -118,9 +118,11 @@ export function vectors(
           : '#a42819'
       : planning
         ? '#8b3317'
-        : t.selected
-          ? '#9c3222'
-          : '#842f27e8';
+        : a.order?.schedule?.waiting
+          ? '#355a70'
+          : t.selected
+            ? '#9c3222'
+            : '#842f27e8';
     let source = g.land[a.at];
     for (const [i, key] of path.entries()) {
       const target = g.land[key];
@@ -291,6 +293,26 @@ export function drawCounter(
     ctx.font = 'bold 14px Georgia';
     ctx.fillStyle = '#3e231c';
     ctx.fillText(a.pocket ? '!' : a.dug ? '▼' : '≋', 0, -h / 2 - 10);
+  }
+  if (friendly && a.order?.schedule?.waiting) {
+    const s = a.order.schedule;
+    const text =
+      s.depart > g.hour
+        ? s.depart - g.hour + 'h'
+        : s.release === 'Timed'
+          ? 'H'
+          : s.release === 'Contact'
+            ? 'RES'
+            : 'II';
+    ctx.font = '700 11px "IBM Plex Sans"';
+    const size = ctx.measureText(text).width + 9;
+    ctx.fillStyle = '#234154';
+    ctx.strokeStyle = '#a6c9d8';
+    ctx.lineWidth = 1;
+    ctx.fillRect(w / 2 - size + 6, -h / 2 - 12, size, 16);
+    ctx.strokeRect(w / 2 - size + 6, -h / 2 - 12, size, 16);
+    ctx.fillStyle = '#e2f5ff';
+    ctx.fillText(text, w / 2 - size / 2 + 6, -h / 2 - 4);
   }
   ctx.restore();
 }

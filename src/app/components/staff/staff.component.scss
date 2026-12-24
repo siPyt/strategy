@@ -298,7 +298,7 @@ dd {
     display: none;
   }
   nav button {
-    font-size: 10px;
+    font-size: clamp(8px, 2.35vw, 10px);
     flex-direction: column;
     padding: 10px 0;
     gap: 5px;

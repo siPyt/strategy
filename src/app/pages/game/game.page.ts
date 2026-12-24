@@ -67,6 +67,7 @@ import {
 import { branch } from '../../components/map/subcommands';
 import { equipment, kits, useStores } from '../../services/operations.service';
 import { posture } from '../../services/planning.service';
+import { reserveStatus } from '../../services/orders.service';
 import { attachGeography, centerline } from '../../services/geography.service';
 import { StaffComponent, Desk, desks, Locate } from '../../components/staff/staff.component';
 import { Estimate, estimate } from '../../services/estimate.service';
@@ -100,6 +101,7 @@ const fmtNumber = new Intl.NumberFormat('en-US');
 })
 export class GamePage implements OnInit, OnDestroy {
   readonly desks = desks;
+  readonly reserveStatus = reserveStatus;
   readonly emptyPath: string[] = [];
   desk?: Desk;
   plan?: Estimate;
@@ -157,11 +159,26 @@ export class GamePage implements OnInit, OnDestroy {
     this.desk = d;
     this.dialog = undefined;
   }
-  locate({ key, layer, army }: Locate) {
+  onStaffChange(message: string) {
+    if (this.desk === 'Plans') this.speed = 0;
+    this.refresh(message);
+  }
+  locate({ key, layer, army, group }: Locate) {
     this.desk = undefined;
     this.resetTarget();
     if (!this.map) return;
     this.map.layer = layer;
+    if (group) {
+      const units = this.armies.filter((a) => a.order?.schedule?.group === group);
+      if (!units.length) return;
+      this.chooseArmy(units[0], false);
+      this.panel = false;
+      this.map.fit(
+        units.flatMap((a) => [a.at, ...a.order!.path].map((k) => this.g.land[k])),
+        true,
+      );
+      return;
+    }
     if (army) this.chooseArmy(army, false);
     else {
       this.location = key;
@@ -432,7 +449,8 @@ export class GamePage implements OnInit, OnDestroy {
     if (!a) return '';
     if (a.pocket) return 'Encircled · ' + (a.reserveDays - a.pocket) + ' days of rations';
     if (a.assembling) return 'Refitting · ' + a.assembling + 'd remaining';
-    if (a.fighting) return 'In combat at ' + a.at;
+    if (a.fighting) return 'In combat at ' + (a.order?.progress === 1 ? a.order.path[0] : a.at);
+    if (a.order?.schedule?.waiting) return reserveStatus(a.order, this.g.hour);
     if (a.order) return a.order.mode + ' to ' + a.order.path.at(-1);
     return a.dug ? 'Dug in at ' + a.at : 'Holding at ' + a.at;
   }

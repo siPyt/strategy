@@ -1,0 +1,144 @@
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Army, Game, Province, armyOf, atWar, friendly, km } from '../../models/game.types';
+import {
+  Directive,
+  Timetable,
+  issueDirective,
+  timetable,
+  unavailable,
+  reserveStatus,
+  cancelDirective,
+} from '../../services/orders.service';
+import { Icon } from '../icon.component';
+import type { Locate } from './staff.component';
+
+@Component({
+  selector: 'battle-plans',
+  imports: [Icon],
+  templateUrl: './plans.component.html',
+  styleUrl: './plans.component.scss',
+})
+export class PlansComponent implements OnInit {
+  @Input({ required: true }) g!: Game;
+  @Input() selected?: Army;
+  @Output() changed = new EventEmitter<string>();
+  @Output() locate = new EventEmitter<Locate>();
+  draft: Directive = { target: '', columns: [], preparation: 0 };
+  schedule?: Timetable;
+  error = '';
+  editing = false;
+  readonly unavailable = unavailable;
+  readonly reserveStatus = reserveStatus;
+  readonly count = (n: number) => n.toLocaleString('en-US');
+  readonly date = (h: number) => new Date(Date.UTC(1939, 8, 1, 6 + h)).toUTCString().slice(5, 22);
+  readonly delays = [0, 6, 12, 24, 48, 72, 168];
+  readonly roles = { Timed: 'Timed arrival', Contact: 'On contact', Secured: 'After capture' };
+  get forces() {
+    return armyOf(this.g, this.g.player);
+  }
+  destinations: Province[][] = [];
+  private listDestinations() {
+    const places = Object.values(this.g.land).sort((a, b) => a.name.localeCompare(b.name));
+    return [
+      places.filter((p) => atWar(this.g, this.g.player, p.owner)),
+      places.filter((p) => friendly(this.g, this.g.player, p.owner)),
+    ];
+  }
+  get groups() {
+    const plans = new Map<string, Army[]>();
+    for (const a of this.forces) {
+      const s = a.order?.schedule;
+      if (!s) continue;
+      if (!plans.has(s.group)) plans.set(s.group, []);
+      plans.get(s.group)!.push(a);
+    }
+    return [...plans.values()];
+  }
+  get hostile() {
+    return (
+      !!this.g.land[this.draft.target] &&
+      atWar(this.g, this.g.player, this.g.land[this.draft.target].owner)
+    );
+  }
+  get hasTimed() {
+    return this.draft.columns.some((c) => c.release === 'Timed');
+  }
+  ngOnInit() {
+    this.destinations = this.listDestinations();
+    if (!this.groups.length) this.create();
+  }
+  create() {
+    const ready = this.forces.filter((a) => !unavailable(a));
+    const lead = this.selected && ready.includes(this.selected) ? this.selected : ready[0];
+    const origin = this.g.land[lead?.at ?? this.g.countries[this.g.player].capital];
+    const [opponents, secure] = this.destinations;
+    const nearest = [...opponents, ...secure]
+      .filter((p) => p !== origin && origin.links.includes(p.name))
+      .sort(
+        (a, b) =>
+          Number(a.owner === this.g.player) - Number(b.owner === this.g.player) ||
+          km(origin, a) - km(origin, b),
+      )[0];
+    this.draft = {
+      target:
+        lead?.order?.path.at(-1) ??
+        nearest?.name ??
+        opponents[0]?.name ??
+        secure.find((p) => p !== origin)?.name ??
+        '',
+      preparation: 0,
+      columns: [],
+    };
+    this.editing = true;
+    if (lead) this.toggle(lead);
+    else this.refresh();
+  }
+  assignment(a: Army) {
+    return this.draft.columns.find((c) => c.id === a.id);
+  }
+  toggle(a: Army) {
+    if (this.assignment(a)) this.draft.columns = this.draft.columns.filter((c) => c.id !== a.id);
+    else
+      this.draft.columns.push({
+        id: a.id,
+        mode: a.armor ? 'Motorized' : 'March',
+        release: 'Timed',
+      });
+    this.refresh();
+  }
+  objective(key: string) {
+    this.draft.target = key;
+    this.draft.columns = this.draft.columns.filter(
+      (c) => this.forces.find((a) => a.id === c.id)?.at !== key,
+    );
+    if (!this.hostile)
+      for (const c of this.draft.columns) if (c.release === 'Secured') c.release = 'Contact';
+    this.refresh();
+  }
+  refresh() {
+    const result = timetable(this.g, this.draft);
+    this.schedule = typeof result === 'string' ? undefined : result;
+    this.error = typeof result === 'string' ? result : '';
+  }
+  issue() {
+    const error = issueDirective(this.g, this.draft);
+    if (error) {
+      this.error = error;
+      return;
+    }
+    this.editing = false;
+    this.changed.emit('');
+  }
+  cancel(a: Army) {
+    cancelDirective(this.g, a.order!.schedule!.group);
+    this.changed.emit('');
+    if (!this.groups.length) this.create();
+  }
+  show(a: Army) {
+    this.locate.emit({
+      key: a.order!.path.at(-1)!,
+      layer: 'Political',
+      group: a.order!.schedule!.group,
+    });
+  }
+}

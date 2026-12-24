@@ -21,10 +21,12 @@ import { posture } from '../../services/planning.service';
 import { attackShare } from '../../services/battle.service';
 import { maritime } from '../../services/logistics.service';
 import { Icon } from '../icon.component';
+import { PlansComponent } from './plans.component';
 
-export type Desk = 'Briefing' | 'Battles' | 'Supply' | 'Production' | 'Intelligence';
+export type Desk = 'Briefing' | 'Plans' | 'Battles' | 'Supply' | 'Production' | 'Intelligence';
 export const desks: [Desk, string][] = [
   ['Briefing', 'BookOpen'],
+  ['Plans', 'Compass'],
   ['Battles', 'Swords'],
   ['Supply', 'Route'],
   ['Production', 'Factory'],
@@ -34,17 +36,19 @@ export interface Locate {
   key: string;
   layer: Layer;
   army?: Army;
+  group?: string;
 }
 
 @Component({
   selector: 'battle-staff',
-  imports: [Icon],
+  imports: [Icon, PlansComponent],
   templateUrl: './staff.component.html',
   styleUrl: './staff.component.scss',
 })
 export class StaffComponent {
   @Input({ required: true }) g!: Game;
   @Input({ required: true }) active!: Desk;
+  @Input() selectedArmy?: Army;
   @Output() dismiss = new EventEmitter<void>();
   @Output() locate = new EventEmitter<Locate>();
   @Output() changed = new EventEmitter<string>();

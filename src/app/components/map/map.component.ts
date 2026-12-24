@@ -169,7 +169,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   focusArmy(a: Army, panel = this.panel) {
     this.centerOn(position(this.g, a), panel);
   }
-  fit(points: Point[]) {
+  fit(points: Point[], overview = false) {
     const xs = points.map((p) => p.x),
       ys = points.map((p) => p.y);
     const x = Math.min(...xs),
@@ -181,15 +181,15 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.zoom = Math.max(
       1,
       Math.min(
-        16,
+        overview ? 3.9 : 16,
         (this.width - (desktop ? 550 : 155)) / ((w + 25) * factor),
         (this.h * (desktop ? 0.66 : 0.31)) / ((h + 25) * factor),
       ),
     );
     this.zoomChange.emit(this.zoom);
     this.center = {
-      x: x + w / 2 - (desktop ? 115 : -20) / this.scale,
-      y: y + h / 2 + (desktop ? 28 : this.h * 0.24) / this.scale,
+      x: x + w / 2 - (overview ? 0 : desktop ? 115 : -20) / this.scale,
+      y: y + h / 2 + (overview ? 0 : desktop ? 28 : this.h * 0.24) / this.scale,
     };
     this.hover = undefined;
     this.render();

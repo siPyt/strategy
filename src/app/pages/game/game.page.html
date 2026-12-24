@@ -183,9 +183,16 @@
                   </div>
                   @if (a.order) {
                     <div class="row eta">
-                      <span>{{ routeStatus }}</span><span>{{
-                        a.fighting ? 'Engaged' : nextHours + ' h to sector'
-                      }}</span>
+                      @if (a.order.schedule?.waiting) {
+                        <span>Operation · {{ a.order.path.at(-1) }}</span
+                        ><button (click)="showDesk('Plans')">
+                          Plans <ico name="ChevronRight" />
+                        </button>
+                      } @else {
+                        <span>{{ routeStatus }}</span><span>{{
+                          a.fighting ? 'Engaged' : nextHours + ' h to sector'
+                        }}</span>
+                      }
                     </div>
                   }
                   <button class="primary" (click)="switchTab('Orders')">
@@ -418,6 +425,9 @@
                       </div>
                     } @else {
                       <h2>Movement orders</h2>
+                      <button class="entry" (click)="showDesk('Plans')">
+                        <ico name="Compass" />Coordinate multiple commands
+                      </button>
                       <p>{{ army?.name }} · Pick a mode and a province to preview the route.</p>
                       <select
                         aria-label="Plan destination"
@@ -667,11 +677,12 @@
     @if (desk; as deskName) {
       <battle-staff
         [g]="g"
+        [selectedArmy]="army"
         [active]="deskName"
         (switch)="desk = $event"
         (dismiss)="desk = undefined"
         (locate)="locate($event)"
-        (changed)="refresh($event)"
+        (changed)="onStaffChange($event)"
       />
     }
     <footer>
