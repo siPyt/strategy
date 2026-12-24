@@ -2,6 +2,9 @@ import { Army, Game, Point, Province, clamp, km, Layer, wolf } from '../../model
 import { visible } from '../../services/recon.service';
 import { congestion } from '../../services/logistics.service';
 import { Box, overlaps } from './cartography';
+import { position, centerline } from '../../services/geography.service';
+import { organization } from '../../services/formations.service';
+import type { Marker } from './subcommands';
 
 export interface Token extends Box {
   army: Army;
@@ -13,11 +16,11 @@ export function counters(g: Game, screen: (p: Point) => Point, zoom: number, sel
     .filter((a) => visible(g, a))
     .sort((a, b) => Number(b === selected) - Number(a === selected))) {
     const p = g.land[a.at];
-    const pos = screen(p),
+    const pos = screen(a.nation === g.player && a.order && !a.fighting ? position(g, a) : p),
       important = a === selected;
     const small = zoom < 1.95;
-    const w = small ? 38 : zoom >= 4 ? 77 : important ? 68 : 57,
-      h = small ? 23 : zoom >= 4 ? 58 : important ? 38 : 32;
+    const w = small ? 38 : zoom >= 4 ? 77 : important ? 65 : 51,
+      h = small ? 23 : zoom >= 4 ? 58 : important ? 36 : 29;
     const item: Token = { ...pos, w, h, army: a, selected: important };
     // Separate crowded counters without relocating their province.
     for (let i = 0; i < 90; i++) {
@@ -132,7 +135,13 @@ export function vectors(
   }
 }
 
-export function drawCounter(ctx: CanvasRenderingContext2D, t: Token, g: Game, layer: Layer) {
+export function drawCounter(
+  ctx: CanvasRenderingContext2D,
+  t: Token,
+  g: Game,
+  layer: Layer,
+  markers: Marker[] = [],
+) {
   const { x, y, w, h, army: a, selected } = t;
   const fills: Record<string, string> = {
     DE: '#34414a',
@@ -144,6 +153,10 @@ export function drawCounter(ctx: CanvasRenderingContext2D, t: Token, g: Game, la
   };
   const base = fills[a.nation] ?? (g.countries[a.nation].side === 'Allies' ? '#3d6784' : '#776342');
   const friendly = a.nation === g.player;
+  const branch = selected ? markers[0]?.parent : undefined;
+  const command = branch && branch !== a.formation ? branch : a.formation;
+  const strength =
+    command === a.formation ? a.troops : markers.reduce((sum, m) => sum + m.troops, 0);
   const mini = w < 45,
     big = w > 70;
   ctx.save();
@@ -192,7 +205,7 @@ export function drawCounter(ctx: CanvasRenderingContext2D, t: Token, g: Game, la
   ctx.lineWidth = mini ? 1 : 1.7;
   ctx.beginPath();
   ctx.rect(left, mid - iconHeight / 2, iconWidth, iconHeight);
-  if (a.armor) {
+  if (command.arm === 'Armor') {
     ctx.moveTo(left + iconWidth * 0.9, mid);
     ctx.ellipse(left + iconWidth / 2, mid, iconWidth * 0.4, iconHeight * 0.35, 0, 0, Math.PI * 2);
   } else {
@@ -204,7 +217,11 @@ export function drawCounter(ctx: CanvasRenderingContext2D, t: Token, g: Game, la
   ctx.stroke();
   ctx.fillStyle = '#fff8e7';
   ctx.font = '700 ' + (mini ? 13 : big ? 21 : 18) + 'px "Barlow Condensed"';
-  ctx.fillText(String(Math.max(1, Math.ceil(a.troops / 13500))), w * 0.255, mid + 1);
+  ctx.fillText(
+    branch ? 'HQ' : String(Math.max(1, Math.ceil(a.troops / 13500))),
+    w * 0.255,
+    mid + 1,
+  );
   if (!mini) {
     const bars = big
       ? [a.morale, a.supply, 100 - a.fatigue, 100 - a.hunger, a.equipment]
@@ -227,7 +244,9 @@ export function drawCounter(ctx: CanvasRenderingContext2D, t: Token, g: Game, la
     const title = a.fighting
       ? 'In combat'
       : big
-        ? (a.training ? 'Green · ' : 'Regular · ') + Math.round(a.troops / 1000) + 'k'
+        ? (branch ? command.name + ' · ' : a.training ? 'Green · ' : 'Regular · ') +
+          Math.round(strength / 1000) +
+          'k'
         : a.name;
     const size = ctx.measureText(title).width + 16;
     ctx.fillStyle = a.fighting ? '#882a1b' : '#17212bed';

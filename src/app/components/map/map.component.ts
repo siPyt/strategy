@@ -13,6 +13,11 @@ import { Army, Atlas, Game, Layer, Point, Province, km } from '../../models/game
 import { Icon } from '../icon.component';
 import { Cartography, lettering } from './cartography';
 import { Token, counters, drawCounter, vectors, annotations } from './counters';
+import { Terrain } from './terrain';
+import { drawTree, subcommands, Marker, branch } from './subcommands';
+import { detailZoom, levels, zoomLevel } from '../../services/formations.service';
+import { position } from '../../services/geography.service';
+import { Echelon } from '../../models/game.types';
 
 @Component({
   selector: 'battle-map',
@@ -24,6 +29,17 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('field') field!: ElementRef<HTMLCanvasElement>;
   @ViewChild('mini') mini!: ElementRef<HTMLCanvasElement>;
   @Output() pick = new EventEmitter<{ province: Province; army?: Army; quick: boolean }>();
+  @Output() unitPicked = new EventEmitter<string>();
+  @Output() zoomChange = new EventEmitter<number>();
+  @Input() code = 'HQ';
+  @Input() preview: string[] = [];
+  @Input() objective = '';
+  readonly levels = levels;
+  get echelon() {
+    return zoomLevel(this.zoom);
+  }
+  private terrain?: Terrain;
+  private markers: Marker[] = [];
   @Input({ required: true }) g!: Game;
   @Input({ required: true }) atlas!: Atlas;
   @Input() army?: Army;
@@ -61,12 +77,22 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     Weather: 'CloudSun',
   };
   layersOpen = false;
-  hover?: { p: Province; a?: Army; x: number; y: number };
+  hover?: { p: Province; a?: Army; x: number; y: number; marker?: Marker; altitude?: number };
   get scale() {
     return Math.max(0.135, Math.min(this.width / 7150, this.h / 4500)) * this.zoom;
   }
   get scaleLength() {
-    return this.scale < 0.3 ? 500 : this.scale < 0.75 ? 200 : 100;
+    return this.scale < 0.3
+      ? 500
+      : this.scale < 0.75
+        ? 200
+        : this.scale < 1.6
+          ? 100
+          : this.scale < 3
+            ? 50
+            : this.scale < 6
+              ? 20
+              : 10;
   }
   get canvas() {
     return this.field.nativeElement;
@@ -81,6 +107,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   });
   ngAfterViewInit() {
     this.geo = new Cartography(this.atlas, () => this.refresh());
+    if (this.atlas.detail) this.terrain = new Terrain(this.atlas.detail, () => this.refresh());
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(this.canvas);
     document.fonts.ready.then(() => this.refresh());
@@ -118,6 +145,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
   home() {
     this.zoom = this.width <= 720 ? 2.3 : 2.85;
+    this.zoomChange.emit(this.zoom);
     if (this.g.player === 'DE' && !this.g.hour && this.width > 720) this.center = { x: -195, y: 0 };
     else this.focus(this.army?.at ?? this.g.countries[this.g.player].capital);
     this.render();
@@ -125,6 +153,19 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   focus(key: string) {
     const p = this.g.land[key];
     if (!p) return;
+    this.centerOn(p);
+  }
+  focusArmy(a: Army) {
+    this.centerOn(a.fighting ? this.g.land[a.at] : position(this.g, a));
+  }
+  detail(level: Echelon, a = this.army) {
+    this.zoom = detailZoom[level];
+    this.zoomChange.emit(this.zoom);
+    if (a) this.focusArmy(a);
+    else this.render();
+    this.hover = undefined;
+  }
+  private centerOn(p: Point) {
     this.center = {
       x: p.x - (this.panel && this.width > 720 ? 138 : 0) / this.scale,
       y: p.y + (this.panel && this.width <= 720 ? 105 : 0) / this.scale,
@@ -140,7 +181,8 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
   zoomBy(amount: number, anchor: Point = { x: this.width / 2, y: this.h / 2 }) {
     const before = this.world(anchor);
-    this.zoom = Math.min(6, Math.max(1, this.zoom * amount));
+    this.zoom = Math.min(40, Math.max(1, this.zoom * amount));
+    this.zoomChange.emit(this.zoom);
     const after = this.world(anchor);
     this.pan((before.x - after.x) * this.scale, (before.y - after.y) * this.scale);
     this.hover = undefined;
@@ -174,6 +216,8 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       const bg = this.base.getContext('2d')!;
       bg.setTransform(s * d, 0, 0, s * d, origin.x * d, origin.y * d);
       this.geo.base(bg, this.g, s, this.layer);
+      if (this.zoom >= 4 && this.width / s <= 1800 && this.h / s <= 1650)
+        this.terrain?.draw(bg, this.g, s, this.layer, this.zoom);
       this.miniDraw();
     }
     ctx.resetTransform();
@@ -204,16 +248,18 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     ctx.setTransform(d, 0, 0, d, 0, 0);
     const list = counters(this.g, this.screen, this.zoom, this.army);
     this.tokens = list;
-    lettering(
-      ctx,
-      this.g,
-      this.screen,
-      this.zoom,
-      list.map((t) => ({ ...t, h: t.h + (t.selected ? 50 : 6), w: t.w + 6 })),
-    );
+    this.markers = this.targeting ? [] : subcommands(list, this.zoom, this.code);
+    const occupied = [
+      ...list.map((t) => ({ ...t, h: t.h + (t.selected ? 50 : 6), w: t.w + 6 })),
+      ...this.markers.map((m) => ({ ...m, h: m.h + 30 })),
+    ];
+    lettering(ctx, this.g, this.screen, this.zoom, occupied);
+    if (this.zoom >= 4) this.terrain?.names(ctx, this.screen, this.zoom, occupied);
     vectors(ctx, this.g, list, this.layer, this.screen);
     annotations(ctx, this.g, this.screen, this.layer, this.zoom);
-    for (const token of [...list].reverse()) drawCounter(ctx, token, this.g, this.layer);
+    drawTree(ctx, this.markers, list);
+    for (const token of [...list].reverse())
+      drawCounter(ctx, token, this.g, this.layer, this.markers);
   }
   private miniDraw() {
     const canvas = this.mini.nativeElement,
@@ -242,10 +288,14 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
   private find(pos: Point) {
+    const marker = this.markers.find(
+      (m) => Math.abs(m.x - pos.x) <= m.w / 2 + 4 && Math.abs(m.y - pos.y) <= m.h / 2 + 6,
+    );
+    if (marker) return { p: this.g.land[marker.army.at], a: marker.army, marker };
     const token = this.tokens.find(
       (t) => Math.abs(t.x - pos.x) <= t.w / 2 + 4 && Math.abs(t.y - pos.y) <= t.h / 2 + 4,
     );
-    if (token) return { p: this.g.land[token.army.at], a: token.army };
+    if (token) return { p: this.g.land[token.army.at], a: token.army, marker: undefined };
     const world = this.world(pos),
       ctx = this.canvas.getContext('2d')!;
     ctx.save();
@@ -254,7 +304,14 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       ctx.isPointInPath(this.geo!.paths[k], world.x, world.y, 'evenodd'),
     );
     ctx.restore();
-    return name ? { p: this.g.land[name], a: undefined } : undefined;
+    return name
+      ? {
+          p: this.g.land[name],
+          a: undefined,
+          marker: undefined,
+          altitude: this.terrain?.altitude(world),
+        }
+      : undefined;
   }
   down(e: PointerEvent) {
     if (e.button !== 0) return;
@@ -301,12 +358,29 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   select(e: MouseEvent) {
     e.preventDefault();
     const found = this.find(this.locate(e));
+    if (found?.marker && e.type !== 'contextmenu') {
+      this.unitPicked.emit(found.marker.unit.code);
+      this.hover = undefined;
+      return;
+    }
     if (found)
       this.pick.emit({ province: found.p, army: found.a, quick: e.type === 'contextmenu' });
     this.hover = undefined;
   }
   wheel(e: WheelEvent) {
     e.preventDefault();
+    if (e.deltaY < 0 && !this.targeting) {
+      const hit = this.find(this.locate(e));
+      if (hit?.a?.nation === this.g.player && hit.a !== this.army)
+        this.pick.emit({ province: hit.p, army: hit.a, quick: false });
+      if (hit?.marker) this.unitPicked.emit(hit.marker.unit.code);
+    }
     this.zoomBy(e.deltaY < 0 ? 1.16 : 1 / 1.16, this.locate(e));
+  }
+  drill(e: MouseEvent) {
+    const hit = this.find(this.locate(e));
+    if (hit?.a?.nation !== this.g.player || this.targeting) return;
+    if (hit.marker) this.unitPicked.emit(hit.marker.unit.code);
+    this.detail(levels[Math.min(levels.indexOf(this.echelon) + 1, 3)], hit.a);
   }
 }

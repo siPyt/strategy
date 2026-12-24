@@ -144,7 +144,8 @@ footer ico,
   height: 15px;
   fill: currentColor;
 }
-.orders button.primary, .content button.primary,
+.orders button.primary,
+.content button.primary,
 .speed .active {
   background: linear-gradient(#ecd299, #d5ad6c);
   border-color: #edce94;
@@ -670,3 +671,98 @@ article small {
   }
 }
 
+.levels {
+  position: absolute;
+  top: 16px;
+  left: calc(50% + 12px);
+  transform: translateX(-50%);
+  display: flex;
+  padding: 4px;
+  gap: 2px;
+  button {
+    font-size: 12px;
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px 13px;
+    min-width: 68px;
+    color: #c0cbd3;
+    border: 1px solid transparent;
+    border-radius: 3px;
+  }
+  span {
+    font: 600 12px var(--display);
+    letter-spacing: 1px;
+  }
+  button.on {
+    background: #ddbf8124;
+    color: var(--gold);
+    border-color: #e8c37d78;
+  }
+}
+.totals button {
+  gap: 4px;
+  font: inherit;
+}
+.totals ico {
+  width: 13px;
+  color: var(--gold);
+}
+.breadcrumb,
+.stances {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.content .breadcrumb button,
+.content .back {
+  min-height: 24px;
+  background: none;
+  padding: 1px;
+  color: var(--gold);
+  font-size: 12px;
+  border: none;
+  justify-content: start;
+}
+.content .breadcrumb button + button:before {
+  content: '›';
+  color: #fff8;
+}
+.content .sibling {
+  justify-content: space-between;
+  margin-top: -7px;
+  min-height: 32px;
+  text-align: left;
+}
+.content .stances button {
+  padding: 6px 8px;
+  font-size: 12px;
+  flex: 1;
+}
+@media (max-width: 1020px) {
+  .levels {
+    left: auto;
+    transform: none;
+    right: 76px;
+  }
+}
+@media (max-width: 720px), (max-height: 510px) {
+  .levels {
+    right: auto;
+    top: 9px;
+    left: 8px;
+  }
+  .levels button {
+    padding: 3px 6px;
+    min-width: 50px;
+    font-size: 11px;
+  }
+  .open {
+    top: 65px;
+    left: 8px;
+  }
+}
+@media (max-width: 340px) {
+  .levels button {
+    padding: 3px 4px;
+  }
+}

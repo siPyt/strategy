@@ -11,10 +11,11 @@
   (pointerup)="up($event)"
   (contextmenu)="select($event)"
   (wheel)="wheel($event)"
+  (dblclick)="drill($event)"
 ></canvas>
 <aside class="zoom">
   <div class="sheet">
-    <button aria-label="Zoom in" title="Zoom in (+)" (click)="zoomBy(1.25)" [disabled]="zoom >= 6">
+    <button aria-label="Zoom in" title="Zoom in (+)" (click)="zoomBy(1.35)" [disabled]="zoom >= 40">
       <ico name="Plus" />
     </button>
     <button aria-label="Zoom out" title="Zoom out (-)" (click)="zoomBy(0.8)" [disabled]="zoom <= 1">
@@ -62,9 +63,15 @@
 @if (hover; as o) {
   <div class="tooltip sheet" [style.left.px]="o.x" [style.top.px]="o.y">
     <strong>{{ o.p.name }} · {{ g.countries[o.p.owner].name }}</strong>
-    @if (o.a) {
+    @if (o.marker; as m) {
+      <div>{{ m.unit.name }} · {{ m.troops.toLocaleString('en-US') }}</div>
+      <div>{{ m.parent?.name }}</div>
+    } @else if (o.a) {
       <div>{{ o.a.name }} · {{ (o.a.troops / 1000).toFixed(0) }}k</div>
     }
     <div>{{ o.p.terrain }} · {{ o.p.weather }} · {{ o.p.resource }}</div>
+    @if (o.altitude) {
+      <div>Elevation · {{ o.altitude }} m</div>
+    }
   </div>
 }

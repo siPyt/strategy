@@ -1,0 +1,208 @@
+import { Geography, Game, Layer, Point } from '../../models/game.types';
+import { Box, overlaps } from './cartography';
+import { centerline } from '../../services/geography.service';
+
+interface Sheet {
+  canvas: HTMLCanvasElement;
+  heights: Uint8Array;
+  peaks: [number, number, number][];
+}
+const meters = Array.from({ length: 256 }, (_, i) => Math.round((i / 3.5) ** 2));
+
+// Shade from the northwest. Hypsometric bands use finer intervals below the foothills.
+async function decode(key: string): Promise<Sheet> {
+  const img = new Image();
+  img.src = 'assets/topography/' + key + '.png';
+  await img.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 802;
+  const ctx = canvas.getContext('2d')!;
+  ctx.drawImage(img, 0, 0);
+  const raster = ctx.getImageData(0, 0, 802, 802),
+    d = raster.data,
+    h = new Uint8Array(802 * 802);
+  for (let i = 0; i < h.length; i++) h[i] = d[i * 4];
+  const peaks: [number, number, number][] = [];
+  const contours = meters.map((k) =>
+    Math.floor(k <= 400 ? k / 50 : k <= 1200 ? 8 + (k - 400) / 100 : 16 + (k - 1200) / 250),
+  );
+  for (let y = 1; y <= 800; y++)
+    for (let x = 1; x <= 800; x++) {
+      const i = y * 802 + x,
+        j = i * 4,
+        v = h[i],
+        alt = meters[v];
+      if (v === 0) {
+        d[j + 3] = 0;
+        continue;
+      }
+      const slope = meters[h[i + 1]] + meters[h[i + 802]] - meters[h[i - 1]] - meters[h[i - 802]];
+      const line = contours[v] !== contours[h[i - 1]] || contours[v] !== contours[h[i - 802]];
+      const light = Math.min(1, Math.max(-1, slope / (65 + alt * 0.13)));
+      const high = Math.min(1, alt / 1450);
+      const blue = alt > 1750;
+      d[j] = light > 0 ? 247 : line ? 100 : blue ? 72 : 47 + high * 45;
+      d[j + 1] = light > 0 ? 244 : line ? 77 : blue ? 79 : 88 - high * 21;
+      d[j + 2] = light > 0 ? 213 : line ? 40 : blue ? 94 : 49;
+      d[j + 3] = Math.min(183, 20 + Math.abs(light) * 109 + (line ? 36 : 0) + (blue ? 16 : 0));
+    }
+  for (let y = 1; y < 795; y += 50)
+    for (let x = 1; x < 795; x += 50) {
+      let at = y * 802 + x,
+        min = h[at];
+      for (let b = y; b < y + 50; b++)
+        for (let a = x; a < x + 50; a++) {
+          const i = b * 802 + a;
+          if (h[i] > h[at]) at = i;
+          if (h[i] < min) min = h[i];
+        }
+      if (meters[h[at]] > meters[min] + 45)
+        peaks.push([at % 802, Math.floor(at / 802), meters[h[at]]]);
+    }
+  ctx.putImageData(raster, 0, 0);
+  return { canvas, heights: h, peaks };
+}
+
+export class Terrain {
+  private cache = new Map<string, Sheet>();
+  private pending = new Set<string>();
+  private streams: [string, number, number, Path2D][] = [];
+  private roads = new Map<string, Path2D>();
+  constructor(
+    private data: Geography,
+    private refresh: () => void,
+  ) {
+    this.streams = data.streams.map(([n, x, y, p]) => [n, x, y, new Path2D(p)]);
+  }
+  altitude(p: Point) {
+    const a = Math.floor(p.x / 500),
+      b = Math.floor(p.y / 500),
+      sheet = this.cache.get(a + '_' + b);
+    if (!sheet) return undefined;
+    const x = Math.floor((p.x - 500 * a) * 1.6),
+      y = Math.floor((p.y - 500 * b) * 1.6);
+    return meters[sheet.heights[(y + 1) * 802 + x + 1]];
+  }
+  private sheet(key: string) {
+    if (this.cache.has(key)) return this.cache.get(key);
+    if (!this.pending.has(key) && this.data.sheets.includes(key)) {
+      this.pending.add(key);
+      decode(key)
+        .then((v) => {
+          if (this.cache.size >= 16) this.cache.delete(this.cache.keys().next().value!);
+          this.cache.set(key, v);
+          this.pending.delete(key);
+          this.refresh();
+        })
+        .catch(() => {
+          /* retain coarse relief on a failed tile */
+        });
+    }
+    return undefined;
+  }
+  draw(ctx: CanvasRenderingContext2D, g: Game, s: number, layer: Layer, zoom: number) {
+    const tx = ctx.getTransform().inverse();
+    const min = tx.transformPoint({ x: 0, y: 0 }),
+      max = tx.transformPoint({ x: ctx.canvas.width, y: ctx.canvas.height });
+    const within = (x: number, y: number, pad: number) =>
+      x > min.x - pad && x < max.x + pad && y > min.y - pad && y < max.y + pad;
+    ctx.save();
+    ctx.globalAlpha = layer === 'Terrain' ? 0.98 : 0.8;
+    for (let i = Math.floor(min.x / 500); i <= Math.floor(max.x / 500); i++)
+      for (let j = Math.floor(min.y / 500); j <= Math.floor(max.y / 500); j++) {
+        const sheet = this.sheet(i + '_' + j);
+        if (!sheet) continue;
+        ctx.drawImage(sheet.canvas, 1, 1, 800, 800, i * 500, j * 500, 500, 500);
+      }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#427e99b8';
+    ctx.lineWidth = Math.min(2, zoom * 0.12) / s;
+    for (const [, x, y, path] of this.streams) if (within(x, y, 230)) ctx.stroke(path);
+    for (const key of Object.keys(this.data.edges)) {
+      const [n, m] = key.split('|'),
+        p = g.land[n],
+        q = g.land[m];
+      if (!within((p.x + q.x) / 2, (p.y + q.y) / 2, this.data.edges[key][0] * 0.6)) continue;
+      if (!this.roads.has(key)) {
+        const points = centerline(p, q),
+          path = new Path2D();
+        path.moveTo(p.x, p.y);
+        for (let k = 1; k < points.length - 1; k++) {
+          const a = points[k],
+            b = points[k + 1];
+          path.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2);
+        }
+        path.lineTo(q.x, q.y);
+        this.roads.set(key, path);
+      }
+      const road = this.roads.get(key)!;
+      const rail =
+        p.terrain !== 'marsh' && q.terrain !== 'marsh' && p.damage <= 20 && q.damage <= 20;
+      ctx.strokeStyle = rail ? '#64533cc9' : '#846239a1';
+      ctx.lineWidth = (zoom >= 8 ? 3 : 2) / s;
+      ctx.stroke(road);
+      ctx.strokeStyle = '#f7dfb6';
+      ctx.lineWidth = (zoom >= 8 ? 1.7 : 1) / s;
+      if (rail) ctx.setLineDash([6 / s, 4 / s]);
+      ctx.stroke(road);
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+  names(ctx: CanvasRenderingContext2D, screen: (p: Point) => Point, zoom: number, taken: Box[]) {
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.lineWidth = 2.6;
+    const w = ctx.canvas.clientWidth,
+      h = ctx.canvas.clientHeight;
+    const free = (p: Point, width: number) => {
+      if (p.x < 0 || p.y < 0 || p.x > w || p.y > h) return false;
+      const b = { x: p.x + width / 2, y: p.y, w: width + 10, h: 18 };
+      if (taken.some((t) => overlaps(t, b))) return false;
+      taken.push(b);
+      return true;
+    };
+    function text(str: string, p: Point, color: string) {
+      ctx.strokeStyle = '#f0e5c8bb';
+      ctx.strokeText(str, p.x + 8, p.y);
+      ctx.fillStyle = color;
+      ctx.fillText(str, p.x + 8, p.y);
+    }
+    ctx.font = '13px Georgia';
+    for (const [name, x, y, rank] of this.data.towns) {
+      if (zoom < 6 && rank > 7) continue;
+      const p = screen({ x, y });
+      if (!free(p, ctx.measureText(name).width + 10)) continue;
+      text(name, p, '#382a21');
+      ctx.fillRect(p.x - 2, p.y - 2, 5, 5);
+      if (zoom >= 10) {
+        ctx.fillRect(p.x + 3, p.y - 5, 3, 3);
+        ctx.fillRect(p.x - 6, p.y + 2, 3, 3);
+      }
+    }
+    if (zoom >= 7) {
+      ctx.font = 'italic 13px Georgia';
+      for (const [name, x, y] of this.streams) {
+        const p = screen({ x, y });
+        if (name && free(p, name.length * 7)) text(name, p, '#295875');
+      }
+      ctx.font = '11px "IBM Plex Sans"';
+      for (const [key, sheet] of this.cache) {
+        const [i, j] = key.split('_').map(Number);
+        for (const [u, v, meters] of sheet.peaks) {
+          if (zoom < 12 && meters < 650) continue;
+          const p = screen({ x: i * 500 + u * 0.625, y: j * 500 + v * 0.625 });
+          if (!free(p, 51)) continue;
+          text(meters + ' m', p, '#513d30');
+          ctx.beginPath();
+          ctx.moveTo(p.x - 3, p.y + 3);
+          ctx.lineTo(p.x, p.y - 3);
+          ctx.lineTo(p.x + 3, p.y + 3);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  }
+}

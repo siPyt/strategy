@@ -1,4 +1,4 @@
-import { Army, Game, Kit, clamp, report, armyOf } from '../models/game.types';
+﻿import { Army, Game, Kit, clamp, report, armyOf } from '../models/game.types';
 
 export const equipment: Record<
   Kit,
@@ -203,7 +203,6 @@ export interface Objective {
   place: string;
   progress: number;
   goal: number;
-  reward: string;
 }
 export function objectives(g: Game): Objective[] {
   const c = g.countries[g.player],
@@ -223,7 +222,6 @@ export function objectives(g: Game): Objective[] {
             place: key,
             progress: hold(key) + hold('Bydgoszcz'),
             goal: 2,
-            reward: '+2 motor pools',
           },
           {
             id: 'east',
@@ -232,7 +230,6 @@ export function objectives(g: Game): Objective[] {
             place: 'Łódź',
             progress: hold('Poznań') + hold('Łódź'),
             goal: 2,
-            reward: '+3 artillery stocks',
           },
           {
             id: 'center',
@@ -241,7 +238,6 @@ export function objectives(g: Game): Objective[] {
             place: 'Warsaw',
             progress: hold('Warsaw'),
             goal: 1,
-            reward: '+5 war support',
           },
         ]
       : [
@@ -252,7 +248,6 @@ export function objectives(g: Game): Objective[] {
             place: key,
             progress: fort,
             goal: 2,
-            reward: '+2 motor pools',
           },
           {
             id: 'corridor',
@@ -265,7 +260,6 @@ export function objectives(g: Game): Objective[] {
             progress:
               hold(key) * Math.min(p.sites.depot, 2) + Number(units.some((a) => a.supply >= 80)),
             goal: 3,
-            reward: '+3 artillery stocks',
           },
           {
             id: 'core',
@@ -278,7 +272,6 @@ export function objectives(g: Game): Objective[] {
                 ? Math.floor(g.hour / 24)
                 : 0,
             goal: 30,
-            reward: '+5 war support',
           },
         ];
   return [
@@ -290,7 +283,6 @@ export function objectives(g: Game): Objective[] {
       place: c.capital,
       progress: g.ops.sorties,
       goal: 2,
-      reward: '+2 workshops',
     },
     {
       id: 'works',
@@ -299,7 +291,6 @@ export function objectives(g: Game): Objective[] {
       place: c.capital,
       progress: g.ops.production,
       goal: 3,
-      reward: '+60 steel',
     },
     {
       id: 'trained',
@@ -308,7 +299,6 @@ export function objectives(g: Game): Objective[] {
       place: '',
       progress: g.ops.victories,
       goal: 3,
-      reward: '+5 war support',
     },
   ];
 }
@@ -319,25 +309,7 @@ export function resolveObjectives(g: Game) {
   for (const o of objectives(g)) {
     if (o.progress < o.goal || o.id in g.ops.completed) continue;
     g.ops.completed[o.id] = g.hour;
-    switch (o.id) {
-      case 'access':
-      case 'outpost':
-        g.ops.stores.trucks += 2;
-        break;
-      case 'east':
-      case 'corridor':
-        g.ops.stores.shells += 3;
-        break;
-      case 'air':
-        g.ops.stores.parts += 2;
-        break;
-      case 'works':
-        c.stock.steel += 60;
-        break;
-      default:
-        c.support = clamp(c.support + 5);
-    }
-    report(g, o.title + ' completed · ' + o.reward + '.');
+    report(g, o.title + ' · Staff objective reached.');
   }
 }
 

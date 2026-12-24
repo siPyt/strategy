@@ -251,7 +251,7 @@ export function lettering(
     ctx.restore();
   }
   for (const c of Object.values(g.countries)) {
-    if (c.defeated || !labels[c.id]) continue;
+    if (c.defeated || !labels[c.id] || zoom >= 6) continue;
     const [x, y, angle, size] = labels[c.id];
     if ((zoom < 1.45 && size < 18) || (zoom > 4.4 && size >= 20)) continue;
     const pos = screen({ x, y });
@@ -260,7 +260,7 @@ export function lettering(
     label(pos, text, 'bold ' + sz + 'px Georgia', '#2e2c24df', angle, sz * 0.12);
   }
   for (const [title, x, y, angle] of seaLabels) {
-    if (zoom > 1.25)
+    if (zoom > 1.25 && zoom < 8)
       label(
         screen({ x, y }),
         title,
@@ -316,7 +316,8 @@ export function lettering(
     if (zoom > 1.5)
       label(
         { x: pos.x, y: pos.y + (capital ? 16 : 12) },
-        p.name.replace('-FR', '').replace('-', ' '),
+        p.name.replace('-FR', '').replace('-', ' ') +
+          (zoom > 7 && p.elevation ? ' · ' + p.elevation + ' m' : ''),
         capital ? 'bold 15px Georgia' : '13px Georgia',
         '#302c26',
       );

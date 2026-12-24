@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+﻿import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
 import { Atlas, Army, armyOf, Game } from '../src/app/models/game.types';
 import { campaign, power, tick } from '../src/app/services/game-engine.service';
@@ -209,7 +209,7 @@ describe('Field service', () => {
     expect(sortie(g, 'Berlin', 'Berlin', 'Air cover')).toBe('');
     expect(a.coverUntil).toBe(72);
   });
-  it('awards completed objectives once and gives all nations valid sector goals', () => {
+  it('records completed objectives once and gives all nations valid sector goals', () => {
     const g = start();
     for (const id of Object.keys(g.countries)) {
       g.player = id;
@@ -219,7 +219,8 @@ describe('Field service', () => {
     g.land.Gdynia.owner = g.land.Bydgoszcz.owner = 'DE';
     resolveObjectives(g);
     resolveObjectives(g);
-    expect(g.ops.stores.trucks).toBe(4);
+    expect(g.ops.completed.access).toBe(0);
+    expect(g.ops.stores.trucks).toBe(2);
     expect(enact(g, 'industry', true)).toBe('');
     expect(enact(g, 'industry', true)).toBeTruthy();
     expect(recruit(g)).toBe('');

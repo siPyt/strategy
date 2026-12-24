@@ -11,6 +11,10 @@ import {
   Province,
   Installation,
   Mode,
+  Stance,
+  Echelon,
+  Kit,
+  Formation,
   Mission,
   Resource,
   armyOf,
@@ -45,9 +49,21 @@ import {
   visible,
 } from '../../services/recon.service';
 import { saveCampaign, loadCampaign } from '../../services/campaign-storage';
+import {
+  levels,
+  zoomLevel,
+  elements,
+  organization,
+  detach,
+  reunite,
+} from '../../services/formations.service';
+import { branch } from '../../components/map/subcommands';
+import { equipment, kits, useStores } from '../../services/operations.service';
+import { posture } from '../../services/planning.service';
 import { attachGeography } from '../../services/geography.service';
 
-type Tab = 'Army' | 'Industry' | 'Diplomacy' | 'Air ops' | 'Province' | 'Orders' | 'Roster';
+type Tab =
+  'Army' | 'Industry' | 'Diplomacy' | 'Air ops' | 'Province' | 'Orders' | 'Roster' | 'Command';
 type Dialog =
   | 'Campaign'
   | 'Choose nation'
@@ -76,6 +92,88 @@ export class GamePage implements OnInit, OnDestroy {
   atlas!: Atlas;
   g!: Game;
   army?: Army;
+  code = 'HQ';
+  zoom = 2.85;
+  readonly levels = levels;
+  readonly kits = kits;
+  readonly equipment = equipment;
+  readonly stances: Stance[] = ['Cautious', 'Balanced', 'Assault'];
+  readonly posture = posture;
+  get level() {
+    return zoomLevel(this.zoom);
+  }
+  get selection() {
+    return this.army ? branch(this.army, this.code, this.zoom) : undefined;
+  }
+  get siblings() {
+    const current = this.selection;
+    return current && this.army
+      ? elements(this.army, this.level).filter((s) => s.parent === current.parent)
+      : [];
+  }
+  get chain() {
+    const target = this.selection?.unit;
+    return !this.army || !target
+      ? []
+      : organization(this.army)
+          .filter(
+            (s) =>
+              target === s.unit ||
+              target.code.startsWith(s.unit.code + '.') ||
+              s.unit === this.army?.formation,
+          )
+          .map((s) => s.unit);
+  }
+  viewLevel(level: Echelon, code = this.code) {
+    this.code = code;
+    this.switchTab('Command');
+    this.map?.detail(level, this.army);
+  }
+  zoomChanged(value: number) {
+    const previous = this.level;
+    this.zoom = value;
+    if (
+      this.level !== previous &&
+      this.army &&
+      ['Army', 'Command'].includes(this.tab) &&
+      !this.banner
+    ) {
+      this.tab = this.level === 'Army' ? 'Army' : 'Command';
+    }
+  }
+  focusSubunit(code: string) {
+    this.code = code;
+    this.switchTab('Command');
+  }
+  separate(unit: Formation) {
+    if (!this.army) return;
+    const result = detach(this.g, this.army, unit.code);
+    if (typeof result === 'string') return this.toast(result);
+    this.chooseArmy(result);
+    this.refresh();
+  }
+  rejoin() {
+    if (!this.army) return;
+    const result = reunite(this.g, this.army);
+    if (typeof result === 'string') return this.toast(result);
+    this.chooseArmy(result);
+    this.refresh();
+  }
+  issueKit(k: Kit) {
+    if (this.army) this.refresh(useStores(this.g, this.army, k));
+  }
+  remaining(k: Kit) {
+    const a = this.army!;
+    const until =
+      k === 'shells'
+        ? a.supportUntil
+        : k === 'trucks'
+          ? a.truckUntil
+          : k === 'bridges'
+            ? a.bridgeUntil
+            : 0;
+    return Math.max(0, until - this.g.hour);
+  }
   inspected?: Army;
   tab: Tab = 'Army';
   dialog?: Dialog;
@@ -141,7 +239,7 @@ export class GamePage implements OnInit, OnDestroy {
       : v >= 1000
         ? (v / 1000).toFixed(0) + 'k'
         : String(Math.round(v));
-  readonly divisions = (a: Army) => Math.max(1, Math.ceil(a.troops / 13500));
+  readonly divisions = (a: Army) => elements(a, 'Division').length;
   readonly dateAt = (hour: number) => fmtDate.format(new Date(Date.UTC(1939, 8, 1, 6 + hour)));
   readonly timeAt = (hour: number) => String((6 + hour) % 24).padStart(2, '0') + ':00';
   get nation() {
@@ -249,6 +347,8 @@ export class GamePage implements OnInit, OnDestroy {
     this.begin(campaign(this.atlas, this.choice));
   }
   begin(g: Game) {
+    this.code = 'HQ';
+    this.zoom = 2.85;
     this.g = g;
     this.speed = 0;
     this.previous = 1;
@@ -316,6 +416,7 @@ export class GamePage implements OnInit, OnDestroy {
     this.target = '';
   }
   switchTab(tab: Tab) {
+    if (this.tab !== tab) document.querySelector('.panel .scroll')?.scrollTo(0, 0);
     this.tab = tab;
     this.panel = true;
     this.resetTarget();
@@ -326,8 +427,9 @@ export class GamePage implements OnInit, OnDestroy {
   }
   chooseArmy(a: Army, focus = true) {
     this.army = a;
+    this.code = a.formation.code;
     this.switchTab('Army');
-    if (focus) this.map?.focus(a.at);
+    if (focus) this.map?.focusArmy(a);
   }
   cycle(direction: number) {
     const list = this.armies;

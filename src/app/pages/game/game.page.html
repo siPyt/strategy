@@ -1,4 +1,4 @@
-﻿<ion-app>
+<ion-app>
   @if(g){
   <header>
     <div class="brand">
@@ -38,7 +38,7 @@
     <battle-map
       [atlas]="atlas"
       [g]="g"
-      [army]="army"
+      [army]="army" [code]="code" (unitPicked)="focusSubunit($event)" (zoomChange)="zoomChanged($event)"
       [hour]="g.hour"
       [revision]="revision"
       [panel]="panel"
@@ -47,7 +47,14 @@
       [circle]="tab==='Air ops' && base?{at:base,range:range}:undefined"
       (pick)="pick($event)"
     />
-    @if(panel){
+    @if(army && !banner){
+ <div class="levels sheet" aria-label="Map detail">
+ @for(l of levels;track l;let i=$index){
+  <button [class.on]="level===l" [title]="'Show '+l.toLowerCase()+' counters'" (click)="viewLevel(l)" [attr.aria-label]="'Show '+l"><span>{{['XXXX','XXX','XX','III'][i]}}</span>{{l}}</button>
+ }
+ </div>
+}
+@if(panel){
     <section class="panel sheet">
       <div class="nation">
         <button (click)="show('Choose nation')" title="Choose nation">
@@ -64,7 +71,7 @@
       </div>
       <nav>
         @for(t of tabs;track t[0]){<button
-          [class.on]="tab===t[0]||t[0]==='Army' && (tab==='Roster'||tab==='Orders')"
+          [class.on]="tab===t[0]||t[0]==='Army' && (tab==='Roster'||tab==='Orders'||tab==='Command')"
           (click)="switchTab(t[0])"
         >
           <ico [name]="t[1]" />{{t[0]}}</button
@@ -77,14 +84,14 @@
             <ico name="List" />Field armies · {{armies.length}} <ico name="ChevronDown" />
           </button>
           <h2>{{a.name}}</h2>
-          <button class="commander" (click)="switchTab('Roster')" [title]="a.trait">
-            <ico name="Medal" />{{a.commander}}
+          <button class="commander" (click)="switchTab('Command')" [title]="a.trait">
+            <ico name="Medal" />{{a.commander}}<ico name="ChevronRight"/>
           </button>
         </div>
         <div class="inner">
           <div class="totals">
             <span><b>{{quantity(a.troops)}}</b> Troops</span
-            ><span><b>{{divisions(a)}}</b> Divisions</span>
+            ><button (click)="viewLevel('Corps')" title="Inspect command structure"><b>{{divisions(a)}}</b> Divisions <ico name="ChevronRight"/></button>
           </div>
           <div class="bars">
             @for(s of stats;track s.name){
@@ -96,7 +103,7 @@
             }
           </div>
           <div class="row location">
-            <button (click)="map?.focus(a.at)"><ico name="MapPin" />{{a.at}}</button
+            <button (click)="map?.focusArmy(a)"><ico name="MapPin" />{{a.at}}</button
             ><span
               >{{g.land[a.at].weather}} ·
               {{a.hunger>70?'Starving':a.hunger>35?'Hungry':a.hunger?'Rationed':'Fed'}}</span
@@ -123,7 +130,45 @@
         <div class="inner content">
           @switch(tab){ @case('Army'){
           <p>No active army. Raise reserves in Industry.</p>
-          } @case('Orders'){
+          } @case ('Command') {
+ @if (army; as a) {
+  <button class="back" (click)="switchTab('Army')"><ico name="ArrowLeft"/>{{a.name}}</button>
+  @if (selection; as node) {
+   <div class="breadcrumb">@for(f of chain;track f.code){<button (click)="viewLevel(f.level,f.code)">{{f.level==='Army'?'HQ':f.name}}</button>}</div>
+   <h2>{{node.unit.name}}</h2>
+   <div class="row"><b>{{quantity(node.troops)}} troops</b><span>{{node.unit.arm}}</span></div>
+   <p>{{a.commander}} · {{a.trait}}</p>
+   @if(node.unit.children.length){
+    <button class="primary" (click)="viewLevel(node.unit.children[0].level,node.unit.code)"><ico name="Plus"/>Inspect {{node.unit.children.length}} subunits</button>
+   }
+   @if(node.parent){
+    @if(a.order){<button (click)="stop()">Halt parent before detaching</button>}
+    @else{<button (click)="separate(node.unit)"><ico name="Flag"/>Detach for independent orders</button>}
+    <small>{{node.parent.name}}</small>
+    @for(s of siblings;track s.unit.code){
+     <button class="sibling" [class.on]="s.unit===node.unit" (click)="focusSubunit(s.unit.code)"><span>{{s.unit.name}}</span><b>{{count(s.troops)}}</b></button>
+    }
+    <p>Linked counters show the chain of command. Each follows its parent until detached.</p>
+   }
+   @if(a.attachment){<button (click)="rejoin()">Rejoin parent formation</button>}
+   <small>Field record · {{a.name}}</small>
+   <div class="row">Combat experience <b>{{round(a.experience)}} / 100</b></div>
+   <div class="row">Victories <b>{{a.victories}}</b></div>
+   <div class="row">Battle casualties <b>{{quantity(a.losses)}}</b></div>
+   <div class="row">Entrenchment <b>{{a.dug}} / 5</b></div>
+   <small>Formation stance</small>
+   <div class="stances">@for(s of stances;track s){<button [class.on]="s===a.stance" (click)="a.stance=s;revision=revision+1">{{s}}</button>}</div>
+   <p>{{a.stance==='Assault'?'+20% attack, −12% defense, higher losses and fatigue.':a.stance==='Cautious'?'+12% defense, −18% attack, lower casualties.':'Standard attack and defense.'}}</p>
+   <small>Support stores</small>
+   @for(k of kits;track k){
+     <button class="entry" [disabled]="!g.ops.stores[k]||remaining(k)>0" (click)="issueKit(k)">
+       <ico [name]="equipment[k].icon"/><span>{{equipment[k].name}} · {{g.ops.stores[k]}}<sub>{{remaining(k)?remaining(k)+'h left':equipment[k].effect}}</sub></span>
+     </button>
+   }
+  }
+ }
+}
+@case('Orders'){
           <h2>Movement orders</h2>
           <p>{{army?.name}} · Select a mode, then a province.</p>
           @for(m of modes;track m[0]){<button
@@ -141,7 +186,7 @@
             ></button
           >} } @case('Province'){
           <h2>{{location}}</h2>
-          <p>{{g.countries[place.owner].name}} · {{place.terrain}} · {{place.weather}}</p>
+          <p>{{g.countries[place.owner].name}} · {{place.terrain}} · {{place.weather}}</p><div class="row">Sector elevation <b>{{place.elevation}} m</b></div>
           <div class="row">
             {{resources[place.resource]}} production <b>{{round(100-place.damage)}}%</b>
           </div>
@@ -199,7 +244,7 @@
             <option [value]="c.id">{{c.name}}</option>
             }}
           </select>
-          <p>{{other.leader}} · {{other.side}}</p>
+          <p>{{other.leader}} · {{other.side}}</p><div class="row">Military plan <b>{{posture(g,other)}}</b></div>
           <div class="row">War support <b>{{round(other.support)}}%</b></div>
           <div class="row">
             Alignment
@@ -318,6 +363,8 @@
         }} @case('Field manual'){
         <div class="art"></div>
         <h3>Command the front</h3>
+<p>Double-click a counter or use the four map levels. At 4×, 8× and 16× you can inspect corps, divisions and regiments. Halt a supplied force to detach a unit. Return both to the same sector and halt to rejoin.</p>
+<p>Germany begins the campaign with orders to advance into Poland. Halt to cancel these orders. Defenders protect their own territory and try to recover lost sectors.</p>
         <p>
           Choose your country from the nation panel. Time starts paused. Press Space or use the
           speed controls to advance. Germany begins with standing orders.
@@ -385,4 +432,3 @@
   <h2>{{failure||'Preparing the European theater…'}}</h2>
   }
 </ion-app>
-

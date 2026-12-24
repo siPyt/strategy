@@ -124,7 +124,11 @@ export function detach(g: Game, a: Army, code: string): Army | string {
   if (a.attachment) return 'Rejoin your parent before reorganizing.';
   const { parent, unit, troops } = leaf;
   if (
-    g.armies.some((b) => b.attachment?.parent === a.id && b.attachment.slot.startsWith(unit.code))
+    g.armies.some(
+      (b) =>
+        b.attachment?.parent === a.id &&
+        (b.attachment.slot === unit.code || b.attachment.slot.startsWith(unit.code + '.')),
+    )
   )
     return 'Rejoin the detached subunits of this formation first.';
   if (parent.children.length === 1 || a.troops - troops < 5000 || troops < 1200)
