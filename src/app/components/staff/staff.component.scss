@@ -227,6 +227,38 @@ progress {
   margin: 5px 0;
   font-size: 18px;
 }
+.battle details {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.battle summary {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.battle summary span {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.trend svg {
+  display: block;
+  width: 100%;
+  height: 58px;
+  margin: 7px 0;
+}
+.trend .split {
+  font-size: 11px;
+  color: var(--muted);
+}
+.trend b {
+  color: var(--cream);
+}
+.battle .pair > div {
+  min-width: 0;
+}
 .pair {
   gap: 8px 18px;
 }

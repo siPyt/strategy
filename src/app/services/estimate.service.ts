@@ -11,7 +11,7 @@ import {
 } from './logistics.service';
 import { road } from './geography.service';
 import { observation, visible } from './recon.service';
-import { power } from './game-engine.service';
+import { power, deployment } from './battle.service';
 
 export interface Leg {
   key: string;
@@ -124,13 +124,13 @@ export function estimate(
   const fuel = sea ? 24 : mode === 'Motorized' ? Math.ceil((hours / 24) * dailyFuel(a)) : 0;
   const hostile = atWar(g, a.nation, dest.owner);
   const fatigue = Math.round(projected.fatigue);
-  const strength = Math.round(power(future, projected, dest, true));
+  const strength = Math.round(deployment(future, [projected], dest, true, 1).power);
   const observed = !!observation(g, dest);
   const contacts = g.armies.filter(
     (b) => b.at === target && atWar(g, a.nation, b.nation) && visible(g, b),
   );
   const enemy = contacts.reduce((sum, b) => sum + b.troops, 0);
-  const opposition = contacts.reduce((sum, b) => sum + power(future, b, dest, false), 0);
+  const opposition = deployment(future, contacts, dest, false, 1).power;
   const projectedLand = hostile
     ? { ...g.land, [target]: { ...dest, owner: a.nation, damage: 65 } }
     : g.land;

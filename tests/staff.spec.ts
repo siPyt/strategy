@@ -64,6 +64,7 @@ test('Daily steps pause on first contact with a written battle record', async ({
   await page.getByRole('button', { name: 'Open Battles' }).click();
   await expect(page.locator('.battle')).toContainText('Engaged · 1 hour');
   await expect(page.locator('.battle')).toContainText('Initial troops');
+  await expect(page.locator('.battle')).toContainText('Frontage');
   await page.getByRole('button', { name: 'Locate battlefield' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });

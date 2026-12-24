@@ -16,9 +16,23 @@ export interface Battle {
   fronts: number;
   river: string;
   conditions: string;
-  forces: [Combatant, Combatant];
+  forces: Combatant[];
+  frontage: number;
+  history: BattleSample[];
+}
+export interface BattleSample {
+  hour: number;
+  share: number;
+  attackers: number;
+  defenders: number;
+  fronts: number;
 }
 export interface Combatant {
+  attacking: boolean;
+  approach: string;
+  committed: number;
+  present: boolean;
+  fatigue: number;
   id: string;
   name: string;
   nation: string;

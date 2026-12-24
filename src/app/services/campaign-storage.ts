@@ -31,6 +31,17 @@ export function loadCampaign(atlas: Atlas): Game | undefined {
     if (g.armies.some((a) => !g.land[a.at] || !g.countries[a.nation])) return;
     // The original save slot predates field stores, combat histories and unit experience.
     g.ops ??= operations();
+    for (const battle of g.ops.battles) {
+      battle.frontage ??= 0;
+      battle.history ??= [];
+      battle.forces.forEach((force, i) => {
+        force.attacking ??= i === 0;
+        force.committed ??= force.initial - force.losses;
+        force.approach ??= '';
+        force.present ??= true;
+        force.fatigue ??= 0;
+      });
+    }
     g.armies = g.armies.map((a) => ({ ...serviceRecord(), ...a }));
     g.armies.forEach((a, i) => (a.formation ??= organize(a.name, a.strength, a.armor, i)));
     for (const c of Object.values(g.countries))

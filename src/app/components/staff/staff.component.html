@@ -141,31 +141,79 @@
                   ><span>{{ 100 - share(b) }}% · Defender</span>
                 </div>
                 <div class="balance"><i [style.width.%]="share(b)"></i></div>
+                @if (b.frontage) {
+                  <p>
+                    Frontage · up to {{ count(b.frontage) }} troops per side. Additional formations
+                    share the available space.
+                  </p>
+                }
+                @if (b.history.length > 1) {
+                  <div class="trend">
+                    <div class="split">
+                      <small>Attacker's share of power</small
+                      ><b>{{ b.history[0].share }}% → {{ share(b) }}%</b>
+                    </div>
+                    <svg
+                      viewBox="0 0 300 60"
+                      preserveAspectRatio="none"
+                      role="img"
+                      aria-label="Battle balance history"
+                    >
+                      <rect width="300" height="30" fill="#c2776119" />
+                      <rect y="30" width="300" height="30" fill="#7ea8b922" />
+                      <path d="M0 30H300" stroke="#ffffff6b" stroke-dasharray="4 4" />
+                      <polyline
+                        [attr.points]="balanceLine(b)"
+                        stroke="#e7c480"
+                        stroke-width="2"
+                        fill="none"
+                        vector-effect="non-scaling-stroke"
+                      />
+                    </svg>
+                    <div class="split">
+                      <span>First contact</span><span>+{{ b.last - b.start }}h</span>
+                    </div>
+                  </div>
+                }
                 <div class="pair">
-                  @for (f of b.forces; track f.id) {
+                  @for (side of sides; track side) {
                     <div>
-                      <small>{{ g.countries[f.nation].name }}</small>
-                      <h3>{{ f.name }}</h3>
-                      <p>{{ f.commander }} · {{ f.stance }}</p>
-                      <dl>
-                        <dt>Initial troops</dt>
-                        <dd>{{ count(f.initial) }}</dd>
-                        <dt>Losses</dt>
-                        <dd class="red">{{ count(f.losses) }}</dd>
-                        <dt>Morale</dt>
-                        <dd>{{ round(f.morale) }}%</dd>
-                        <dt>Supply</dt>
-                        <dd>{{ round(f.supply) }}%</dd>
-                        <dt>Equipment</dt>
-                        <dd>{{ round(f.equipment) }}%</dd>
-                      </dl>
+                      <small>{{ side ? 'Attackers' : 'Defenders' }}</small>
+                      <h3>{{ count(committed(b, side)) }} in line</h3>
+                      @for (f of participants(b, side); track f.id) {
+                        <details [open]="b.forces.length <= 2">
+                          <summary>
+                            {{ f.name
+                            }}<span>{{
+                              f.present ? count(f.committed) + ' committed' : 'Left battle'
+                            }}</span>
+                          </summary>
+                          <p>
+                            {{ g.countries[f.nation].name }} · {{ f.commander }} · {{ f.stance }}
+                            @if (f.approach && side) {
+                              <br />From {{ f.approach }}
+                            }
+                          </p>
+                          <dl>
+                            <dt>Initial troops</dt>
+                            <dd>{{ count(f.initial) }}</dd>
+                            <dt>Losses</dt>
+                            <dd class="red">{{ count(f.losses) }}</dd>
+                            <dt>Morale</dt>
+                            <dd>{{ round(f.morale) }}%</dd>
+                            <dt>Fatigue</dt>
+                            <dd>{{ round(f.fatigue) }}%</dd>
+                            <dt>Supply</dt>
+                            <dd>{{ round(f.supply) }}%</dd>
+                            <dt>Equipment</dt>
+                            <dd>{{ round(f.equipment) }}%</dd>
+                          </dl>
+                        </details>
+                      }
                     </div>
                   }
                 </div>
-                <p>
-                  Balance compares effective combat power at last contact. Losses cover this
-                  engagement only.
-                </p>
+                <p>Balance compares combat power in line. Losses cover this engagement only.</p>
                 <button class="outline" (click)="go(b.place)">
                   <ico name="LocateFixed" />Locate battlefield
                 </button>

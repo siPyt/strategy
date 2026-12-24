@@ -18,6 +18,7 @@ import {
   buildings,
 } from '../../services/economy.service';
 import { posture } from '../../services/planning.service';
+import { attackShare } from '../../services/battle.service';
 import { maritime } from '../../services/logistics.service';
 import { Icon } from '../icon.component';
 
@@ -147,9 +148,22 @@ export class StaffComponent {
   get marching() {
     return this.forces.some((a) => a.order && !maritime(a.order.mode) && !a.fighting);
   }
-  share(b: Battle) {
-    const [a, d] = b.forces;
-    return Math.round((100 * a.power) / Math.max(1, a.power + d.power));
+  readonly share = attackShare;
+  readonly sides = [true, false];
+  participants(b: Battle, attacking: boolean) {
+    return b.forces.filter((f) => f.attacking === attacking);
+  }
+  committed(b: Battle, attacking: boolean) {
+    return this.participants(b, attacking).reduce((s, f) => s + f.committed, 0);
+  }
+  balanceLine(b: Battle) {
+    const hours = Math.max(1, b.last - b.start);
+    return b.history
+      .map(
+        (p) =>
+          (((p.hour - b.start) * 300) / hours).toFixed(1) + ',' + (60 - 0.6 * p.share).toFixed(1),
+      )
+      .join(' ');
   }
   balance(key: string) {
     const k = key as keyof typeof this.c.stock;
