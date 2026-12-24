@@ -1,0 +1,232 @@
+# Country | city longitude latitude terrain primary-resource port-flag
+DE Berlin 13.41 52.52 plains steel
+DE Hamburg 10 53.55 plains grain port
+DE Wilhelmshaven 8.1 53.5 plains coal port
+DE Ruhr 7.1 51.45 hills coal
+DE Cologne 6.96 50.94 plains steel
+DE Saarbrücken 7 49.23 hills coal
+DE Frankfurt 8.68 50.12 forest steel
+DE Stuttgart 9.2 48.78 hills steel
+DE Munich 11.58 48.14 hills grain
+DE Nuremberg 11.1 49.45 hills steel
+DE Leipzig 12.38 51.34 plains coal
+DE Hanover 9.73 52.38 plains grain
+DE Rostock 12.14 54.09 plains grain port
+DE Stettin 14.55 53.43 forest grain port
+DE Pomerania 16.35 53.92 plains grain
+DE Küstrin 14.65 52.59 plains grain
+DE Dresden 13.74 51.05 hills coal
+DE Breslau 17.04 51.11 plains coal
+DE Oppeln 17.92 50.67 plains steel
+DE Gleiwitz 18.67 50.3 hills coal
+DE Königsberg 20.51 54.72 plains grain port
+DE Rastenburg 21.38 54.08 forest grain
+DE Allenstein 20.48 53.78 forest grain
+DE Prague 14.42 50.09 hills uranium
+DE Brno 16.61 49.19 hills steel
+DE Vienna 16.37 48.21 plains grain
+DE Salzburg 13.05 47.8 mountain steel
+DE Innsbruck 11.4 47.26 mountain steel
+DE Graz 15.44 47.07 ridge steel
+PL Warsaw 21.01 52.23 plains steel
+PL Gdynia 18.53 54.51 plains grain port
+PL Bydgoszcz 18.01 53.12 forest grain
+PL Poznań 16.92 52.41 plains grain
+PL Łódź 19.46 51.76 plains steel
+PL Częstochowa 19.12 50.81 hills coal
+PL Katowice 19 50.26 hills coal
+PL Kraków 19.94 50.06 hills coal
+PL Radom 21.14 51.4 forest steel
+PL Lublin 22.57 51.25 plains grain
+PL Białystok 23.16 53.13 forest grain
+PL Mława 20.38 53.11 plains grain
+PL Wilno 25.28 54.68 forest grain
+PL Nowogródek 25.83 53.6 forest grain
+PL Brest 23.69 52.1 marsh grain
+PL Pińsk 26.1 52.12 marsh grain
+PL Lwów 24.03 49.84 hills oil
+PL Stanisławów 24.71 48.92 ridge oil
+PL Łuck 25.32 50.75 hills grain
+GB London -0.12 51.51 plains steel port
+GB Dover 1.31 51.13 plains grain port
+GB Portsmouth -1.09 50.81 plains steel port
+GB Plymouth -4.14 50.37 hills coal port
+GB Cardiff -3.18 51.48 ridge coal port
+GB Birmingham -1.89 52.48 plains steel
+GB Liverpool -2.99 53.41 hills coal port
+GB Hull -0.34 53.74 plains grain port
+GB Newcastle -1.61 54.98 hills coal port
+GB Edinburgh -3.19 55.95 hills steel port
+GB Inverness -4.22 57.48 mountain grain port
+GB Belfast -5.93 54.6 hills steel port
+GB Gibraltar -5.35 36.14 ridge steel port
+GB Malta 14.5 35.9 hills steel port
+GB Cyprus 33.36 35.18 hills grain port
+FR Paris 2.35 48.86 plains steel
+FR Dunkirk 2.37 51.04 plains coal port
+FR Lille 3.07 50.63 plains coal
+FR Rouen 1.09 49.44 plains grain port
+FR Reims 4.03 49.26 plains grain
+FR Metz 6.18 49.12 hills steel
+FR Strasbourg 7.75 48.58 forest steel
+FR Belfort 6.86 47.64 ridge steel
+FR Brest-FR -4.49 48.39 hills steel port
+FR Nantes -1.55 47.22 plains grain port
+FR Orléans 1.9 47.9 forest grain
+FR Dijon 5.04 47.32 hills grain
+FR Lyon 4.84 45.76 hills steel
+FR Grenoble 5.73 45.19 mountain rare
+FR Bordeaux -0.58 44.84 plains grain port
+FR Toulouse 1.44 43.61 plains grain
+FR Marseille 5.37 43.3 hills rare port
+FR Corsica 8.74 41.92 mountain grain port
+IT Rome 12.5 41.9 hills grain port
+IT Turin 7.68 45.07 mountain steel
+IT Milan 9.19 45.46 plains steel
+IT Venice 12.32 45.44 plains grain port
+IT Trieste 13.77 45.65 hills steel port
+IT Genoa 8.94 44.4 ridge steel port
+IT Florence 11.25 43.77 hills grain
+IT Naples 14.27 40.85 hills grain port
+IT Taranto 17.24 40.47 plains steel port
+IT Sicily 13.36 38.12 mountain grain port
+IT Sardinia 9.12 39.22 hills coal port
+IT Tirana 19.82 41.33 mountain oil port
+SU Moscow 37.62 55.75 plains steel
+SU Leningrad 30.33 59.94 marsh steel port
+SU Murmansk 33.08 68.97 ridge rare port
+SU Arkhangelsk 40.54 64.54 forest grain port
+SU Karelia 34.34 61.79 forest steel
+SU Pskov 28.33 57.82 forest grain
+SU Novgorod 31.28 58.52 marsh grain
+SU Vologda 39.9 59.22 forest grain
+SU Minsk 27.56 53.9 plains steel
+SU Vitebsk 30.2 55.19 forest grain
+SU Smolensk 32.05 54.78 forest steel
+SU Gomel 31 52.44 marsh grain
+SU Kiev 30.52 50.45 plains grain
+SU Zhitomir 28.66 50.25 forest grain
+SU Odessa 30.73 46.48 plains grain port
+SU Krivoy-Rog 33.4 47.91 plains steel
+SU Donbas 37.8 48 plains coal
+SU Sevastopol 33.53 44.6 ridge steel port
+SU Kharkov 36.23 49.99 plains steel
+SU Bryansk 34.36 53.25 forest steel
+SU Kursk 36.19 51.73 plains grain
+SU Tula 37.62 54.2 hills steel
+SU Voronezh 39.2 51.67 plains grain
+SU Rostov 39.71 47.24 plains grain port
+SU Stalingrad 44.51 48.71 plains steel
+SU Saratov 46.03 51.54 plains grain
+SU Kuban 38.98 45.04 plains grain
+SU Maikop 40.1 44.61 hills oil
+SU Grozny 45.7 43.31 ridge oil
+SU Tbilisi 44.8 41.72 mountain rare
+SU Baku 49.87 40.41 hills oil
+SU Yerevan 44.52 40.18 mountain rare
+SU Gorky 44 56.33 plains steel
+SU Kazan 49.1 55.79 plains grain
+SU Kuibyshev 50.15 53.2 plains steel
+SU Perm 56.23 58 hills uranium
+SU Urals 60.6 56.84 mountain steel
+SU Chelyabinsk 61.4 55.16 hills coal
+US Washington -1570 100 hills steel port
+US New-York -1380 -140 plains oil port
+US Boston -1270 -295 forest uranium port
+ES Madrid -3.7 40.42 hills grain
+ES Galicia -8.41 43.36 hills rare port
+ES Bilbao -2.93 43.26 ridge steel port
+ES Salamanca -5.66 40.97 plains rare
+ES Barcelona 2.17 41.39 hills steel port
+ES Zaragoza -0.88 41.65 hills grain
+ES Valencia -0.38 39.47 plains grain port
+ES Seville -5.99 37.39 plains grain port
+ES Malaga -4.42 36.72 mountain rare port
+ES Majorca 2.65 39.57 hills grain port
+PT Lisbon -9.14 38.72 hills rare port
+PT Porto -8.61 41.15 hills rare port
+PT Faro -7.93 37.02 plains grain port
+IE Dublin -6.26 53.35 plains grain port
+IE Cork -8.47 51.9 hills grain port
+IE Galway -9.06 53.27 hills grain port
+SE Stockholm 18.07 59.33 forest steel port
+SE Malmö 13 55.61 plains grain port
+SE Gothenburg 11.97 57.71 forest steel port
+SE Sundsvall 17.31 62.39 forest steel port
+SE Luleå 22.15 65.58 forest steel port
+SE Kiruna 20.23 67.86 ridge steel
+NO Oslo 10.75 59.91 hills steel port
+NO Rjukan 8.59 59.88 mountain uranium
+NO Bergen 5.32 60.39 mountain coal port
+NO Trondheim 10.4 63.43 mountain steel port
+NO Narvik 17.43 68.44 mountain steel port
+NO Tromsø 18.96 69.65 mountain grain port
+FI Helsinki 24.94 60.17 forest grain port
+FI Turku 22.27 60.45 forest steel port
+FI Viipuri 28.74 60.71 forest steel port
+FI Tampere 23.76 61.5 forest grain
+FI Oulu 25.47 65.01 marsh grain port
+FI Petsamo 31.18 69.55 ridge rare port
+DK Copenhagen 12.57 55.68 plains grain port
+DK Aarhus 10.21 56.16 plains grain port
+DK Aalborg 9.92 57.05 plains steel port
+DK Reykjavík -21.94 64.15 hills grain port
+NL Amsterdam 4.9 52.37 marsh steel port
+NL Rotterdam 4.48 51.92 plains oil port
+NL Arnhem 5.91 51.98 forest grain
+NL Groningen 6.57 53.22 plains grain port
+BE Brussels 4.35 50.85 plains steel
+BE Antwerp 4.4 51.22 plains grain port
+BE Liège 5.58 50.63 hills coal
+BE Ardennes 5.72 49.99 forest grain
+LU Luxembourg 6.13 49.61 hills steel
+CH Bern 7.45 46.95 mountain grain
+CH Zürich 8.54 47.38 ridge steel
+CH Geneva 6.14 46.21 mountain grain
+CH Lugano 8.95 46 mountain steel
+SK Bratislava 17.11 48.15 hills steel
+SK Žilina 18.74 49.22 mountain coal
+SK Prešov 21.24 49 ridge grain
+HU Budapest 19.04 47.5 plains grain
+HU Debrecen 21.63 47.53 plains grain
+HU Pécs 18.23 46.07 hills oil
+HU Győr 17.63 47.68 hills rare
+HU Munkács 22.72 48.44 mountain grain
+RO Bucharest 26.1 44.43 plains grain
+RO Ploiești 26.02 44.94 hills oil
+RO Cluj 23.59 46.77 mountain steel
+RO Timișoara 21.23 45.75 plains grain
+RO Iași 27.59 47.16 hills grain
+RO Chișinău 28.84 47.01 plains grain
+RO Constanța 28.63 44.17 plains oil port
+BG Sofia 23.32 42.7 ridge coal
+BG Varna 27.92 43.21 plains grain port
+BG Plovdiv 24.75 42.14 hills grain
+YU Belgrade 20.45 44.81 plains grain
+YU Zagreb 15.98 45.81 hills steel
+YU Ljubljana 14.51 46.06 mountain grain
+YU Sarajevo 18.41 43.86 mountain coal
+YU Split 16.44 43.51 ridge steel port
+YU Skopje 21.43 42 mountain rare
+YU Niš 21.9 43.32 hills grain
+GR Athens 23.73 37.98 hills steel port
+GR Salonika 22.94 40.64 hills grain port
+GR Ioannina 20.85 39.67 mountain grain
+GR Crete 25.13 35.34 ridge grain port
+TR Ankara 32.86 39.93 hills grain
+TR Istanbul 28.97 41.01 hills steel port
+TR Izmir 27.14 38.42 hills rare port
+TR Bursa 29.06 40.19 ridge rare
+TR Adana 35.32 37 plains grain port
+TR Samsun 36.33 41.29 ridge coal port
+TR Erzurum 41.27 39.9 mountain rare
+TR Van 43.38 38.5 mountain grain
+TR Diyarbakır 40.23 37.91 hills oil
+EE Tallinn 24.75 59.44 forest steel port
+EE Tartu 26.73 58.38 marsh grain
+LV Riga 24.11 56.95 plains grain port
+LV Liepāja 21.01 56.51 forest steel port
+LV Daugavpils 26.54 55.87 forest grain
+LT Kaunas 23.9 54.9 plains grain
+LT Šiauliai 23.32 55.93 forest grain
+LT Palanga 21.06 55.92 plains grain port

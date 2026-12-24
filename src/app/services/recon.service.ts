@@ -1,0 +1,70 @@
+import {Army,Game,Mission,Province,allied,atWar,chance,clamp,dateCode,friendly,height,km,report,wolf} from '../models/game.types';
+
+export function visible(g:Game,target:Army){
+ const p=g.land[target.at];
+ if(allied(g,g.player,target.nation)||g.sightings[p.name]>g.hour)return true;
+ if(p.owner===g.player||p.links.some(key=>g.land[key].owner===g.player))return true;
+ return g.armies.some(a=>{
+   if(a.nation!==g.player)return false;
+   const from=g.land[a.at];
+   if(from.links.includes(p.name))return true;
+   const scout=['Cavalry Screen','Mobile Vanguard','Physical Recon'].includes(a.trait);
+   return (scout||height[from.terrain]>height[p.terrain])&&km(p,from)<(scout?225:175)&&p.weather!=='Fog';
+ });
+}
+
+export const missions:Mission[]=['Recon','Bombing','Airlift','V-1','V-2','Atomic'];
+export function unlocked(g:Game,m:Mission){
+ const d=dateCode(g),id=g.player;
+ if(g.countries[id].defeated)return false;
+ if(m==='Atomic')return (['US','DE'].includes(id)&&d>=194507)||(id==='SU'&&d>=194908);
+ if(m==='V-1'||m==='V-2')return id==='DE'&&d>=(m==='V-1'?194406:194409);
+ return true;
+}
+export const isRocket=(m:Mission)=>m==='V-1'||m==='V-2';
+export function radius(g:Game,from:Province,m:Mission){
+ if(isRocket(m))return from.sites.rocket?m==='V-1'?250:320:0;
+ const tier=from.sites.airbase;
+ const heavy=['GB','US'].includes(g.player)&&dateCode(g)>=194101;
+ if(!tier||((m==='Atomic'||m==='Bombing')&&tier<2))return 0;
+ return tier*({Recon:310,Bombing:heavy?460:245,Airlift:250,Atomic:490}[m as 'Recon'|'Bombing'|'Airlift'|'Atomic']);
+}
+
+export function sortie(g:Game,base:string,target:string,m:Mission){
+ const c=g.countries[g.player],from=g.land[base],p=g.land[target];
+ if(!unlocked(g,m))return 'Technology unavailable.';
+ if(!from||!p||!friendly(g,g.player,from.owner)||!radius(g,from,m)||km(p,from)>radius(g,from,m))return 'Select a compatible base and a target inside its radius.';
+ if(!['Recon','Airlift'].includes(m)&&!atWar(g,g.player,p.owner))return 'Strikes require a hostile target.';
+ if(g.hour<c.airReady)return 'Mission crews are not ready.';
+ if(m!=='V-2'&&[from,p].some(s=>['Storm','Blizzard','Fog'].includes(s.weather)))return 'Adverse weather prevents launch.';
+ if(c.stock.oil<12||(!isRocket(m)&&c.wing<10))return 'Requires 12 fuel and an operational wing.';
+ if(m==='Atomic'&&c.stock.uranium<40)return 'Requires 40 uranium.';
+ if(isRocket(m)&&c.stock.rare<8)return 'Requires 8 rare metals.';
+ const units=g.armies.filter(a=>a.at===target);
+ if(m==='Airlift'&&!units.some(a=>a.nation===c.id))return 'Select a province with your troops.';
+ c.stock.oil-=12;c.airReady=g.hour+(isRocket(m)?48:24);
+ if(isRocket(m))c.stock.rare-=8;
+ if(m==='Atomic')c.stock.uranium-=40;
+ const jets=p.owner==='DE'&&dateCode(g)>=194406;
+ const intercept=p.sites.radar*.13+(jets?.3:0)+(p.owner==='GB'&&dateCode(g)>=194005?.15:0);
+ if(m!=='V-2'&&!friendly(g,c.id,p.owner)&&chance(g)<intercept){
+   if(!isRocket(m))c.wing=clamp(c.wing-15);
+   report(g,m+' intercepted over '+target+'.',true);return '';
+ }
+ if(m==='Recon'){
+   const zone=[target,...p.links.filter(k=>km(p,g.land[k])<200)];
+   const seen=zone.filter(k=>!(k==='Rastenburg'&&wolf(g))&&g.land[k].weather==='Clear'&&(k===target||g.land[k].terrain!=='forest'));
+   seen.forEach(k=>g.sightings[k]=g.hour+72);
+   report(g,'Recon over '+target+' · '+seen.length+' sectors observed for 72 hours.');
+ }else if(m==='Airlift'){
+   units.filter(a=>a.nation===c.id).forEach(a=>{a.pocket=Math.max(0,a.pocket-3);a.hunger=clamp(a.hunger-35);});
+   report(g,'Relief supplies delivered to '+target+'.');
+ }else{
+   const hit=m==='Atomic'?85:m==='V-2'?35:20;
+   p.damage=clamp(p.damage+hit);p.raidUntil=g.hour+hit*2;
+   for(const a of units){a.morale=clamp(a.morale-hit/2);a.troops=Math.round(a.troops*(1-hit/200));}
+   const defender=g.countries[p.owner];defender.support=clamp(defender.support-hit/5);
+   report(g,m+' strike disrupted operations in '+target+'.',true);
+ }
+ return '';
+}

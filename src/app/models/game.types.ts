@@ -1,0 +1,77 @@
+export type Side = 'Axis' | 'Allies' | 'Neutral';
+export type Resource = 'grain'|'steel'|'coal'|'oil'|'rare'|'uranium';
+export type Weather = 'Clear'|'Storm'|'Fog'|'Mud'|'Blizzard';
+export type Terrain = 'plains'|'forest'|'hills'|'ridge'|'mountain'|'marsh';
+export type Installation = 'fort' | 'port' | 'depot' | 'airbase' | 'radar' | 'refinery' | 'rocket';
+export type Mode = 'March' | 'Motorized' | 'Forced' | 'Rail' | 'Transport' | 'Evacuate';
+export type Mission = 'Recon' | 'Bombing' | 'Airlift' | 'V-1' | 'V-2' | 'Atomic';
+export type Layer = 'Political' | 'Supply' | 'Terrain' | 'Resources' | 'Weather';
+export type Action = 'Declare war'|'Armistice'|'Invite'|'Pact'|'Staging'|'Trade'|'Embargo'|'Lend-lease'|'Influence';
+export interface Point { x:number; y:number }
+export interface Sector extends Point {
+  path:string; links:string[]; terrain:Terrain; resource:Resource; core:string; coast:boolean;
+}
+export interface Atlas {
+  provinces:Record<string,Sector>;
+  outer:string; lakes:string; rivers:string; borders:Record<string,string>;
+}
+export interface Province extends Sector {
+  name:string; owner:string; damage:number; weather:Weather;
+  sites: Record<Installation, number>;
+  works?:{site:Installation; remaining:number};
+  raidUntil:number;
+}
+export interface Country {
+  id:string; name:string; capital:string; leader:string; side:Side; color:string;
+  support:number; cadre:number; pows:number; captured:string[]; reserve:number; industry:number;
+  stock:Record<Resource,number>; daily:Record<Resource,number>; readiness:number; lean:number;
+  wars:string[]; access:string[]; trade:string[]; pact:string[]; embargo:string[];
+  defeated:boolean; diplomacyAt:number; wing:number; airReady:number; recruits:number;
+}
+export interface Order {
+  mode:Mode; path:string[]; elapsed:number; progress:number; duration:number;
+}
+export interface Army {
+  id:string; nation:string; name:string; commander:string; trait:string; armor:boolean;
+  at:string; troops:number; strength:number; morale:number; fatigue:number; supply:number;
+  equipment:number; hunger:number; pocket:number; reserveDays:number; dug:number;
+  assembling:number; training:number; order?:Order; fighting:boolean; supportUntil:number;
+  chain:string[]; captor?:string;
+}
+export interface Dispatch {hour:number; message:string; urgent:boolean}
+export interface Game {
+  countries:Record<string,Country>; land:Record<string,Province>; armies:Army[];
+  player:string; hour:number; log:Dispatch[]; sightings:Record<string,number>;
+  outcome:string; seed:number;
+}
+export const height = { plains:0,marsh:0,forest:1,hills:2,ridge:3,mountain:4 };
+export const clamp=(n:number,max=100)=> Math.max(0,Math.min(max,n));
+export const km=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
+export const now=(g:Game)=>new Date(Date.UTC(1939,8,1,6+g.hour));
+export const dateCode=(g:Game)=>{const d=now(g);return d.getUTCFullYear()*100+d.getUTCMonth()+1};
+export const armyOf=(g:Game,id:string)=>g.armies.filter(a=>a.nation===id);
+export const atWar=(g:Game,a:string,b:string)=>g.countries[a].wars.includes(b);
+export const allied=(g:Game,a:string,b:string)=> a===b || (g.countries[a].side!=='Neutral' && g.countries[a].side===g.countries[b].side);
+export const friendly=(g:Game,a:string,b:string)=>allied(g,a,b)||g.countries[a].access.includes(b);
+export function report(g:Game,message:string,urgent=false){
+  g.log.unshift({hour:g.hour,message,urgent});
+  g.log.length=Math.min(100,g.log.length);
+}
+export function chance(g:Game){
+  g.seed=(Math.imul(1664525,g.seed)+1013904223)>>>0;
+  return g.seed/4294967296;
+}
+export const wolf=(g:Game)=>dateCode(g)>=194106&&g.land['Rastenburg'].owner==='DE'&&!g.countries['DE'].defeated;
+export const tech=[
+  [193909,'Early armor, piston aircraft and rail logistics'],
+  [194005,'British radar network and Spitfire Mk II'],
+  [194009,'Soviet T-34 and KV-1 armor'],
+  [194101,'Panzer IV upgrades, synthetic fuel and heavy bombers'],
+  [194106,'Wolf’s Lair headquarters in Rastenburg'],
+  [194208,'Tiger I, M4 Sherman and Katyusha artillery'],
+  [194307,'Panther tanks, rapid airfields and motor supply'],
+  [194406,'V-1 flying bomb and Me 262 jet fighter'],
+  [194409,'V-2 ballistic rocket and late heavy armor'],
+  [194507,'US and German atomic weapons'],
+  [194908,'Soviet atomic weapons · final technology'],
+] as const;
