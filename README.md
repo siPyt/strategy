@@ -12,6 +12,13 @@ Use the campaign menu to save or load one browser-local campaign.
 - `npm test` checks the simulation with coverage.
 - `npm run test:browser` requires Chrome and checks both desktop and phone layouts.
 
+## Deploying to Vercel
+
+Vercel builds the commit on GitHub. Compare the hash in the clone log with
+`git rev-parse --short HEAD` before retrying a failed deployment. Redeploying an
+older revision will reuse its old Angular template. This project selects Node 24.x
+in package.json and installs the locked dependencies with `npm ci`.
+
 The Angular standalone app uses Ionic and an HTML canvas. All simulation data stays on device.
 The 231 operational sectors, September borders, strengths and initial alliances are gameplay approximations.
 The US operates from a staging inset. Convoys and industry are abstracted, and computer commanders

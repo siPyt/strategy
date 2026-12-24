@@ -9,6 +9,8 @@ for (const width of [1366, 390]) {
     });
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
+    await expect(page.locator('.clock strong')).toHaveText(/01 Sep(t)? 1939/i);
+    await expect(page.locator('.clock')).toContainText('06:00');
     const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
     if (width === 390) await page.locator('.open').click();
     await click('Dig in');
