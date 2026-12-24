@@ -120,10 +120,11 @@ for code, state in states.items():
             print('Off-center', name, round(zones[name].distance(sh.Point(anchors[name]['x'],anchors[name]['y']))))
         anchors[name]['path'] = path(zones[name])
 
-for a, g in zones.items():
-    for b,h in zones.items():
+for i,(a, g) in enumerate(zones.items()):
+    for b,h in list(zones.items())[i+1:]:
         if a != b and g.distance(h) < 1.2 and g.intersection(h.buffer(1.25)).area > 6:
             anchors[a]['links'].append(b)
+            anchors[b]['links'].append(a)
 
 for a,b in [('Copenhagen','Aarhus'),('Istanbul','Bursa'),('Istanbul','Ankara'),('Tirana','Skopje'),('Gibraltar','Malaga'),('Gdynia','Königsberg'),('Trieste','Ljubljana')]:
     for u,v in [(a,b),(b,a)]:
