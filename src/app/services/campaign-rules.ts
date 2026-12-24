@@ -10,6 +10,16 @@ import {
 
 export const defaults: CampaignRules = { difficulty: 'Medium', pace: 'Long' };
 
+export function retaliationWarning(g: Game, p: Province) {
+  const country = g.countries[p.owner];
+  return g.difficulty === 'Medium' &&
+    !country.firstStrike &&
+    atWar(g, g.player, p.owner) &&
+    p.core !== g.player
+    ? 'Attacking here will allow ' + country.name + ' to counterattack until peace is signed.'
+    : '';
+}
+
 // Only the government actually attacked can respond. Allies and new coalition
 // members inherit wars through diplomacy, never the player's first strike.
 export function recordAttack(

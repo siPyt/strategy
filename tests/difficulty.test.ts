@@ -18,8 +18,10 @@ const offensives = (g: Game) =>
 function cross(g: Game, place = 'Poznań') {
   const a = g.armies[0];
   expect(assign(g, a, place, 'March')).toBe('');
-  a.order!.progress = 1;
-  tick(g);
+  for (let legs = a.order!.path.length; legs && a.order && !a.fighting; legs--) {
+    a.order.progress = 1;
+    tick(g);
+  }
 }
 
 describe('Computer rules of engagement', () => {

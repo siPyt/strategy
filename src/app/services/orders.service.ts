@@ -1,6 +1,7 @@
 import { Army, Game, Order, Release, atWar, friendly, report, armyOf } from '../models/game.types';
 import { directions, frontage, deployment } from './battle.service';
 import { estimate, Estimate } from './estimate.service';
+import { retaliationWarning } from './campaign-rules';
 import { dailyCondition, maritime, trace, travelHours } from './logistics.service';
 import { observation, visible } from './recon.service';
 
@@ -160,6 +161,8 @@ export function timetable(g: Game, d: Directive): Timetable | string {
   if (columns.some((c) => c.army.order))
     warnings.add('These orders replace the selected standing marches.');
   if (hostile && !observed) warnings.add('Outside observation. Enemy strength is unknown.');
+  const response = retaliationWarning(g, p);
+  if (response) warnings.add(response);
   return {
     columns,
     arrival,

@@ -1,4 +1,5 @@
 import { Army, Game, Mode, atWar, km, height } from '../models/game.types';
+import { retaliationWarning } from './campaign-rules';
 import {
   checkRoute,
   travelHours,
@@ -123,6 +124,8 @@ export function estimate(
   }
   const fuel = sea ? 24 : mode === 'Motorized' ? Math.ceil((hours / 24) * dailyFuel(a)) : 0;
   const hostile = atWar(g, a.nation, dest.owner);
+  const response = retaliationWarning(g, dest);
+  if (response) warnings.add(response);
   const fatigue = Math.round(projected.fatigue);
   const strength = Math.round(deployment(future, [projected], dest, true, 1).power);
   const observed = !!observation(g, dest);
