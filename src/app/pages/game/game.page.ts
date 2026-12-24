@@ -106,6 +106,17 @@ export class GamePage implements OnInit, OnDestroy {
   desk?: Desk;
   plan?: Estimate;
   pauseOnContact = true;
+  operationGroup = '';
+  get tracking() {
+    return this.operationGroup
+      ? this.armies.filter((a) => a.order?.schedule?.group === this.operationGroup)
+      : [];
+  }
+  leaveOverview() {
+    this.operationGroup = '';
+    this.target = '';
+    this.map?.home();
+  }
   get activeBattles() {
     return this.g.ops.battles.filter((b) => b.result === 'Engaged').length;
   }
@@ -173,8 +184,15 @@ export class GamePage implements OnInit, OnDestroy {
       if (!units.length) return;
       this.chooseArmy(units[0], false);
       this.panel = false;
+      this.notice = '';
+      this.operationGroup = group;
+      this.target = key;
       this.map.fit(
-        units.flatMap((a) => [a.at, ...a.order!.path].map((k) => this.g.land[k])),
+        units.flatMap((a) =>
+          a.order!.path.flatMap((k, i) =>
+            centerline(this.g.land[i ? a.order!.path[i - 1] : a.at], this.g.land[k]),
+          ),
+        ),
         true,
       );
       return;
@@ -222,6 +240,7 @@ export class GamePage implements OnInit, OnDestroy {
         break;
       }
     }
+    if (this.operationGroup && !this.tracking.length) this.resetTarget();
     if (!this.army || !this.g.armies.includes(this.army)) {
       this.army = this.armies[0];
       this.code = 'HQ';
@@ -553,6 +572,7 @@ export class GamePage implements OnInit, OnDestroy {
     if (this.panel && this.isMobile && this.army) this.map?.focusArmy(this.army, true);
   }
   resetTarget() {
+    this.operationGroup = '';
     this.plan = undefined;
     this.mode = undefined;
     this.airTarget = false;
@@ -726,6 +746,7 @@ export class GamePage implements OnInit, OnDestroy {
       if (this.desk) this.desk = undefined;
       else if (this.plan) this.switchTab('Orders');
       else if (this.dialog) this.close();
+      else if (this.operationGroup) this.leaveOverview();
       else if (this.mode || this.airTarget) {
         this.resetTarget();
         this.panel = true;

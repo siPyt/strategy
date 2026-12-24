@@ -139,6 +139,9 @@
                   {{ b.last === b.start ? 'hour' : 'hours' }}</small
                 >
                 <h2>{{ b.place }}</h2>
+                @if (b.cause) {
+                  <p class="cause">{{ b.cause }}</p>
+                }
                 <p>
                   {{ b.conditions }} · {{ b.fronts }} attack
                   {{ b.fronts > 1 ? 'directions' : 'direction' }}
@@ -154,6 +157,14 @@
                     Frontage · up to {{ count(b.frontage) }} troops per side. Additional formations
                     share the available space.
                   </p>
+                }
+                @if (b.factors?.length) {
+                  <details class="factors" open>
+                    <summary>Combat factors</summary>
+                    @for (reason of b.factors; track $index) {
+                      <p>{{ reason }}</p>
+                    }
+                  </details>
                 }
                 @if (b.history.length > 1) {
                   <div class="trend">
@@ -181,6 +192,12 @@
                     <div class="split">
                       <span>First contact</span><span>+{{ b.last - b.start }}h</span>
                     </div>
+                    @if (recent(b); as change) {
+                      <p>
+                        Last {{ change.hours }}h · {{ count(change.attack) }} attacking and
+                        {{ count(change.defense) }} defending casualties
+                      </p>
+                    }
                   </div>
                 }
                 <div class="pair">

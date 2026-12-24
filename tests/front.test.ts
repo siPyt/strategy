@@ -4,6 +4,7 @@ import { Atlas, armyOf } from '../src/app/models/game.types';
 import { campaign, tick } from '../src/app/services/game-engine.service';
 import { directions, frontage } from '../src/app/services/battle.service';
 import { assign } from '../src/app/services/logistics.service';
+import { callReserves } from '../src/app/services/planning.service';
 import { attachGeography } from '../src/app/services/geography.service';
 
 const atlas: Atlas = JSON.parse(readFileSync('src/assets/theater.json', 'utf8'));
@@ -22,6 +23,62 @@ function collision() {
 }
 
 describe('Sector battles', () => {
+  it('reports the cause, converging approaches and troops held behind the line', () => {
+    const { g } = collision();
+    tick(g);
+    const b = g.ops.battles[0];
+    expect(b.cause).toContain('your field orders');
+    expect(b.factors?.join(' ')).toContain('Converging');
+    expect(b.factors?.join(' ')).toContain('behind the line');
+  });
+  it('identifies a territorial counterattack as an effort to retake occupied land', () => {
+    const { g, a, d } = collision();
+    g.armies = [d, a];
+    a.at = 'Poznań';
+    a.order = undefined;
+    g.land.Poznań.owner = 'DE';
+    tick(g);
+    expect(g.ops.battles[0].attacking).toBe(false);
+    expect(g.ops.battles[0].cause).toContain('Poland is trying to retake');
+  });
+  it('sends a reserve to a real engagement but never converts its relief order into an invasion', () => {
+    const { g, b, c, d } = collision();
+    g.armies = [b, c, d];
+    d.order = undefined;
+    c.troops = 100000;
+    c.morale = 95;
+    g.countries.PL.stock.oil = 100;
+    tick(g, 5);
+    expect(d.order).toBeUndefined();
+    tick(g);
+    expect(d.intent).toBe('Relieve Poznań');
+    expect(d.order?.mode).toBe('Motorized');
+    g.land.Poznań.owner = 'DE';
+    tick(g);
+    expect(d.order).toBeUndefined();
+    expect(d.at).toBe('Łódź');
+  });
+  it('covers the rear road if the sector cannot hold long enough for relief', () => {
+    const { g, a, c, d } = collision();
+    g.armies = [a, c, d];
+    d.order = undefined;
+    d.at = 'Radom';
+    c.morale = 24;
+    callReserves(g, g.land.Poznań, [a], [c]);
+    expect(d.intent).toContain('Cover the road');
+    expect(d.order?.path.at(-1)).toBe('Łódź');
+  });
+  it('leaves a capital guard and avoids dispatching reserves under player control', () => {
+    const { g, a, c, d } = collision();
+    d.order = undefined;
+    d.at = 'Warsaw';
+    callReserves(g, g.land.Poznań, [a], [c]);
+    expect(d.order).toBeUndefined();
+    d.at = 'Łódź';
+    g.player = 'PL';
+    callReserves(g, g.land.Poznań, [a], [c]);
+    expect(d.order).toBeUndefined();
+  });
   it('resolves same-hour reinforcements and converging attackers together regardless of roster order', () => {
     const { g } = collision(),
       other = structuredClone(g);

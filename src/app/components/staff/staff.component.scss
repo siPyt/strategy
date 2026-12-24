@@ -220,6 +220,18 @@ progress {
 .battle p {
   margin-bottom: 14px;
 }
+.battle .cause {
+  color: var(--cream);
+  margin-bottom: 5px;
+}
+.battle .factors summary {
+  color: var(--gold);
+}
+.battle .factors p,
+.trend p {
+  margin: 5px 0;
+  font-size: 12px;
+}
 .battle .pair {
   margin: 20px 0 0;
 }

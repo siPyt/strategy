@@ -23,6 +23,9 @@ for (const width of [1366, 390]) {
       await expect(page.locator('.current')).toContainText('3 commands');
       await expect(page.locator('.current')).toContainText('Hold 12h');
       await click('Show routes');
+      await expect(page.locator('.overview')).toContainText('Poznań · 3 columns');
+      await click('Exit operation map');
+      await expect(page.locator('.overview')).toHaveCount(0);
       await expect(page.getByRole('dialog')).toHaveCount(0);
       await click('Campaign menu');
       await click('Save campaign');

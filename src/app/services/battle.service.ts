@@ -136,8 +136,20 @@ function encounter(g: Game, p: Province, line: Line, fronts: number) {
     (b) => b.place === p.name && b.result === 'Engaged' && b.attacking === own.attacking,
   );
   if (!record) {
+    const lead = line[0].a;
+    const nation = g.countries[lead.nation];
+    const cause =
+      p.core === lead.nation && p.owner !== lead.nation
+        ? nation.name + ' is trying to retake its own territory at ' + p.name + '.'
+        : lead.nation === g.player
+          ? lead.name +
+            ' reached the objective under your ' +
+            (lead.order?.schedule ? 'operation' : 'field') +
+            ' orders.'
+          : nation.name + ' has opened an offensive against ' + g.countries[p.owner].name + '.';
     record = {
       place: p.name,
+      cause,
       start: g.hour,
       last: g.hour,
       result: 'Engaged',
@@ -150,13 +162,8 @@ function encounter(g: Game, p: Province, line: Line, fronts: number) {
       frontage: frontage(p, fronts),
     };
     g.ops.battles.unshift(record);
-    const lead = line[0].a;
     const target = line.find((t) => !t.attacking)!.a;
-    report(
-      g,
-      lead.name + ' engages ' + target.name + ' at ' + p.name + '. ' + (lead.intent ?? ''),
-      true,
-    );
+    report(g, lead.name + ' engages ' + target.name + ' at ' + p.name + '. ' + cause, true);
   }
   for (const force of record.forces) {
     force.present = false;
@@ -217,6 +224,38 @@ function encounter(g: Game, p: Province, line: Line, fronts: number) {
   record.last = g.hour;
   record.fronts = fronts;
   record.frontage = frontage(p, fronts);
+  const factors: string[] = [];
+  if (fronts > 1)
+    factors.push(
+      'Converging attacks raise firepower by 35% and increase pressure on defender morale.',
+    );
+  if (
+    attack.some(
+      ({ a }) => g.land[a.at].crossings[p.name] && a.bridgeUntil <= g.hour && a.trait !== 'Sappers',
+    )
+  )
+    factors.push('An unsupported crossing reduces firepower by 22% on that approach.');
+  if (p.sites.fort || height[p.terrain])
+    factors.push(
+      'Terrain and fortifications add ' +
+        (height[p.terrain] * 12.5 + p.sites.fort * 17) +
+        '% of base defensive power.',
+    );
+  const ours = line.filter((t) => t.a.nation === g.player);
+  const depth = ours.reduce((s, t) => s + t.initial - t.committed, 0);
+  if (depth > 0)
+    factors.push(
+      depth.toLocaleString('en-US') +
+        ' of our troops remain behind the line because of limited frontage.',
+    );
+  for (const { a } of ours) {
+    if (a.supply < 80)
+      factors.push(
+        a.name + ' · supply shortages reduce power by ' + (a.supply < 40 ? 65 : 30) + '%.',
+      );
+    if (a.fatigue > 75) factors.push(a.name + ' · exhaustion reduces power by 40%.');
+  }
+  record.factors = factors;
   const losses = (attacking: boolean) =>
     record.forces.reduce((s, f) => s + (f.attacking === attacking ? f.losses : 0), 0);
   const point = {

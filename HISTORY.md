@@ -1,3 +1,11 @@
+# 2026.12.24-00004 · 24 December 2026
+
+Added timed operations, conditional reserves, an operation map and computer relief
+decisions. Combined simultaneous arrivals into sector battles with limited frontage,
+per-command casualty reports, combat explanations and balance history. Added desktop,
+phone and simulation regression checks. Followed the shared global, Angular and
+TypeScript guides with the Expert Prompt Engineer and JavaScript Game Developer personas.
+
 # 2026.12.24-00003 · 24 December 2026
 
 Added nested command counters, independent detachments, physical terrain and route

@@ -9,6 +9,8 @@ export type Stance = 'Cautious' | 'Balanced' | 'Assault';
 export type Kit = 'shells' | 'trucks' | 'bridges' | 'parts';
 export interface Battle {
   place: string;
+  cause?: string;
+  factors?: string[];
   start: number;
   last: number;
   result: 'Engaged' | 'Won' | 'Lost' | 'Disengaged';
@@ -183,6 +185,7 @@ export interface Schedule {
   enemy?: string;
 }
 export interface Order {
+  relief?: string;
   schedule?: Schedule;
   mode: Mode;
   path: string[];

@@ -175,8 +175,12 @@
       <div>
         <strong>{{ draft.target }} · {{ count(s.committed + s.behind + s.reserve) }} troops</strong>
         <em
-          >{{ s.warnings.length ? s.warnings.length + ' staff warnings' : 'Orders ready' }} ·
-          {{ draft.columns.length }} selected</em
+          >{{
+            s.warnings.length
+              ? s.warnings.length + (s.warnings.length === 1 ? ' staff warning' : ' staff warnings')
+              : 'Orders ready'
+          }}
+          · {{ draft.columns.length }} selected</em
         >
       </div>
       <button class="issue" (click)="issue()"><ico name="Flag" />Issue operation</button>

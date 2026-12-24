@@ -153,6 +153,17 @@ export class StaffComponent {
     return this.forces.some((a) => a.order && !maritime(a.order.mode) && !a.fighting);
   }
   readonly share = attackShare;
+  recent(b: Battle) {
+    const latest = b.history.at(-1),
+      previous = b.history.at(-2);
+    return latest && previous
+      ? {
+          hours: latest.hour - previous.hour,
+          attack: latest.attackers - previous.attackers,
+          defense: latest.defenders - previous.defenders,
+        }
+      : undefined;
+  }
   readonly sides = [true, false];
   participants(b: Battle, attacking: boolean) {
     return b.forces.filter((f) => f.attacking === attacking);

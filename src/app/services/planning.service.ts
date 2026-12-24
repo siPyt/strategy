@@ -9,7 +9,8 @@ import {
   height,
   km,
 } from '../models/game.types';
-import { assign, route } from './logistics.service';
+import { assign, route, travelHours, hoursLeft, dailyFuel, congestion } from './logistics.service';
+import { directions, frontage } from './battle.service';
 
 // Apply to standing orders too. Borders and mandates can change during a long march.
 export function authorized(g: Game, c: Country, p: Province) {
@@ -42,6 +43,100 @@ function hold(a: Army, intent: string) {
   a.intent = intent;
   a.dug = Math.max(a.dug, 1);
   a.stance = 'Cautious';
+}
+
+// The sector commander can request help only after contact. Enemy equipment,
+// morale, reserves elsewhere and future orders are deliberately unavailable.
+export function callReserves(g: Game, p: Province, attackers: Army[], defenders: Army[]) {
+  const c = g.countries[p.owner];
+  if (!c || c.id === g.player || c.defeated || !attackers.length) return;
+  const local = defenders.filter((a) => a.nation === c.id);
+  if (!local.length) return;
+  const units = armyOf(g, c.id);
+  if (units.some((a) => a.order?.relief === p.name || a.order?.path.at(-1) === p.name)) return;
+  const fronts = directions(attackers);
+  const capacity = frontage(p, fronts);
+  const columns = attackers.reduce((s, a) => s + a.troops * (a.armor ? 1.2 : 1), 0);
+  const threat = Math.min(columns, capacity) * (fronts > 1 ? 1.35 : 1);
+  const defending = local.reduce((s, a) => s + strength(a) * (1 + a.dug * 0.06), 0);
+  const odds =
+    threat /
+    Math.max(
+      1,
+      Math.min(defending, capacity) * (1 + height[p.terrain] * 0.125 + p.sites.fort * 0.17),
+    );
+  const morale = Math.max(...local.map((a) => a.morale));
+  if (odds < 0.85 && morale > 55) return;
+  // Approximate morale loss per hour at the observed pressure. Reserve columns
+  // that cannot get there in time protect the supply road behind the sector.
+  const remaining =
+    Math.max(0, morale - 15) / ((0.26 + 0.55 * Math.min(5, odds)) * (fronts > 1 ? 1.5 : 1));
+  const candidates = units.filter((a) => {
+    if (
+      a.order ||
+      a.assembling ||
+      a.fighting ||
+      a.at === p.name ||
+      a.supply < 55 ||
+      a.fatigue > 55 ||
+      a.morale < 56 ||
+      a.equipment < 40
+    )
+      return false;
+    const spare = units.some((b) => b !== a && b.at === a.at && !b.order);
+    if (!spare && (a.at === c.capital || g.land[a.at].sites.port)) return false;
+    if (!spare && g.land[a.at].links.some((k) => atWar(g, c.id, g.land[k].owner))) return false;
+    return true;
+  });
+  if (!candidates.length) return;
+  const send = (goal: Province, limit: number) => {
+    const choices = [];
+    for (const a of candidates) {
+      if (a.at === goal.name) continue;
+      for (const mode of ['March', 'Motorized'] as const) {
+        const path = route(g, c.id, a.at, goal.name, false, a, mode);
+        if (
+          !path.length ||
+          path.some((k) => !friendly(g, c.id, g.land[k].owner) || (goal !== p && k === p.name))
+        )
+          continue;
+        let from = g.land[a.at],
+          hours = 0;
+        for (const k of path) {
+          const end = g.land[k];
+          hours += hoursLeft(
+            travelHours(g, a, end, mode, from),
+            a.fatigue,
+            congestion(g, a, from.name, k),
+            a.supply,
+          );
+          from = end;
+        }
+        if (hours > limit) continue;
+        const fuel = mode === 'Motorized' ? (hours * dailyFuel(a)) / 24 : 0;
+        if (fuel && c.stock.oil < fuel + 10) continue;
+        const score = Math.min(strength(a), threat) / (hours + 24 + fuel * 3);
+        choices.push({ a, mode, score });
+      }
+    }
+    for (const { a, mode } of choices.sort((l, r) => r.score - l.score)) {
+      if (assign(g, a, goal.name, mode)) continue;
+      a.order!.relief = p.name;
+      a.intent = goal === p ? 'Relieve ' + p.name : 'Cover the road behind ' + p.name;
+      a.stance = 'Cautious';
+      return true;
+    }
+    return false;
+  };
+  if (send(p, remaining) || p.name === c.capital) return;
+  const back = route(g, c.id, p.name, c.capital)[0];
+  if (
+    !back ||
+    g.land[back].owner !== c.id ||
+    units.some((a) => a.at === back || a.order?.path.at(-1) === back)
+  )
+    return;
+  send(g.land[back], remaining + 96);
 }
 
 // Commanders only estimate opposition at friendly frontiers and in direct contact.

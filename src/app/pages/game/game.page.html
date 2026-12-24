@@ -70,6 +70,7 @@
         [army]="army"
         [code]="code"
         [preview]="plan?.path ?? emptyPath"
+        [group]="operationGroup"
         (unitPicked)="focusSubunit($event)"
         (zoomChange)="zoomChanged($event)"
         [hour]="g.hour"
@@ -80,7 +81,19 @@
         [circle]="tab === 'Air ops' && base ? { at: base, range: range } : undefined"
         (pick)="pick($event)"
       />
-      @if (army && !banner && !plan) {
+      @if (operationGroup) {
+        <div class="overview sheet">
+          <button (click)="showDesk('Plans')">
+            <ico name="Compass" /><span
+              >{{ target }} · {{ tracking.length }} {{ tracking.length === 1 ? 'column' : 'columns'
+              }}<em>Blue waiting · Red moving</em></span
+            >
+          </button>
+          <button aria-label="Exit operation map" (click)="leaveOverview()">
+            <ico name="X" />
+          </button>
+        </div>
+      } @else if (army && !banner && !plan) {
         <div class="levels sheet" aria-label="Map detail">
           @for (l of levels; track l; let i = $index) {
             <button
@@ -651,7 +664,7 @@
             }
           </div>
         </section>
-      } @else if (!banner) {
+      } @else if (!banner && !operationGroup) {
         <button class="open sheet" (click)="togglePanel()">
           <ico name="Swords" />{{ army?.name || nation.name }}<ico name="ChevronDown" />
         </button>
@@ -749,6 +762,17 @@
               @case ('Field manual') {
                 <div class="art"></div>
                 <h3>Command the front</h3>
+                <p>
+                  Open Plans to coordinate an operation. Pick the objective and field commands, then
+                  choose movement and release conditions. Timed columns aim to arrive together.
+                  Reserves wait for combat or capture before setting out. Blue routes show waiting
+                  columns.
+                </p>
+                <p>
+                  Check Battles to see who attacked, how many troops can fight at once and how the
+                  balance is changing. Narrow ground limits frontage. Each approach must carry at
+                  least 2,500 troops and 5% of the attacking force to count toward a flank.
+                </p>
                 <p>
                   Press . to step an hour or Shift + . for a day. Staff estimates pause the clock.
                   Headquarters shows the current campaign brief, battle losses and logistics. Use

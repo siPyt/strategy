@@ -27,7 +27,7 @@ import {
 import { economy } from './economy.service';
 import { momentum, peace } from './diplomacy.service';
 import { weather } from './weather.service';
-import { plan, authorized } from './planning.service';
+import { plan, authorized, callReserves } from './planning.service';
 import { recordContacts } from './recon.service';
 import { resolveObjectives } from './operations.service';
 import { fight, closeReports } from './battle.service';
@@ -134,6 +134,7 @@ function advance(g: Game, a: Army) {
   const blockedRail = order.mode === 'Rail' && (origin.damage > 20 || end.damage > 20);
   if (
     blockedRail ||
+    (!!order.relief && !friendly(g, c.id, g.land[order.path.at(-1)!].owner)) ||
     (a.nation !== g.player && !authorized(g, c, end)) ||
     (!friendlyEnd &&
       (!atWar(g, a.nation, end.owner) ||
@@ -237,6 +238,13 @@ function resolveMovement(g: Game) {
       continue;
     }
     const broken = fight(g, p, attackers, defenders);
+    if (g.hour % 6 === 0)
+      callReserves(
+        g,
+        p,
+        attackers.filter((a) => !broken.includes(a)),
+        defenders.filter((a) => !broken.includes(a)),
+      );
     for (const a of broken) {
       const enemy = (attackers.includes(a) ? defenders : attackers)[0];
       retreat(g, a, enemy.nation);

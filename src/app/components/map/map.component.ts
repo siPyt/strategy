@@ -34,6 +34,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Output() zoomChange = new EventEmitter<number>();
   @Input() code = 'HQ';
   @Input() preview: string[] = [];
+  @Input() group = '';
 
   readonly levels = levels;
   get echelon() {
@@ -181,9 +182,9 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.zoom = Math.max(
       1,
       Math.min(
-        overview ? 3.9 : 16,
-        (this.width - (desktop ? 550 : 155)) / ((w + 25) * factor),
-        (this.h * (desktop ? 0.66 : 0.31)) / ((h + 25) * factor),
+        overview ? 14 : 16,
+        (this.width - (desktop ? (overview ? 350 : 550) : 155)) / ((w + 25) * factor),
+        (this.h * (overview ? 0.61 : desktop ? 0.66 : 0.31)) / ((h + 25) * factor),
       ),
     );
     this.zoomChange.emit(this.zoom);
@@ -299,27 +300,43 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     ctx.setTransform(d, 0, 0, d, 0, 0);
     const list = counters(this.g, this.screen, this.zoom, this.army);
     this.tokens = list;
-    this.markers = this.targeting
-      ? []
-      : subcommands(
-          list,
-          this.zoom,
-          this.code,
-          this.panel && this.width <= 720
-            ? Math.max(70, Math.min(105, (this.h * 0.43 - 116) / 1.65))
-            : 126,
-        );
+    this.markers =
+      this.targeting || this.group
+        ? []
+        : subcommands(
+            list,
+            this.zoom,
+            this.code,
+            this.panel && this.width <= 720
+              ? Math.max(70, Math.min(105, (this.h * 0.43 - 116) / 1.65))
+              : 126,
+          );
     const occupied = [
       ...list.map((t) => ({ ...t, h: t.h + (t.selected ? 50 : 6), w: t.w + 6 })),
       ...this.markers.map((m) => ({ ...m, h: m.h + 30 })),
     ];
     lettering(ctx, this.g, this.screen, this.zoom, occupied);
     if (this.zoom >= 4) this.terrain?.names(ctx, this.screen, this.zoom, occupied);
-    vectors(ctx, this.g, list, this.layer, this.screen, this.preview);
+    const focused = this.group
+      ? list.filter((t) => t.army.order?.schedule?.group === this.group)
+      : list;
+    vectors(ctx, this.g, focused, this.layer, this.screen, this.preview);
     annotations(ctx, this.g, this.screen, this.layer, this.zoom);
     drawTree(ctx, this.markers, list);
-    for (const token of [...list].reverse())
-      drawCounter(ctx, token, this.g, this.layer, this.markers);
+    for (const token of [...list].reverse()) {
+      ctx.save();
+      if (this.group && !focused.includes(token) && token.army.nation === this.g.player)
+        ctx.globalAlpha = 0.53;
+      drawCounter(
+        ctx,
+        token,
+        this.g,
+        this.layer,
+        this.markers,
+        !!this.group && focused.includes(token),
+      );
+      ctx.restore();
+    }
   }
   private miniDraw() {
     const canvas = this.mini.nativeElement,

@@ -26,12 +26,54 @@ supplied formation outside combat, select the subordinate unit and choose **Deta
 independent orders**. Halt both forces in supply in the same sector to rejoin.
 Survivors return to the parent with their losses, fatigue and equipment condition.
 
+## Planning an operation
+
+Open **Plans** in headquarters. A land operation can coordinate multiple formations
+against one objective. Select the forces, set each movement mode and choose up to
+seven days of preparation. A unit already moving must halt before joining a new plan.
+Issuing a plan replaces the selected opening orders and leaves other commands alone.
+
+| Release condition | What the formation does |
+| --- | --- |
+| Timed arrival | Rests until its calculated departure, then moves toward the shared objective |
+| On contact | Waits for a confirmed battle involving your forces at the objective, then starts moving |
+| After capture | Waits for friendly control of the objective before marching |
+
+For example, in a fresh German campaign, choose Poznań, add the 7th Panzer Division
+to Army Group South, then assign the 10th Army **On contact**. Review the two timed
+approaches, the reserve's separate travel time, projected fatigue and fuel, then issue
+the operation. **Show routes** isolates those columns on the map. Blue lines indicate
+waiting units and red lines show marches. **Recall unengaged** cancels orders for
+columns outside combat.
+
+Waiting units keep their entrenchment and consume no motor fuel. Changes in traffic,
+weather, access or combat can split the planned arrival times. A defensive relief
+order stops if its destination falls. Offensive reserve watches expire seven days
+after the planned arrival and defensive watches expire after thirty days.
+
+## Reading the battle report
+
+All forces reaching a sector in the same hour participate in a single exchange.
+The **Battles** desk records the reason for contact, the forces committed on both
+sides and the change in effective combat power. Expand each command to inspect
+casualties and readiness. Samples are kept at six-hour intervals and at the latest
+hour of contact.
+
+Terrain and visibility limit frontage. Under clear skies, up to 180,000 troops per
+side can fight on a single plains approach, compared with 65,000 in mountains.
+Additional approaches open room for more troops. An approach needs at least 2,500
+troops and 5% of the attacking strength to count toward a flank. This prevents a
+small scouting party from granting an entire army a flanking advantage.
+
 ## How decisions are made
 
 - War status and permission to invade are separate. The computer defends its home
   territory and can try to recover occupied sectors. It weighs visible pressure,
   nearby reserves, terrain, supply and the strength of the defenders before issuing
   orders. Germany has the opening offensive mandate against Poland.
+- Every six hours during combat, computer commanders compare the estimated time
+  until the defenders break with relief travel times. They can send available
+  reserves, protect a road to the capital or keep their existing positions.
 - The planner compares travel time across a network of 536 corridors. Roads follow
   modeled approaches through the relief. A route preview forecasts a copy of the
   column hour by hour with current weather, traffic and supply conditions. It tracks

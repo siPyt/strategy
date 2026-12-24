@@ -162,6 +162,7 @@ export function drawCounter(
   g: Game,
   layer: Layer,
   markers: Marker[] = [],
+  tracked = false,
 ) {
   const { x, y, w, h, army: a, selected } = t;
   const fills: Record<string, string> = {
@@ -275,14 +276,21 @@ export function drawCounter(
       ctx.fillRect(left, big ? 2 + i * 4 : h / 2 - 7, ((w - 10) * v) / 100, 2.5);
     }
   }
-  if ((selected || a.fighting || (big && friendly)) && !(branch && ctx.canvas.clientWidth <= 720)) {
+  if (
+    (selected || a.fighting || (big && friendly) || tracked) &&
+    !(branch && ctx.canvas.clientWidth <= 720)
+  ) {
     ctx.font = '600 13px "IBM Plex Sans"';
     const title = a.fighting
       ? 'In combat'
-      : big
-        ? (branch ? command.name + ' · ' : a.training ? 'Green · ' : 'Regular · ') +
-          (strength < 10000 ? strength.toLocaleString('en-US') : Math.round(strength / 1000) + 'k')
-        : a.name;
+      : tracked
+        ? a.name
+        : big
+          ? (branch ? command.name + ' · ' : a.training ? 'Green · ' : 'Regular · ') +
+            (strength < 10000
+              ? strength.toLocaleString('en-US')
+              : Math.round(strength / 1000) + 'k')
+          : a.name;
     const size = ctx.measureText(title).width + 16;
     ctx.fillStyle = a.fighting ? '#882a1b' : '#17212bed';
     ctx.fillRect(-size / 2, h / 2 + 6, size, 22);
