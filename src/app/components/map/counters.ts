@@ -21,7 +21,14 @@ export function counters(g: Game, screen: (p: Point) => Point, zoom: number, sel
     const item: Token = { ...pos, w, h, army: a, selected: important };
     // Separate crowded counters without relocating their province.
     for (let i = 0; i < 90; i++) {
-      if (!list.some((t) => overlaps({ ...item, w: w + 5, h: h + 5 }, t))) break;
+      if (
+        !list.some(
+          (t) =>
+            overlaps({ ...item, w: w + 5, h: h + 5 }, t) ||
+            (t.selected && overlaps(item, { x: t.x, y: t.y + t.h / 2 + 17, w: 130, h: 26 })),
+        )
+      )
+        break;
       const d = 12 + Math.floor(i / 9) * 11;
       item.x = pos.x + Math.cos(i * 2.4) * d;
       item.y = pos.y + Math.sin(i * 2.4) * d;
