@@ -1,0 +1,124 @@
+@import '@ionic/angular/css/core.css';
+@import '@fontsource/barlow-condensed/latin-500.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+:root {
+  --gold: #e4c181;
+  --cream: #f4efdf;
+  --ink: #141d26;
+  --muted: #a8b3bc;
+  --line: #ffffff21;
+  --panel: #1c2834;
+  --button: #2b3947;
+  --body: 'IBM Plex Sans', Arial, sans-serif;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --ion-font-family: var(--body);
+  --ion-background-color: var(--ink);
+  --ion-text-color: var(--cream);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+battle-game,
+ion-app {
+  margin: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  font-family: var(--body);
+  color: var(--cream);
+}
+body {
+  overscroll-behavior: none;
+  font-size: 14px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+button,
+select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  transition:
+    background 0.12s,
+    color 0.12s,
+    border-color 0.12s;
+}
+button:focus-visible,
+select:focus-visible,
+canvas:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:active:not(:disabled) {
+  filter: brightness(1.17);
+}
+button:hover:not(:disabled) {
+  color: var(--gold);
+  background-color: #ffffff0d;
+}
+select {
+  border: 1px solid #ffffff30;
+  background-color: #23313e;
+  border-radius: 4px;
+  padding: 8px;
+  width: 100%;
+}
+ico {
+  display: inline-flex;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+}
+strong,
+b {
+  font-weight: 600;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #52616f transparent;
+}
+.sheet {
+  background: linear-gradient(115deg, #202e3a, #18232f 80%);
+  box-shadow:
+    0 6px 22px #0c161e4f,
+    0 1px 4px #0003;
+  border: 1px solid #111921;
+  outline: 1px solid #ffffff1e;
+  outline-offset: -2px;
+  border-radius: 7px;
+  overflow: hidden;
+}

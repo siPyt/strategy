@@ -1,0 +1,312 @@
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  Output,
+  ViewChild,
+} from '@angular/core';
+import { Army, Atlas, Game, Layer, Point, Province, km } from '../../models/game.types';
+import { Icon } from '../icon.component';
+import { Cartography, lettering } from './cartography';
+import { Token, counters, drawCounter, vectors, annotations } from './counters';
+
+@Component({
+  selector: 'battle-map',
+  imports: [Icon],
+  templateUrl: './map.component.html',
+  styleUrl: './map.component.scss',
+})
+export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
+  @ViewChild('field') field!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('mini') mini!: ElementRef<HTMLCanvasElement>;
+  @Output() pick = new EventEmitter<{ province: Province; army?: Army; quick: boolean }>();
+  @Input({ required: true }) g!: Game;
+  @Input({ required: true }) atlas!: Atlas;
+  @Input() army?: Army;
+  @Input() highlight = '';
+  @Input() circle?: { at: string; range: number };
+  @Input() targeting = false;
+  @Input() hour = 0;
+  @Input() revision = 0;
+  @Input() panel = true;
+
+  private geo?: Cartography;
+  private base = document.createElement('canvas');
+  private key = '';
+  private observer?: ResizeObserver;
+  private frame = 0;
+  private animation = 0;
+  private tokens: Token[] = [];
+  private touches = new Map<number, Point>();
+  private moved = false;
+  private anchor = { x: 0, y: 0 };
+  private center = { x: -195, y: 0 };
+  private initial = true;
+  private width = 1;
+  private h = 1;
+  private dpr = 1;
+  private initGame?: Game;
+  zoom = 2.85;
+  layer: Layer = 'Political';
+  layers: Layer[] = ['Political', 'Supply', 'Terrain', 'Resources', 'Weather'];
+  icons: Record<Layer, string> = {
+    Political: 'Map',
+    Supply: 'Route',
+    Terrain: 'Mountain',
+    Resources: 'Pickaxe',
+    Weather: 'CloudSun',
+  };
+  layersOpen = false;
+  hover?: { p: Province; a?: Army; x: number; y: number };
+  get scale() {
+    return Math.max(0.135, Math.min(this.width / 7150, this.h / 4500)) * this.zoom;
+  }
+  get scaleLength() {
+    return this.scale < 0.3 ? 500 : this.scale < 0.75 ? 200 : 100;
+  }
+  get canvas() {
+    return this.field.nativeElement;
+  }
+  private screen = (p: Point) => ({
+    x: (p.x - this.center.x) * this.scale + this.width / 2,
+    y: (p.y - this.center.y) * this.scale + this.h / 2,
+  });
+  private world = (p: Point) => ({
+    x: (p.x - this.width / 2) / this.scale + this.center.x,
+    y: (p.y - this.h / 2) / this.scale + this.center.y,
+  });
+  ngAfterViewInit() {
+    this.geo = new Cartography(this.atlas, () => this.refresh());
+    this.observer = new ResizeObserver(() => this.resize());
+    this.observer.observe(this.canvas);
+    document.fonts.ready.then(() => this.refresh());
+    this.resize();
+    this.animation = window.setInterval(() => {
+      if (this.g.armies.some((a) => a.pocket)) this.render();
+    }, 120);
+  }
+  ngOnChanges() {
+    if (this.initGame !== this.g) {
+      this.initGame = this.g;
+      this.initial = true;
+      this.key = '';
+      this.layer = 'Political';
+      if (this.geo) this.resize();
+    }
+    this.render();
+  }
+  ngOnDestroy() {
+    this.observer?.disconnect();
+    cancelAnimationFrame(this.frame);
+    clearInterval(this.animation);
+  }
+  resize() {
+    this.width = this.canvas.clientWidth;
+    this.h = this.canvas.clientHeight;
+    this.dpr = Math.min(devicePixelRatio || 1, 2);
+    this.canvas.width = this.base.width = Math.round(this.width * this.dpr);
+    this.canvas.height = this.base.height = Math.round(this.h * this.dpr);
+    if (this.initial && this.width > 10) {
+      this.initial = false;
+      this.home();
+    }
+    this.refresh();
+  }
+  home() {
+    this.zoom = this.width <= 720 ? 2.3 : 2.85;
+    if (this.g.player === 'DE' && !this.g.hour && this.width > 720) this.center = { x: -195, y: 0 };
+    else this.focus(this.army?.at ?? this.g.countries[this.g.player].capital);
+    this.render();
+  }
+  focus(key: string) {
+    const p = this.g.land[key];
+    if (!p) return;
+    this.center = {
+      x: p.x - (this.panel && this.width > 720 ? 138 : 0) / this.scale,
+      y: p.y + (this.panel && this.width <= 720 ? 105 : 0) / this.scale,
+    };
+    this.render();
+  }
+  pan(x: number, y: number) {
+    this.center = {
+      x: Math.min(4050, Math.max(-3100, this.center.x + x / this.scale)),
+      y: Math.min(2470, Math.max(-2530, this.center.y + y / this.scale)),
+    };
+    this.render();
+  }
+  zoomBy(amount: number, anchor: Point = { x: this.width / 2, y: this.h / 2 }) {
+    const before = this.world(anchor);
+    this.zoom = Math.min(6, Math.max(1, this.zoom * amount));
+    const after = this.world(anchor);
+    this.pan((before.x - after.x) * this.scale, (before.y - after.y) * this.scale);
+    this.hover = undefined;
+  }
+  refresh() {
+    this.key = '';
+    this.render();
+  }
+  render() {
+    if (!this.geo || this.frame) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.draw();
+    });
+  }
+  private draw() {
+    const ctx = this.canvas.getContext('2d')!;
+    if (!this.base.width || !this.base.height || !this.geo) return;
+    const s = this.scale,
+      d = this.dpr;
+    const hash = [
+      this.center.x,
+      this.center.y,
+      s,
+      this.layer,
+      ...Object.values(this.g.land).map((p) => p.owner),
+    ].join(',');
+    const origin = this.screen({ x: 0, y: 0 });
+    if (hash !== this.key) {
+      this.key = hash;
+      const bg = this.base.getContext('2d')!;
+      bg.setTransform(s * d, 0, 0, s * d, origin.x * d, origin.y * d);
+      this.geo.base(bg, this.g, s, this.layer);
+      this.miniDraw();
+    }
+    ctx.resetTransform();
+    ctx.drawImage(this.base, 0, 0);
+    ctx.setTransform(s * d, 0, 0, s * d, origin.x * d, origin.y * d);
+    if (this.highlight && this.geo.paths[this.highlight]) {
+      const path = this.geo.paths[this.highlight];
+      ctx.fillStyle = '#fff1a345';
+      ctx.fill(path);
+      ctx.lineWidth = 2 / s;
+      ctx.strokeStyle = '#7c541e';
+      ctx.stroke(path);
+    }
+    if (this.circle) {
+      const p = this.g.land[this.circle.at];
+      if (p) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, this.circle.range, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff2a323';
+        ctx.fill();
+        ctx.strokeStyle = '#3b4e46';
+        ctx.lineWidth = 2 / s;
+        ctx.setLineDash([7 / s, 6 / s]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    const list = counters(this.g, this.screen, this.zoom, this.army);
+    this.tokens = list;
+    lettering(
+      ctx,
+      this.g,
+      this.screen,
+      this.zoom,
+      list.map((t) => ({ ...t, h: t.h + (t.selected ? 50 : 6), w: t.w + 6 })),
+    );
+    vectors(ctx, this.g, list, this.layer, this.screen);
+    annotations(ctx, this.g, this.screen, this.layer, this.zoom);
+    for (const token of [...list].reverse()) drawCounter(ctx, token, this.g, this.layer);
+  }
+  private miniDraw() {
+    const canvas = this.mini.nativeElement,
+      ctx = canvas.getContext('2d')!;
+    const s = canvas.width / 7150;
+    ctx.setTransform(s, 0, 0, s, 3100 * s, 2530 * s);
+    this.geo!.base(ctx, this.g, s, 'Political', true);
+    const from = this.world({ x: 0, y: 0 });
+    ctx.lineWidth = 3 / s;
+    ctx.strokeStyle = '#ffdf96';
+    ctx.fillStyle = '#ffdfa224';
+    ctx.fillRect(from.x, from.y, this.width / this.scale, this.h / this.scale);
+    ctx.strokeRect(from.x, from.y, this.width / this.scale, this.h / this.scale);
+  }
+  miniMove(e: PointerEvent) {
+    if (e.type === 'pointermove' && !e.buttons) return;
+    const rect = this.mini.nativeElement.getBoundingClientRect();
+    this.center = {
+      x: ((e.clientX - rect.left) / rect.width) * 7150 - 3100,
+      y: ((e.clientY - rect.top) / rect.height) * 5000 - 2530,
+    };
+    this.render();
+  }
+  private locate(e: MouseEvent) {
+    const rect = this.canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+  private find(pos: Point) {
+    const token = this.tokens.find(
+      (t) => Math.abs(t.x - pos.x) <= t.w / 2 + 4 && Math.abs(t.y - pos.y) <= t.h / 2 + 4,
+    );
+    if (token) return { p: this.g.land[token.army.at], a: token.army };
+    const world = this.world(pos),
+      ctx = this.canvas.getContext('2d')!;
+    ctx.save();
+    ctx.resetTransform();
+    const name = Object.keys(this.geo!.paths).find((k) =>
+      ctx.isPointInPath(this.geo!.paths[k], world.x, world.y, 'evenodd'),
+    );
+    ctx.restore();
+    return name ? { p: this.g.land[name], a: undefined } : undefined;
+  }
+  down(e: PointerEvent) {
+    if (e.button !== 0) return;
+    this.canvas.setPointerCapture(e.pointerId);
+    this.anchor = this.locate(e);
+    this.touches.set(e.pointerId, this.anchor);
+    this.moved = this.touches.size > 1;
+    this.layersOpen = false;
+    this.hover = undefined;
+  }
+  move(e: PointerEvent) {
+    const p = this.locate(e),
+      old = this.touches.get(e.pointerId);
+    if (old) {
+      if (this.touches.size === 2) {
+        const other = Array.from(this.touches.values()).find((q) => q !== old)!;
+        this.zoomBy(km(p, other) / Math.max(1, km(old, other)), {
+          x: (p.x + other.x) / 2,
+          y: (p.y + other.y) / 2,
+        });
+      } else if (this.moved || km(p, this.anchor) > 4) {
+        this.moved = true;
+        this.pan(old.x - p.x, old.y - p.y);
+      }
+      this.touches.set(e.pointerId, p);
+    } else if (e.pointerType === 'mouse') {
+      const hit = this.find(p);
+      this.hover = hit && {
+        ...hit,
+        x: Math.min(this.width - 217, p.x + 18),
+        y: p.y > this.h - 105 ? p.y - 93 : p.y + 21,
+      };
+    }
+  }
+  up(e: PointerEvent) {
+    if (!this.touches.has(e.pointerId)) return;
+    this.touches.delete(e.pointerId);
+    if (!this.moved) this.select(e);
+  }
+  cancel(e: PointerEvent) {
+    this.touches.delete(e.pointerId);
+    this.moved = true;
+  }
+  select(e: MouseEvent) {
+    e.preventDefault();
+    const found = this.find(this.locate(e));
+    if (found)
+      this.pick.emit({ province: found.p, army: found.a, quick: e.type === 'contextmenu' });
+    this.hover = undefined;
+  }
+  wheel(e: WheelEvent) {
+    e.preventDefault();
+    this.zoomBy(e.deltaY < 0 ? 1.16 : 1 / 1.16, this.locate(e));
+  }
+}

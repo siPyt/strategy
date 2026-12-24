@@ -1,0 +1,70 @@
+<canvas
+  #field
+  class="field"
+  aria-label="European theater. Drag to pan, scroll to zoom, select a province or army."
+  [class.aim]="targeting"
+  [class.over]="hover"
+  (pointerdown)="down($event)"
+  (pointermove)="move($event)"
+  (pointerleave)="hover = undefined"
+  (pointercancel)="cancel($event)"
+  (pointerup)="up($event)"
+  (contextmenu)="select($event)"
+  (wheel)="wheel($event)"
+></canvas>
+<aside class="zoom">
+  <div class="sheet">
+    <button aria-label="Zoom in" title="Zoom in (+)" (click)="zoomBy(1.25)" [disabled]="zoom >= 6">
+      <ico name="Plus" />
+    </button>
+    <button aria-label="Zoom out" title="Zoom out (-)" (click)="zoomBy(0.8)" [disabled]="zoom <= 1">
+      <ico name="Minus" />
+    </button>
+  </div>
+  <button class="sheet" aria-label="Center map" title="Center map" (click)="home()">
+    <ico name="LocateFixed" />
+  </button>
+</aside>
+<aside class="corner">
+  @if (layersOpen) {
+    <div class="layerlist sheet">
+      @for (item of layers; track item) {
+        <button
+          [class.active]="layer === item"
+          (click)="layer = item; layersOpen = false; render()"
+        >
+          <ico [name]="icons[item]" />{{ item }}
+        </button>
+      }
+    </div>
+  }
+  <button
+    class="layer sheet"
+    title="Map layers"
+    aria-label="Map layers"
+    (click)="layersOpen = !layersOpen"
+  >
+    <ico name="Layers" /><span>{{ layer }} map</span
+    ><ico [name]="layersOpen ? 'ChevronDown' : 'ChevronUp'" />
+  </button>
+  <div class="mini sheet">
+    <canvas
+      #mini
+      width="429"
+      height="300"
+      aria-label="Minimap. Click to reposition."
+      (pointerdown)="miniMove($event)"
+      (pointermove)="miniMove($event)"
+    ></canvas>
+  </div>
+</aside>
+<div class="scale" [style.width.px]="scaleLength * scale">{{ scaleLength }} km</div>
+@if (hover; as o) {
+  <div class="tooltip sheet" [style.left.px]="o.x" [style.top.px]="o.y">
+    <strong>{{ o.p.name }} · {{ g.countries[o.p.owner].name }}</strong>
+    @if (o.a) {
+      <div>{{ o.a.name }} · {{ (o.a.troops / 1000).toFixed(0) }}k</div>
+    }
+    <div>{{ o.p.terrain }} · {{ o.p.weather }} · {{ o.p.resource }}</div>
+  </div>
+}

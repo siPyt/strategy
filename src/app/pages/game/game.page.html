@@ -1,0 +1,25 @@
+<ion-app>
+  @if(g){
+  <header>
+    <img src="assets/images/command.svg" alt="" />
+    <h1>BATTLEGROUND</h1>
+    <strong>{{date}}</strong>
+    @for(n of speeds;track n){<button [class.active]="speed===n" (click)="speed=n">
+      <ico [name]="n===0?'Pause':n===1?'Play':'FastForward'" />{{n?n+'×':'Pause'}}</button
+    >}
+  </header>
+  <main>
+    <battle-map
+      [atlas]="atlas"
+      [g]="g"
+      [army]="army"
+      [hour]="g.hour"
+      [revision]="revision"
+      (pick)="pick($event)"
+    />
+  </main>
+  <footer>{{error||g.log[0].message}}</footer>
+  }@else {
+  <div>{{error||'Preparing the European theater…'}}</div>
+  }
+</ion-app>

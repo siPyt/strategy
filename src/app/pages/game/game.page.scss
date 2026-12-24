@@ -1,0 +1,28 @@
+ion-app {
+  display: flex;
+  flex-direction: column;
+}
+main {
+  flex: 1;
+  position: relative;
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+}
+header img {
+  width: 48px;
+}
+header strong {
+  margin-left: auto;
+}
+header button {
+  padding: 8px;
+  border: 1px solid var(--line);
+}
+.active {
+  color: var(--gold);
+}
