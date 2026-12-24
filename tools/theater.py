@@ -134,8 +134,20 @@ for a,b in [('Copenhagen','Aarhus'),('Istanbul','Bursa'),('Istanbul','Ankara'),(
 for name,p in anchors.items():
     if not p['links'] and not p['coast']:
         print('Isolated', name)
-    if p['core']=='DE':
-        print(name,p['x'],p['y'],p['links'])
+
+# Intersect each movement corridor with the main rivers, retaining the largest crossing.
+waterways = [(r['scalerank'], r['name_en'], sh.transform(g, project))
+             for r, g in read('rivers_lake_centerlines')
+             if r['name_en'] and r['scalerank'] <= 5]
+for p in anchors.values():
+    p['crossings'] = {}
+    for key in p['links']:
+        q = anchors[key]
+        road = LineString([(p['x'],p['y']), (q['x'],q['y'])])
+        rivers_on_road = [(rank, name) for rank, name, river in waterways
+                          if river.intersects(road)]
+        if rivers_on_road:
+            p['crossings'][key] = min(rivers_on_road)[1]
 
 lakes = [to_map(g) for r,g in read('lakes') if r['scalerank'] <= 7 and g.area > .006]
 rivers = [sh.transform(g,project).intersection(AREA).simplify(.84) for r,g in read('rivers_lake_centerlines') if r['scalerank'] <= 7]

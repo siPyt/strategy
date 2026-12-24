@@ -35,7 +35,7 @@ describe('September campaign', () => {
   });
   it('starts with editable orders and runs a computer front for two months', () => {
     const g = start();
-    expect(g.armies[0].order?.path).toEqual(['Częstochowa']);
+    expect(g.armies[0].order?.path.at(-1)).toBe('Częstochowa');
     tick(g, 24 * 60);
     expect(g.hour).toBe(1440);
     expect(g.log.some((e) => e.message.includes('captures'))).toBe(true);

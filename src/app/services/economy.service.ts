@@ -1,5 +1,6 @@
 import {
   Game,
+  Kit,
   Installation,
   Province,
   Resource,
@@ -11,6 +12,7 @@ import {
 } from '../models/game.types';
 import { stocks, makeArmy } from './game-data.service';
 import { openPort } from './logistics.service';
+import { equipment } from './operations.service';
 
 export const resources: Record<Resource, string> = {
   oil: 'Fuel',
@@ -37,8 +39,44 @@ export const capacity = (g: Game, c: Country) =>
         (0.7 * Object.values(g.land).filter((p) => p.core === c.id && p.owner !== c.id).length) /
           Object.values(g.land).filter((p) => p.core === c.id).length),
   );
-export const available = (g: Game, c: Country) =>
+export const afterConstruction = (g: Game, c: Country) =>
   capacity(g, c) - Object.values(g.land).filter((p) => p.owner === c.id && p.works).length * 12;
+export const available = (g: Game, c: Country) =>
+  Math.max(0, afterConstruction(g, c) - (c.id === g.player ? g.ops.lines.length * 8 : 0));
+
+export function commission(g: Game, kit: Kit) {
+  const c = g.countries[g.player],
+    spec = equipment[kit];
+  if (available(g, c) < 8) return 'A free production line requires 8 IC.';
+  if (c.stock.steel < spec.steel) return 'Insufficient steel for this batch.';
+  c.stock.steel -= spec.steel;
+  g.ops.lines.push({ kit, days: spec.days });
+  report(g, spec.name + ' ordered · ' + spec.days + ' days.');
+  return '';
+}
+
+export function cancelBatch(g: Game, index: number) {
+  const line = g.ops.lines[index];
+  if (!line) return;
+  const spec = equipment[line.kit];
+  const refund = Math.floor((spec.steel * line.days) / spec.days);
+  g.countries[g.player].stock.steel += refund;
+  g.ops.lines.splice(index, 1);
+  report(g, spec.name + ' canceled · ' + refund + ' steel returned.');
+}
+
+function manufacture(g: Game) {
+  // A loss of national capacity pauses the newest batches first.
+  const slots = Math.floor(afterConstruction(g, g.countries[g.player]) / 8);
+  g.ops.lines = g.ops.lines.filter((line, index) => {
+    if (index >= slots || --line.days > 0) return true;
+    const spec = equipment[line.kit];
+    g.ops.stores[line.kit] += spec.amount;
+    g.ops.production++;
+    report(g, spec.name + ' delivered · ' + spec.amount + ' in this batch.');
+    return false;
+  });
+}
 
 export function quote(g: Game, p: Province, site: Installation) {
   const tier = p.sites[site] + 1;
@@ -100,7 +138,7 @@ export function recruit(g: Game) {
   c.reserve -= 50000;
   c.stock.steel -= 90;
   const n = ++c.recruits;
-  const commander = g.armies.find((a) => a.nation === c.id)?.commander ?? 'General Staff';
+  const commander = 'Reserve staff ' + n;
   const a = makeArmy(
     c.id,
     ['Reserve Corps ' + n, commander, c.capital, 50, 'Green Conscripts'],
@@ -115,6 +153,7 @@ export function recruit(g: Game) {
 }
 
 export function economy(g: Game, apply = true) {
+  if (apply && g.ops.lines.length) manufacture(g);
   const countries = Object.values(g.countries);
   for (const c of countries) c.daily = stocks();
   for (const p of Object.values(g.land)) {
@@ -122,7 +161,7 @@ export function economy(g: Game, apply = true) {
       delta = c.daily;
     delta[p.resource] +=
       (p.resource === 'uranium' ? 0.2 : p.resource === 'rare' ? 1 : 4) * (1 - p.damage / 100);
-    const convert = Math.min(c.stock.coal / 2, p.sites.refinery);
+    const convert = Math.min(Math.max(0, c.stock.coal + delta.coal) / 2, p.sites.refinery);
     delta.coal -= convert * 2;
     delta.oil += convert * (dateCode(g) >= 194101 ? 4 : 2);
     if (!apply) continue;
@@ -163,7 +202,7 @@ export function economy(g: Game, apply = true) {
     }
   }
   for (const c of countries) {
-    const smelt = Math.min(c.stock.coal, capacity(g, c) / 50);
+    const smelt = Math.min(Math.max(0, c.stock.coal + c.daily.coal), available(g, c) / 50);
     c.daily.steel += smelt * 0.65;
     c.daily.coal -= smelt;
     if (apply) {

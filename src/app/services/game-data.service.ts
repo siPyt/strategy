@@ -1,4 +1,32 @@
-import { Army, Atlas, Country, Game, Province, Resource, Side, report } from '../models/game.types';
+import { Army, Atlas, Game, Operations, Resource, Side, report } from '../models/game.types';
+import { organize } from './formations.service';
+
+export function operations(): Operations {
+  return {
+    stores: { shells: 3, trucks: 2, bridges: 1, parts: 2 },
+    lines: [],
+    battles: [],
+    contacts: {},
+    completed: {},
+    losses: 0,
+    victories: 0,
+    defeats: 0,
+    captured: 0,
+    sorties: 0,
+    production: 0,
+    decisions: {},
+  };
+}
+
+export const serviceRecord = () => ({
+  stance: 'Balanced' as const,
+  experience: 0,
+  bridgeUntil: 0,
+  truckUntil: 0,
+  coverUntil: 0,
+  losses: 0,
+  victories: 0,
+});
 
 type Nation = [string, string, string, Side, string, number, number, number, string?];
 // Name, capital, government, coalition, map pigment, reserve (thousands), IC, alignment, commander.
@@ -174,6 +202,8 @@ const formations: Record<string, Formation[]> = {
 export function makeArmy(nation: string, data: Formation, serial: number): Army {
   const [name, commander, at, size, trait, armor = false] = data;
   return {
+    ...serviceRecord(),
+    formation: organize(name, size * 1000, armor, serial),
     nation,
     name,
     id: nation + serial,
@@ -205,6 +235,7 @@ export function stocks(value = 0): Record<Resource, number> {
 
 export function initialState(atlas: Atlas, player = 'DE'): Game {
   const g: Game = {
+    ops: operations(),
     countries: {},
     land: {},
     armies: [],
@@ -242,6 +273,7 @@ export function initialState(atlas: Atlas, player = 'DE'): Game {
       },
       daily: stocks(),
       wars: [],
+      invasions: id === 'DE' ? ['PL'] : [],
       access: [],
       trade: [],
       pact: [],
@@ -299,6 +331,6 @@ export function initialState(atlas: Atlas, player = 'DE'): Game {
     g.countries.DE.wars.push(id);
     g.countries[id].wars.push('DE');
   }
-  report(g, 'Germany and Poland are at war. Britain and France mobilize.');
+  report(g, 'Germany opens the Polish campaign. Polish armies hold their frontier.');
   return g;
 }

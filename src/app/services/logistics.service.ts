@@ -11,29 +11,52 @@ import {
   wolf,
   dateCode,
 } from '../models/game.types';
+import { road } from './geography.service';
 
 export function openPort(p: Province, g: Game) {
   return p.sites.port > 0 && p.raidUntil <= g.hour && p.damage < 80 && p.weather !== 'Storm';
 }
 
 // Routes cannot cross a hostile province until it is the destination.
-export function route(g: Game, nation: string, start: string, end: string, rail = false): string[] {
+export function route(
+  g: Game,
+  nation: string,
+  start: string,
+  end: string,
+  rail = false,
+  army?: Army,
+  mode: Mode = 'March',
+): string[] {
+  if (!g.land[start] || !g.land[end] || start === end) return [];
   const queue = [start],
+    costs = new Map([[start, 0]]),
+    visited = new Set<string>(),
     parent = new Map<string, string>([[start, '']]);
-  for (let i = 0; i < queue.length; i++) {
-    const key = queue[i];
+  while (queue.length) {
+    queue.sort((a, b) => costs.get(b)! - costs.get(a)!);
+    const key = queue.pop()!;
+    visited.add(key);
     if (key === end) {
       const result: string[] = [];
       for (let cursor = end; cursor !== start; cursor = parent.get(cursor)!) result.unshift(cursor);
       return result;
     }
     for (const next of g.land[key].links) {
-      if (parent.has(next)) continue;
+      if (visited.has(next)) continue;
       const p = g.land[next];
       if (rail && (p.damage > 20 || p.terrain === 'marsh')) continue;
       if (friendly(g, nation, p.owner) || (!rail && next === end && atWar(g, nation, p.owner))) {
+        const source = g.land[key];
+        const cost =
+          costs.get(key)! +
+          (army
+            ? travelHours(g, army, p, mode, source)
+            : road(source, p).distance * (1 + p.damage / 100 + (p.weather === 'Mud' ? 0.5 : 0)) +
+              30);
+        if (cost >= (costs.get(next) ?? Infinity)) continue;
+        if (!parent.has(next)) queue.push(next);
         parent.set(next, key);
-        queue.push(next);
+        costs.set(next, cost);
       }
     }
   }
@@ -90,6 +113,7 @@ export function trace(g: Game, a: Army) {
   if (a.trait === 'Operational Genius') cost *= 0.85;
   if (wolf(g) && km(start, g.land.Rastenburg) < 220 && a.nation === 'DE') cost -= 15;
   if (congestion(g, a)) cost += 23;
+  if (a.truckUntil > g.hour) cost -= 20;
   return {
     supply: Math.round(clamp(100 - Math.min(92, Math.max(0, cost) + (sea ? 12 : 0)))),
     chain: [a.at, ...chain],
@@ -101,9 +125,9 @@ export function refreshSupply(g: Game) {
 }
 
 export const maritime = (m: Mode) => m === 'Transport' || m === 'Evacuate';
-export function travelHours(g: Game, a: Army, end: Province, mode: Mode) {
-  const start = g.land[a.at],
-    d = km(start, end);
+export function travelHours(g: Game, a: Army, end: Province, mode: Mode, start = g.land[a.at]) {
+  const profile = road(start, end),
+    d = maritime(mode) ? km(start, end) : profile.distance;
   const transit = a.trait === 'Master Coordinator' || a.trait === 'Strategic Logistics' ? 1.2 : 1;
   if (maritime(mode)) return Math.ceil(((8 - start.sites.port * 1.7) * 24 + d / 28) / transit);
   if (mode === 'Rail') return Math.ceil((10 + d / 18) / transit);
@@ -119,10 +143,14 @@ export function travelHours(g: Game, a: Army, end: Province, mode: Mode) {
   if (height[end.terrain] > 1 && a.trait !== 'High-Ground Master')
     speed *= 1 - height[end.terrain] * 0.11;
   if (a.training > 0) speed *= 0.8;
+  if (a.truckUntil > g.hour) speed *= 1.2;
+  if (profile.river && a.bridgeUntil <= g.hour && a.trait !== 'Sappers') speed *= 0.8;
+  speed /= 1 + Math.min(0.6, profile.climb / 4000);
+  speed *= 1 - end.damage * 0.003;
   return Math.max(6, Math.round((d / speed) * 24));
 }
 
-export function assign(g: Game, a: Army, destination: string, mode: Mode): string {
+export function checkRoute(g: Game, a: Army, destination: string, mode: Mode): string | string[] {
   const end = g.land[destination],
     c = g.countries[a.nation],
     p = g.land[a.at];
@@ -136,10 +164,9 @@ export function assign(g: Game, a: Army, destination: string, mode: Mode): strin
     if (!openPort(p, g) || !openPort(end, g)) return 'Two intact, open ports are required.';
     if (mode === 'Evacuate' && end.owner !== a.nation) return 'Evacuate to a home port.';
     if (c.stock.oil < 24) return 'Convoys need 24 fuel.';
-    c.stock.oil -= 24;
     path = [destination];
   } else {
-    path = route(g, a.nation, a.at, destination, mode === 'Rail');
+    path = route(g, a.nation, a.at, destination, mode === 'Rail', a, mode);
     if (!path.length)
       return mode === 'Rail'
         ? 'No intact friendly railway.'
@@ -153,9 +180,17 @@ export function assign(g: Game, a: Army, destination: string, mode: Mode): strin
         g.armies.some((b) => b.order?.mode === 'Rail' && b.at === a.at)
       )
         return 'Rail access requires an intact, free line and 20 coal.';
-      c.stock.coal -= 20;
     }
   }
+  return path;
+}
+
+export function assign(g: Game, a: Army, destination: string, mode: Mode): string {
+  const path = checkRoute(g, a, destination, mode);
+  if (typeof path === 'string') return path;
+  const c = g.countries[a.nation];
+  if (maritime(mode)) c.stock.oil -= 24;
+  if (mode === 'Rail') c.stock.coal -= 20;
   a.order = {
     mode,
     path,
@@ -192,6 +227,8 @@ export function dailyCondition(g: Game, a: Army) {
   if (a.trait === 'Senior Strategist' || a.trait === 'Soldiers’ General')
     strain *= rest ? 1.2 : 0.8;
   if (exposed) strain += 6;
+  if (a.fighting && a.stance === 'Assault') strain += 7;
+  if (a.fighting && a.stance === 'Cautious') strain *= 0.7;
   a.fatigue = clamp(a.fatigue + strain);
   let morale =
     rest && a.supply >= 40
@@ -202,6 +239,7 @@ export function dailyCondition(g: Game, a: Army) {
   if (hungry) morale -= a.trait === 'Steady Morale' ? 2 : 4;
   if (a.pocket) morale -= a.trait === 'Pocket Holdout' ? 2 : 4;
   if (a.fatigue > 75 || exposed) morale -= 5;
+  if (a.coverUntil > g.hour) morale += 3;
   if (
     g.armies.some(
       (b) => b.nation === a.nation && b.trait === 'Mobile Vanguard' && km(g.land[b.at], p) < 165,

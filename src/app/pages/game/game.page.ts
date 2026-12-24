@@ -45,6 +45,7 @@ import {
   visible,
 } from '../../services/recon.service';
 import { saveCampaign, loadCampaign } from '../../services/campaign-storage';
+import { attachGeography } from '../../services/geography.service';
 
 type Tab = 'Army' | 'Industry' | 'Diplomacy' | 'Air ops' | 'Province' | 'Orders' | 'Roster';
 type Dialog =
@@ -212,9 +213,13 @@ export class GamePage implements OnInit, OnDestroy {
   }
   async ngOnInit() {
     try {
-      const res = await fetch('assets/theater.json');
-      if (!res.ok) throw new Error();
+      const [res, detail] = await Promise.all([
+        fetch('assets/theater.json'),
+        fetch('assets/atlas-detail.json'),
+      ]);
+      if (!res.ok || !detail.ok) throw new Error();
       this.atlas = await res.json();
+      attachGeography(this.atlas, await detail.json());
       this.hasSave = !!loadCampaign(this.atlas);
       this.begin(campaign(this.atlas));
       this.timer = window.setInterval(() => {

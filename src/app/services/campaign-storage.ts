@@ -1,4 +1,6 @@
 import { Atlas, Game } from '../models/game.types';
+import { operations, serviceRecord } from './game-data.service';
+import { organize } from './formations.service';
 
 const key = 'battleground.europe.campaign.v1';
 
@@ -23,9 +25,15 @@ export function loadCampaign(atlas: Atlas): Game | undefined {
     if (!g?.countries[g.player] || !Number.isFinite(g.hour) || !Array.isArray(g.armies)) return;
     for (const [name, p] of Object.entries(atlas.provinces)) {
       if (!g.land[name]?.sites || !g.countries[g.land[name].owner]) return;
-      g.land[name] = { ...p, ...g.land[name], name };
+      g.land[name] = { ...g.land[name], ...p, name };
     }
     if (g.armies.some((a) => !g.land[a.at] || !g.countries[a.nation])) return;
+    // The original save slot predates field stores, combat histories and unit experience.
+    g.ops ??= operations();
+    g.armies = g.armies.map((a) => ({ ...serviceRecord(), ...a }));
+    g.armies.forEach((a, i) => (a.formation ??= organize(a.name, a.strength, a.armor, i)));
+    for (const c of Object.values(g.countries))
+      c.invasions ??= c.id === 'DE' && c.wars.includes('PL') ? ['PL'] : [];
     return g;
   } catch {
     return;

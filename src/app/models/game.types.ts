@@ -4,7 +4,56 @@ export type Weather = 'Clear' | 'Storm' | 'Fog' | 'Mud' | 'Blizzard';
 export type Terrain = 'plains' | 'forest' | 'hills' | 'ridge' | 'mountain' | 'marsh';
 export type Installation = 'fort' | 'port' | 'depot' | 'airbase' | 'radar' | 'refinery' | 'rocket';
 export type Mode = 'March' | 'Motorized' | 'Forced' | 'Rail' | 'Transport' | 'Evacuate';
-export type Mission = 'Recon' | 'Bombing' | 'Airlift' | 'V-1' | 'V-2' | 'Atomic';
+export type Mission = 'Recon' | 'Bombing' | 'Airlift' | 'Air cover' | 'V-1' | 'V-2' | 'Atomic';
+export type Stance = 'Cautious' | 'Balanced' | 'Assault';
+export type Kit = 'shells' | 'trucks' | 'bridges' | 'parts';
+export interface Battle {
+  place: string;
+  start: number;
+  last: number;
+  result: 'Engaged' | 'Won' | 'Lost' | 'Disengaged';
+  attacking: boolean;
+  fronts: number;
+  river: string;
+  conditions: string;
+  forces: [Combatant, Combatant];
+}
+export interface Combatant {
+  id: string;
+  name: string;
+  nation: string;
+  commander: string;
+  initial: number;
+  losses: number;
+  power: number;
+  morale: number;
+  equipment: number;
+  supply: number;
+  stance: Stance;
+}
+export interface Contact {
+  at: string;
+  hour: number;
+  nation: string;
+  name: string;
+  troops: number;
+  armor: boolean;
+  source: string;
+}
+export interface Operations {
+  stores: Record<Kit, number>;
+  lines: { kit: Kit; days: number }[];
+  battles: Battle[];
+  contacts: Record<string, Contact>;
+  completed: Record<string, number>;
+  losses: number;
+  victories: number;
+  defeats: number;
+  captured: number;
+  sorties: number;
+  production: number;
+  decisions: Record<string, string>;
+}
 export type Layer = 'Political' | 'Supply' | 'Terrain' | 'Resources' | 'Weather';
 export type Action =
   | 'Declare war'
@@ -20,7 +69,39 @@ export interface Point {
   x: number;
   y: number;
 }
+export type Corridor = [
+  length: number,
+  summit: number,
+  climb: number,
+  descent: number,
+  vertices: number[],
+];
+export interface Geography {
+  heights: Record<string, number>;
+  edges: Record<string, Corridor>;
+  sheets: string[];
+  towns: [string, number, number, number][];
+  streams: [string, number, number, string][];
+}
+export type Arm = 'Infantry' | 'Armor' | 'Motorized' | 'Artillery' | 'Recon' | 'Engineers';
+export type Echelon = 'Army' | 'Corps' | 'Division' | 'Regiment';
+export interface Formation {
+  code: string;
+  name: string;
+  level: Echelon;
+  arm: Arm;
+  size: number;
+  children: Formation[];
+}
+export interface Attachment {
+  parent: string;
+  slot: string;
+  index: number;
+}
 export interface Sector extends Point {
+  elevation?: number;
+  roads?: Record<string, Corridor>;
+  crossings: Record<string, string>;
   path: string;
   links: string[];
   terrain: Terrain;
@@ -29,6 +110,7 @@ export interface Sector extends Point {
   coast: boolean;
 }
 export interface Atlas {
+  detail?: Geography;
   provinces: Record<string, Sector>;
   outer: string;
   lakes: string;
@@ -45,6 +127,7 @@ export interface Province extends Sector {
   raidUntil: number;
 }
 export interface Country {
+  invasions: string[];
   id: string;
   name: string;
   capital: string;
@@ -80,6 +163,16 @@ export interface Order {
   duration: number;
 }
 export interface Army {
+  formation: Formation;
+  attachment?: Attachment;
+  intent?: string;
+  stance: Stance;
+  experience: number;
+  bridgeUntil: number;
+  truckUntil: number;
+  coverUntil: number;
+  losses: number;
+  victories: number;
   id: string;
   nation: string;
   name: string;
@@ -111,6 +204,7 @@ export interface Dispatch {
   urgent: boolean;
 }
 export interface Game {
+  ops: Operations;
   countries: Record<string, Country>;
   land: Record<string, Province>;
   armies: Army[];

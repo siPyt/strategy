@@ -1,0 +1,172 @@
+import {
+  Army,
+  Country,
+  Game,
+  Province,
+  armyOf,
+  atWar,
+  friendly,
+  height,
+  km,
+} from '../models/game.types';
+import { assign, route } from './logistics.service';
+
+export function posture(g: Game, c: Country) {
+  if (!c.wars.length) return 'Neutral watch';
+  if (Object.values(g.land).some((p) => p.core === c.id && atWar(g, c.id, p.owner)))
+    return 'Recover home territory';
+  if (c.invasions.some((id) => c.wars.includes(id))) return 'Offensive operations';
+  return 'Territorial defense';
+}
+
+function strength(a: Army) {
+  return (
+    a.troops *
+    (a.morale / 100) *
+    (0.5 + a.equipment / 200) *
+    (1 - a.fatigue / 180) *
+    (0.3 + a.supply * 0.007) *
+    (a.armor ? 1.25 : 1)
+  );
+}
+
+function hold(a: Army, intent: string) {
+  a.intent = intent;
+  a.dug = Math.max(a.dug, 1);
+  a.stance = 'Cautious';
+}
+
+// Commanders only estimate opposition at friendly frontiers and in direct contact.
+// Defense and liberation never silently become authority to invade another state.
+export function plan(g: Game, c: Country) {
+  if (!c.wars.length || c.defeated) return;
+  const units = armyOf(g, c.id);
+  const sectors = Object.values(g.land);
+  const home = sectors.filter((p) => p.core === c.id);
+  const occupied = home.filter((p) => atWar(g, c.id, p.owner));
+  const pressure = new Map<string, number>();
+  for (const foe of g.armies) {
+    if (!atWar(g, c.id, foe.nation)) continue;
+    const at = g.land[foe.at];
+    if (
+      at.owner !== c.id &&
+      !at.links.some((k) => g.land[k].owner === c.id || units.some((a) => a.at === k))
+    )
+      continue;
+    pressure.set(foe.at, (pressure.get(foe.at) ?? 0) + strength(foe));
+  }
+  const threat = (p: Province) => p.links.reduce((sum, k) => sum + (pressure.get(k) ?? 0), 0);
+  const vital = (p: Province) => (p.name === c.capital ? 6 : p.sites.port || p.sites.depot ? 2 : 1);
+  const front = sectors.filter(
+    (p) => atWar(g, c.id, p.owner) && p.links.some((k) => friendly(g, c.id, g.land[k].owner)),
+  );
+  const underAttack = home.filter((p) => p.owner === c.id && threat(p) > 0);
+  for (const a of units) {
+    if (a.order || a.fighting || a.assembling) continue;
+    const p = g.land[a.at];
+    const move = (q: Province, intent: string) => {
+      if (assign(g, a, q.name, a.armor && c.stock.oil > 30 ? 'Motorized' : 'March')) return false;
+      a.intent = intent;
+      a.stance = 'Balanced';
+      return true;
+    };
+    if (a.supply === 0) {
+      const escape = p.links
+        .map((k) => g.land[k])
+        .find(
+          (q) =>
+            friendly(g, c.id, q.owner) &&
+            (q.name === c.capital || route(g, c.id, q.name, c.capital).length),
+        );
+      if (escape && move(escape, 'Break isolation')) continue;
+      if (
+        p.sites.port &&
+        home.some(
+          (q) => q.owner === c.id && q.sites.port && q !== p && !assign(g, a, q.name, 'Evacuate'),
+        )
+      ) {
+        a.intent = 'Emergency evacuation';
+        continue;
+      }
+      hold(a, 'Hold the pocket');
+      continue;
+    }
+    if (a.supply < 40 || a.fatigue > 60 || a.morale < 48 || a.equipment < 30) {
+      hold(a, 'Rest and refit');
+      continue;
+    }
+    const isGuard =
+      p.name === c.capital &&
+      units.length > 1 &&
+      !units.some((b) => b !== a && b.at === p.name && !b.order);
+    if (isGuard) {
+      hold(a, 'Protect the capital');
+      continue;
+    }
+    const available = strength(a);
+    const priorities = front.filter(
+      (q) => q.core === c.id || (!occupied.length && c.invasions.includes(q.owner)),
+    );
+    const value = (q: Province) => {
+      const defending =
+        (pressure.get(q.name) ?? 0) * (1 + height[q.terrain] * 0.125 + q.sites.fort * 0.17);
+      const committed = units
+        .filter((b) => b.order?.path.at(-1) === q.name)
+        .reduce((s, b) => s + strength(b), 0);
+      const homeDefense = q.core === c.id;
+      if (
+        committed > defending * 1.3 + 20000 ||
+        available + committed < defending * (homeDefense ? 0.85 : 1.18)
+      )
+        return -Infinity;
+      if (!homeDefense && a.supply < 70) return -Infinity;
+      if (threat(p) > available * 1.5 && !p.links.includes(q.name)) return -Infinity;
+      const river = p.crossings[q.name] ? 45 : 0;
+      return (
+        (q.name === g.countries[q.owner].capital ? 220 : 0) +
+        (homeDefense ? 480 : 0) +
+        (q.sites.depot ? 45 : 0) +
+        (q.sites.port ? 65 : 0) +
+        q.links.filter((k) => g.land[k].owner === c.id).length * 22 -
+        km(p, q) * 0.65 -
+        river -
+        height[q.terrain] * 34 -
+        (defending / Math.max(1, available)) * 120
+      );
+    };
+    const candidates = priorities
+      .map((q) => ({ q, score: value(q) }))
+      .filter((v) => Number.isFinite(v.score))
+      .sort((a, b) => b.score - a.score);
+    if (
+      candidates.some(({ q }) =>
+        move(q, q.core === c.id ? 'Recover ' + q.name : 'Advance on ' + q.name),
+      )
+    )
+      continue;
+    if (p.core === c.id && threat(p) > 0) {
+      hold(a, 'Screen the frontier');
+      continue;
+    }
+    const reinforce = underAttack
+      .filter(
+        (q) => q !== p && !units.some((b) => b.at === q.name || b.order?.path.at(-1) === q.name),
+      )
+      .sort(
+        (l, r) =>
+          (threat(r) * vital(r)) / (km(p, r) + 100) - (threat(l) * vital(l)) / (km(p, l) + 100),
+      );
+    if (reinforce.some((q) => move(q, 'Reinforce the frontier'))) continue;
+    // Amphibious action needs a declared offensive, fuel and a coastal objective.
+    if (p.sites.port && c.stock.oil > 50 && !occupied.length && !priorities.length) {
+      const landing = sectors
+        .filter((q) => q.sites.port && c.invasions.includes(q.owner) && atWar(g, c.id, q.owner))
+        .sort((a, b) => km(p, a) - km(p, b))[0];
+      if (landing && !assign(g, a, landing.name, 'Transport')) {
+        a.intent = 'Establish a beachhead';
+        continue;
+      }
+    }
+    hold(a, 'Hold in reserve');
+  }
+}

@@ -15,24 +15,64 @@ import {
   wolf,
 } from '../models/game.types';
 
-export function visible(g: Game, target: Army) {
-  const p = g.land[target.at];
-  if (allied(g, g.player, target.nation) || g.sightings[p.name] > g.hour) return true;
-  if (p.owner === g.player || p.links.some((key) => g.land[key].owner === g.player)) return true;
-  return g.armies.some((a) => {
-    if (a.nation !== g.player) return false;
+export function observation(g: Game, p: Province): string {
+  if (g.sightings[p.name] > g.hour) return 'Air patrol';
+  if (p.owner === g.player || p.links.some((key) => g.land[key].owner === g.player))
+    return 'Frontier';
+  for (const a of g.armies) {
+    if (a.nation !== g.player) continue;
     const from = g.land[a.at];
-    if (from.links.includes(p.name)) return true;
+    if (a.at === p.name || from.links.includes(p.name)) return 'Field contact';
     const scout = ['Cavalry Screen', 'Mobile Vanguard', 'Physical Recon'].includes(a.trait);
-    return (
+    if (
       (scout || height[from.terrain] > height[p.terrain]) &&
       km(p, from) < (scout ? 225 : 175) &&
       p.weather !== 'Fog'
-    );
-  });
+    )
+      return scout ? 'Scouts' : 'High ground';
+  }
+  return '';
+}
+export function visible(g: Game, target: Army) {
+  return allied(g, g.player, target.nation) || !!observation(g, g.land[target.at]);
 }
 
-export const missions: Mission[] = ['Recon', 'Bombing', 'Airlift', 'V-1', 'V-2', 'Atomic'];
+// A lost contact keeps the last field report. Never follow hidden movement or losses.
+export function recordContacts(g: Game) {
+  for (const [id, contact] of Object.entries(g.ops.contacts)) {
+    if (
+      g.hour - contact.hour > 168 ||
+      allied(g, g.player, contact.nation) ||
+      (observation(g, g.land[contact.at]) &&
+        !g.armies.some((a) => a.id === id && a.at === contact.at))
+    )
+      delete g.ops.contacts[id];
+  }
+  for (const a of g.armies) {
+    if (allied(g, g.player, a.nation)) continue;
+    const source = observation(g, g.land[a.at]);
+    if (source)
+      g.ops.contacts[a.id] = {
+        source,
+        at: a.at,
+        name: a.name,
+        nation: a.nation,
+        hour: g.hour,
+        armor: a.armor,
+        troops: a.troops,
+      };
+  }
+}
+
+export const missions: Mission[] = [
+  'Recon',
+  'Bombing',
+  'Airlift',
+  'Air cover',
+  'V-1',
+  'V-2',
+  'Atomic',
+];
 export function unlocked(g: Game, m: Mission) {
   const d = dateCode(g),
     id = g.player;
@@ -46,6 +86,7 @@ export const isRocket = (m: Mission) => m === 'V-1' || m === 'V-2';
 export function radius(g: Game, from: Province, m: Mission) {
   if (isRocket(m)) return from.sites.rocket ? (m === 'V-1' ? 250 : 320) : 0;
   const tier = from.sites.airbase;
+  if (m === 'Air cover') return tier * 225;
   const heavy = ['GB', 'US'].includes(g.player) && dateCode(g) >= 194101;
   if (!tier || ((m === 'Atomic' || m === 'Bombing') && tier < 2)) return 0;
   return (
@@ -69,7 +110,8 @@ export function sortie(g: Game, base: string, target: string, m: Mission) {
     km(p, from) > radius(g, from, m)
   )
     return 'Select a compatible base and a target inside its radius.';
-  if (!['Recon', 'Airlift'].includes(m) && !atWar(g, g.player, p.owner))
+  if (from.raidUntil > g.hour) return 'This base is closed by air raids.';
+  if (!['Recon', 'Airlift', 'Air cover'].includes(m) && !atWar(g, g.player, p.owner))
     return 'Strikes require a hostile target.';
   if (g.hour < c.airReady) return 'Mission crews are not ready.';
   if (m !== 'V-2' && [from, p].some((s) => ['Storm', 'Blizzard', 'Fog'].includes(s.weather)))
@@ -79,7 +121,7 @@ export function sortie(g: Game, base: string, target: string, m: Mission) {
   if (m === 'Atomic' && c.stock.uranium < 40) return 'Requires 40 uranium.';
   if (isRocket(m) && c.stock.rare < 8) return 'Requires 8 rare metals.';
   const units = g.armies.filter((a) => a.at === target);
-  if (m === 'Airlift' && !units.some((a) => a.nation === c.id))
+  if ((m === 'Airlift' || m === 'Air cover') && !units.some((a) => a.nation === c.id))
     return 'Select a province with your troops.';
   c.stock.oil -= 12;
   c.airReady = g.hour + (isRocket(m) ? 48 : 24);
@@ -104,7 +146,12 @@ export function sortie(g: Game, base: string, target: string, m: Mission) {
         (k === target || g.land[k].terrain !== 'forest'),
     );
     seen.forEach((k) => (g.sightings[k] = g.hour + 72));
+    if (seen.length) g.ops.sorties++;
+    recordContacts(g);
     report(g, 'Recon over ' + target + ' · ' + seen.length + ' sectors observed for 72 hours.');
+  } else if (m === 'Air cover') {
+    for (const unit of units) if (unit.nation === c.id) unit.coverUntil = g.hour + 72;
+    report(g, 'Fighter cover assigned to formations at ' + target + ' for 72 hours.');
   } else if (m === 'Airlift') {
     units
       .filter((a) => a.nation === c.id)

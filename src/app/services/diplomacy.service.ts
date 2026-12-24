@@ -9,6 +9,7 @@ import {
   armyOf,
   atWar,
 } from '../models/game.types';
+import { organize } from './formations.service';
 
 const add = (items: string[], key: string) => {
   if (!items.includes(key)) items.push(key);
@@ -40,6 +41,7 @@ export function peace(g: Game, a: Country, b: Country) {
     [b, a],
   ]) {
     remove(c.wars, d.id);
+    remove(c.invasions, d.id);
     add(c.pact, d.id);
     if (!c.wars.length) {
       c.reserve += c.pows;
@@ -61,6 +63,7 @@ function declare(g: Game, a: Country, b: Country) {
   if (allied(g, a.id, b.id) || atWar(g, a.id, b.id)) return 'Already allied or at war.';
   if (a.pact.includes(b.id)) a.support = clamp(a.support - 15);
   war(a, b);
+  add(a.invasions, b.id);
   const counter = a.side === 'Axis' || (a.side === 'Neutral' && a.lean < 0) ? 'Allies' : 'Axis';
   if (b.side === 'Neutral') {
     b.readiness = 100;
@@ -68,6 +71,7 @@ function declare(g: Game, a: Country, b: Country) {
       const call = Math.min(b.reserve, b.id === 'CH' ? 260000 : 60000);
       unit.troops += call;
       unit.strength += call;
+      unit.formation = organize(unit.name, unit.strength, unit.armor, 0);
       b.reserve -= call;
       unit.dug = 4;
     }
