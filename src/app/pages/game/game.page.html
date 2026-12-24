@@ -59,7 +59,15 @@
       >
         +1h
       </button>
-      <button class="menu" aria-label="Campaign menu" (click)="show('Campaign')">
+      <button
+        class="menu"
+        aria-label="Campaign menu"
+        title="Campaign and difficulty"
+        (click)="show('Campaign')"
+      >
+        <span
+          >{{ g.difficulty }}<small>{{ g.pace }}</small></span
+        >
         <ico name="Menu" />
       </button>
     </header>
@@ -580,6 +588,18 @@
                     <div class="row">
                       Military plan <b>{{ posture(g, other) }}</b>
                     </div>
+                    @if (other.firstStrike; as strike) {
+                      <p>
+                        First attack by your forces · {{ strike.place }} ·
+                        {{ dateAt(strike.hour) }} · {{ strike.method }}
+                      </p>
+                    }
+                    @if (occupationLeft(g, other); as days) {
+                      <p class="risk">
+                        {{ other.capital }} occupied · {{ days }} days until capitulation is
+                        possible.
+                      </p>
+                    }
                     <div class="row">
                       War support <b>{{ round(other.support) }}%</b>
                     </div>
@@ -651,6 +671,17 @@
                         <ico name="Crosshair" />{{ target || 'Select target' }}
                         {{ target ? distance + ' km' : '' }}
                       </button>
+                      @if (
+                        target &&
+                          (mission === 'Bombing' ||
+                            mission === 'Atomic' ||
+                            mission === 'V-1' ||
+                            mission === 'V-2') &&
+                          retaliationWarning(g, g.land[target]);
+                        as warning
+                      ) {
+                        <p class="risk">{{ warning }}</p>
+                      }
                       <button class="primary" [disabled]="!target" (click)="launch()">
                         Launch {{ mission }}
                       </button>
@@ -721,34 +752,97 @@
             <button aria-label="Close" (click)="close()"><ico name="X" /></button>
           </div>
           <div class="content">
-            @switch (dialog) {
-              @case ('Campaign') {
+            @if (dialog === 'Campaign' || dialog === 'Choose nation') {
+              @if (dialog === 'Campaign') {
                 <div class="art"></div>
-                <button (click)="showDesk('Briefing')"><ico name="BookOpen" />Headquarters</button>
-                <button (click)="pauseOnContact = !pauseOnContact">
-                  <ico name="Pause" />Pause on urgent reports · {{ pauseOnContact ? 'On' : 'Off' }}
-                </button>
-                <button (click)="close(); speed = 0; advanceTime(24)">Advance 24 hours</button>
-                <button class="primary" (click)="save()"><ico name="Save" />Save campaign</button>
-                <button [disabled]="!hasSave" (click)="load()">
-                  <ico name="FolderOpen" />Load campaign
-                </button>
-                @for (t of menu; track t[0]) {
-                  <button (click)="show(t[0])"><ico [name]="t[1]" />{{ t[0] }}</button>
-                }
-              }
-              @case ('Choose nation') {
-                <p>Start a new campaign on 1 September 1939. Unsaved progress will be lost.</p>
+                <h3>{{ nation.name }} · Day {{ 1 + floor(g.hour / 24) }}</h3>
+              } @else {
+                <p>Start on 1 September 1939. Unsaved progress will be lost.</p>
                 <select
                   aria-label="Choose nation"
                   [value]="choice"
                   (change)="choice = $any($event.target).value"
                 >
                   @for (c of countries; track c.id) {
-                    <option [value]="c.id">{{ c.name }}</option>
+                    <option [value]="c.id" [selected]="c.id === choice">
+                      {{ c.name }} · {{ c.capital }}
+                    </option>
                   }
                 </select>
-                <h3>{{ g.countries[choice].name }} · {{ g.countries[choice].capital }}</h3>
+              }
+              <div class="rules">
+                <small>Difficulty</small>
+                <div role="group" aria-label="Difficulty">
+                  @for (d of difficulties; track d) {
+                    <button
+                      [attr.aria-pressed]="rules.difficulty === d"
+                      (click)="changeRules({ difficulty: d })"
+                    >
+                      {{ d }}
+                    </button>
+                  }
+                </div>
+                <p>{{ difficultyHelp[rules.difficulty] }}</p>
+                <small>Campaign pace</small>
+                <div role="group" aria-label="Campaign pace">
+                  @for (p of paces; track p) {
+                    <button
+                      [attr.aria-pressed]="rules.pace === p"
+                      (click)="changeRules({ pace: p })"
+                    >
+                      {{ p }}
+                    </button>
+                  }
+                </div>
+                @if (rules.pace === 'Long') {
+                  <p>
+                    Slower battles. Resting forces draw replacements from reserves and steel every
+                    14 days. An enemy must hold a capital for 90 days before surrender.
+                  </p>
+                } @else {
+                  <p>
+                    Faster battles and manual replacements. A broken country can surrender as soon
+                    as its capital falls.
+                  </p>
+                }
+              </div>
+            }
+            @switch (dialog) {
+              @case ('Campaign') {
+                <button class="primary" (click)="close()">Return to map</button>
+                <button (click)="show('Choose nation')"><ico name="Flag" />Choose nation</button>
+                <div class="grid">
+                  <button (click)="save()"><ico name="Save" />Save campaign</button>
+                  <button [disabled]="!hasSave" (click)="load()">
+                    <ico name="FolderOpen" />Load campaign
+                  </button>
+                </div>
+                @if (weekly) {
+                  <button (click)="load('weekly')" aria-label="Load weekly autosave">
+                    Load autosave · {{ weekly }}
+                  </button>
+                }
+                <button (click)="showDesk('Briefing')"><ico name="BookOpen" />Headquarters</button>
+                <button (click)="pauseOnContact = !pauseOnContact">
+                  <ico name="Pause" />Pause on urgent reports · {{ pauseOnContact ? 'On' : 'Off' }}
+                </button>
+                <button (click)="close(); speed = 0; advanceTime(24)">Advance 24 hours</button>
+                @for (t of menu; track t[0]) {
+                  <button (click)="show(t[0])"><ico [name]="t[1]" />{{ t[0] }}</button>
+                }
+              }
+              @case ('Choose nation') {
+                @if (choice === 'DE') {
+                  <label class="opening"
+                    ><input
+                      type="checkbox"
+                      [checked]="openingOrders"
+                      (change)="openingOrders = $any($event.target).checked"
+                    />Start with five invasion orders into Poland</label
+                  >
+                } @else if (rules.difficulty === 'Hard') {
+                  <p class="risk">Germany starts with orders to invade Poland.</p>
+                }
                 <button class="primary" (click)="startNew()">Start campaign</button>
               }
               @case ('War log') {
@@ -784,9 +878,10 @@
                   Return both to the same sector and halt to rejoin.
                 </p>
                 <p>
-                  Germany begins with five orders to advance into Poland. To hold the border, open
-                  Briefing and select Halt all unengaged land orders before starting the clock.
-                  Defenders protect their own territory and try to recover lost sectors.
+                  Your armies wait for orders unless you choose Germany’s opening offensive. Change
+                  difficulty and campaign pace from Campaign. On Medium, reaching enemy territory or
+                  launching an air or missile strike allows that country to retaliate until peace.
+                  Reconnaissance, planned marches and declarations alone do not count.
                 </p>
                 <p>
                   Choose your country from the nation panel. Time starts paused. Press Space or use
@@ -808,8 +903,8 @@
                   equipment.
                 </p>
                 <p>
-                  Use the campaign menu to save locally, load or switch nations. New campaigns
-                  replace unsaved progress.
+                  Campaign saves are local to this browser. A separate autosave updates every seven
+                  game days. There is no end date. You can continue after victory.
                 </p>
                 <p>
                   Terrain from Mapzen Terrain Tiles and Natural Earth. Roads and railways are
@@ -841,6 +936,12 @@
               @case ('National report') {
                 <h3>{{ nation.name }} · {{ nation.side }}</h3>
                 <p>At war with {{ enemies }}</p>
+                @if (occupationLeft(g, nation); as days) {
+                  <p class="risk">
+                    Recover {{ nation.capital }} within {{ days }} days to reset the occupation
+                    clock. Supply base · {{ supplyBase(g, nation) }}
+                  </p>
+                }
                 <p>
                   Manpower {{ quantity(nation.reserve) }} · Free IC {{ industry }} · Support
                   {{ round(nation.support) }}%

@@ -152,6 +152,41 @@ export function recruit(g: Game) {
   return '';
 }
 
+// Slow replacement drafts keep rested formations viable across several winters.
+// Never spend the last 20 steel or reinforce a marching or isolated force.
+export function fieldReplacements(g: Game) {
+  let total = 0;
+  let steel = 0;
+  for (const a of g.armies) {
+    if (a.order || a.fighting || a.assembling || a.supply < 60 || a.hunger > 0) continue;
+    const c = g.countries[a.nation];
+    const men = Math.min(
+      a.strength - a.troops,
+      Math.floor(a.strength * 0.02),
+      5000,
+      c.reserve,
+      Math.floor(c.stock.steel - 20) * 1000,
+    );
+    if (men <= 0) continue;
+    const cost = Math.ceil(men / 1000);
+    a.troops += men;
+    c.reserve -= men;
+    c.stock.steel -= cost;
+    if (a.nation === g.player) {
+      total += men;
+      steel += cost;
+    }
+  }
+  if (total)
+    report(
+      g,
+      total.toLocaleString('en-US') +
+        ' reservists joined resting formations · ' +
+        steel +
+        ' steel used.',
+    );
+}
+
 export function economy(g: Game, apply = true) {
   if (apply && g.ops.lines.length) manufacture(g);
   const countries = Object.values(g.countries);
@@ -181,6 +216,10 @@ export function economy(g: Game, apply = true) {
   }
   for (const c of countries) {
     if (c.defeated) continue;
+    // Local provisioning can feed a small peacetime garrison even in a
+    // single-sector country with no grain export industry.
+    if (!c.wars.length && g.land[c.capital].owner === c.id)
+      c.daily.grain += Math.min(0.5, Math.max(0, -c.daily.grain));
     if (
       (c.id === 'GB' || c.id === 'US') &&
       Object.values(g.land).some((p) => p.owner === c.id && openPort(p, g))

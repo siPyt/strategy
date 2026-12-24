@@ -1,4 +1,12 @@
 import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+async function startOffensive(page: Page) {
+  await page.getByRole('button', { name: 'Campaign menu' }).click();
+  await page.getByRole('button', { name: 'Choose nation' }).click();
+  await page.getByLabel('Start with five invasion orders into Poland').check();
+  await page.getByRole('button', { name: 'Start campaign' }).click();
+}
 
 for (const width of [1366, 390]) {
   test(
@@ -12,6 +20,7 @@ for (const width of [1366, 390]) {
       await page.setViewportSize({ width, height: 820 });
       await page.goto('/');
       const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+      await startOffensive(page);
       await click('Open Briefing');
       const desk = page.getByRole('dialog', { name: 'Headquarters' });
       await expect(desk).toContainText('The Polish corridor');
@@ -56,6 +65,7 @@ for (const width of [1366, 390]) {
 
 test('Daily steps pause on first contact with a written battle record', async ({ page }) => {
   await page.goto('/');
+  await startOffensive(page);
   await expect(page.locator('.clock')).toContainText('06:00');
   for (let i = 0; i < 12 && !(await page.locator('.desks b').count()); i++) {
     await page.keyboard.press('Shift+Period');

@@ -34,9 +34,15 @@
         }
         @case ('Briefing') {
           <div class="hero">
-            <small>Campaign directive</small>
+            <small>Campaign directive · {{ g.difficulty }} · {{ g.pace }}</small>
             <h2>{{ orders[0] }}</h2>
             <p>{{ orders[1] }}</p>
+            @if (occupationLeft(g, c); as days) {
+              <p>
+                {{ c.capital }} occupied · {{ days }} days before surrender is possible. Supply base
+                · {{ supplyBase(g, c) }}
+              </p>
+            }
           </div>
           <div class="cols">
             <div>
@@ -68,14 +74,20 @@
                     {{ o.name }}
                     <p>
                       {{
-                        c.invasions.includes(o.id)
-                          ? 'Offensive authorized'
-                          : o.invasions.includes(c.id)
-                            ? 'Repel invasion'
-                            : 'Coalition conflict'
+                        canInvade(g, o, g.player)
+                          ? g.difficulty === 'Hard'
+                            ? 'Can attack first'
+                            : 'Can counterattack'
+                          : 'Defense only'
                       }}
                       · {{ o.support.toFixed(0) }}% support
                     </p>
+                    @if (o.firstStrike; as strike) {
+                      <p>Our first strike · {{ strike.place }} · {{ date(strike.hour) }}</p>
+                    }
+                    @if (occupationLeft(g, o); as days) {
+                      <p>{{ o.capital }} occupied · {{ days }} days remaining</p>
+                    }
                   </div>
                 </button>
               }

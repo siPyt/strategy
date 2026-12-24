@@ -12,6 +12,7 @@ import {
   dateCode,
 } from '../models/game.types';
 import { road } from './geography.service';
+import { combatRate, supplyBase } from './campaign-rules';
 
 export function openPort(p: Province, g: Game) {
   return p.sites.port > 0 && p.raidUntil <= g.hour && p.damage < 80 && p.weather !== 'Storm';
@@ -99,28 +100,34 @@ export function hoursLeft(
 
 // Trace back to the national capital. A depot shortens the exposed part but never supplies an isolated pocket.
 export function trace(g: Game, a: Army) {
-  const home = g.countries[a.nation].capital,
+  const home = supplyBase(g, g.countries[a.nation]),
     source = g.land[home];
   const start = g.land[a.at];
   const landRoute = route(g, a.nation, a.at, home, true);
   let chain = landRoute.length ? landRoute : route(g, a.nation, a.at, home);
   let sea = false;
+  let weatherDelay = false;
   if (!friendly(g, a.nation, source.owner) || !friendly(g, a.nation, start.owner))
     return { supply: 0, chain: [] };
   if (!chain.length && a.at !== home && g.countries[a.nation].stock.oil > 0) {
+    // A storm delays a convoy. Intact ports can ration stores until it gets
+    // through. Raids, failed infrastructure and actual cutoffs still isolate.
     const ports = Object.values(g.land).filter(
-      (p) => openPort(p, g) && friendly(g, a.nation, p.owner),
+      (p) =>
+        p.sites.port && p.damage < 80 && p.raidUntil <= g.hour && friendly(g, a.nation, p.owner),
     );
+    const priority = (p: Province) => km(start, p) + (openPort(p, g) ? 0 : 10000);
     const inbound = ports
       .filter((p) => p.core === a.nation && p.owner === a.nation)
-      .sort((a, b) => km(start, a) - km(start, b));
-    for (const port of ports.sort((a, b) => km(start, a) - km(start, b))) {
+      .sort((a, b) => priority(a) - priority(b));
+    for (const port of ports.sort((a, b) => priority(a) - priority(b))) {
       const toPort = route(g, a.nation, a.at, port.name);
       if (!toPort.length && a.at !== port.name) continue;
       for (const landing of inbound) {
         const back = route(g, a.nation, landing.name, home);
         if (!back.length && landing.name !== home) continue;
         chain = [...toPort, landing.name, ...back];
+        weatherDelay = !openPort(port, g) || !openPort(landing, g);
         sea = true;
         break;
       }
@@ -145,7 +152,9 @@ export function trace(g: Game, a: Army) {
   if (!a.order?.schedule?.waiting && congestion(g, a)) cost += 23;
   if (a.truckUntil > g.hour) cost -= 20;
   return {
-    supply: Math.round(clamp(100 - Math.min(92, Math.max(0, cost) + (sea ? 12 : 0)))),
+    supply: Math.round(
+      clamp(100 - Math.min(92, Math.max(0, cost) + (sea ? 12 : 0)), weatherDelay ? 45 : 100),
+    ),
     chain: [a.at, ...chain],
   };
 }
@@ -288,6 +297,7 @@ export function dailyCondition(g: Game, a: Army) {
   if (exposed) strain += 6;
   if (a.fighting && a.stance === 'Assault') strain += 7;
   if (a.fighting && a.stance === 'Cautious') strain *= 0.7;
+  if (a.fighting) strain *= combatRate(g);
   a.fatigue = clamp(a.fatigue + strain);
   let morale =
     rest && a.supply >= 40
@@ -306,7 +316,7 @@ export function dailyCondition(g: Game, a: Army) {
   )
     morale += 1;
   a.morale = clamp(a.morale + morale);
-  if (a.hunger > 70 || exposed)
+  if (a.hunger > 70 || (exposed && !(g.pace === 'Long' && rest && a.supply >= 40)))
     a.troops = Math.floor(a.troops * (a.trait === 'Harsh Terrain March' ? 0.995 : 0.991));
   if (rest && a.dug > 0) a.dug = Math.min(5, a.dug + 1);
 }

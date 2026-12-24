@@ -18,6 +18,7 @@ import {
   buildings,
 } from '../../services/economy.service';
 import { posture } from '../../services/planning.service';
+import { canInvade, occupationLeft, supplyBase } from '../../services/campaign-rules';
 import { attackShare } from '../../services/battle.service';
 import { maritime } from '../../services/logistics.service';
 import { Icon } from '../icon.component';
@@ -54,6 +55,9 @@ export class StaffComponent {
   @Output() changed = new EventEmitter<string>();
   @Output() switch = new EventEmitter<Desk>();
   readonly desks = desks;
+  readonly canInvade = canInvade;
+  readonly occupationLeft = occupationLeft;
+  readonly supplyBase = supplyBase;
   readonly kits = kits;
   readonly gear = equipment;
   readonly buildings = buildings;

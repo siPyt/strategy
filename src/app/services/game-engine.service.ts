@@ -25,11 +25,11 @@ import {
   dailyFuel,
   congestion,
 } from './logistics.service';
-import { economy } from './economy.service';
+import { economy, fieldReplacements } from './economy.service';
 import { momentum, peace } from './diplomacy.service';
 import { weather } from './weather.service';
 import { plan, callReserves } from './planning.service';
-import { authorized, recordAttack } from './campaign-rules';
+import { authorized, occupationLeft, recordAttack, supplyBase } from './campaign-rules';
 import { recordContacts } from './recon.service';
 import { resolveObjectives } from './operations.service';
 import { fight, closeReports } from './battle.service';
@@ -123,6 +123,7 @@ export function surrender(g: Game, a: Army, victor?: string) {
 function retreat(g: Game, a: Army, victor?: string) {
   const start = g.land[a.at],
     c = g.countries[a.nation];
+  const base = g.land[supplyBase(g, c)];
   const exits = (p: Province) =>
     p.links
       .filter(
@@ -133,7 +134,7 @@ function retreat(g: Game, a: Army, victor?: string) {
               !b.order?.schedule?.waiting && b.order?.path[0] === k && atWar(g, c.id, b.nation),
           ),
       )
-      .sort((u, v) => km(g.land[u], g.land[c.capital]) - km(g.land[v], g.land[c.capital]));
+      .sort((u, v) => km(g.land[u], base) - km(g.land[v], base));
   const first = exits(start)[0];
   if (!first || a.supply === 0 || a.troops < Math.min(1000, a.strength * 0.1)) {
     surrender(g, a, victor);
@@ -206,6 +207,8 @@ function arrive(g: Game, a: Army, end: Province) {
     const former = g.countries[end.owner],
       capital = former.capital === end.name;
     end.owner = a.nation;
+    const home = g.countries[end.core];
+    if (home.capital === end.name) trackCapital(g, home);
     end.damage = 65;
     end.works = undefined;
     former.support = clamp(former.support - (capital ? 32 : 4));
@@ -281,12 +284,38 @@ function resolveMovement(g: Game) {
   }
 }
 
+function trackCapital(g: Game, c: Country) {
+  const capital = g.land[c.capital];
+  if (c.defeated || !atWar(g, c.id, capital.owner) || friendly(g, c.id, capital.owner)) {
+    c.capitalLostAt = undefined;
+  } else if (c.capitalLostAt === undefined) {
+    c.capitalLostAt = g.hour;
+    if (g.pace === 'Long' && (c.id === g.player || capital.owner === g.player))
+      report(
+        g,
+        c.capital +
+          ' has fallen. ' +
+          c.name +
+          ' can resist for at least ' +
+          occupationLeft(g, c) +
+          ' days. Liberation resets the clock.',
+        true,
+      );
+  }
+}
+
 function status(g: Game, c: Country) {
+  trackCapital(g, c);
   if (c.defeated || !c.wars.length) return;
   const capital = g.land[c.capital];
-  if (!friendly(g, c.id, capital.owner) && (!armyOf(g, c.id).length || c.support <= 15)) {
+  if (
+    c.capitalLostAt !== undefined &&
+    !occupationLeft(g, c) &&
+    (!armyOf(g, c.id).length || c.support <= 15)
+  ) {
     const victor = g.countries[capital.owner];
     c.defeated = true;
+    c.capitalLostAt = undefined;
     c.firstStrike = undefined;
     c.invasions = [];
     for (const a of armyOf(g, c.id)) surrender(g, a, victor.id);
@@ -304,7 +333,12 @@ function status(g: Game, c: Country) {
     report(g, c.name + ' capitulates to ' + victor.name + '.', true);
     if (c.id === g.player) g.outcome = 'Defeat';
     else if (victor.id === g.player && !victor.wars.length) g.outcome = 'Victory';
-  } else if (c.support < 10 && c.id !== g.player && capital.owner === c.id) {
+  } else if (
+    g.pace === 'Standard' &&
+    c.support < 10 &&
+    c.id !== g.player &&
+    capital.owner === c.id
+  ) {
     for (const id of [...c.wars]) peace(g, c, g.countries[id]);
   }
 }
@@ -334,6 +368,7 @@ export function tick(g: Game, hours = 1) {
       if (a.pocket >= a.reserveDays || (!a.supply && a.morale < 15)) surrender(g, a);
       else if (a.morale < 15) retreat(g, a);
     }
+    if (g.pace === 'Long' && g.hour % (14 * 24) === 0) fieldReplacements(g);
     for (const c of Object.values(g.countries)) {
       status(g, c);
       if (c.id !== g.player) plan(g, c);

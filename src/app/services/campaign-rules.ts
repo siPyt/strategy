@@ -9,6 +9,25 @@ import {
 } from '../models/game.types';
 
 export const defaults: CampaignRules = { difficulty: 'Medium', pace: 'Long' };
+export const occupationDays = 90;
+export const combatRate = (g: Game) => (g.pace === 'Long' ? 1 / 3 : 1);
+
+export function occupationLeft(g: Game, c: Country) {
+  if (g.pace !== 'Long' || c.capitalLostAt === undefined || c.defeated) return 0;
+  return Math.max(0, Math.ceil(occupationDays - (g.hour - c.capitalLostAt) / 24));
+}
+
+// Keep a rear supply base while a country can still defend its homeland.
+export function supplyBase(g: Game, c: Country) {
+  if (g.pace === 'Standard' || friendly(g, c.id, g.land[c.capital].owner)) return c.capital;
+  const score = (p: Province) =>
+    p.sites.depot * 10 + p.sites.port * 2 + p.links.filter((k) => g.land[k].owner === c.id).length;
+  return (
+    Object.values(g.land)
+      .filter((p) => p.owner === c.id && p.core === c.id)
+      .sort((l, r) => score(r) - score(l))[0]?.name ?? c.capital
+  );
+}
 
 export function retaliationWarning(g: Game, p: Province) {
   const country = g.countries[p.owner];

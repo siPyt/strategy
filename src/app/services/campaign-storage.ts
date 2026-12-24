@@ -4,9 +4,11 @@ import { organize } from './formations.service';
 import { enforceRules } from './campaign-rules';
 
 const key = 'battleground.europe.campaign.v1';
+type Slot = 'manual' | 'weekly';
+const slotKey = (slot: Slot) => (slot === 'manual' ? key : key + '.weekly');
 
 // Geometry is immutable, so keep it out of browser storage.
-export function saveCampaign(g: Game) {
+export function saveCampaign(g: Game, slot: Slot = 'manual') {
   try {
     const land = Object.fromEntries(
       Object.entries(g.land).map(([name, p]) => {
@@ -14,15 +16,15 @@ export function saveCampaign(g: Game) {
         return [name, { owner, damage, weather, sites, works, raidUntil }];
       }),
     );
-    localStorage.setItem(key, JSON.stringify({ ...g, land }));
+    localStorage.setItem(slotKey(slot), JSON.stringify({ ...g, land }));
     return true;
   } catch {
     return false;
   }
 }
-export function loadCampaign(atlas: Atlas): Game | undefined {
+export function loadCampaign(atlas: Atlas, slot: Slot = 'manual'): Game | undefined {
   try {
-    const g: Game = JSON.parse(localStorage.getItem(key) ?? 'null');
+    const g: Game = JSON.parse(localStorage.getItem(slotKey(slot)) ?? 'null');
     if (!g?.countries[g.player] || !Number.isFinite(g.hour) || !Array.isArray(g.armies)) return;
     if (!difficulties.includes(g.difficulty)) g.difficulty = 'Medium';
     if (!paces.includes(g.pace)) g.pace = 'Standard';

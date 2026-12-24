@@ -8,6 +8,9 @@ import {
   Game,
   Army,
   Country,
+  CampaignRules,
+  difficulties,
+  paces,
   Province,
   Installation,
   Mode,
@@ -28,6 +31,13 @@ import {
   wolf,
 } from '../../models/game.types';
 import { campaign, tick } from '../../services/game-engine.service';
+import {
+  defaults,
+  occupationLeft,
+  retaliationWarning,
+  setRules,
+  supplyBase,
+} from '../../services/campaign-rules';
 import {
   assign,
   maritime,
@@ -229,6 +239,10 @@ export class GamePage implements OnInit, OnDestroy {
     for (let i = 0; i < n; i++) {
       const start = this.g.hour;
       tick(this.g);
+      if (this.g.hour !== start && !this.g.outcome && this.g.hour % 168 === 0) {
+        if (saveCampaign(this.g, 'weekly')) this.weekly = this.slotLabel(this.g);
+        else report(this.g, 'Weekly autosave failed. Check available browser storage.', true);
+      }
       if (this.g.outcome) {
         this.speed = 0;
         this.dialog = 'Campaign result';
@@ -353,6 +367,31 @@ export class GamePage implements OnInit, OnDestroy {
   mode?: Mode;
   airTarget = false;
   choice = 'DE';
+  readonly difficulties = difficulties;
+  readonly paces = paces;
+  readonly difficultyHelp = {
+    Easy: 'Opponents defend and reinforce. They never launch attacks, even to retake lost ground.',
+    Medium:
+      'Only a country you attack can counterattack you. Orders and declarations alone do not count.',
+    Hard: 'Countries at war can attack first on land or by sea. Neutral borders still hold.',
+  };
+  rules: CampaignRules = { ...defaults };
+  openingOrders = false;
+  readonly occupationLeft = occupationLeft;
+  readonly supplyBase = supplyBase;
+  readonly retaliationWarning = retaliationWarning;
+  weekly = '';
+  slotLabel(g: Game) {
+    return g.countries[g.player].name + ' · ' + this.dateAt(g.hour);
+  }
+  changeRules(change: Partial<CampaignRules>) {
+    this.rules = { ...this.rules, ...change };
+    if (this.dialog !== 'Campaign') return;
+    this.speed = 0;
+    setRules(this.g, this.rules);
+    refreshSupply(this.g);
+    this.revision++;
+  }
   target = '';
   revision = 0;
   speed = 0;
@@ -393,12 +432,12 @@ export class GamePage implements OnInit, OnDestroy {
   readonly missions = missions;
   readonly tech = tech;
   readonly menu: [Dialog, string][] = [
-    ['Choose nation', 'Flag'],
     ['National report', 'ChartNoAxesColumn'],
     ['Technology', 'Radar'],
     ['Field manual', 'BookOpen'],
   ];
   readonly round = Math.round;
+  readonly floor = Math.floor;
   readonly ceil = Math.ceil;
   readonly quantity = (v: number) => fmtNumber.format(Math.round(v));
   readonly count = (v: number) =>
@@ -488,6 +527,8 @@ export class GamePage implements OnInit, OnDestroy {
       this.atlas = await res.json();
       attachGeography(this.atlas, await detail.json());
       this.hasSave = !!loadCampaign(this.atlas);
+      const weekly = loadCampaign(this.atlas, 'weekly');
+      if (weekly) this.weekly = this.slotLabel(weekly);
       this.begin(campaign(this.atlas));
       this.timer = window.setInterval(() => {
         if (this.speed && !document.hidden) this.advanceTime(this.speed);
@@ -501,7 +542,9 @@ export class GamePage implements OnInit, OnDestroy {
     clearTimeout(this.dismiss);
   }
   startNew() {
-    this.begin(campaign(this.atlas, this.choice));
+    this.begin(
+      campaign(this.atlas, this.choice, { ...this.rules, openingOrders: this.openingOrders }),
+    );
   }
   begin(g: Game) {
     this.desk = undefined;
@@ -550,13 +593,15 @@ export class GamePage implements OnInit, OnDestroy {
       this.toast('Campaign saved on this device.');
     } else this.toast('Storage unavailable. Campaign was not saved.');
   }
-  load() {
-    const g = loadCampaign(this.atlas);
+  load(slot: 'weekly' | 'manual' = 'manual') {
+    const g = loadCampaign(this.atlas, slot);
     if (g) this.begin(g);
     else this.toast('No compatible save found.');
   }
   show(name: Dialog) {
     this.dialog = name;
+    this.openingOrders = false;
+    this.rules = { difficulty: this.g.difficulty, pace: this.g.pace };
     this.choice = this.g.player;
   }
   close() {

@@ -470,6 +470,52 @@ sub {
   padding-bottom: 15px;
   margin-bottom: 18px;
 }
+.menu span {
+  text-align: right;
+  font-size: 13px;
+  margin-right: 8px;
+}
+.menu small {
+  font-size: 10px;
+}
+@media (max-width: 1190px) {
+  .menu span {
+    display: none;
+  }
+}
+.rules {
+  display: grid;
+  gap: 8px;
+  div {
+    display: flex;
+    gap: 6px;
+  }
+  button {
+    flex: 1;
+  }
+  button[aria-pressed='true'] {
+    color: var(--gold);
+    border-color: var(--gold);
+    background: #d7b36d26;
+  }
+  p {
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+}
+.opening {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  line-height: 1.5;
+}
+.opening input {
+  accent-color: var(--gold);
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
 article {
   line-height: 1.5;
   border-bottom: 1px solid var(--line);

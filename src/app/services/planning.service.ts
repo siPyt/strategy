@@ -11,7 +11,7 @@ import {
 } from '../models/game.types';
 import { assign, route, travelHours, hoursLeft, dailyFuel, congestion } from './logistics.service';
 import { directions, frontage } from './battle.service';
-import { authorized, canInvade } from './campaign-rules';
+import { authorized, canInvade, combatRate, supplyBase } from './campaign-rules';
 
 export function posture(g: Game, c: Country) {
   if (!c.wars.length) return 'Neutral watch';
@@ -72,7 +72,8 @@ export function callReserves(g: Game, p: Province, attackers: Army[], defenders:
   // Approximate morale loss per hour at the observed pressure. Reserve columns
   // that cannot get there in time protect the supply road behind the sector.
   const remaining =
-    Math.max(0, morale - 15) / ((0.26 + 0.55 * Math.min(5, odds)) * (fronts > 1 ? 1.5 : 1));
+    Math.max(0, morale - 15) /
+    (combatRate(g) * (0.26 + 0.55 * Math.min(5, odds)) * (fronts > 1 ? 1.5 : 1));
   const candidates = units.filter((a) => {
     if (
       a.order ||
@@ -147,6 +148,7 @@ export function plan(g: Game, c: Country) {
   if (c.id === g.player || !c.wars.length || c.defeated) return;
   const units = armyOf(g, c.id);
   const sectors = Object.values(g.land);
+  const base = supplyBase(g, c);
   const home = sectors.filter((p) => p.core === c.id);
   const occupied = home.filter((p) => atWar(g, c.id, p.owner));
   const pressure = new Map<string, number>();
@@ -180,8 +182,7 @@ export function plan(g: Game, c: Country) {
         .map((k) => g.land[k])
         .find(
           (q) =>
-            friendly(g, c.id, q.owner) &&
-            (q.name === c.capital || route(g, c.id, q.name, c.capital).length),
+            friendly(g, c.id, q.owner) && (q.name === base || route(g, c.id, q.name, base).length),
         );
       if (escape && move(escape, 'Break isolation')) continue;
       if (
@@ -201,7 +202,7 @@ export function plan(g: Game, c: Country) {
       continue;
     }
     const isGuard =
-      p.name === c.capital &&
+      p.name === base &&
       units.length > 1 &&
       !units.some((b) => b !== a && b.at === p.name && !b.order);
     if (isGuard) {
@@ -209,8 +210,11 @@ export function plan(g: Game, c: Country) {
       continue;
     }
     const available = strength(a);
+    // Long campaigns stage a new offensive column at most once a fortnight.
+    // Friendly relief and liberation of home ground need no preparation.
+    const ready = g.pace === 'Standard' || (c.nextOffensive ?? 0) <= g.hour;
     const priorities = front.filter(
-      (q) => authorized(g, c, q) && (!occupied.length || q.core === c.id),
+      (q) => authorized(g, c, q) && (q.core === c.id || (ready && !occupied.length)),
     );
     const value = (q: Province) => {
       const defending =
@@ -243,12 +247,13 @@ export function plan(g: Game, c: Country) {
       .map((q) => ({ q, score: value(q) }))
       .filter((v) => Number.isFinite(v.score))
       .sort((a, b) => b.score - a.score);
-    if (
-      candidates.some(({ q }) =>
-        move(q, q.core === c.id ? 'Recover ' + q.name : 'Advance on ' + q.name),
-      )
-    )
+    const chosen = candidates.find(({ q }) =>
+      move(q, q.core === c.id ? 'Recover ' + q.name : 'Advance on ' + q.name),
+    );
+    if (chosen) {
+      if (chosen.q.core !== c.id) c.nextOffensive = g.hour + 14 * 24;
       continue;
+    }
     if (p.core === c.id && threat(p) > 0) {
       hold(a, 'Screen the frontier');
       continue;
@@ -263,12 +268,13 @@ export function plan(g: Game, c: Country) {
       );
     if (reinforce.some((q) => move(q, 'Reinforce the frontier'))) continue;
     // Amphibious action needs a declared offensive, fuel and a coastal objective.
-    if (p.sites.port && c.stock.oil > 50 && !occupied.length && !priorities.length) {
+    if (ready && p.sites.port && c.stock.oil > 50 && !occupied.length && !priorities.length) {
       const landing = sectors
         .filter((q) => q.sites.port && canInvade(g, c, q.owner))
         .sort((a, b) => km(p, a) - km(p, b))[0];
       if (landing && !assign(g, a, landing.name, 'Transport')) {
         a.intent = 'Establish a beachhead';
+        c.nextOffensive = g.hour + 14 * 24;
         continue;
       }
     }

@@ -10,6 +10,10 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 860 });
     await page.goto('/');
     const button = (name: string) => page.getByRole('button', { name, exact: true });
+    await button('Campaign menu').click();
+    await button('Choose nation').click();
+    await page.getByLabel('Start with five invasion orders into Poland').check();
+    await button('Start campaign').click();
     await button('Show Corps').click();
     await expect(page.locator('.content h2')).toHaveText('I Army Corps');
     await button('Show Division').click();

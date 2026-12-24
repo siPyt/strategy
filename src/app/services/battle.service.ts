@@ -11,6 +11,7 @@ import {
   wolf,
   report,
 } from '../models/game.types';
+import { combatRate } from './campaign-rules';
 
 export function power(g: Game, a: Army, target: Province, attack: boolean, flanks = 1) {
   const d = dateCode(g),
@@ -298,7 +299,10 @@ export function fight(g: Game, p: Province, attackers: Army[], defenders: Army[]
       opponent = attacking ? defense : attack;
     const risk = a.stance === 'Assault' ? 1.24 : a.stance === 'Cautious' ? 0.78 : 1;
     const stress = attacking ? 1 / ratio : ratio;
-    const exposed = committed * Math.min(1, (3 * opponent.committed) / Math.max(1, own.committed));
+    const exposed =
+      combatRate(g) *
+      committed *
+      Math.min(1, (3 * opponent.committed) / Math.max(1, own.committed));
     const pressure = exposed / Math.max(1, a.troops);
     const loss = Math.min(
       a.troops,

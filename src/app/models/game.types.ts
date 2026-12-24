@@ -155,6 +155,7 @@ export interface Province extends Sector {
 export interface Country {
   firstStrike?: { place: string; hour: number; method: 'Land' | 'Landing' | Mission };
   capitalLostAt?: number;
+  nextOffensive?: number;
   invasions: string[];
   id: string;
   name: string;
