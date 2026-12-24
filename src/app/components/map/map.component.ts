@@ -84,7 +84,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(this.canvas);
     document.fonts.ready.then(() => this.refresh());
-    this.resize();
+    queueMicrotask(() => this.resize());
     this.animation = window.setInterval(() => {
       if (this.g.armies.some((a) => a.pocket)) this.render();
     }, 120);
