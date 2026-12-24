@@ -68,6 +68,8 @@ export class Terrain {
   private pending = new Set<string>();
   private streams: [string, number, number, Path2D][] = [];
   private roads = new Map<string, Path2D>();
+  private woods = new Path2D('M-7 2l2-5 2 5z M-4 1l3-7 3 7z M2 3l2-5 2 5z');
+  private reeds = new Path2D('M-8 1h5m1 0h8m-10 3h12M-1 1l-3-4m4 4v-6m1 6l3-4');
   constructor(
     private data: Geography,
     private refresh: () => void,
@@ -110,9 +112,37 @@ export class Terrain {
     ctx.globalAlpha = layer === 'Terrain' ? 0.98 : 0.8;
     for (let i = Math.floor(min.x / 500); i <= Math.floor(max.x / 500); i++)
       for (let j = Math.floor(min.y / 500); j <= Math.floor(max.y / 500); j++) {
-        const sheet = this.sheet(i + '_' + j);
+        const key = i + '_' + j;
+        const sheet = this.sheet(key);
         if (!sheet) continue;
         ctx.drawImage(sheet.canvas, 1, 1, 800, 800, i * 500, j * 500, 500, 500);
+        const marks = this.data.marks?.[key];
+        if (!marks || zoom < 7) continue;
+        ctx.save();
+        const size = Math.min(1.2, s * 0.32) / s;
+        ctx.globalAlpha = (layer === 'Terrain' ? 0.82 : 0.55) * Math.min(1, (zoom - 7) / 8);
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = '#315b61';
+        for (let k = 0; k < marks.length; k += 3) {
+          const x = marks[k],
+            y = marks[k + 1];
+          if (!within(x, y, 6)) continue;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(size, size);
+          if (marks[k + 2]) ctx.stroke(this.reeds);
+          else {
+            ctx.fillStyle = '#41623435';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 13, 9, (x + y) % 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#2c482d';
+            ctx.fill(this.woods);
+            ctx.fillRect(-1.65, 0, 1.3, 3);
+          }
+          ctx.restore();
+        }
+        ctx.restore();
       }
     ctx.globalAlpha = 1;
     ctx.strokeStyle = '#427e99b8';
@@ -192,8 +222,9 @@ export class Terrain {
         const [i, j] = key.split('_').map(Number);
         for (const [u, v, meters] of sheet.peaks) {
           if (zoom < 12 && meters < 650) continue;
+          if (zoom < 20 && meters < 350 && (u + v) % 3) continue;
           const p = screen({ x: i * 500 + u * 0.625, y: j * 500 + v * 0.625 });
-          if (!free(p, 51)) continue;
+          if (!free(p, 62)) continue;
           text(meters + ' m', p, '#513d30');
           ctx.beginPath();
           ctx.moveTo(p.x - 3, p.y + 3);

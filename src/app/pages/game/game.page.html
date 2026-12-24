@@ -89,8 +89,7 @@
               (click)="viewLevel(l)"
               [attr.aria-label]="'Show ' + l"
             >
-              <span>{{ ['XXXX', 'XXX', 'XX', 'III'][i] }}</span
-              >{{ l }}
+              <span>{{ ['XXXX', 'XXX', 'XX', 'III'][i] }}</span>{{ l }}
             </button>
           }
         </div>
@@ -184,8 +183,9 @@
                   </div>
                   @if (a.order) {
                     <div class="row eta">
-                      <span>{{ routeStatus }}</span
-                      ><span>{{ a.fighting ? 'Engaged' : nextHours + ' h to sector' }}</span>
+                      <span>{{ routeStatus }}</span><span>{{
+                        a.fighting ? 'Engaged' : nextHours + ' h to sector'
+                      }}</span>
                     </div>
                   }
                   <button class="primary" (click)="switchTab('Orders')">
@@ -250,8 +250,7 @@
                               [class.on]="s.unit === node.unit"
                               (click)="focusSubunit(s.unit.code)"
                             >
-                              <span>{{ s.unit.name }}</span
-                              ><b>{{ count(s.troops) }}</b>
+                              <span>{{ s.unit.name }}</span><b>{{ count(s.troops) }}</b>
                             </button>
                           }
                           <p>
@@ -324,12 +323,16 @@
                           {{ timeAt(g.hour + route.hours) }}</span
                         >
                       </div>
-                      <p>At current speed and conditions, before combat or enforced rest.</p>
+                      <p>Assumes current weather and traffic. Arrival is before combat.</p>
                       <div class="row">
                         Fuel / coal <b>{{ route.fuel }} / {{ route.coal }}</b>
                       </div>
                       <div class="row">
                         Supply on arrival <b>{{ route.supply }}%</b>
+                      </div>
+                      <div class="row">
+                        Projected fatigue
+                        <b [class.danger]="route.fatigue > 75">{{ route.fatigue }}%</b>
                       </div>
                       @if (route.hostile) {
                         <div class="row">
@@ -350,17 +353,44 @@
                         ><button (click)="switchTab('Army')">Cancel</button>
                       </div>
                       <small>Route profile</small>
-                      @for (leg of route.legs; track leg.key) {
-                        <div class="leg">
-                          <b>{{ leg.key }} · {{ leg.km }} km · {{ leg.hours }}h</b>
-                          <sub
-                            >{{ leg.weather }} · {{ leg.grade }} m ascent · {{ leg.peak }} m high
-                            point</sub
-                          >
+                      @for (leg of route.legs; track leg.key; let i = $index) {
+                        <button
+                          class="leg"
+                          (click)="inspectLeg(i)"
+                          [attr.aria-label]="'Inspect route to ' + leg.key"
+                        >
+                          <b>{{ i + 1 }} · {{ leg.key }} · {{ leg.km }} km · {{ leg.hours }}h</b>
+                          @if (leg.elevations.length) {
+                            <svg
+                              class="profile"
+                              viewBox="0 0 240 50"
+                              aria-label="Elevation profile"
+                              role="img"
+                              preserveAspectRatio="none"
+                            >
+                              <path
+                                d="M0 12H240M0 24H240M0 36H240M0 48H240M60 0V48M120 0V48M180 0V48"
+                                stroke="#ffffff21"
+                                fill="none"
+                              />
+                              <polygon
+                                [attr.points]="'0,48 ' + profile(leg.elevations) + ' 240,48'"
+                                fill="#92b9a052"
+                              />
+                              <polyline
+                                [attr.points]="profile(leg.elevations)"
+                                stroke="#dfcb93"
+                                fill="none"
+                                stroke-width="1.5"
+                              />
+                            </svg>
+                            <sub>{{ leg.grade }} m ascent · {{ leg.peak }} m high point</sub>
+                          }
+                          <sub>{{ leg.weather }} · {{ g.land[leg.key].terrain }}</sub>
                           @if (leg.river) {
                             <sub>{{ leg.river }} crossing</sub>
                           }
-                        </div>
+                        </button>
                       }
                       @for (w of route.warnings; track w) {
                         <p class="risk">{{ w }}</p>
@@ -418,6 +448,9 @@
                     </p>
                     <div class="row">
                       Sector elevation <b>{{ place.elevation }} m</b>
+                    </div>
+                    <div class="row">
+                      Observation <b>{{ observation(g, place) || 'Out of sight' }}</b>
                     </div>
                     <div class="row">
                       {{ resources[place.resource] }} production

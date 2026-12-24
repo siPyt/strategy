@@ -44,6 +44,8 @@ describe('Geography and planning', () => {
         expect(way.distance).toBeGreaterThan(0);
         expect(way.river).toBe(road(q, p).river);
         expect(way.climb).toBe(q.roads![p.name][3]);
+        expect(way.elevations).toEqual([...road(q, p).elevations].reverse());
+        if (p.core !== 'US') expect(way.elevations.length).toBe(49);
       }
     expect(g.land.Warsaw.crossings.Mława).toBe('Vistula');
     const a = g.armies[0];
@@ -129,6 +131,33 @@ describe('Geography and planning', () => {
     expect(hoursLeft(4, 0, false, 55)).toBe(5);
     expect(hoursLeft(4, 0, false, 55, 0.75, 3)).toBe(2);
     expect(hoursLeft(4, 80, true, 90)).toBe(16);
+  });
+  it('burns motor fuel each hour and only records projected daily demand once', () => {
+    const g = start(),
+      a = g.armies[0],
+      c = g.countries.DE;
+    for (const unit of armyOf(g, 'DE')) unit.order = undefined;
+    economy(g, false);
+    const before = c.stock.oil,
+      production = c.daily.oil;
+    expect(assign(g, a, 'Dresden', 'Motorized')).toBe('');
+    tick(g, 24);
+    expect(c.stock.oil).toBeCloseTo(before + production - dailyFuel(a));
+    expect(c.daily.oil).toBeCloseTo(production - dailyFuel(a));
+  });
+  it('forecasts support expiry and fatigue without training, spending or moving any troops', () => {
+    const g = start(),
+      a = g.armies[0];
+    a.training = 10;
+    a.fatigue = 74;
+    a.truckUntil = 25;
+    const before = JSON.stringify(g);
+    const forced = estimate(g, a, 'Dresden', 'Forced') as Estimate;
+    expect(JSON.stringify(g)).toBe(before);
+    expect(forced.fatigue).toBeGreaterThan(75);
+    expect(forced.warnings.join(' ')).toContain('exhaustion');
+    a.truckUntil = 2000;
+    expect((estimate(g, a, 'Dresden', 'Forced') as Estimate).hours).toBeLessThan(forced.hours);
   });
   it('never grants a neutral defender authority to invade after a declaration', () => {
     const g = start();

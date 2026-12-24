@@ -273,7 +273,7 @@ export function drawCounter(
       ctx.fillRect(left, big ? 2 + i * 4 : h / 2 - 7, ((w - 10) * v) / 100, 2.5);
     }
   }
-  if (selected || a.fighting || (big && friendly)) {
+  if ((selected || a.fighting || (big && friendly)) && !(branch && ctx.canvas.clientWidth <= 720)) {
     ctx.font = '600 13px "IBM Plex Sans"';
     const title = a.fighting
       ? 'In combat'
@@ -305,6 +305,26 @@ export function annotations(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = '600 12px "IBM Plex Sans"';
+  if (layer === 'Recon') {
+    // Use only saved observations. The actual unit may have moved out of sight.
+    const seen = new Set<string>();
+    for (const c of Object.values(g.ops.contacts)
+      .filter((c) => c.hour < g.hour)
+      .sort((a, b) => b.hour - a.hour)) {
+      if (seen.has(c.at)) continue;
+      seen.add(c.at);
+      const { x, y } = screen(g.land[c.at]);
+      ctx.save();
+      ctx.fillStyle = '#18293ed6';
+      ctx.fillRect(x - 28, y - 13, 56, 26);
+      ctx.strokeStyle = '#ffdf90';
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(x - 28, y - 13, 56, 26);
+      ctx.fillStyle = '#ffe6b1';
+      ctx.fillText('?  ' + (g.hour - c.hour) + 'h', x, y);
+      ctx.restore();
+    }
+  }
   const resources = {
     grain: 'Grain',
     steel: 'Fe',

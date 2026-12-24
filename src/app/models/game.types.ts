@@ -54,7 +54,7 @@ export interface Operations {
   production: number;
   decisions: Record<string, string>;
 }
-export type Layer = 'Political' | 'Supply' | 'Terrain' | 'Resources' | 'Weather';
+export type Layer = 'Political' | 'Supply' | 'Terrain' | 'Resources' | 'Weather' | 'Recon';
 export type Action =
   | 'Declare war'
   | 'Armistice'
@@ -75,11 +75,13 @@ export type Corridor = [
   climb: number,
   descent: number,
   vertices: number[],
+  elevations?: number[],
 ];
 export interface Geography {
   heights: Record<string, number>;
   edges: Record<string, Corridor>;
   sheets: string[];
+  marks?: Record<string, number[]>;
   towns: [string, number, number, number][];
   streams: [string, number, number, string][];
 }

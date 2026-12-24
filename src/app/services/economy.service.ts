@@ -177,7 +177,6 @@ export function economy(g: Game, apply = true) {
   for (const a of g.armies) {
     const delta = g.countries[a.nation].daily;
     delta.grain -= a.troops / 80000;
-    if (a.order?.mode === 'Motorized') delta.oil -= dailyFuel(a);
     if (a.fighting) delta.steel -= (1.5 * a.troops) / 100000;
   }
   for (const c of countries) {
@@ -211,4 +210,7 @@ export function economy(g: Game, apply = true) {
       c.wing = clamp(c.wing + (c.stock.rare >= 1 ? 1 : 0.1));
     }
   }
+  // Vehicles already draw fuel every hour. Include demand in the daily outlook only.
+  for (const a of g.armies)
+    if (a.order?.mode === 'Motorized') g.countries[a.nation].daily.oil -= dailyFuel(a);
 }

@@ -79,6 +79,32 @@
   display: flex;
   width: 100%;
 }
+.legend {
+  font-size: 12px;
+  padding: 7px 12px;
+  pointer-events: none;
+}
+.legend span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  line-height: 1.8;
+}
+.legend span:before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border: 1px solid #8197a0;
+  background: #3d4f61;
+}
+.legend span + span:before {
+  background: #8dc6ae;
+}
+@media (max-width: 720px), (max-height: 520px) {
+  .legend {
+    display: none;
+  }
+}
 .scale {
   pointer-events: none;
   bottom: 23px;

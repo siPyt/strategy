@@ -28,11 +28,16 @@ for (const width of [1366, 390]) {
       await click('Hostiles only');
       await expect(desk).toContainText('Poland');
       await click('Close headquarters');
+      await click('Map layers');
+      await click('Recon');
+      await expect(page.locator('.layer')).toContainText('Recon map');
       if (width === 390) await page.locator('.open').click();
       await expect(page.locator('.orders')).toContainText('Holding at Breslau');
       await click('Move / Attack');
       await page.getByLabel('Plan destination').selectOption('Dresden');
       await expect(page.locator('.leg').last()).toContainText('Dresden');
+      await expect(page.locator('.leg polyline').last()).toHaveAttribute('points', /^0.0,.+240.0,/);
+      await page.locator('.leg').last().click();
       await page.keyboard.press('.');
       await expect(page.locator('.clock')).toContainText('06:00');
       await click('Issue march order');

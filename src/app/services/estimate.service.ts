@@ -1,11 +1,12 @@
-import { Army, Game, Mode, atWar, km, clamp, height } from '../models/game.types';
+import { Army, Game, Mode, atWar, km, height } from '../models/game.types';
 import {
   checkRoute,
   travelHours,
   maritime,
   trace,
   dailyFuel,
-  hoursLeft,
+  dailyCondition,
+  progressPerHour,
   congestion,
 } from './logistics.service';
 import { road } from './geography.service';
@@ -19,6 +20,7 @@ export interface Leg {
   peak: number;
   river: string;
   grade: number;
+  elevations: number[];
   weather: string;
   traffic: boolean;
 }
@@ -32,6 +34,7 @@ export interface Estimate {
   distance: number;
   hours: number;
   warnings: string[];
+  fatigue: number;
   enemy: number;
   strength: number;
   ratio: number;
@@ -50,29 +53,57 @@ export function estimate(g: Game, a: Army, target: string, mode: Mode): Estimate
   const legs: Leg[] = [],
     warnings = new Set<string>();
   let hours = 0,
-    distance = 0,
-    fatigue = a.fatigue;
+    distance = 0;
+  // Forecast only our column. Weather, traffic, stock replenishment and enemy action
+  // remain unknown. Keep training expenditure and condition changes off the live state.
+  const projected: Army = { ...a, order: undefined, dug: 0, fighting: false };
+  const c = g.countries[a.nation];
+  const future: Game = {
+    ...g,
+    countries: { ...g.countries, [a.nation]: { ...c, stock: { ...c.stock } } },
+    armies: g.armies.map((b) => (b === a ? projected : b)),
+  };
   let from = g.land[a.at],
     approach = from;
   for (const key of path) {
     const p = g.land[key],
       profile = road(from, p);
     const traffic = congestion(g, a, from.name, key);
-    const base = travelHours({ ...g, hour: g.hour + hours }, a, p, mode, from);
-    const duration = hoursLeft(base, fatigue, traffic, a.supply);
+    projected.at = from.name;
+    const order = (projected.order = {
+      mode,
+      path: [key],
+      progress: 0,
+      elapsed: 0,
+      duration: travelHours(future, projected, p, mode),
+    });
+    projected.supply = trace(future, projected).supply;
+    while (order.progress < 0.999999) {
+      future.hour++;
+      order.elapsed++;
+      if (!sea && !rail) order.duration = travelHours(future, projected, p, mode);
+      order.progress += progressPerHour(projected, traffic);
+      if (order.progress >= 0.999999) break;
+      if (future.hour === a.truckUntil) projected.supply = trace(future, projected).supply;
+      if (future.hour % 24 === 0) {
+        dailyCondition(future, projected);
+        if (projected.morale < 15 || projected.pocket >= projected.reserveDays)
+          warnings.add('This force risks breaking before arrival. Rest or restore supply first.');
+      }
+    }
+    const duration = order.elapsed;
     const d = sea ? Math.round(km(p, from)) : profile.distance;
-    const steep = height[p.terrain] > height[from.terrain];
     if (traffic) warnings.add('Road congestion near ' + from.name + ' halves speed.');
     if (p.weather === 'Blizzard' || p.weather === 'Mud')
       warnings.add(p.weather + ' near ' + key + ' slows this route.');
     if (!rail && !sea && profile.river && a.bridgeUntil <= g.hour + hours && a.trait !== 'Sappers')
       warnings.add(profile.river + ' crossing · −20% speed. A pontoon train offsets the penalty.');
-    fatigue = clamp(fatigue + (duration / 24) * (mode === 'Forced' ? 16 : 4) * (steep ? 2 : 1));
     legs.push({
       key,
       km: d,
       hours: duration,
-      peak: sea ? 0 : profile.summit,
+      peak: sea ? 0 : Math.max(0, ...profile.elevations) || profile.summit,
+      elevations: sea ? [] : profile.elevations,
       river: sea ? '' : profile.river,
       grade: sea ? 0 : profile.climb,
       weather: p.weather,
@@ -85,14 +116,7 @@ export function estimate(g: Game, a: Army, target: string, mode: Mode): Estimate
   }
   const fuel = sea ? 24 : mode === 'Motorized' ? Math.ceil((hours / 24) * dailyFuel(a)) : 0;
   const hostile = atWar(g, a.nation, dest.owner);
-  const projected = {
-    ...a,
-    at: approach.name,
-    fatigue,
-    dug: 0,
-    order: { mode, path: [dest.name], duration: hours, progress: 1, elapsed: hours },
-  };
-  const future = { ...g, hour: g.hour + hours };
+  const fatigue = Math.round(projected.fatigue);
   const strength = Math.round(power(future, projected, dest, true));
   const observed = !!observation(g, dest);
   const contacts = g.armies.filter(
@@ -125,6 +149,7 @@ export function estimate(g: Game, a: Army, target: string, mode: Mode): Estimate
     coal: rail ? 20 : 0,
     distance,
     hours,
+    fatigue,
     warnings: [...warnings],
     enemy,
     strength,

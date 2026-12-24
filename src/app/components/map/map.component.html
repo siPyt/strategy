@@ -48,6 +48,9 @@
     <ico name="Layers" /><span>{{ layer }} map</span
     ><ico [name]="layersOpen ? 'ChevronDown' : 'ChevronUp'" />
   </button>
+  @if (layer === 'Recon' && !layersOpen) {
+    <div class="legend sheet"><span>Outside observation</span><span>Air patrol</span></div>
+  }
   <div class="mini sheet">
     <canvas
       #mini
@@ -70,6 +73,9 @@
       <div>{{ o.a.name }} · {{ o.a.troops.toLocaleString('en-US') }}</div>
     }
     <div>{{ o.p.terrain }} · {{ o.p.weather }} · {{ o.p.resource }}</div>
+    @if (layer === 'Recon') {
+      <div>{{ observed(g, o.p) || 'No current observation' }}</div>
+    }
     @if (o.altitude) {
       <div>Elevation · {{ o.altitude }} m</div>
     }

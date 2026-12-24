@@ -52,6 +52,7 @@ import {
   radius,
   sortie,
   unlocked,
+  observation,
   visible,
 } from '../../services/recon.service';
 import { saveCampaign, loadCampaign } from '../../services/campaign-storage';
@@ -125,6 +126,21 @@ export class GamePage implements OnInit, OnDestroy {
       o = a?.order;
     if (!o || !a) return 0;
     return hoursLeft(o.duration, a.fatigue, congestion(this.g, a), a.supply, o.progress, o.elapsed);
+  }
+  profile(elevations: number[]) {
+    const peak = Math.max(50, ...elevations);
+    return elevations
+      .map((h, i) =>
+        [((240 * i) / (elevations.length - 1)).toFixed(1), (48 - (44 * h) / peak).toFixed(1)].join(
+          ',',
+        ),
+      )
+      .join(' ');
+  }
+  inspectLeg(i: number) {
+    if (!this.army || !this.plan || !this.map) return;
+    const path = [this.army.at, ...this.plan.path];
+    this.map.fit(centerline(this.g.land[path[i]], this.g.land[path[i + 1]]));
   }
   showDesk(d: Desk) {
     this.resetTarget();
@@ -203,6 +219,7 @@ export class GamePage implements OnInit, OnDestroy {
   readonly equipment = equipment;
   readonly stances: Stance[] = ['Cautious', 'Balanced', 'Assault'];
   readonly posture = posture;
+  readonly observation = observation;
   get level() {
     return zoomLevel(this.zoom);
   }
@@ -230,7 +247,7 @@ export class GamePage implements OnInit, OnDestroy {
   }
   viewLevel(level: Echelon, code = this.code) {
     this.code = code;
-    this.switchTab('Command');
+    this.switchTab(level === 'Army' ? 'Army' : 'Command');
     this.map?.detail(level, this.army);
   }
   zoomChanged(value: number) {
@@ -247,6 +264,7 @@ export class GamePage implements OnInit, OnDestroy {
   }
   focusSubunit(code: string) {
     this.code = code;
+    if (!this.panel && this.army) this.map?.focusArmy(this.army, true);
     this.switchTab('Command');
   }
   separate(unit: Formation) {
@@ -504,7 +522,7 @@ export class GamePage implements OnInit, OnDestroy {
   togglePanel() {
     this.panel = !this.panel;
     this.resetTarget();
-    if (this.panel && this.isMobile && this.army) this.map?.focus(this.army.at);
+    if (this.panel && this.isMobile && this.army) this.map?.focusArmy(this.army, true);
   }
   resetTarget() {
     this.plan = undefined;
@@ -526,7 +544,7 @@ export class GamePage implements OnInit, OnDestroy {
     this.army = a;
     this.code = a.formation.code;
     this.switchTab('Army');
-    if (focus) this.map?.focusArmy(a);
+    if (focus || (this.isMobile && this.level !== 'Army')) this.map?.focusArmy(a, true);
   }
   cycle(direction: number) {
     const list = this.armies;

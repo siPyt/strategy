@@ -17,7 +17,7 @@ import { Terrain } from './terrain';
 import { drawTree, subcommands, Marker, branch } from './subcommands';
 import { detailZoom, levels, zoomLevel } from '../../services/formations.service';
 import { position } from '../../services/geography.service';
-import { visible } from '../../services/recon.service';
+import { visible, observation } from '../../services/recon.service';
 import { Echelon } from '../../models/game.types';
 
 @Component({
@@ -69,11 +69,13 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private initGame?: Game;
   zoom = 2.85;
   layer: Layer = 'Political';
-  layers: Layer[] = ['Political', 'Supply', 'Terrain', 'Resources', 'Weather'];
+  layers: Layer[] = ['Political', 'Supply', 'Terrain', 'Recon', 'Resources', 'Weather'];
+  readonly observed = observation;
   icons: Record<Layer, string> = {
     Political: 'Map',
     Supply: 'Route',
     Terrain: 'Mountain',
+    Recon: 'Binoculars',
     Resources: 'Pickaxe',
     Weather: 'CloudSun',
   };
@@ -164,8 +166,8 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (!p) return;
     this.centerOn(p);
   }
-  focusArmy(a: Army) {
-    this.centerOn(position(this.g, a));
+  focusArmy(a: Army, panel = this.panel) {
+    this.centerOn(position(this.g, a), panel);
   }
   fit(points: Point[]) {
     const xs = points.map((p) => p.x),
@@ -195,14 +197,15 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   detail(level: Echelon, a = this.army) {
     this.zoom = detailZoom[level];
     this.zoomChange.emit(this.zoom);
-    if (a) this.focusArmy(a);
+    if (a) this.focusArmy(a, true);
     else this.render();
     this.hover = undefined;
   }
-  private centerOn(p: Point) {
+  private centerOn(p: Point, panel = this.panel) {
+    const bottomSheet = panel && this.width <= 720 && this.h > 420;
     this.center = {
-      x: p.x - (this.panel && this.width > 720 ? 138 : 0) / this.scale,
-      y: p.y + (this.panel && this.width <= 720 ? 105 : 0) / this.scale,
+      x: p.x - (panel && !bottomSheet ? 138 : 0) / this.scale,
+      y: p.y + (bottomSheet ? this.h * 0.285 - 20 : 0) / this.scale,
     };
     this.render();
   }
@@ -242,6 +245,11 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.center.y,
       s,
       this.layer,
+      this.layer === 'Recon'
+        ? Object.values(this.g.land)
+            .map((p) => observation(this.g, p))
+            .join('|')
+        : '',
       ...Object.values(this.g.land).map((p) => p.owner + (p.damage > 20 ? '!' : '')),
     ].join(',');
     const origin = this.screen({ x: 0, y: 0 });
@@ -252,6 +260,15 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.geo.base(bg, this.g, s, this.layer);
       if (this.zoom >= 4 && this.width / s <= 1800 && this.h / s <= 1650)
         this.terrain?.draw(bg, this.g, s, this.layer, this.zoom);
+      if (this.layer === 'Recon') {
+        for (const p of Object.values(this.g.land)) {
+          const source = observation(this.g, p);
+          if (!source || source === 'Air patrol') {
+            bg.fillStyle = source ? '#56e6c04a' : '#0c20366e';
+            bg.fill(this.geo.paths[p.name], 'evenodd');
+          }
+        }
+      }
       this.miniDraw();
     }
     ctx.resetTransform();
@@ -282,7 +299,16 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     ctx.setTransform(d, 0, 0, d, 0, 0);
     const list = counters(this.g, this.screen, this.zoom, this.army);
     this.tokens = list;
-    this.markers = this.targeting ? [] : subcommands(list, this.zoom, this.code);
+    this.markers = this.targeting
+      ? []
+      : subcommands(
+          list,
+          this.zoom,
+          this.code,
+          this.panel && this.width <= 720
+            ? Math.max(70, Math.min(105, (this.h * 0.43 - 116) / 1.65))
+            : 126,
+        );
     const occupied = [
       ...list.map((t) => ({ ...t, h: t.h + (t.selected ? 50 : 6), w: t.w + 6 })),
       ...this.markers.map((m) => ({ ...m, h: m.h + 30 })),
@@ -376,7 +402,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.hover = hit && {
         ...hit,
         x: Math.min(this.width - 217, p.x + 18),
-        y: p.y > this.h - 105 ? p.y - 93 : p.y + 21,
+        y: p.y > this.h - 142 ? p.y - 128 : p.y + 21,
       };
     }
   }

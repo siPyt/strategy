@@ -9,11 +9,18 @@ export function attachGeography(atlas: Atlas, detail: Geography) {
   }
   for (const [edge, profile] of Object.entries(detail.edges)) {
     const [start, end] = edge.split('|'),
-      [length, summit, up, down, points] = profile;
+      [length, summit, up, down, points, elevations] = profile;
     const reversed: number[] = [];
     for (let i = points.length - 2; i >= 0; i -= 2) reversed.push(points[i], points[i + 1]);
     atlas.provinces[start].roads![end] = profile;
-    atlas.provinces[end].roads![start] = [length, summit, down, up, reversed];
+    atlas.provinces[end].roads![start] = [
+      length,
+      summit,
+      down,
+      up,
+      reversed,
+      elevations?.slice().reverse(),
+    ];
   }
 }
 
@@ -25,6 +32,7 @@ export function road(start: Province, end: Province) {
     climb: data?.[2] ?? 0,
     river: start.crossings[end.name] ?? '',
     points: data?.[4] ?? [],
+    elevations: data?.[5] ?? [],
   };
 }
 

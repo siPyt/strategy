@@ -132,7 +132,7 @@ def corridor(p,q):
     start=(-top,-left)
     end=(v-top,u-left)
     if p['core']=='US':
-        return [round(dist),0,0,0,[]]
+        return [round(dist),0,0,0,[],[]]
     costs={start:0}
     prev={}
     queue=[(0,0,start)]
@@ -156,8 +156,13 @@ def corridor(p,q):
     coords[-1]=q['x'],q['y']
     route=sh.LineString(coords).simplify(step*.62)
     readings=np.array([max(0,field[k]) for k in path])
+    # Sample equal distances along the actual polyline. Keep a compact elevation
+    # profile for the staff map, independently of which raster sheets are loaded.
+    samples=[route.interpolate(d, normalized=True) for d in np.linspace(0,1,49)]
+    elevation=height(np.array([p.x for p in samples]),np.array([p.y for p in samples]))
     return [round(route.length),round(np.max(readings)),round(np.sum(np.maximum(0,np.diff(readings)))),
-            round(-np.sum(np.minimum(0,np.diff(readings)))),np.rint(np.array(route.coords)[1:-1]).astype(int).ravel().tolist()]
+            round(-np.sum(np.minimum(0,np.diff(readings)))),np.rint(np.array(route.coords)[1:-1]).astype(int).ravel().tolist(),
+            np.maximum(0,np.rint(elevation)).astype(int).tolist()]
 
 
 edges={}
@@ -166,6 +171,32 @@ for name,p in zones.items():
         if name<key:
             edges[name+'|'+key]=corridor(p,zones[key])
 heights={k:0 if p['core']=='US' else max(0,round(height(np.array([p['x']]),np.array([p['y']]))[0])) for k,p in zones.items()}
-models=dict(edges=edges,heights=heights,streams=streams,towns=towns,sheets=[f'{i}_{j}' for i,j in squares])
+# Place conventional woodland and reed symbols within each sector. These are
+# cartographic illustrations of its terrain class, not a historical tree survey.
+def land_marks():
+    rng=np.random.default_rng(19390901)
+    sheets={}
+    for p in zones.values():
+        if p['core']=='US':continue
+        region=geometry(p['path'])
+        if region.is_empty:continue
+        x0,y0,x1,y1=region.bounds
+        y,x=np.mgrid[y0:y1:7.,x0:x1:7.]
+        x+=rng.uniform(-3,3,x.shape)
+        y+=rng.uniform(-3,3,y.shape)
+        noise=gaussian_filter(rng.normal(size=x.shape),2.2)*6
+        terrain=p['terrain']
+        threshold={'forest':-.45,'marsh':-.15,'plains':1.25}.get(terrain,.66)
+        selected=(noise+rng.normal(0,.4,x.shape)>threshold)&(np.hypot(x-p['x'],y-p['y'])>7)
+        selected &= sh.contains_xy(region,x,y)
+        x,y=x[selected],y[selected]
+        alt=height(x,y)
+        for a,b,h in zip(x,y,alt):
+            if h<=0 or h>1750:continue
+            key=f'{math.floor(a/500)}_{math.floor(b/500)}'
+            sheets.setdefault(key,[]).extend([round(a),round(b),int(terrain=='marsh')])
+    return sheets
+
+models=dict(edges=edges,heights=heights,streams=streams,towns=towns,marks=land_marks(),sheets=[f'{i}_{j}' for i,j in squares])
 Path('src/assets/atlas-detail.json').write_text(json.dumps(models,separators=(',',':'),ensure_ascii=False),encoding='utf8')
 print('Operational links',len(edges),'streams',len(streams),'towns',len(towns))

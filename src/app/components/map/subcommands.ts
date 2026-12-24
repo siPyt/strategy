@@ -31,7 +31,12 @@ export function branch(a: Army, code: string, zoom: number) {
 
 // Expand a single parent at a time. The connecting lines are the chain of command,
 // not additional geographic positions or extra armies on the simulation grid.
-export function subcommands(tokens: Token[], zoom: number, code: string): Marker[] {
+export function subcommands(
+  tokens: Token[],
+  zoom: number,
+  code: string,
+  radiusLimit = 126,
+): Marker[] {
   const hq = tokens.find((t) => t.selected);
   if (!hq || zoom < 4) return [];
   const { army } = hq;
@@ -44,7 +49,7 @@ export function subcommands(tokens: Token[], zoom: number, code: string): Marker
   const result: Marker[] = [];
   for (const [i, sub] of units.entries()) {
     const theta = (i / units.length) * 2 * Math.PI - Math.PI * 0.58;
-    const size = units.length > 4 ? 126 : 106;
+    const size = Math.min(radiusLimit, units.length > 4 ? 126 : 106);
     let x = 0,
       y = 0;
     for (let step = 0; step < 46; step++) {

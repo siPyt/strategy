@@ -274,8 +274,12 @@
               @for (l of ops.lines; track l; let i = $index) {
                 <article>
                   <div class="split">
-                    <strong>{{ gear[l.kit].name }}</strong
-                    ><button aria-label="Cancel batch" (click)="cancel(i)"><ico name="X" /></button>
+                    <strong>{{ gear[l.kit].name }}</strong><button
+                      aria-label="Cancel batch"
+                      (click)="cancel(i)"
+                    >
+                      <ico name="X" />
+                    </button>
                   </div>
                   <p>{{ i >= slots ? 'Suspended · IC shortage' : l.days + ' days left' }} · 8 IC</p>
                   <progress [value]="gear[l.kit].days - l.days" [max]="gear[l.kit].days"></progress>
@@ -313,7 +317,7 @@
           </p>
           <div class="pair">
             @for (c of contacts; track c) {
-              <button class="entry" (click)="go(c.at)">
+              <button class="entry" (click)="go(c.at, 'Recon')">
                 <ico [name]="c.hour === g.hour ? 'Eye' : 'Clock'" />
                 <div>
                   {{ g.countries[c.nation].name }} · {{ c.name }}
@@ -330,7 +334,7 @@
           </div>
           <h3>Air observation</h3>
           @for (r of recon; track r[0]) {
-            <button class="entry" (click)="go(r[0])">
+            <button class="entry" (click)="go(r[0], 'Recon')">
               {{ r[0] }} · {{ r[1] - g.hour }} hours remaining
             </button>
           } @empty {

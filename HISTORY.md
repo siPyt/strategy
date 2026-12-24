@@ -1,3 +1,16 @@
+# 2026.12.24-00003 · 24 December 2026
+
+Added nested command counters, independent detachments, physical terrain and route
+profiles, defensive planning, and staff reports. Updated the desktop and phone checks
+to cover issuing orders, inspecting formations and pausing on contact. Followed the
+shared global, Angular and TypeScript guides and the JavaScript Game Developer persona.
+
+# 2026.12.24-00002 · 24 December 2026
+
+Pinned Node 24 and the locked dependency installation for Vercel and verified the
+starting date. Used the shared global and Angular guides with the Expert Prompt
+Engineer and JavaScript Game Developer personas.
+
 # 2026.12.24-00001 · 24 December 2026
 
 Built the Ionic and Angular campaign from revision 11. Added local saves, 28 commands,

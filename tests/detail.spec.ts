@@ -16,6 +16,12 @@ for (const width of [1440, 390]) {
     await expect(page.locator('.content h2')).toHaveText('1st Infantry Division');
     await button('Show Regiment').click();
     await expect(page.locator('.content h2')).toHaveText('1st Infantry Regiment');
+    if (width === 390) {
+      await page.locator('canvas.field').click({ position: { x: 284, y: 138 } });
+      await expect(page.locator('.content h2')).toHaveText('2nd Infantry Regiment');
+      await page.locator('canvas.field').click({ position: { x: 169, y: 101 } });
+      await expect(page.locator('.content h2')).toHaveText('1st Infantry Regiment');
+    }
     await button('Halt parent before detaching').click();
     await button('Detach for independent orders').click();
     await expect(page.locator('.unit h2')).toHaveText('1st Infantry Regiment');

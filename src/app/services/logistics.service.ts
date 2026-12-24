@@ -72,6 +72,12 @@ export const congestion = (g: Game, a: Army, from = a.at, next = a.order?.path[0
 export const dailyFuel = (a: Army) => ((a.armor ? 9 : 5) * a.troops) / 100000;
 export const movementDelay = (fatigue: number, traffic: boolean) =>
   (fatigue > 75 ? 2 : 1) * (traffic ? 2 : 1);
+
+export function progressPerHour(a: Army, traffic: boolean) {
+  const order = a.order!;
+  if (a.supply < 80 && order.elapsed % 4 === 0) return 0;
+  return 1 / (order.duration * movementDelay(a.fatigue, traffic));
+}
 // Low-supply columns lose every fourth hour. Count only pauses before the last moving hour.
 export function hoursLeft(
   duration: number,

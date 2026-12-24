@@ -23,7 +23,8 @@ import {
   maritime,
   refreshSupply,
   travelHours,
-  movementDelay,
+  progressPerHour,
+  dailyFuel,
   congestion,
 } from './logistics.service';
 import { economy } from './economy.service';
@@ -256,10 +257,14 @@ function advance(g: Game, a: Army) {
     return;
   }
   order.elapsed++;
-  if (order.mode === 'Motorized' && c.stock.oil < 1) {
-    order.mode = 'March';
-    order.duration = travelHours(g, a, end, order.mode);
-    if (c.id === g.player) report(g, a.name + ' out of fuel. Continuing on foot.');
+  if (order.mode === 'Motorized') {
+    const burn = dailyFuel(a) / 24;
+    if (c.stock.oil >= burn) c.stock.oil -= burn;
+    else {
+      order.mode = 'March';
+      order.duration = travelHours(g, a, end, order.mode);
+      if (c.id === g.player) report(g, a.name + ' out of fuel. Continuing on foot.');
+    }
   }
   if (maritime(order.mode)) {
     if (origin.raidUntil > g.hour || end.raidUntil > g.hour || origin.weather === 'Storm') {
@@ -274,9 +279,7 @@ function advance(g: Game, a: Army) {
   if (!maritime(order.mode) && order.mode !== 'Rail')
     order.duration = travelHours(g, a, end, order.mode);
   const traffic = congestion(g, a);
-  order.progress +=
-    (1 / (order.duration * movementDelay(a.fatigue, traffic))) *
-    (a.supply < 80 && order.elapsed % 4 === 0 ? 0 : 1);
+  order.progress += progressPerHour(a, traffic);
   if (order.progress < 0.999999) return;
   order.progress = 1;
   const enemy = g.armies.find((b) => b.at === end.name && atWar(g, a.nation, b.nation));

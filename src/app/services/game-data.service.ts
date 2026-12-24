@@ -334,7 +334,7 @@ export function initialState(atlas: Atlas, player = 'DE'): Game {
   report(
     g,
     player === 'DE'
-      ? 'Five German orders advance into Poland. Open Briefing to halt all.'
+      ? 'Five armies have orders to enter Poland. Open Briefing to halt them.'
       : 'Germany opens the Polish campaign. Polish armies hold their frontier.',
   );
   return g;

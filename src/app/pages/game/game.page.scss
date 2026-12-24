@@ -810,9 +810,26 @@ article small {
   min-width: 14px;
 }
 .content .leg {
+  display: block;
+  text-align: left;
   border-left: 2px solid var(--gold);
-  padding: 4px 12px;
+  padding: 9px 12px;
   background: #0001;
+}
+.profile {
+  display: block;
+  width: 100%;
+  height: 52px;
+  margin: 5px 0;
+  background: #06141942;
+}
+@media (min-width: 385px) and (max-width: 720px) {
+  header .step {
+    display: flex;
+    padding-inline: 5px;
+    margin-left: 0;
+    font-size: 12px;
+  }
 }
 .content .risk {
   color: #f0bd88;
