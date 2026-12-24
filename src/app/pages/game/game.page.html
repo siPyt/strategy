@@ -316,6 +316,16 @@
                     @if (plan; as route) {
                       <small>Staff estimate · {{ route.mode }}</small>
                       <h2>{{ army?.at }} → {{ route.target }}</h2>
+                      @if (route.mode !== 'Transport' && route.mode !== 'Evacuate') {
+                        <select aria-label="Route via" #waypoint (change)="setApproach(waypoint)">
+                          <option value="" [selected]="!route.via">Automatic route</option>
+                          @for (p of approaches; track p.name) {
+                            <option [value]="p.name" [selected]="route.via === p.name">
+                              Via {{ p.name }}
+                            </option>
+                          }
+                        </select>
+                      }
                       <div class="row">
                         <b>{{ route.distance }} km</b
                         ><span
@@ -345,7 +355,7 @@
                           </div>
                         }
                       }
-                      <button class="primary" (click)="order(route.target, route.mode)">
+                      <button class="primary" (click)="order(route.target, route.mode, route.via)">
                         Issue {{ route.mode.toLowerCase() }} order
                       </button>
                       <div class="grid">
@@ -400,7 +410,7 @@
                         @for (m of modes; track m[0]) {
                           <button
                             [class.on]="m[0] === route.mode"
-                            (click)="propose(route.target, m[0])"
+                            (click)="propose(route.target, m[0], route.via)"
                           >
                             {{ m[0] }}
                           </button>

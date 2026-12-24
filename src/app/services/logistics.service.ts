@@ -175,7 +175,13 @@ export function travelHours(g: Game, a: Army, end: Province, mode: Mode, start =
   return Math.max(6, Math.round((d / speed) * 24));
 }
 
-export function checkRoute(g: Game, a: Army, destination: string, mode: Mode): string | string[] {
+export function checkRoute(
+  g: Game,
+  a: Army,
+  destination: string,
+  mode: Mode,
+  via = '',
+): string | string[] {
   const end = g.land[destination],
     c = g.countries[a.nation],
     p = g.land[a.at];
@@ -185,13 +191,36 @@ export function checkRoute(g: Game, a: Army, destination: string, mode: Mode): s
   if (!friendly(g, a.nation, end.owner) && !atWar(g, a.nation, end.owner))
     return 'Declare war or secure staging rights first.';
   let path: string[];
+  if (via) {
+    if (maritime(mode)) return 'Convoys travel directly between ports.';
+    if (
+      via === destination ||
+      via === a.at ||
+      !g.land[via] ||
+      !friendly(g, a.nation, g.land[via].owner)
+    )
+      return 'Choose a friendly intermediate sector.';
+  }
   if (maritime(mode)) {
     if (!openPort(p, g) || !openPort(end, g)) return 'Two intact, open ports are required.';
     if (mode === 'Evacuate' && end.owner !== a.nation) return 'Evacuate to a home port.';
     if (c.stock.oil < 24) return 'Convoys need 24 fuel.';
     path = [destination];
   } else {
-    path = route(g, a.nation, a.at, destination, mode === 'Rail', a, mode);
+    const stops = via ? [via, destination] : [destination];
+    path = [];
+    let start = a.at;
+    for (const stop of stops) {
+      const leg = route(g, a.nation, start, stop, mode === 'Rail', a, mode);
+      if (!leg.length) {
+        path = [];
+        break;
+      }
+      path.push(...leg);
+      start = stop;
+    }
+    if (via && new Set([a.at, ...path]).size !== path.length + 1)
+      return 'That route doubles back. Choose another approach.';
     if (!path.length)
       return mode === 'Rail'
         ? 'No intact friendly railway.'
@@ -210,8 +239,8 @@ export function checkRoute(g: Game, a: Army, destination: string, mode: Mode): s
   return path;
 }
 
-export function assign(g: Game, a: Army, destination: string, mode: Mode): string {
-  const path = checkRoute(g, a, destination, mode);
+export function assign(g: Game, a: Army, destination: string, mode: Mode, via = ''): string {
+  const path = checkRoute(g, a, destination, mode, via);
   if (typeof path === 'string') return path;
   const c = g.countries[a.nation];
   if (maritime(mode)) c.stock.oil -= 24;

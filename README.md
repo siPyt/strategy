@@ -17,7 +17,7 @@ computer orders that conflict with the new rules for entering foreign territory.
 | Period or Shift + Period | Advance one hour or up to one day. Urgent reports pause time by default. |
 | Wheel, pinch, + and − | Zoom from 1× to 40× |
 | Double-click a friendly counter or select a level above the map | Open corps at 4×, divisions at 8× and regiments or support battalions at 16× |
-| Move / Attack | Select a sector, inspect each leg and compare movement modes before issuing an order |
+| Move / Attack | Select a destination, optionally route through a friendly sector, inspect the terrain and compare movement modes |
 | Right-click a destination | Send a quick march or motorized order immediately |
 
 Select a smaller rectangle to inspect its troops and parent formation. Linked

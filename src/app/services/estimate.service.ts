@@ -27,6 +27,7 @@ export interface Leg {
 export interface Estimate {
   mode: Mode;
   target: string;
+  via: string;
   legs: Leg[];
   path: string[];
   fuel: number;
@@ -44,8 +45,14 @@ export interface Estimate {
 }
 
 // Read-only staff estimate. Each leg uses the same road and travel time as the hourly engine.
-export function estimate(g: Game, a: Army, target: string, mode: Mode): Estimate | string {
-  const path = checkRoute(g, a, target, mode);
+export function estimate(
+  g: Game,
+  a: Army,
+  target: string,
+  mode: Mode,
+  via = '',
+): Estimate | string {
+  const path = checkRoute(g, a, target, mode, via);
   if (typeof path === 'string') return path;
   const dest = g.land[target],
     sea = maritime(mode),
@@ -94,7 +101,7 @@ export function estimate(g: Game, a: Army, target: string, mode: Mode): Estimate
     const duration = order.elapsed;
     const d = sea ? Math.round(km(p, from)) : profile.distance;
     if (traffic) warnings.add('Road congestion near ' + from.name + ' halves speed.');
-    if (p.weather === 'Blizzard' || p.weather === 'Mud')
+    if (!sea && !rail && (p.weather === 'Blizzard' || p.weather === 'Mud'))
       warnings.add(p.weather + ' near ' + key + ' slows this route.');
     if (!rail && !sea && profile.river && a.bridgeUntil <= g.hour + hours && a.trait !== 'Sappers')
       warnings.add(profile.river + ' crossing · −20% speed. A pontoon train offsets the penalty.');
@@ -143,6 +150,7 @@ export function estimate(g: Game, a: Army, target: string, mode: Mode): Estimate
   return {
     mode,
     target,
+    via,
     legs,
     path,
     fuel,

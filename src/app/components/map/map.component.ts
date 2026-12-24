@@ -182,13 +182,13 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       1,
       Math.min(
         16,
-        (this.width - (desktop ? 550 : 120)) / ((w + 25) * factor),
+        (this.width - (desktop ? 550 : 155)) / ((w + 25) * factor),
         (this.h * (desktop ? 0.66 : 0.31)) / ((h + 25) * factor),
       ),
     );
     this.zoomChange.emit(this.zoom);
     this.center = {
-      x: x + w / 2 - (desktop ? 115 : 0) / this.scale,
+      x: x + w / 2 - (desktop ? 115 : -20) / this.scale,
       y: y + h / 2 + (desktop ? 28 : this.h * 0.24) / this.scale,
     };
     this.hover = undefined;

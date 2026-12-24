@@ -35,6 +35,8 @@ for (const width of [1366, 390]) {
       await expect(page.locator('.orders')).toContainText('Holding at Breslau');
       await click('Move / Attack');
       await page.getByLabel('Plan destination').selectOption('Dresden');
+      await page.getByLabel('Route via').selectOption('Prague');
+      await expect(page.locator('.leg').first()).toContainText('Prague');
       await expect(page.locator('.leg').last()).toContainText('Dresden');
       await expect(page.locator('.leg polyline').last()).toHaveAttribute('points', /^0.0,.+240.0,/);
       await page.locator('.leg').last().click();
@@ -43,6 +45,7 @@ for (const width of [1366, 390]) {
       await click('Issue march order');
       if (width === 390) await page.locator('.open').click();
       await expect(page.locator('.orders')).toContainText('March to Dresden');
+      await expect(page.locator('.orders')).toContainText('Prague');
       if (width === 390) await page.keyboard.press('.');
       else await click('Advance one hour');
       await expect(page.locator('.clock')).toContainText('07:00');

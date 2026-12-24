@@ -62,6 +62,22 @@ describe('Geography and planning', () => {
     expect(via).toEqual(['Oppeln', 'Częstochowa']);
     expect(g.countries.DE.stock).toEqual(stock);
   });
+  it('executes the chosen approach, rejecting hostile waypoints without changing orders', () => {
+    const g = start(),
+      a = g.armies[0];
+    const forecast = estimate(g, a, 'Dresden', 'March', 'Prague') as Estimate;
+    expect(forecast.path).toEqual(['Prague', 'Dresden']);
+    expect(forecast.legs[1].key).toBe('Dresden');
+    expect(assign(g, a, 'Dresden', 'March', 'Prague')).toBe('');
+    expect(a.order?.path).toEqual(forecast.path);
+    expect(assign(g, a, 'Dresden', 'March', 'Poznań')).toContain('friendly');
+    expect(assign(g, a, 'Dresden', 'Transport', 'Prague')).toContain('directly');
+    expect(a.order?.path).toEqual(forecast.path);
+    a.order!.progress = 1;
+    tick(g);
+    expect(a.at).toBe('Prague');
+    expect(a.order?.path).toEqual(['Dresden']);
+  });
   it('can leave all German units at home for a month without triggering an Allied invasion', () => {
     const g = start();
     for (const a of armyOf(g, 'DE')) a.order = undefined;

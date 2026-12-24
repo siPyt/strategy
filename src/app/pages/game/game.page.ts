@@ -121,6 +121,16 @@ export class GamePage implements OnInit, OnDestroy {
     const o = this.army?.order;
     return !o ? '' : o.path[0] + ' · ' + Math.round(o.progress * 100) + '%';
   }
+  get approaches() {
+    return this.destinations.filter(
+      (p) => p.name !== this.plan?.target && friendly(this.g, this.g.player, p.owner),
+    );
+  }
+  setApproach(select: HTMLSelectElement) {
+    if (!this.plan) return;
+    this.propose(this.plan.target, this.plan.mode, select.value);
+    select.value = this.plan.via;
+  }
   get nextHours() {
     const a = this.army,
       o = a?.order;
@@ -162,9 +172,9 @@ export class GamePage implements OnInit, OnDestroy {
     this.map.focus(key);
     if (this.isMobile) this.panel = false;
   }
-  propose(target: string, mode: Mode) {
+  propose(target: string, mode: Mode, via = '') {
     if (!this.army || !target) return;
-    const plan = estimate(this.g, this.army, target, mode);
+    const plan = estimate(this.g, this.army, target, mode, via);
     if (typeof plan === 'string') {
       this.toast(plan);
       return;
@@ -593,14 +603,17 @@ export class GamePage implements OnInit, OnDestroy {
     this.airTarget = false;
     if (this.isMobile) this.panel = false;
   }
-  order(name: string, mode: Mode) {
+  order(name: string, mode: Mode, via = '') {
     if (!this.army) return;
-    const error = assign(this.g, this.army, name, mode);
+    const error = assign(this.g, this.army, name, mode, via);
     if (error) {
       this.toast(error);
       return;
     }
-    report(this.g, this.army.name + ' · ' + mode + ' to ' + name + '.');
+    report(
+      this.g,
+      this.army.name + ' · ' + mode + ' to ' + name + (via ? ' via ' + via : '') + '.',
+    );
     this.switchTab('Army');
     if (this.isMobile) this.panel = false;
     this.refresh();
