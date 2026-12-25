@@ -239,6 +239,8 @@ export function travelHours(g: Game, a: Army, end: Province, mode: Mode, start =
   const transit = a.trait === 'Master Coordinator' || a.trait === 'Strategic Logistics' ? 1.2 : 1;
   if (maritime(mode)) return Math.ceil(((8 - start.sites.port * 1.7) * 24 + d / 28) / transit);
   if (mode === 'Rail') return Math.ceil((10 + d / 18) / transit);
+  // Large continental sectors use trunk roads rather than cross-country tactical pace.
+  const eff = d <= 220 ? d : 220 + (d - 220) * 0.35;
   let speed = mode === 'Motorized' ? 68 : mode === 'Breakout' ? 44 : mode === 'Forced' ? 31.9 : 22;
   if (end.terrain === 'plains' && a.trait === 'Panzer Spearhead') speed *= 1.25;
   if (a.trait === 'Mobile Vanguard' || (mode === 'Motorized' && a.trait === 'Relentless Pursuit'))
@@ -255,7 +257,7 @@ export function travelHours(g: Game, a: Army, end: Province, mode: Mode, start =
   if (profile.river && a.bridgeUntil <= g.hour && a.trait !== 'Sappers') speed *= 0.8;
   speed /= 1 + Math.min(0.6, profile.climb / 4000);
   speed *= 1 - end.damage * 0.003;
-  return Math.max(6, Math.round((d / speed) * 24));
+  return Math.max(6, Math.round((eff / speed) * 24));
 }
 
 // Assembly counts down on the daily condition tick at 06:00.
@@ -376,10 +378,22 @@ export function dailyCondition(g: Game, a: Army) {
     p.weather === 'Blizzard' &&
     !['Winter Forest', 'Deep Operations'].includes(a.trait) &&
     !p.sites.depot;
-  const steep = a.order && height[g.land[a.order.path[0]].terrain] > height[p.terrain];
-  let strain = rest ? -12 : a.order?.mode === 'Breakout' ? 12 : a.order?.mode === 'Forced' ? 16 : 4;
-  if (!rest && (a.fighting || steep)) strain *= 2;
-  if (a.hunger >= 50 && !rest) strain *= 2;
+  const transitRest =
+    !a.fighting && !!a.order && (maritime(a.order.mode) || a.order.mode === 'Rail');
+  const steep =
+    a.order && !transitRest && height[g.land[a.order.path[0]].terrain] > height[p.terrain];
+  let strain =
+    rest || transitRest
+      ? rest
+        ? -12
+        : -6
+      : a.order?.mode === 'Breakout'
+        ? 12
+        : a.order?.mode === 'Forced'
+          ? 16
+          : 4;
+  if (!rest && !transitRest && (a.fighting || steep)) strain *= 2;
+  if (a.hunger >= 50 && !rest && !transitRest) strain *= 2;
   if (a.trait === 'Methodical Preparation' || a.trait === 'Relentless Assault') strain *= 0.75;
   if (a.trait === 'Senior Strategist' || a.trait === 'Soldiers’ General')
     strain *= rest ? 1.2 : 0.8;
@@ -387,16 +401,31 @@ export function dailyCondition(g: Game, a: Army) {
   if (a.fighting && a.stance === 'Assault') strain += 7;
   if (a.fighting && a.stance === 'Cautious') strain *= 0.7;
   if (a.fighting) strain *= combatRate(g);
+  // Standard road columns bivouac overnight, arriving tired (~38%) rather than exhausted (>75%).
+  if (
+    !rest &&
+    !a.fighting &&
+    !a.order?.deployment &&
+    (a.order?.mode === 'March' || a.order?.mode === 'Motorized') &&
+    a.supply >= 40 &&
+    !exposed &&
+    strain > 0 &&
+    a.fatigue >= 30
+  ) {
+    strain = Math.max(0, Math.min(strain, (40 - a.fatigue) * 0.3));
+  }
   a.fatigue = clamp(a.fatigue + strain);
   let morale =
-    rest && a.supply >= 40
+    (rest || transitRest) && a.supply >= 40
       ? a.trait === 'Senior Strategist' || a.trait === 'Soldiers’ General'
         ? 6
         : 5
-      : 0;
+      : !a.fighting && !hungry && !a.pocket && !exposed && a.morale < 92
+        ? 3
+        : 0;
   if (hungry) morale -= a.trait === 'Steady Morale' ? 2 : 4;
   if (a.pocket) morale -= a.trait === 'Pocket Holdout' ? 2 : 4;
-  if (a.fatigue > 75 || exposed) morale -= 5;
+  if (a.fatigue > 75 || exposed) morale -= 5 * (a.fighting ? combatRate(g) : 1);
   if (a.coverUntil > g.hour) morale += 3;
   if (
     g.armies.some(
@@ -404,7 +433,8 @@ export function dailyCondition(g: Game, a: Army) {
     )
   )
     morale += 1;
-  a.morale = clamp(a.morale + morale);
+  const floor = !a.fighting && a.supply >= 40 && !hungry ? 35 : 0;
+  a.morale = Math.max(floor, clamp(a.morale + morale));
   if (a.hunger > 70 || (exposed && !(g.pace === 'Long' && rest && a.supply >= 40)))
     a.troops = Math.floor(a.troops * (a.trait === 'Harsh Terrain March' ? 0.995 : 0.991));
   if (rest && a.dug > 0) a.dug = Math.min(5, a.dug + 1);

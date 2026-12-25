@@ -15,10 +15,10 @@ import {
   unwrapLine,
   wrapX,
 } from '../src/app/models/world';
-import { campaign } from '../src/app/services/game-engine.service';
-import { occupiedByJapan } from '../src/app/services/game-data.service';
 import { attachGeography } from '../src/app/services/geography.service';
-import { refreshSupply } from '../src/app/services/logistics.service';
+import { assign, refreshSupply } from '../src/app/services/logistics.service';
+import { visible } from '../src/app/services/recon.service';
+import { campaign, tick } from '../src/app/services/game-engine.service';
 import {
   blockedPassage,
   closedStraits,
@@ -28,6 +28,7 @@ import {
   seaRoute,
   straits,
 } from '../src/app/services/sea.service';
+import { occupiedByJapan } from '../src/app/services/game-data.service';
 
 const atlas: Atlas = JSON.parse(readFileSync('src/assets/theater.json', 'utf8'));
 attachGeography(atlas, JSON.parse(readFileSync('src/assets/atlas-detail.json', 'utf8')));
@@ -150,5 +151,31 @@ describe('World map, sea lanes and 1939 global campaign', () => {
       expect(unit).toBeDefined();
       expect(unit.supply).toBeGreaterThanOrEqual(45);
     }
+  });
+
+  it('marches across continental sectors into unguarded territory without morale collapse or phantom retreats', () => {
+    const g = campaign(atlas, 'US');
+    g.countries.US.wars.push('CA');
+    g.countries.CA.wars.push('US');
+    // Remove Canadian defenders to verify an unopposed multi-sector continental advance.
+    g.armies = g.armies.filter((a) => a.nation !== 'CA');
+    const first = g.armies.find((a) => a.nation === 'US' && a.at === 'Washington')!;
+    expect(assign(g, first, 'Ottawa', 'March')).toBe('');
+    for (let d = 0; d < 55 && first.order; d++) {
+      tick(g, 24);
+      expect(first.rout).toBeUndefined();
+      expect(first.morale).toBeGreaterThanOrEqual(85);
+    }
+    expect(first.at).toBe('Ottawa');
+    expect(g.land.Ottawa.owner).toBe('US');
+
+    // Active amphibious combat reveals the defending formation immediately.
+    const defender = g.armies.find((a) => a.nation === 'JP' && a.at === 'Tokyo')!;
+    g.countries.US.wars.push('JP');
+    g.countries.JP.wars.push('US');
+    const marine = g.armies.find((a) => a.nation === 'US' && a.at === 'San-Diego')!;
+    marine.fighting = true;
+    marine.order = { mode: 'Transport', path: ['Tokyo'], duration: 100, elapsed: 100, progress: 1 };
+    expect(visible(g, defender)).toBe(true);
   });
 });

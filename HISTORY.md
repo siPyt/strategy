@@ -1,3 +1,15 @@
+# 2026.12.25-00012 · 25 December 2026
+
+Fixed phantom non-combat morale collapse and backward retreats during long
+world marches and sea transports. Road and ship columns now rest overnight
+instead of exhausting themselves to rout thresholds in unopposed territory,
+continental trunk corridors travel at operational pace, Long-campaign daily
+fatigue morale drain scales with combat rate, active amphibious and allied
+frontiers reveal enemy defenders, and the Army panel displays the opposing
+force, defender count, combat share and battle report link. Followed the shared
+global, Angular and TypeScript guides with the Expert Prompt Engineer,
+JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.25-00011 · 25 December 2026
 
 Added full WWII naval warfare for the United States, Japan, Germany, Britain

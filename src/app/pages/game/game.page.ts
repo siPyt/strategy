@@ -47,6 +47,7 @@ import {
   wolf,
 } from '../../models/game.types';
 import { campaign, tick } from '../../services/game-engine.service';
+import { attackShare } from '../../services/battle.service';
 import { startingForces } from '../../services/game-data.service';
 import {
   defaults,
@@ -934,13 +935,34 @@ export class GamePage implements OnInit, OnDestroy {
       { name: 'Equipment', icon: 'Wrench', value: a.equipment, color: '#b3bbc1' },
     ];
   }
+  get activeCombat() {
+    const a = this.army;
+    if (!a?.fighting) return undefined;
+    const place = a.order?.progress === 1 ? a.order.path[0] : a.at;
+    const battle = this.g.ops.battles.find(
+      (b) => b.place === place && b.result === 'Engaged' && b.forces.some((f) => f.id === a.id),
+    );
+    if (!battle) return undefined;
+    const foes = battle.forces.filter((f) => f.present && f.attacking !== battle.attacking);
+    const enemy =
+      foes.length > 1
+        ? `${foes[0].name} +${foes.length - 1}`
+        : (foes[0]?.name ?? this.g.countries[this.g.land[place].owner].name);
+    const enemyTroops = foes.reduce((sum, f) => sum + Math.max(0, f.initial - f.losses), 0);
+    const share = battle.attacking ? attackShare(battle) : 100 - attackShare(battle);
+    return { place, enemy, enemyTroops, share, conditions: battle.conditions };
+  }
   get status() {
     const a = this.army;
     if (!a) return '';
     if (!a.supply) return 'Encircled · ' + rationTime(this.g, a) + ' of rations';
     if (a.rout) return 'Regrouping · Move in ' + recoveryHours(this.g, a) + 'h';
     if (a.assembling) return 'Refitting · Move in ' + recoveryHours(this.g, a) + 'h';
-    if (a.fighting) return 'In combat at ' + (a.order?.progress === 1 ? a.order.path[0] : a.at);
+    if (a.fighting) {
+      const c = this.activeCombat;
+      const place = a.order?.progress === 1 ? a.order.path[0] : a.at;
+      return c ? `Fighting ${c.enemy} at ${place}` : 'In combat at ' + place;
+    }
     if (a.order?.schedule?.waiting) return reserveStatus(a.order, this.g.hour);
     if (a.order?.resting) return 'Resting en route to ' + a.order.path.at(-1);
     if (a.order?.deployment) return a.order.deployment + ' · March to ' + a.order.path.at(-1);

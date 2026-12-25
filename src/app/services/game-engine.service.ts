@@ -160,8 +160,23 @@ function retreat(g: Game, a: Army, victor?: string, battle?: Province) {
     if (second) path.push(second);
     const morale = Math.floor(a.morale);
     a.rout = { path, morale, hour: g.hour };
+    const foe =
+      battle &&
+      g.armies.find(
+        (b) =>
+          atWar(g, c.id, b.nation) &&
+          (b.at === battle.name || (b.order?.progress === 1 && b.order.path[0] === battle.name)),
+      );
+    const against = foe ? ' against ' + foe.name : '';
     const message =
-      a.name + ' broke at ' + morale + '% morale and retreated. ' + path.join(' → ') + '.';
+      a.name +
+      ' broke at ' +
+      morale +
+      '% morale' +
+      against +
+      ' and retreated. ' +
+      path.join(' → ') +
+      '.';
     report(g, message, true, a.id);
     const entry =
       battle &&
@@ -434,13 +449,8 @@ export function tick(g: Game, hours = 1) {
     for (const a of [...g.armies]) {
       dailyCondition(g, a);
       if (!a.supply && a.morale < 15) surrender(g, a);
-      else if (a.morale < 15)
-        retreat(
-          g,
-          a,
-          undefined,
-          a.fighting ? g.land[a.order?.progress === 1 ? a.order.path[0] : a.at] : undefined,
-        );
+      else if (a.fighting && a.morale < 15)
+        retreat(g, a, undefined, g.land[a.order?.progress === 1 ? a.order.path[0] : a.at]);
     }
     if (g.pace === 'Long' && g.hour % (14 * 24) === 0) fieldReplacements(g);
     for (const c of Object.values(g.countries)) {

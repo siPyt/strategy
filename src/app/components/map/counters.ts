@@ -250,8 +250,8 @@ export function vectors(
       ? preview
       : supplying
         ? a.chain.slice(1)
-        : a.fighting
-          ? []
+        : a.fighting && a.order?.path.length
+          ? [a.order.path[0]]
           : a.order?.path;
     if (!path?.length) continue;
     const color = supplying
@@ -260,13 +260,15 @@ export function vectors(
         : a.supply >= 40
           ? '#ad6917'
           : '#a42819'
-      : planning
-        ? '#8b3317'
-        : a.order?.schedule?.waiting
-          ? '#355a70'
-          : t.selected
-            ? '#9c3222'
-            : '#842f27e8';
+      : a.fighting
+        ? '#d13b28'
+        : planning
+          ? '#8b3317'
+          : a.order?.schedule?.waiting
+            ? '#355a70'
+            : t.selected
+              ? '#9c3222'
+              : '#842f27e8';
     let source = g.land[a.at];
     for (const [i, key] of path.entries()) {
       const target = g.land[key];

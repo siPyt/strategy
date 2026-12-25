@@ -284,6 +284,14 @@
                       }
                     </div>
                   }
+                  @if (activeCombat; as c) {
+                    <button class="withdrawal" (click)="showDesk('Battles')">
+                      <ico name="Swords" /><span
+                        >{{ c.enemy }} · {{ count(c.enemyTroops) }} troops at {{ c.place }}
+                        <sub>Our combat share {{ c.share }}% · {{ c.conditions }}</sub></span
+                      ><ico name="ChevronRight" />
+                    </button>
+                  }
                   @if (a.rout; as retreat) {
                     <button class="withdrawal" (click)="findArmy(a.id)">
                       <ico name="Route" /><span

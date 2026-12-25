@@ -20,10 +20,14 @@ import { countHull } from './navy.service';
 
 export function observation(g: Game, p: Province): string {
   if (g.sightings[p.name] > g.hour) return 'Air patrol';
-  if (p.owner === g.player || p.links.some((key) => g.land[key].owner === g.player))
+  if (
+    friendly(g, g.player, p.owner) ||
+    p.links.some((key) => friendly(g, g.player, g.land[key].owner))
+  )
     return 'Frontier';
   for (const a of g.armies) {
     if (a.nation !== g.player) continue;
+    if (a.fighting && a.order?.path[0] === p.name) return 'Field contact';
     const from = g.land[a.at];
     if (a.at === p.name || from.links.includes(p.name)) return 'Field contact';
     const scout = ['Cavalry Screen', 'Mobile Vanguard', 'Physical Recon'].includes(a.trait);
