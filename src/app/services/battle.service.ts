@@ -12,6 +12,7 @@ import {
   report,
 } from '../models/game.types';
 import { combatRate } from './campaign-rules';
+import { shoreSupport } from './navy.service';
 
 export function power(g: Game, a: Army, target: Province, attack: boolean, flanks = 1) {
   const d = dateCode(g),
@@ -58,7 +59,9 @@ export function power(g: Game, a: Army, target: Province, attack: boolean, flank
     if (a.trait === 'Artillery Shock' || a.trait === 'Master Coordinator') result *= 1.2;
     if (height[target.terrain] > height[from.terrain])
       result *= a.trait === 'High-Ground Master' ? 1.03 : 0.8;
-    if (a.order?.mode === 'Transport') result *= 0.58;
+    const sea = shoreSupport(g, a.nation, target);
+    if (a.order?.mode === 'Transport') result *= sea.escort ? 0.85 : 0.58;
+    if (sea.bombard) result *= 1.22;
   } else {
     result *= 1 + height[target.terrain] * 0.125 + target.sites.fort * 0.17 + a.dug * 0.06;
     if (
@@ -223,6 +226,7 @@ function encounter(g: Game, p: Province, line: Line, fronts: number) {
     p.sites.fort ? 'Fort ' + p.sites.fort : '',
     dug ? 'Entrenchment ' + dug : '',
     attack.some((t) => t.a.supportUntil > g.hour) ? 'Barrage' : '',
+    attack.some((t) => shoreSupport(g, t.a.nation, p).bombard) ? 'Naval gunfire' : '',
     attack.some((t) => t.a.coverUntil > g.hour) && p.weather === 'Clear' ? 'Air cover' : '',
   ]
     .filter(Boolean)

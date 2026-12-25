@@ -8,6 +8,7 @@ import {
   chance,
   clamp,
   dateCode,
+  fleetsOf,
   friendly,
   height,
   km,
@@ -15,6 +16,7 @@ import {
   wolf,
 } from '../models/game.types';
 import { recordAttack } from './campaign-rules';
+import { countHull } from './navy.service';
 
 export function observation(g: Game, p: Province): string {
   if (g.sightings[p.name] > g.hour) return 'Air patrol';
@@ -31,6 +33,14 @@ export function observation(g: Game, p: Province): string {
       p.weather !== 'Fog'
     )
       return scout ? 'Scouts' : 'High ground';
+  }
+  if (p.coast && p.weather !== 'Fog') {
+    for (const f of fleetsOf(g, g.player)) {
+      const station = g.land[f.at];
+      if (!station) continue;
+      if (f.at === p.name || km(p, station) < (countHull(f, 'Carrier') ? 650 : 350))
+        return 'Naval patrol';
+    }
   }
   return '';
 }

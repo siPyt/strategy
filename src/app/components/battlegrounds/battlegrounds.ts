@@ -188,7 +188,8 @@ export const battlegrounds: Battleground[] = [
         },
       },
     ],
-    outcome: 'Poland falls in five weeks. Germany loses about 16,000 killed; Poland loses its army and its independence.',
+    outcome:
+      'Poland falls in five weeks. Germany loses about 16,000 killed; Poland loses its army and its independence.',
     lessons: [
       'Concentrate on a few decisive axes. Three converging thrusts overloaded a defense spread along a 1,600 km frontier.',
       'An army left in a salient is a gift. Bypass it, cut its roads and let it starve rather than attacking it head-on.',
@@ -219,7 +220,13 @@ export const battlegrounds: Battleground[] = [
         text: 'The Kwantung Army pushes across the Khalkhin Gol river to claim the disputed frontier. The Soviet garrison is 650 km from the nearest railhead, so Zhukov spends the summer building a truck supply line that the Japanese staff believes impossible.',
         arrows: [
           { from: 'Hailar', to: 'Khalkhin-Gol', force: 'japan', label: '23rd Division' },
-          { from: 'Chita', to: 'Khalkhin-Gol', force: 'soviet', kind: 'supply', label: '4,000 trucks from the railhead' },
+          {
+            from: 'Chita',
+            to: 'Khalkhin-Gol',
+            force: 'soviet',
+            kind: 'supply',
+            label: '4,000 trucks from the railhead',
+          },
           { from: 'Ulan-Bator', to: 'Khalkhin-Gol', force: 'soviet', kind: 'supply' },
         ],
         hold: ['Khalkhin-Gol'],
@@ -229,7 +236,12 @@ export const battlegrounds: Battleground[] = [
         date: '20–31 August',
         text: 'With 500 tanks and three times the artillery, Zhukov pins the Japanese centre with infantry and swings armored wings round both flanks. The pocket closes in four days and the 23rd Division is destroyed.',
         arrows: [
-          { from: 'Ulan-Bator', to: 'Khalkhin-Gol', force: 'soviet', label: 'Infantry pin the centre' },
+          {
+            from: 'Ulan-Bator',
+            to: 'Khalkhin-Gol',
+            force: 'soviet',
+            label: 'Infantry pin the centre',
+          },
           { from: 'Chita', to: 'Hailar', force: 'soviet', label: 'Northern armored wing' },
           { from: 'Kobdo', to: 'Khalkhin-Gol', force: 'soviet', kind: 'supply' },
         ],
@@ -241,11 +253,18 @@ export const battlegrounds: Battleground[] = [
         text: 'A ceasefire takes effect on 16 September, the day before the Red Army enters Poland. Japan abandons the Strike North doctrine. The neutrality pact of April 1941 frees Siberian divisions for Moscow and sends Japan toward the oil of the south.',
         arrows: [
           { from: 'Shanghai', to: 'Hanoi', force: 'japan', kind: 'sea', label: 'Strike South' },
-          { from: 'Khabarovsk', to: 'Moscow', force: 'soviet', kind: 'supply', label: 'Siberian reserves move west' },
+          {
+            from: 'Khabarovsk',
+            to: 'Moscow',
+            force: 'soviet',
+            kind: 'supply',
+            label: 'Siberian reserves move west',
+          },
         ],
       },
     ],
-    outcome: 'About 8,000 Japanese and 10,000 Soviet dead. The battle shaped the strategic direction of the Pacific war.',
+    outcome:
+      'About 8,000 Japanese and 10,000 Soviet dead. The battle shaped the strategic direction of the Pacific war.',
     lessons: [
       'Build the supply line before the offensive. Fuel and ammunition decided the battle long before the tanks moved.',
       'Pin with infantry and envelop with armor. The pocket destroys an army that a frontal attack would only push back.',
@@ -303,7 +322,8 @@ export const battlegrounds: Battleground[] = [
         captures: list('SU', 'Viipuri'),
       },
     ],
-    outcome: 'Finland loses about 25,000 dead and Karelia. Soviet losses exceed 125,000 dead, a weakness noted in Berlin.',
+    outcome:
+      'Finland loses about 25,000 dead and Karelia. Soviet losses exceed 125,000 dead, a weakness noted in Berlin.',
     lessons: [
       'Forest, marsh and blizzard multiply the defender. Movement slows by more than a quarter and exposure drains troops.',
       'Columns confined to roads can be cut and starved. Isolation does more damage than any single assault.',
@@ -338,9 +358,24 @@ export const battlegrounds: Battleground[] = [
           { from: 'Hamburg', to: 'Oslo', force: 'axis', kind: 'sea' },
           { from: 'Wilhelmshaven', to: 'Bergen', force: 'axis', kind: 'sea' },
           { from: 'Wilhelmshaven', to: 'Trondheim', force: 'axis', kind: 'sea' },
-          { from: 'Wilhelmshaven', to: 'Narvik', force: 'axis', kind: 'sea', label: 'Dietl’s mountain troops' },
+          {
+            from: 'Wilhelmshaven',
+            to: 'Narvik',
+            force: 'axis',
+            kind: 'sea',
+            label: 'Dietl’s mountain troops',
+          },
         ],
-        captures: list('DE', 'Copenhagen', 'Aarhus', 'Aalborg', 'Oslo', 'Bergen', 'Trondheim', 'Narvik'),
+        captures: list(
+          'DE',
+          'Copenhagen',
+          'Aarhus',
+          'Aalborg',
+          'Oslo',
+          'Bergen',
+          'Trondheim',
+          'Narvik',
+        ),
       },
       {
         title: 'The race to reinforce',
@@ -363,7 +398,8 @@ export const battlegrounds: Battleground[] = [
         captures: list('DE', 'Narvik', 'Tromsø'),
       },
     ],
-    outcome: 'Norway falls in two months. The Kriegsmarine loses half its destroyers; Germany ties down 300,000 troops for the rest of the war.',
+    outcome:
+      'Norway falls in two months. The Kriegsmarine loses half its destroyers; Germany ties down 300,000 troops for the rest of the war.',
     lessons: [
       'Seize the ports first. Every later reinforcement depends on harbors you own.',
       'Surprise and simultaneity: several small landings at once can paralyze a defender.',
@@ -417,7 +453,13 @@ export const battlegrounds: Battleground[] = [
         date: '26 May – 22 June',
         text: 'Operation Dynamo lifts 338,000 men from Dunkirk. Germany turns south, outflanks the Maginot Line and takes Paris on 14 June. France signs an armistice at Compiègne.',
         arrows: [
-          { from: 'Dunkirk', to: 'Dover', force: 'allies', kind: 'retreat', label: 'Operation Dynamo' },
+          {
+            from: 'Dunkirk',
+            to: 'Dover',
+            force: 'allies',
+            kind: 'retreat',
+            label: 'Operation Dynamo',
+          },
           { from: 'Reims', to: 'Paris', force: 'axis' },
           { from: 'Reims', to: 'Dijon', force: 'axis', label: 'Behind the Maginot Line' },
         ],
@@ -443,6 +485,127 @@ export const battlegrounds: Battleground[] = [
     },
   },
   {
+    id: 'atlantic',
+    title: 'Battle of the Atlantic',
+    subtitle: 'Wolfpacks, Bismarck and the convoy lifeline',
+    date: 'September 1939 – May 1943',
+    theater: 'Europe',
+    control: {
+      '@PL': 'DE',
+      '@DK': 'DE',
+      '@NO': 'DE',
+      '@NL': 'DE',
+      '@BE': 'DE',
+      ...list('DE', 'Paris', 'Dunkirk', 'Rouen', 'Brest-FR', 'Nantes', 'Bordeaux'),
+    },
+    phases: [
+      {
+        title: 'Raiders and the French bases',
+        date: '1939 – 1940',
+        text: 'Dönitz’s U-boats and surface raiders strike Britain’s Atlantic lifelines. Once France falls, U-boat pens at Brest and Bordeaux put wolfpacks directly onto the ocean approaches to Liverpool and Gibraltar.',
+        arrows: [
+          {
+            from: 'Wilhelmshaven',
+            to: 'Liverpool',
+            force: 'axis',
+            kind: 'sea',
+            label: 'U-Bootwaffe wolfpacks',
+          },
+          { from: 'Brest-FR', to: 'Gibraltar', force: 'axis', kind: 'sea' },
+          {
+            from: 'Halifax',
+            to: 'Liverpool',
+            force: 'allies',
+            kind: 'supply',
+            label: 'HX & SC convoys',
+          },
+        ],
+        hold: ['Liverpool', 'Gibraltar'],
+      },
+      {
+        title: 'Hunt for the Bismarck',
+        date: 'May 1941',
+        text: 'Bismarck and Prinz Eugen break out toward the Atlantic convoys and sink HMS Hood. Swordfish torpedo bombers from HMS Ark Royal cripple Bismarck’s steering, allowing the Home Fleet and Force H to sink her.',
+        arrows: [
+          {
+            from: 'Wilhelmshaven',
+            to: 'Reykjavík',
+            force: 'axis',
+            kind: 'sea',
+            label: 'Bismarck & Prinz Eugen',
+          },
+          {
+            from: 'Inverness',
+            to: 'Brest-FR',
+            force: 'allies',
+            kind: 'sea',
+            label: 'Home Fleet · Tovey',
+          },
+          {
+            from: 'Gibraltar',
+            to: 'Brest-FR',
+            force: 'allies',
+            kind: 'air',
+            label: 'Force H · Ark Royal',
+          },
+        ],
+      },
+      {
+        title: 'Black May and sea control',
+        date: '1942 – May 1943',
+        text: 'Wolfpacks raid the American coast after December 1941, but Allied destroyer escort groups, escort carriers, centimetric ASW radar and air patrols from Iceland and Northern Ireland break the U-boat offensive in May 1943.',
+        arrows: [
+          {
+            from: 'Brest-FR',
+            to: 'New-York',
+            force: 'axis',
+            kind: 'sea',
+            label: 'Operation Drumbeat',
+          },
+          {
+            from: 'New-York',
+            to: 'Liverpool',
+            force: 'allies',
+            kind: 'supply',
+            label: 'Escorted troopships',
+          },
+          {
+            from: 'Halifax',
+            to: 'Liverpool',
+            force: 'allies',
+            kind: 'sea',
+            label: 'RCN & Western Approaches',
+          },
+          {
+            from: 'Reykjavík',
+            to: 'Liverpool',
+            force: 'allies',
+            kind: 'air',
+            label: 'Closing the Mid-Atlantic Gap',
+          },
+        ],
+        hold: ['Halifax', 'Liverpool'],
+      },
+    ],
+    outcome:
+      'Germany loses 780 U-boats; Allied convoys carry millions of troops and supplies across the Atlantic for Overlord.',
+    lessons: [
+      'Unescorted sea lanes starve overseas armies. Keep Destroyer Patrol fleets on vital convoy terminals.',
+      'Carriers find and cripple surface raiders beyond battleship gun range.',
+      'Forward naval bases multiply submarine reach. Deny Atlantic and Mediterranean harbors to raiders.',
+    ],
+    drill: {
+      nation: 'GB',
+      steps: [
+        'Start as the United Kingdom. Open Navy to inspect the Home Fleet at Inverness, Western Approaches Command at Liverpool and Force H at Gibraltar.',
+        'Keep Western Approaches Command on Patrol at Liverpool to shield convoys against German U-Bootwaffe raiders.',
+        'Order the Home Fleet (HMS Ark Royal, HMS Hood, HMS Nelson) to Strike or Intercept Wilhelmshaven.',
+        'In Naval shipyard, lay down a Destroyer flotilla at Portsmouth or Liverpool to strengthen your ASW screen.',
+      ],
+      focus: ['Inverness', 'Liverpool', 'Wilhelmshaven', 'Brest-FR', 'Gibraltar', 'Halifax'],
+    },
+  },
+  {
     id: 'desert',
     title: 'The Desert War',
     subtitle: 'From Compass to El Alamein',
@@ -455,7 +618,12 @@ export const battlegrounds: Battleground[] = [
         text: 'O’Connor’s Western Desert Force, 36,000 men, attacks an Italian army of 150,000. Swinging inland through the open desert, it destroys the 10th Army at Bardia, Tobruk and Beda Fomm.',
         arrows: [
           { from: 'Matruh', to: 'Tobruk', force: 'allies', label: 'Western Desert Force' },
-          { from: 'Tobruk', to: 'Benghazi', force: 'allies', label: 'Across the desert to Beda Fomm' },
+          {
+            from: 'Tobruk',
+            to: 'Benghazi',
+            force: 'allies',
+            label: 'Across the desert to Beda Fomm',
+          },
         ],
         captures: list('GB', 'Tobruk', 'Benghazi'),
       },
@@ -467,7 +635,13 @@ export const battlegrounds: Battleground[] = [
           { from: 'Tripoli', to: 'Sirte', force: 'axis', label: 'Afrika Korps' },
           { from: 'Sirte', to: 'Benghazi', force: 'axis' },
           { from: 'Benghazi', to: 'Matruh', force: 'axis', label: 'Bypassing Tobruk' },
-          { from: 'Alexandria', to: 'Tobruk', force: 'allies', kind: 'sea', label: 'The Tobruk Ferry' },
+          {
+            from: 'Alexandria',
+            to: 'Tobruk',
+            force: 'allies',
+            kind: 'sea',
+            label: 'The Tobruk Ferry',
+          },
         ],
         captures: list('IT', 'Benghazi'),
         pocket: ['Tobruk'],
@@ -478,7 +652,13 @@ export const battlegrounds: Battleground[] = [
         text: 'Rommel takes Tobruk and reaches El Alamein, 100 km from Alexandria, at the end of a 2,000 km supply line. Malta strikes his convoys. Montgomery attacks in October between the sea and the Qattara Depression, where no flank can be turned.',
         arrows: [
           { from: 'Tobruk', to: 'Alamein', force: 'axis', label: 'Panzer Army Africa' },
-          { from: 'Malta', to: 'Tripoli', force: 'allies', kind: 'air', label: 'Malta strikes the convoys' },
+          {
+            from: 'Malta',
+            to: 'Tripoli',
+            force: 'allies',
+            kind: 'air',
+            label: 'Malta strikes the convoys',
+          },
           { from: 'Alamein', to: 'Matruh', force: 'allies', label: '8th Army' },
           { from: 'Matruh', to: 'Tobruk', force: 'allies' },
         ],
@@ -486,7 +666,8 @@ export const battlegrounds: Battleground[] = [
         hold: ['Alamein'],
       },
     ],
-    outcome: 'After Alamein and the Torch landings, the Axis armies in Africa surrender in Tunisia in May 1943.',
+    outcome:
+      'After Alamein and the Torch landings, the Axis armies in Africa surrender in Tunisia in May 1943.',
     lessons: [
       'In the desert, supply range decides everything. Each advance stretches the convoy route and costs readiness.',
       'A fortified harbor behind the enemy front is a dagger. Feed it by sea and it ties down whole divisions.',
@@ -515,7 +696,18 @@ export const battlegrounds: Battleground[] = [
       '@LT': 'SU',
       '@LV': 'SU',
       '@EE': 'SU',
-      ...list('SU', 'Wilno', 'Nowogródek', 'Pińsk', 'Łuck', 'Lwów', 'Stanisławów', 'Brest', 'Białystok', 'Chișinău'),
+      ...list(
+        'SU',
+        'Wilno',
+        'Nowogródek',
+        'Pińsk',
+        'Łuck',
+        'Lwów',
+        'Stanisławów',
+        'Brest',
+        'Białystok',
+        'Chișinău',
+      ),
     },
     phases: [
       {
@@ -529,7 +721,17 @@ export const battlegrounds: Battleground[] = [
           { from: 'Brest', to: 'Minsk', force: 'axis' },
           { from: 'Lublin', to: 'Łuck', force: 'axis', label: 'Army Group South' },
         ],
-        captures: list('DE', 'Brest', 'Białystok', 'Wilno', 'Kaunas', 'Riga', 'Łuck', 'Lwów', 'Minsk'),
+        captures: list(
+          'DE',
+          'Brest',
+          'Białystok',
+          'Wilno',
+          'Kaunas',
+          'Riga',
+          'Łuck',
+          'Lwów',
+          'Minsk',
+        ),
         pocket: ['Minsk'],
       },
       {
@@ -562,14 +764,21 @@ export const battlegrounds: Battleground[] = [
         arrows: [
           { from: 'Smolensk', to: 'Bryansk', force: 'axis', label: 'Operation Typhoon' },
           { from: 'Bryansk', to: 'Tula', force: 'axis' },
-          { from: 'Khabarovsk', to: 'Moscow', force: 'soviet', kind: 'supply', label: 'Siberian divisions by rail' },
+          {
+            from: 'Khabarovsk',
+            to: 'Moscow',
+            force: 'soviet',
+            kind: 'supply',
+            label: 'Siberian divisions by rail',
+          },
           { from: 'Moscow', to: 'Smolensk', force: 'soviet', label: 'Zhukov’s counteroffensive' },
         ],
         captures: list('DE', 'Bryansk'),
         hold: ['Moscow', 'Leningrad'],
       },
     ],
-    outcome: 'The Soviet Union loses four million men in 1941 but survives. Germany is committed to a long war it cannot win.',
+    outcome:
+      'The Soviet Union loses four million men in 1941 but survives. Germany is committed to a long war it cannot win.',
     lessons: [
       'Encirclement is the most destructive operation. The planner finds the smallest set of sectors that cut an army off.',
       'Space, mud and winter wear down the attacker. Mud cuts motor speed by 65% and blizzards drain troops.',
@@ -600,7 +809,13 @@ export const battlegrounds: Battleground[] = [
         date: '7–8 December',
         text: 'Six carriers that sailed from the Kurils strike the US Pacific Fleet at Pearl Harbor. Within hours Japanese forces land in Malaya and Thailand, bomb the Philippines from Formosa and attack Hong Kong, Guam and Wake.',
         arrows: [
-          { from: 'Kurils', to: 'Pearl-Harbor', force: 'japan', kind: 'air', label: 'Kidō Butai · six carriers' },
+          {
+            from: 'Kurils',
+            to: 'Pearl-Harbor',
+            force: 'japan',
+            kind: 'air',
+            label: 'Kidō Butai · six carriers',
+          },
           { from: 'Saigon', to: 'Kota-Bharu', force: 'japan', kind: 'sea', label: '25th Army' },
           { from: 'Hainan', to: 'Songkhla', force: 'japan', kind: 'sea' },
           { from: 'Taipei', to: 'Manila', force: 'japan', kind: 'air' },
@@ -627,7 +842,13 @@ export const battlegrounds: Battleground[] = [
         date: 'January – May 1942',
         text: 'With Singapore taken, the Singapore Strait is closed to the Allies. Paratroopers seize the Palembang refineries, landings take Borneo’s oil at Balikpapan, and Java falls in March. Rangoon falls and the Burma Road to China is cut.',
         arrows: [
-          { from: 'Singapore', to: 'Palembang', force: 'japan', kind: 'air', label: 'Paratroopers' },
+          {
+            from: 'Singapore',
+            to: 'Palembang',
+            force: 'japan',
+            kind: 'air',
+            label: 'Paratroopers',
+          },
           { from: 'Mindanao', to: 'Balikpapan', force: 'japan', kind: 'sea' },
           { from: 'Balikpapan', to: 'Surabaya', force: 'japan', kind: 'sea' },
           { from: 'Palembang', to: 'Batavia', force: 'japan' },
@@ -651,7 +872,8 @@ export const battlegrounds: Battleground[] = [
         ),
       },
     ],
-    outcome: 'Japan conquers the resources it went to war for, but the American carriers were at sea on 7 December.',
+    outcome:
+      'Japan conquers the resources it went to war for, but the American carriers were at sea on 7 December.',
     lessons: [
       'Simultaneous blows across a whole theater paralyze the defender. Plan with timed arrivals so every landing lands together.',
       'Take the chokepoints. An enemy who holds Singapore closes the strait to your convoys and forces long detours.',
@@ -663,8 +885,8 @@ export const battlegrounds: Battleground[] = [
       steps: [
         'Start as Japan, on Hard if you want the computer to fight back across the Pacific.',
         'Diplomacy → Declare war on the United Kingdom and the United States. On Medium only nations you attack may counterattack.',
-        'Select the Naval Landing Force at Hiroshima → Move / Attack → Transport → Kota-Bharu. Read the convoy distance in the preview.',
-        'Take Singapore and watch the Singapore Strait marker. While you hold it, Allied convoys between India and the Pacific must sail the long way.',
+        'Open Navy → select 1st Air Fleet · Kidō Butai (Akagi, Kaga, Sōryū, Hiryū at Hiroshima). Rebase to Truk or Taipei, then launch a Carrier Strike on Manila or Pearl Harbor.',
+        'Select the Naval Landing Force at Hiroshima → Move / Attack → Transport → Kota-Bharu, take Singapore to close the strait, and lay down IJN Yamato or Shōkaku in the shipyard.',
       ],
       focus: ['Pearl-Harbor', 'Manila', 'Singapore', 'Batavia', 'Hong-Kong', 'Rangoon'],
     },
@@ -683,8 +905,20 @@ export const battlegrounds: Battleground[] = [
         text: 'Yamamoto sends four carriers to take Midway and lure the US fleet to destruction, with a diversion into the Aleutians. American codebreakers read the plan, and Nimitz positions three carriers northeast of Midway.',
         arrows: [
           { from: 'Saipan', to: 'Midway', force: 'japan', kind: 'sea', label: 'Invasion force' },
-          { from: 'Kurils', to: 'Dutch-Harbor', force: 'japan', kind: 'sea', label: 'Aleutian diversion' },
-          { from: 'Pearl-Harbor', to: 'Midway', force: 'allies', kind: 'sea', label: 'Task Forces 16 and 17' },
+          {
+            from: 'Kurils',
+            to: 'Dutch-Harbor',
+            force: 'japan',
+            kind: 'sea',
+            label: 'Aleutian diversion',
+          },
+          {
+            from: 'Pearl-Harbor',
+            to: 'Midway',
+            force: 'allies',
+            kind: 'sea',
+            label: 'Task Forces 16 and 17',
+          },
         ],
         hold: ['Midway'],
       },
@@ -694,13 +928,20 @@ export const battlegrounds: Battleground[] = [
         text: 'US dive bombers catch the Japanese carriers rearming their aircraft and sink three in six minutes, then a fourth. The invasion force turns back. Only the Aleutian islands of Attu and Kiska fall.',
         arrows: [
           { from: 'Midway', to: 'Saipan', force: 'japan', kind: 'retreat' },
-          { from: 'Pearl-Harbor', to: 'Midway', force: 'allies', kind: 'air', label: 'Dive bombers' },
+          {
+            from: 'Pearl-Harbor',
+            to: 'Midway',
+            force: 'allies',
+            kind: 'air',
+            label: 'Dive bombers',
+          },
           { from: 'Kurils', to: 'Attu', force: 'japan', kind: 'sea' },
         ],
         captures: list('JP', 'Attu'),
       },
     ],
-    outcome: 'Japan loses four fleet carriers and its best aircrews. The initiative passes to the United States.',
+    outcome:
+      'Japan loses four fleet carriers and its best aircrews. The initiative passes to the United States.',
     lessons: [
       'Intelligence is a weapon. Reconnaissance reveals concentrations the enemy believes are hidden.',
       'Concentrate. The Aleutian diversion drew away carriers that might have decided the battle.',
@@ -709,10 +950,10 @@ export const battlegrounds: Battleground[] = [
     drill: {
       nation: 'US',
       steps: [
-        'Start as the United States. The Hawaiian Department begins at Pearl Harbor.',
-        'Select a formation at Pearl Harbor → Move / Attack → Transport → Midway. Compare the sea-lane distance with a crossing from Saipan.',
-        'Air ops → Recon from Pearl Harbor reveals nearby contacts for 72 hours. Intelligence lists each sighting.',
-        'Use Army → Hold Front and Dig in on islands you intend to keep. A garrison cut off from the sea starves.',
+        'Start as the United States. Open Navy to inspect the U.S. Pacific Fleet (Enterprise, Lexington, Saratoga) at Pearl Harbor.',
+        'Rebase or Patrol with the U.S. Pacific Fleet to Midway so carrier reconnaissance spots enemy task forces 650 km out.',
+        'When at war with Japan, dispatch Carrier Strike against enemy carriers and ports beyond battleship gun range.',
+        'In Naval shipyard at Pearl Harbor or New York, lay down USS Hornet or USS North Carolina to expand your task forces.',
       ],
       focus: ['Midway', 'Pearl-Harbor', 'Wake', 'Saipan', 'Dutch-Harbor', 'Attu'],
     },
@@ -730,7 +971,13 @@ export const battlegrounds: Battleground[] = [
         date: '7 August 1942',
         text: 'The 1st Marine Division lands on Guadalcanal and seizes an unfinished Japanese airfield, renamed Henderson Field. It threatens the sea lane between the United States and Australia.',
         arrows: [
-          { from: 'Noumea', to: 'Guadalcanal', force: 'allies', kind: 'sea', label: '1st Marine Division' },
+          {
+            from: 'Noumea',
+            to: 'Guadalcanal',
+            force: 'allies',
+            kind: 'sea',
+            label: '1st Marine Division',
+          },
           { from: 'Fiji', to: 'Noumea', force: 'allies', kind: 'supply' },
         ],
         captures: list('US', 'Guadalcanal'),
@@ -740,9 +987,21 @@ export const battlegrounds: Battleground[] = [
         date: 'August – November',
         text: 'Henderson Field rules the surrounding sea by day. By night, Japanese destroyers run troops down the Slot from Rabaul. Seven naval battles and repeated ground assaults fail to retake the airfield.',
         arrows: [
-          { from: 'Rabaul', to: 'Guadalcanal', force: 'japan', kind: 'sea', label: 'Night destroyer runs' },
+          {
+            from: 'Rabaul',
+            to: 'Guadalcanal',
+            force: 'japan',
+            kind: 'sea',
+            label: 'Night destroyer runs',
+          },
           { from: 'Truk', to: 'Guadalcanal', force: 'japan', kind: 'sea' },
-          { from: 'Noumea', to: 'Guadalcanal', force: 'allies', kind: 'supply', label: 'Convoys to Henderson Field' },
+          {
+            from: 'Noumea',
+            to: 'Guadalcanal',
+            force: 'allies',
+            kind: 'supply',
+            label: 'Convoys to Henderson Field',
+          },
         ],
         hold: ['Guadalcanal'],
       },
@@ -751,13 +1010,20 @@ export const battlegrounds: Battleground[] = [
         date: 'December 1942 – February 1943',
         text: 'Japan cannot replace its losses in ships, aircraft and pilots. It evacuates 10,000 starving survivors in February. Australian and American troops push along the New Guinea coast toward Lae.',
         arrows: [
-          { from: 'Guadalcanal', to: 'Rabaul', force: 'japan', kind: 'retreat', label: 'Operation Ke' },
+          {
+            from: 'Guadalcanal',
+            to: 'Rabaul',
+            force: 'japan',
+            kind: 'retreat',
+            label: 'Operation Ke',
+          },
           { from: 'Port-Moresby', to: 'Lae', force: 'allies', label: 'New Guinea' },
         ],
         pocket: ['Rabaul'],
       },
     ],
-    outcome: 'Japan loses 24,000 soldiers, two-thirds of them to disease and hunger, and never regains the initiative.',
+    outcome:
+      'Japan loses 24,000 soldiers, two-thirds of them to disease and hunger, and never regains the initiative.',
     lessons: [
       'Island campaigns are supply contests. Whoever keeps the convoys running feeds the garrison.',
       'An airfield controls the sea and sky around it. Build and protect airbases in contested regions.',
@@ -799,7 +1065,13 @@ export const battlegrounds: Battleground[] = [
         text: 'The 6th Army fights block by block. Chuikov’s 62nd Army clings to the west bank, reinforced across the Volga every night. Germany pours its best divisions into the ruins while its flanks thin out.',
         arrows: [
           { from: 'Rostov', to: 'Stalingrad', force: 'axis' },
-          { from: 'Saratov', to: 'Stalingrad', force: 'soviet', kind: 'supply', label: 'Across the Volga by night' },
+          {
+            from: 'Saratov',
+            to: 'Stalingrad',
+            force: 'soviet',
+            kind: 'supply',
+            label: 'Across the Volga by night',
+          },
         ],
         hold: ['Stalingrad'],
       },
@@ -825,7 +1097,8 @@ export const battlegrounds: Battleground[] = [
         captures: list('SU', 'Stalingrad'),
       },
     ],
-    outcome: 'About 91,000 survivors go into captivity; fewer than 6,000 return. The Wehrmacht never recovers its strength in the east.',
+    outcome:
+      'About 91,000 survivors go into captivity; fewer than 6,000 return. The Wehrmacht never recovers its strength in the east.',
     lessons: [
       'Never feed your best army into a city while weak allies hold the flanks. Strike the weakest link of a coalition.',
       'An airlift buys a few days of rations, not victory. Plan the relief or breakout before the pocket closes.',
@@ -856,8 +1129,20 @@ export const battlegrounds: Battleground[] = [
         date: '6 June',
         text: 'A phantom army in Kent convinces Germany the main landing will come at the Pas-de-Calais. 156,000 men land in Normandy on the first day; the 15th Army waits near Calais for weeks.',
         arrows: [
-          { from: 'Dover', to: 'Dunkirk', force: 'allies', kind: 'air', label: 'Phantom army · deception' },
-          { from: 'Portsmouth', to: 'Rouen', force: 'allies', kind: 'sea', label: 'D-Day · Normandy beaches' },
+          {
+            from: 'Dover',
+            to: 'Dunkirk',
+            force: 'allies',
+            kind: 'air',
+            label: 'Phantom army · deception',
+          },
+          {
+            from: 'Portsmouth',
+            to: 'Rouen',
+            force: 'allies',
+            kind: 'sea',
+            label: 'D-Day · Normandy beaches',
+          },
           { from: 'Plymouth', to: 'Rouen', force: 'allies', kind: 'sea' },
         ],
         captures: list('GB', 'Rouen'),
@@ -881,16 +1166,33 @@ export const battlegrounds: Battleground[] = [
         text: 'Paris rises and is liberated on 25 August. A second landing on the Riviera drives up the Rhône. Brussels and Antwerp fall in early September, but the Allies outrun their supply from the Normandy beaches.',
         arrows: [
           { from: 'Paris', to: 'Brussels', force: 'allies' },
-          { from: 'Corsica', to: 'Marseille', force: 'allies', kind: 'sea', label: 'Operation Dragoon' },
+          {
+            from: 'Corsica',
+            to: 'Marseille',
+            force: 'allies',
+            kind: 'sea',
+            label: 'Operation Dragoon',
+          },
           { from: 'Marseille', to: 'Lyon', force: 'allies' },
         ],
         captures: {
-          ...list('FR', 'Paris', 'Lyon', 'Marseille', 'Reims', 'Lille', 'Dijon', 'Bordeaux', 'Toulouse'),
+          ...list(
+            'FR',
+            'Paris',
+            'Lyon',
+            'Marseille',
+            'Reims',
+            'Lille',
+            'Dijon',
+            'Bordeaux',
+            'Toulouse',
+          ),
           ...list('BE', 'Brussels', 'Antwerp'),
         },
       },
     ],
-    outcome: 'France is liberated by September, but the Allied advance stalls on the German frontier for lack of a working port.',
+    outcome:
+      'France is liberated by September, but the Allied advance stalls on the German frontier for lack of a working port.',
     lessons: [
       'Deception pins reserves where they do no harm. Let the enemy guard the obvious target.',
       'Every invasion needs a harbor. Convoys and supply require intact, open ports.',
@@ -919,7 +1221,18 @@ export const battlegrounds: Battleground[] = [
       '@LT': 'DE',
       '@LV': 'DE',
       '@EE': 'DE',
-      ...list('DE', 'Minsk', 'Vitebsk', 'Pińsk', 'Brest', 'Wilno', 'Białystok', 'Nowogródek', 'Łuck', 'Lwów'),
+      ...list(
+        'DE',
+        'Minsk',
+        'Vitebsk',
+        'Pińsk',
+        'Brest',
+        'Wilno',
+        'Białystok',
+        'Nowogródek',
+        'Łuck',
+        'Lwów',
+      ),
     },
     phases: [
       {
@@ -986,7 +1299,13 @@ export const battlegrounds: Battleground[] = [
         date: 'November 1943 – February 1944',
         text: 'The Central Pacific drive opens with a bloody assault on Tarawa, then takes Kwajalein in the Marshalls. Each island becomes an airfield and anchorage for the next jump.',
         arrows: [
-          { from: 'Pearl-Harbor', to: 'Tarawa', force: 'allies', kind: 'sea', label: '2nd Marine Division' },
+          {
+            from: 'Pearl-Harbor',
+            to: 'Tarawa',
+            force: 'allies',
+            kind: 'sea',
+            label: '2nd Marine Division',
+          },
           { from: 'Tarawa', to: 'Kwajalein', force: 'allies', kind: 'sea' },
         ],
         captures: list('US', 'Tarawa', 'Kwajalein'),
@@ -996,7 +1315,13 @@ export const battlegrounds: Battleground[] = [
         date: 'February – August 1944',
         text: 'Instead of assaulting Truk and Rabaul, carrier strikes wreck them and the fleet sails past. The Marianas fall, putting Tokyo within B-29 range. Bypassed garrisons wither without supply.',
         arrows: [
-          { from: 'Kwajalein', to: 'Truk', force: 'allies', kind: 'air', label: 'Operation Hailstone' },
+          {
+            from: 'Kwajalein',
+            to: 'Truk',
+            force: 'allies',
+            kind: 'air',
+            label: 'Operation Hailstone',
+          },
           { from: 'Kwajalein', to: 'Saipan', force: 'allies', kind: 'sea' },
           { from: 'Saipan', to: 'Guam', force: 'allies', kind: 'sea' },
         ],
@@ -1015,7 +1340,8 @@ export const battlegrounds: Battleground[] = [
         captures: list('US', 'Iwo-Jima', 'Okinawa', 'Manila'),
       },
     ],
-    outcome: 'In 20 months the front moves 6,000 km closer to Japan while 100,000 Japanese troops sit cut off on bypassed islands.',
+    outcome:
+      'In 20 months the front moves 6,000 km closer to Japan while 100,000 Japanese troops sit cut off on bypassed islands.',
     lessons: [
       'Leapfrog strongpoints. Cut an island garrison’s sea supply and it starves without a battle.',
       'Each conquest should extend your reach. Air base range determines the next objective.',
@@ -1024,10 +1350,10 @@ export const battlegrounds: Battleground[] = [
     drill: {
       nation: 'US',
       steps: [
-        'Start as the United States. The 1st Marine Brigade at San Diego has the Master Coordinator trait, speeding convoys.',
-        'Transport from San Diego to Pearl Harbor. The convoy crosses the map seam east of Hawaii.',
-        'Industry → Construction: build an airbase on a forward island to extend bombing and reconnaissance radius.',
-        'Air ops → Bombing needs a level II airbase. Check the dashed range circle before choosing a target.',
+        'Start as the United States. Move the 1st Marine Brigade from San Diego to Pearl Harbor across the Pacific map seam.',
+        'Open Navy → dispatch the U.S. Pacific Fleet to Bombard an enemy island before your amphibious Transport arrives (+22% attack power and escorted landing).',
+        'Send Pacific Submarines on Raiding missions off Truk or Formosa to starve bypassed island garrisons.',
+        'Build a forward airbase and upgrade naval ports to level II so damaged carriers and battleships repair faster.',
       ],
       focus: ['Tarawa', 'Kwajalein', 'Truk', 'Saipan', 'Iwo-Jima', 'Okinawa'],
     },
@@ -1038,17 +1364,39 @@ export const battlegrounds: Battleground[] = [
     subtitle: 'The Soviet invasion of Manchuria',
     date: '9–20 August 1945',
     theater: 'Asia',
-    control: { ...pacific1942, Saipan: 'US', Guam: 'US', Okinawa: 'US', 'Iwo-Jima': 'US', Manila: 'US' },
+    control: {
+      ...pacific1942,
+      Saipan: 'US',
+      Guam: 'US',
+      Okinawa: 'US',
+      'Iwo-Jima': 'US',
+      Manila: 'US',
+    },
     phases: [
       {
         title: 'Three fronts converge',
         date: '9 August',
         text: 'A million and a half Soviet troops, many moved 9,000 km from Europe on the Trans-Siberian railway, attack on three fronts. The Trans-Baikal Front crosses the Greater Khingan range, judged impassable to tanks.',
         arrows: [
-          { from: 'Khalkhin-Gol', to: 'Hsinking', force: 'soviet', label: '6th Guards Tank Army over the Khingan' },
+          {
+            from: 'Khalkhin-Gol',
+            to: 'Hsinking',
+            force: 'soviet',
+            label: '6th Guards Tank Army over the Khingan',
+          },
           { from: 'Chita', to: 'Hailar', force: 'soviet' },
-          { from: 'Blagoveshchensk', to: 'Harbin', force: 'soviet', label: '2nd Far Eastern Front' },
-          { from: 'Vladivostok', to: 'Mudanjiang', force: 'soviet', label: '1st Far Eastern Front' },
+          {
+            from: 'Blagoveshchensk',
+            to: 'Harbin',
+            force: 'soviet',
+            label: '2nd Far Eastern Front',
+          },
+          {
+            from: 'Vladivostok',
+            to: 'Mudanjiang',
+            force: 'soviet',
+            label: '1st Far Eastern Front',
+          },
           { from: 'Sakhalin', to: 'Karafuto', force: 'soviet' },
         ],
         captures: list('SU', 'Hailar', 'Mudanjiang', 'Qiqihar'),
@@ -1078,7 +1426,8 @@ export const battlegrounds: Battleground[] = [
         ),
       },
     ],
-    outcome: 'Japan surrenders on 15 August. The Kwantung Army loses 80,000 killed and 600,000 prisoners.',
+    outcome:
+      'Japan surrenders on 15 August. The Kwantung Army loses 80,000 killed and 600,000 prisoners.',
     lessons: [
       'A front too long to hold breaks wherever it is struck. Frontage limits how many troops can fight per approach.',
       'Converging axes from different directions overwhelm a defender who cannot shift reserves fast enough.',

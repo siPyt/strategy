@@ -16,6 +16,7 @@ import { visible } from './recon.service';
 import { corridorPath, directDistance, road } from './geography.service';
 import { combatRate, supplyBase } from './campaign-rules';
 import { blockedPassage, seaRoute } from './sea.service';
+import { convoyRaidPenalty } from './navy.service';
 
 export const convoyPort = (p: Province, g: Game) =>
   p.sites.port > 0 && p.raidUntil <= g.hour && p.damage < 80;
@@ -100,6 +101,7 @@ export function trace(g: Game, a: Army) {
   const landRoute = route(g, a.nation, a.at, home, true);
   let chain = landRoute.length ? landRoute : route(g, a.nation, a.at, home);
   let sea = 0;
+  let raid = 0;
   let weatherDelay = false;
   if (!friendly(g, a.nation, source.owner) || !friendly(g, a.nation, start.owner))
     return { supply: 0, chain: [] };
@@ -117,7 +119,9 @@ export function trace(g: Game, a: Army) {
     const inbound = ports
       .filter((p) => homePort(p, a.nation) && base.has(p.name))
       .sort((a, b) => priority(a) - priority(b));
-    const outbound = ports.filter((p) => near.has(p.name)).sort((a, b) => priority(a) - priority(b));
+    const outbound = ports
+      .filter((p) => near.has(p.name))
+      .sort((a, b) => priority(a) - priority(b));
     for (const port of outbound) {
       for (const landing of inbound) {
         // Convoys need open sea lanes. An enemy astride a strait forces a
@@ -134,6 +138,7 @@ export function trace(g: Game, a: Army) {
         chain = [...toPort, landing.name, ...back];
         weatherDelay = !openPort(port, g) || !openPort(landing, g);
         sea = Math.max(1, passage.distance);
+        raid = convoyRaidPenalty(g, a.nation, landing, port);
         break;
       }
       if (sea) break;
@@ -165,7 +170,7 @@ export function trace(g: Game, a: Army) {
   const convoy = sea ? Math.min(30, 12 + Math.max(0, sea - 2000) / 1000) : 0;
   return {
     supply: Math.round(
-      clamp(100 - Math.min(92, Math.max(0, cost) + convoy), weatherDelay ? 45 : 100),
+      clamp(100 - Math.min(92, Math.max(0, cost) + convoy + raid), weatherDelay ? 45 : 100),
     ),
     chain: [a.at, ...chain],
   };

@@ -17,6 +17,9 @@ import {
   Atlas,
   Game,
   Army,
+  Fleet,
+  Hull,
+  NavalMission,
   Country,
   CampaignRules,
   difficulties,
@@ -31,6 +34,9 @@ import {
   Mission,
   Resource,
   armyOf,
+  fleetsOf,
+  hulls,
+  navalMissions,
   atWar,
   dateCode,
   friendly,
@@ -115,9 +121,22 @@ import {
   standDown,
   stretches,
 } from '../../services/front.service';
+import {
+  buildShip,
+  countHull,
+  fleetFuel,
+  fleetHealth,
+  fleetPort,
+  fleetSummary,
+  navalRadius,
+  orderFleet,
+  shipSpecs,
+} from '../../services/navy.service';
+import { seaRoute } from '../../services/sea.service';
 
 type Tab =
   | 'Army'
+  | 'Navy'
   | 'Industry'
   | 'Diplomacy'
   | 'Air ops'
@@ -167,7 +186,9 @@ export class GamePage implements OnInit, OnDestroy {
     // Select the command nearest the battlefield and frame both.
     const center = places[Math.floor(places.length / 2)];
     const nearest = center
-      ? [...this.armies].sort((a, b) => km(this.g.land[a.at], center) - km(this.g.land[b.at], center))[0]
+      ? [...this.armies].sort(
+          (a, b) => km(this.g.land[a.at], center) - km(this.g.land[b.at], center),
+        )[0]
       : undefined;
     if (nearest) this.chooseArmy(nearest, false);
     const frame = nearest ? [...places, this.g.land[nearest.at]] : places;
@@ -195,6 +216,7 @@ export class GamePage implements OnInit, OnDestroy {
         this.map?.openSurvey();
         break;
       case 'Army':
+      case 'Navy':
       case 'Industry':
       case 'Air ops':
       case 'Diplomacy':
@@ -558,6 +580,10 @@ export class GamePage implements OnInit, OnDestroy {
       if (this.tab === 'Front') this.tab = 'Army';
       this.resetTarget();
     }
+    if (!this.fleet || !this.fleets.includes(this.fleet)) {
+      this.fleet = this.fleets[0];
+      this.navalPort = this.fleet?.at ?? '';
+    }
     if (
       this.inspected &&
       (this.inspected.at !== this.location ||
@@ -570,6 +596,110 @@ export class GamePage implements OnInit, OnDestroy {
   atlas!: Atlas;
   g!: Game;
   army?: Army;
+  fleet?: Fleet;
+  navalMission: NavalMission = 'Patrol';
+  navalPort = '';
+  navalTarget = false;
+  dockyard = '';
+  readonly hulls = hulls;
+  readonly activeNavalMissions: NavalMission[] = [
+    'Patrol',
+    'Raiding',
+    'Strike',
+    'Bombard',
+    'Intercept',
+    'Rebase',
+  ];
+  readonly shipSpecs = shipSpecs;
+  readonly fleetSummary = fleetSummary;
+  readonly fleetHealth = fleetHealth;
+  readonly fleetFuel = fleetFuel;
+  readonly countHull = countHull;
+  get fleets() {
+    return fleetsOf(this.g, this.g.player);
+  }
+  get dockyards() {
+    return Object.values(this.g.land)
+      .filter((p) => p.owner === this.g.player && fleetPort(p, this.g))
+      .sort((a, b) => b.sites.port - a.sites.port || a.name.localeCompare(b.name));
+  }
+  get shipyardSlips() {
+    return (this.g.shipyard ?? []).filter((s) => s.nation === this.g.player);
+  }
+  get navalActions() {
+    return (this.g.ops.navalActions ?? []).slice(0, 6);
+  }
+  get fleetRange() {
+    return this.fleet ? navalRadius(this.g, this.fleet, this.navalMission) : 0;
+  }
+  canNavalMission(m: NavalMission) {
+    const f = this.fleet;
+    if (!f) return false;
+    if (m === 'Strike') return countHull(f, 'Carrier') > 0;
+    if (m === 'Bombard') return countHull(f, 'Battleship') > 0 || countHull(f, 'Cruiser') > 0;
+    return true;
+  }
+  get navalDestinations() {
+    const f = this.fleet;
+    if (!f) return [];
+    const limit = navalRadius(this.g, f, this.navalMission);
+    return Object.values(this.g.land)
+      .filter((p) => {
+        if (!p.coast) return false;
+        if (
+          this.navalMission === 'Rebase' &&
+          (!friendly(this.g, this.g.player, p.owner) || !fleetPort(p, this.g))
+        )
+          return false;
+        if (
+          (this.navalMission === 'Strike' || this.navalMission === 'Bombard') &&
+          !atWar(this.g, this.g.player, p.owner)
+        )
+          return false;
+        if (p.name === f.base) return this.navalMission === 'Patrol';
+        const r = seaRoute(this.g, this.g.player, f.base, p.name);
+        return !!r && r.distance <= limit;
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+  chooseFleet(id: string, focus = true) {
+    const found = this.fleets.find((f) => f.id === id);
+    if (!found) return;
+    this.fleet = found;
+    this.navalMission = found.mission === 'Repair' ? 'Patrol' : found.mission;
+    if (!this.canNavalMission(this.navalMission)) this.navalMission = 'Patrol';
+    this.navalPort = found.target ?? found.at;
+    if (!this.navalDestinations.some((p) => p.name === this.navalPort))
+      this.navalPort = this.navalDestinations[0]?.name ?? found.base;
+    if (focus) this.map?.focus(found.at);
+  }
+  chooseNavalMission(m: NavalMission) {
+    this.navalMission = m;
+    this.navalTarget = false;
+    if (!this.navalDestinations.some((p) => p.name === this.navalPort))
+      this.navalPort = this.navalDestinations[0]?.name ?? '';
+  }
+  aimFleet() {
+    if (!this.fleet) return;
+    this.navalTarget = true;
+    if (this.isMobile) this.panel = false;
+    this.map?.focus(this.fleet.at);
+  }
+  dispatchFleet() {
+    if (!this.fleet || !this.navalPort) return;
+    const error = orderFleet(this.g, this.fleet, this.navalMission, this.navalPort);
+    this.refresh(error);
+  }
+  repairFleet() {
+    if (!this.fleet) return;
+    const error = orderFleet(this.g, this.fleet, 'Repair');
+    this.refresh(error);
+  }
+  layDownShip(hull: Hull) {
+    const port = this.dockyard || this.dockyards[0]?.name || '';
+    const error = buildShip(this.g, port, hull);
+    this.refresh(error);
+  }
   code = 'HQ';
   zoom = 2.85;
   readonly levels = levels;
@@ -704,6 +834,7 @@ export class GamePage implements OnInit, OnDestroy {
   private dismiss = 0;
   readonly tabs: [Tab, string][] = [
     ['Army', 'Swords'],
+    ['Navy', 'Anchor'],
     ['Industry', 'Factory'],
     ['Diplomacy', 'Handshake'],
     ['Air ops', 'Plane'],
@@ -821,6 +952,7 @@ export class GamePage implements OnInit, OnDestroy {
     if (this.pickingFront) return 'Hold Front · Select ' + this.pickingFront + ' sector';
     if (this.mode) return this.mode + ' · Select destination';
     if (this.airTarget) return this.mission + ' · Select target';
+    if (this.navalTarget) return this.navalMission + ' · Select coastal harbor';
     return '';
   }
   async ngOnInit() {
@@ -869,6 +1001,10 @@ export class GamePage implements OnInit, OnDestroy {
     this.previous = 1;
     this.choice = g.player;
     this.army = this.armies[0];
+    this.fleet = this.fleets[0];
+    this.navalMission = 'Patrol';
+    this.navalPort = this.fleet?.at ?? '';
+    this.dockyard = this.dockyards[0]?.name ?? '';
     this.location = this.army?.at ?? this.nation.capital;
     this.foreign = g.player === 'DE' ? 'PL' : 'DE';
     this.tab = 'Army';
@@ -976,6 +1112,7 @@ export class GamePage implements OnInit, OnDestroy {
     this.plan = undefined;
     this.mode = undefined;
     this.airTarget = false;
+    this.navalTarget = false;
     this.target = '';
   }
   switchTab(tab: Tab) {
@@ -984,6 +1121,13 @@ export class GamePage implements OnInit, OnDestroy {
     this.panel = true;
     this.resetTarget();
     if (tab === 'Army') this.location = this.army?.at ?? this.nation.capital;
+    if (tab === 'Navy') {
+      if (!this.fleet || !this.fleets.includes(this.fleet)) this.fleet = this.fleets[0];
+      if (!this.dockyards.some((p) => p.name === this.dockyard))
+        this.dockyard = this.dockyards[0]?.name ?? '';
+      if (this.fleet && !this.navalDestinations.some((p) => p.name === this.navalPort))
+        this.navalPort = this.navalDestinations[0]?.name ?? this.fleet.at;
+    }
     if (tab === 'Industry' && this.place.owner !== this.g.player)
       this.location = this.nation.capital;
     if (tab === 'Air ops') this.chooseMission(this.mission);
@@ -999,7 +1143,17 @@ export class GamePage implements OnInit, OnDestroy {
     if (!list.length) return;
     this.chooseArmy(list[(list.indexOf(this.army!) + direction + list.length) % list.length]);
   }
-  pick({ province: p, army, quick }: { province: Province; army?: Army; quick: boolean }) {
+  pick({
+    province: p,
+    army,
+    fleet,
+    quick,
+  }: {
+    province: Province;
+    army?: Army;
+    fleet?: Fleet;
+    quick: boolean;
+  }) {
     if (this.dialog) return;
     if (this.pickingFront) {
       if (this.pickingFront === 'first') {
@@ -1034,9 +1188,26 @@ export class GamePage implements OnInit, OnDestroy {
       this.panel = true;
       return;
     }
+    if (this.navalTarget) {
+      if (!p.coast) return this.toast('Select a coastal harbor or sea approach.');
+      this.navalPort = p.name;
+      this.navalTarget = false;
+      this.panel = true;
+      return;
+    }
     if ((this.mode || this.plan || quick) && this.army) {
       if (quick) this.order(p.name, this.army.armor ? 'Motorized' : 'March');
       else this.propose(p.name, this.mode ?? this.plan!.mode);
+      return;
+    }
+    if (this.tab === 'Navy' && this.panel) {
+      if (fleet?.nation === this.g.player) this.chooseFleet(fleet.id, false);
+      else if (p.coast) this.navalPort = p.name;
+      return;
+    }
+    if (fleet?.nation === this.g.player && !army) {
+      this.switchTab('Navy');
+      this.chooseFleet(fleet.id, false);
       return;
     }
     if (this.tab === 'Industry' && this.panel && p.owner === this.g.player) {
@@ -1191,7 +1362,7 @@ export class GamePage implements OnInit, OnDestroy {
       else if (this.tab === 'Front') this.switchTab('Army');
       else if (this.surveying) this.map?.closeSurvey();
       else if (this.operationGroup || this.ring || this.grand) this.leaveOverview();
-      else if (this.mode || this.airTarget) {
+      else if (this.mode || this.airTarget || this.navalTarget) {
         this.resetTarget();
         this.panel = true;
       } else if (this.map?.layersOpen) this.map.layersOpen = false;

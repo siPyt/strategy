@@ -14,7 +14,7 @@ the colonial empires of 1939 are all playable or contestable.
 
 ## The Battleground Series
 
-Select **Battlegrounds** at the bottom of the screen or press **B**. Fifteen
+Select **Battlegrounds** at the bottom of the screen or press **B**. Sixteen
 illustrated campaigns, from Fall Weiss in 1939 to August Storm in 1945, play
 out phase by phase on the game's own map with animated attacks, landings, air
 strikes, supply lines, encirclements and retreats. Each one ends with lessons
@@ -28,16 +28,52 @@ as that battle's nation with the battlefield framed.
 | 3 | The Winter War 1939–40 | Europe | Forest and winter defense, cutting road-bound columns |
 | 4 | Weserübung · Norway 1940 | Europe | Seizing ports, simultaneous landings |
 | 5 | Fall Gelb · France 1940 | Europe | The feint, the Ardennes, evacuation |
-| 6 | The Desert War 1940–42 | Africa | Supply range, fortress harbors, sea lanes |
-| 7 | Barbarossa 1941 | Eastern Front | Encirclement, space, mud and rail reserves |
-| 8 | Pearl Harbor and the Southern Operation | Pacific | Simultaneity, straits, resources |
-| 9 | Midway 1942 | Pacific | Intelligence, concentration, distance |
-| 10 | Guadalcanal 1942–43 | Pacific | Island supply contests and attrition |
-| 11 | Stalingrad 1942–43 | Eastern Front | Weak coalition flanks, airlift limits, breakout timing |
-| 12 | Overlord 1944 | Europe | Deception, harbors, breakout |
-| 13 | Bagration 1944 | Eastern Front | Deep operations on multiple axes |
-| 14 | Island Hopping 1943–45 | Pacific | Bypassing strongpoints, air base range |
-| 15 | August Storm 1945 | Asia | Converging fronts against an overextended defense |
+| 6 | Battle of the Atlantic 1939–43 | Europe | U-boat wolfpacks, ASW destroyer escorts, carrier hunts |
+| 7 | The Desert War 1940–42 | Africa | Supply range, fortress harbors, sea lanes |
+| 8 | Barbarossa 1941 | Eastern Front | Encirclement, space, mud and rail reserves |
+| 9 | Pearl Harbor and the Southern Operation | Pacific | Carrier strikes, simultaneity, straits, oil |
+| 10 | Midway 1942 | Pacific | Carrier reconnaissance, concentration, distance |
+| 11 | Guadalcanal 1942–43 | Pacific | Island supply contests and attrition |
+| 12 | Stalingrad 1942–43 | Eastern Front | Weak coalition flanks, airlift limits, breakout timing |
+| 13 | Overlord 1944 | Europe | Deception, harbors, breakout |
+| 14 | Bagration 1944 | Eastern Front | Deep operations on multiple axes |
+| 15 | Island Hopping 1943–45 | Pacific | Shore bombardment, submarine blockade, air base range |
+| 16 | August Storm 1945 | Asia | Converging fronts against an overextended defense |
+
+## Naval warfare, carriers, wolfpacks and shipyards
+
+Open **Navy** or click a blue anchor fleet badge on the map to command historical
+task forces and named warships:
+
+- **United States**: U.S. Pacific Fleet (*USS Enterprise*, *Lexington*, *Saratoga*,
+  *Arizona*, *Pennsylvania*, *California* at Pearl Harbor), U.S. Atlantic Fleet
+  (*Yorktown*, *Ranger*, *Texas* at New York) and U.S. Asiatic Fleet (Manila).
+- **Japan**: 1st Air Fleet · Kidō Butai (*IJN Akagi*, *Kaga*, *Sōryū*, *Hiryū* at
+  Hiroshima), Combined Fleet (*Nagato*, *Mutsu*, *Kongō*, *Haruna* at Tokyo), China
+  Area Fleet (Shanghai) and 4th Fleet (Truk).
+- **Germany**: Kriegsmarine Surface Fleet (*KM Scharnhorst*, *Gneisenau*, *Admiral
+  Hipper*), Panzerschiff Raiders (*Admiral Graf Spee*, *Deutschland*) and Karl
+  Dönitz’s *U-Bootwaffe* wolfpacks.
+- **United Kingdom**: Home Fleet (*HMS Ark Royal*, *Hood*, *Nelson*, *Rodney* at
+  Inverness), Mediterranean Fleet (*Warspite*, *Eagle* at Alexandria), Force H
+  (*Renown* at Gibraltar), Western Approaches Escorts (Liverpool) and Eastern Fleet
+  (*Repulse*, *Hermes* at Singapore), alongside Italian, French, Soviet, Canadian,
+  Australian and Dutch squadrons.
+
+| Naval mission | Effect |
+| --- | --- |
+| Patrol | Guards sea lanes, escorts convoys and landings, hunts enemy raiders with ASW destroyers and spots coastal forces |
+| Raiding | U-boats and surface raiders cut enemy convoy supply (up to −35%) and drain hostile fuel and grain stocks |
+| Strike | Aircraft carriers strike enemy fleets and ports beyond gun range, then rearm for 36 hours |
+| Bombard | Battleships and cruisers shell enemy coasts (+22% friendly land attack power and escorted amphibious landings) |
+| Intercept | Steams at flank speed to force a three-phase naval battle (carrier air → gunnery → torpedoes & ASW) |
+| Rebase / Repair | Transfers to a friendly port up to 9,500 km away along open straits, or repairs damaged hulls in dockyard |
+
+Use **Naval shipyard** in the **Navy** tab to lay down new Aircraft Carriers (`CV`),
+Battleships (`BB`), Cruisers (`CA`), Destroyers (`DD`) and Submarines (`SS`)—including
+*KM Bismarck*, *USS Hornet*, *USS Iowa*, *IJN Shōkaku*, *IJN Yamato*, *HMS King
+George V* and *HMS Illustrious*. Upgrading a port to level II or III shortens
+construction time and accelerates repairs.
 
 ## World map, sea lanes and straits
 

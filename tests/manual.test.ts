@@ -32,6 +32,11 @@ describe('Field manual', () => {
       ['helsinki', 'start-FI'],
       ['Poznan', 'start-PL'],
       ['uranium', 'tech'],
+      ['u-boat wolfpack', 'navy'],
+      ['Bismarck shipyard', 'navies'],
+      ['Kidō Butai', 'navies'],
+      ['Nimitz', 'start-US'],
+      ['Yamamoto', 'start-JP'],
     ])
       expect(searchManual(term)[0]?.id, term).toBe(id);
   });

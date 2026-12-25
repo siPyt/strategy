@@ -39,6 +39,7 @@ import { fight, closeReports } from './battle.service';
 import { releaseOrders } from './orders.service';
 import { advanceOperations } from './grand-operations.service';
 import { deploymentArrived, recordAdvance, standDown, trailHours } from './front.service';
+import { tickNavy, transportInterdicted } from './navy.service';
 export { power } from './battle.service';
 
 export function campaign(
@@ -224,6 +225,14 @@ function advance(g: Game, a: Army) {
       if (order.elapsed % 24 === 0) a.troops = Math.ceil(a.troops * 0.99);
       return;
     }
+    if (
+      order.mode === 'Transport' &&
+      order.elapsed % 24 === 0 &&
+      transportInterdicted(g, a.nation, origin, end)
+    ) {
+      a.troops = Math.ceil(a.troops * 0.96);
+      a.morale = clamp(a.morale - 4);
+    }
     if (!friendly(g, c.id, origin.owner)) {
       surrender(g, a, origin.owner);
       return;
@@ -363,6 +372,8 @@ function status(g: Game, c: Country) {
     c.firstStrike = undefined;
     c.invasions = [];
     for (const a of armyOf(g, c.id)) surrender(g, a, victor.id);
+    for (const f of g.fleets ?? []) if (f.nation === c.id) f.ships = [];
+    g.shipyard = (g.shipyard ?? []).filter((s) => s.nation !== c.id);
     for (const p of Object.values(g.land))
       if (p.owner === c.id) {
         p.owner = victor.id;
@@ -401,6 +412,7 @@ export function tick(g: Game, hours = 1) {
     releaseOrders(g);
     for (const a of g.armies) a.fighting = false;
     const territoryChanged = resolveMovement(g);
+    tickNavy(g);
     closeReports(g);
     recordContacts(g);
     if (territoryChanged || g.hour % 6 === 0) refreshSupply(g, true);

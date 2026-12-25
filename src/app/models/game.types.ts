@@ -17,6 +17,57 @@ export type Installation = 'fort' | 'port' | 'depot' | 'airbase' | 'radar' | 're
 export type Mode =
   'March' | 'Motorized' | 'Forced' | 'Rail' | 'Transport' | 'Evacuate' | 'Breakout';
 export type Mission = 'Recon' | 'Bombing' | 'Airlift' | 'Air cover' | 'V-1' | 'V-2' | 'Atomic';
+export const hulls = ['Carrier', 'Battleship', 'Cruiser', 'Destroyer', 'Submarine'] as const;
+export type Hull = (typeof hulls)[number];
+export const navalMissions = [
+  'Patrol',
+  'Raiding',
+  'Strike',
+  'Bombard',
+  'Intercept',
+  'Rebase',
+  'Repair',
+] as const;
+export type NavalMission = (typeof navalMissions)[number];
+export interface Ship {
+  id: string;
+  name: string;
+  hull: Hull;
+  strength: number;
+}
+export interface Fleet {
+  id: string;
+  nation: string;
+  name: string;
+  commander: string;
+  base: string;
+  at: string;
+  mission: NavalMission;
+  target?: string;
+  progress?: number;
+  duration?: number;
+  readyAt: number;
+  ships: Ship[];
+  sunk: number;
+}
+export interface ShipyardSlip {
+  id: string;
+  nation: string;
+  port: string;
+  name: string;
+  hull: Hull;
+  ic: number;
+  days: number;
+}
+export interface NavalAction {
+  hour: number;
+  at: string;
+  title: string;
+  attacker: string;
+  defender: string;
+  summary: string;
+  sunk: string[];
+}
 export type Stance = 'Cautious' | 'Balanced' | 'Assault';
 export type Kit = 'shells' | 'trucks' | 'bridges' | 'parts';
 export interface Battle {
@@ -108,6 +159,8 @@ export interface Operations {
   advances?: { from: string; to: string; hour: number }[];
   operations?: GrandOperation[];
   rings?: Encirclement[];
+  navalActions?: NavalAction[];
+  shipsSunk?: number;
   stores: Record<Kit, number>;
   lines: { kit: Kit; days: number }[];
   battles: Battle[];
@@ -203,7 +256,7 @@ export interface Province extends Sector {
   raidUntil: number;
 }
 export interface Country {
-  firstStrike?: { place: string; hour: number; method: 'Land' | 'Landing' | Mission };
+  firstStrike?: { place: string; hour: number; method: 'Land' | 'Landing' | 'Naval' | Mission };
   capitalLostAt?: number;
   nextOffensive?: number;
   invasions: string[];
@@ -308,6 +361,8 @@ export interface Game extends CampaignRules {
   countries: Record<string, Country>;
   land: Record<string, Province>;
   armies: Army[];
+  fleets: Fleet[];
+  shipyard: ShipyardSlip[];
   player: string;
   hour: number;
   log: Dispatch[];
@@ -327,6 +382,8 @@ export const dateCode = (g: Game) => {
   return d.getUTCFullYear() * 100 + d.getUTCMonth() + 1;
 };
 export const armyOf = (g: Game, id: string) => g.armies.filter((a) => a.nation === id);
+export const fleetsOf = (g: Game, id: string) =>
+  (g.fleets ?? []).filter((f) => f.nation === id && f.ships.length > 0);
 export const atWar = (g: Game, a: string, b: string) => g.countries[a].wars.includes(b);
 export const allied = (g: Game, a: string, b: string) =>
   a === b || (g.countries[a].side !== 'Neutral' && g.countries[a].side === g.countries[b].side);
@@ -348,7 +405,7 @@ export const tech = [
   [194009, 'Soviet T-34 and KV-1 armor'],
   [194101, 'Panzer IV upgrades, synthetic fuel and heavy bombers'],
   [194106, 'Wolf’s Lair headquarters in Rastenburg'],
-  [194208, 'Tiger I, M4 Sherman and Katyusha artillery'],
+  [194208, 'Tiger I, M4 Sherman, centimetric ASW radar and fast carriers'],
   [194307, 'Panther tanks, rapid airfields and motor supply'],
   [194406, 'V-1 flying bomb and Me 262 jet fighter'],
   [194409, 'V-2 ballistic rocket and late heavy armor'],

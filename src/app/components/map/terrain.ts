@@ -135,13 +135,34 @@ export class Terrain {
       for (let j = Math.floor(min.y / COARSE); j <= Math.floor(max.y / COARSE); j++) {
         const sheet = this.sheet('c' + i + '_' + j);
         if (sheet)
-          ctx.drawImage(sheet.canvas, 1, 1, sheet.size - 2, sheet.size - 2, i * COARSE, j * COARSE, COARSE, COARSE);
+          ctx.drawImage(
+            sheet.canvas,
+            1,
+            1,
+            sheet.size - 2,
+            sheet.size - 2,
+            i * COARSE,
+            j * COARSE,
+            COARSE,
+            COARSE,
+          );
       }
     for (let i = Math.floor(min.x / 500); i <= Math.floor(max.x / 500); i++)
       for (let j = Math.floor(min.y / 500); j <= Math.floor(max.y / 500); j++) {
         const key = i + '_' + j;
         const sheet = this.sheet(key);
-        if (sheet) ctx.drawImage(sheet.canvas, 1, 1, sheet.size - 2, sheet.size - 2, i * 500, j * 500, 500, 500);
+        if (sheet)
+          ctx.drawImage(
+            sheet.canvas,
+            1,
+            1,
+            sheet.size - 2,
+            sheet.size - 2,
+            i * 500,
+            j * 500,
+            500,
+            500,
+          );
         const marks = this.data.marks?.[key];
         if (!marks || zoom < 7) continue;
         ctx.save();

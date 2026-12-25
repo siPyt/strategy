@@ -51,7 +51,8 @@ export const wrapX = (x: number) =>
   ((((x - WORLD.left) % WORLD.width) + WORLD.width) % WORLD.width) + WORLD.left;
 
 /** The copy of x nearest to a reference x, so lines take the short way across the seam. */
-export const nearX = (x: number, ref: number) => x - WORLD.width * Math.round((x - ref) / WORLD.width);
+export const nearX = (x: number, ref: number) =>
+  x - WORLD.width * Math.round((x - ref) / WORLD.width);
 
 export const near = <T extends Point>(p: T, ref: Point): T =>
   Math.abs(p.x - ref.x) <= WORLD.width / 2 ? p : { ...p, x: nearX(p.x, ref.x) };

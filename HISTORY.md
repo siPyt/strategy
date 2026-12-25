@@ -1,3 +1,15 @@
+# 2026.12.25-00011 · 25 December 2026
+
+Added full WWII naval warfare for the United States, Japan, Germany, Britain
+and supporting maritime powers: 19 historical fleets with named aircraft
+carriers, battleships, cruisers, destroyer escorts and submarine wolfpacks,
+three-phase naval combat (carrier air, surface gunnery, torpedoes vs ASW
+screens), convoy raiding and escort, carrier harbor strikes, shore bombardment,
+naval shipyards, clickable map fleet badges and sea tracks, Battle of the
+Atlantic in the Battleground Series, and Naval war instructions in the manual.
+Followed the shared global, Angular and TypeScript guides with the Expert
+Prompt Engineer, JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.25-00010 · 25 December 2026
 
 Expanded the campaign to the whole world on a seam-wrapped Mercator map with

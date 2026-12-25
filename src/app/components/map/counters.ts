@@ -1,5 +1,17 @@
-import { Army, Game, Point, span, Layer, wolf } from '../../models/game.types';
+import {
+  Army,
+  Fleet,
+  Game,
+  Point,
+  allied,
+  atWar,
+  span,
+  Layer,
+  wolf,
+} from '../../models/game.types';
 import { visible } from '../../services/recon.service';
+import { shipSpecs, visibleFleet } from '../../services/navy.service';
+import { seaLine } from '../../services/sea.service';
 import { congestion, rationTime, recoveryHours } from '../../services/logistics.service';
 import { Box, overlaps } from './cartography';
 import {
@@ -259,7 +271,9 @@ export function vectors(
     for (const [i, key] of path.entries()) {
       const target = g.land[key];
       const line =
-        i === 0 && !planning && !supplying ? remainingLeg(g, a) : legLine(g, a.nation, source, target);
+        i === 0 && !planning && !supplying
+          ? remainingLeg(g, a)
+          : legLine(g, a.nation, source, target);
       const points = line.map(screen);
       if (i === 0) {
         if (supplying || planning) points.unshift(t);
@@ -541,4 +555,91 @@ export function annotations(
     ctx.fillStyle = '#fff5d7';
     ctx.fillText(text, x, y - 28);
   }
+}
+
+export interface FleetToken extends Box {
+  fleet: Fleet;
+  selected: boolean;
+}
+
+export function fleetCounters(
+  g: Game,
+  screen: (p: Point) => Point,
+  zoom: number,
+  occupied: Box[],
+  selected?: Fleet,
+): FleetToken[] {
+  const out: FleetToken[] = [];
+  for (const f of g.fleets ?? []) {
+    if (!visibleFleet(g, f)) continue;
+    let worldPos: Point = g.land[f.at];
+    if (!worldPos) continue;
+    if (f.target && f.progress && f.nation === g.player) {
+      const track = seaLine(g, f.nation, f.at, f.target);
+      worldPos = remainingLine(track, f.progress)[0];
+    }
+    const origin = screen(worldPos);
+    const important = f === selected;
+    const w = zoom < 1.95 ? 40 : important ? 58 : 48;
+    const h = zoom < 1.95 ? 19 : important ? 24 : 21;
+    const item: FleetToken = { x: origin.x, y: origin.y + 22, w, h, fleet: f, selected: important };
+    for (let i = 0; i < 36; i++) {
+      if (![...occupied, ...out].some((b) => overlaps({ ...item, w: w + 6, h: h + 6 }, b))) break;
+      const d = 18 + Math.floor(i / 6) * 14;
+      const angle = 0.8 + i * 1.05;
+      item.x = origin.x + Math.cos(angle) * d;
+      item.y = origin.y + Math.sin(angle) * d;
+    }
+    out.push(item);
+  }
+  return out;
+}
+
+export function drawFleetTracks(
+  ctx: CanvasRenderingContext2D,
+  g: Game,
+  screen: (p: Point) => Point,
+  selected?: Fleet,
+) {
+  for (const f of g.fleets ?? []) {
+    if (f.nation !== g.player || !f.ships.length) continue;
+    const dest = f.target ?? (f.at !== f.base ? f.at : '');
+    const from = f.target ? f.at : f.base;
+    if (!dest || from === dest) continue;
+    const line = remainingLine(
+      seaLine(g, f.nation, from, dest).map(screen),
+      f.target ? (f.progress ?? 0) : 0,
+    );
+    const color =
+      f.mission === 'Raiding'
+        ? '#b5561e'
+        : f.mission === 'Strike' || f.mission === 'Intercept'
+          ? '#a82c26'
+          : '#1e5f85';
+    drawLeg(ctx, line, color, f === selected ? 3.4 : 2.3, !!f.target);
+  }
+}
+
+export function drawFleet(ctx: CanvasRenderingContext2D, t: FleetToken, g: Game) {
+  const f = t.fleet;
+  const own = f.nation === g.player;
+  const hostile = atWar(g, g.player, f.nation);
+  const ally = !own && allied(g, g.player, f.nation);
+  const lead = f.ships[0] ? shipSpecs[f.ships[0].hull].code : 'DD';
+  const badge = f.mission === 'Raiding' ? '⚔' : '⚓';
+  ctx.save();
+  ctx.translate(t.x, t.y);
+  ctx.beginPath();
+  ctx.roundRect(-t.w / 2, -t.h / 2, t.w, t.h, 4);
+  ctx.fillStyle = own ? '#10283d' : hostile ? '#3d191b' : ally ? '#1b3530' : '#262e36';
+  ctx.fill();
+  ctx.lineWidth = t.selected ? 2.2 : 1.3;
+  ctx.strokeStyle = t.selected ? '#ffda87' : own ? '#89c4e8' : hostile ? '#f08d86' : '#aebbc4';
+  ctx.stroke();
+  ctx.fillStyle = t.selected ? '#ffe6a8' : '#eef6fc';
+  ctx.font = t.w <= 40 ? '600 10px "IBM Plex Sans"' : '600 11px "IBM Plex Sans"';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`${badge} ${lead}·${f.ships.length}`, 0, 0.5, t.w - 6);
+  ctx.restore();
 }

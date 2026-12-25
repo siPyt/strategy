@@ -404,7 +404,9 @@ export function lettering(
       label(
         screen({ x, y }),
         ocean ? title.toUpperCase() : title,
-        'italic ' + (ocean ? 17 + Math.min(6, zoom * 3) : Math.min(22, 13 + zoom * 1.6)) + 'px Georgia',
+        'italic ' +
+          (ocean ? 17 + Math.min(6, zoom * 3) : Math.min(22, 13 + zoom * 1.6)) +
+          'px Georgia',
         '#344f5bcd',
         angle,
         ocean ? 5 : 2.4,

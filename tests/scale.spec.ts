@@ -14,8 +14,8 @@ for (const width of [1366, 390]) {
       await expect(info).toContainText('1,652,000 troops');
       await expect(info).toContainText('658 mi');
       await click('Across Europe');
-      await expect(info).toContainText('3,582 mi');
-      await expect(info).toContainText('263 days');
+      await expect(info).toContainText('3,569 mi');
+      await expect(info).toContainText('262 days');
       await expect(info).toContainText('85 days');
       const slider = page.getByLabel('Days of travel');
       await slider.fill('85');

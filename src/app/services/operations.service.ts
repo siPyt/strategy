@@ -254,7 +254,11 @@ export const directives: Record<string, [string, string, string]> = {
   AR: ['The River Plate', 'Defend the estuary and the grain harbors.', 'Buenos-Aires'],
   CL: ['The long coast', 'Protect the copper and nitrate harbors of the north.', 'Antofagasta'],
   LR: ['Rubber coast', 'Keep the rubber plantations and harbor secure.', 'Monrovia'],
-  IQ: ['The oil road', 'Guard the northern oilfields and the pipeline to the Mediterranean.', 'Mosul'],
+  IQ: [
+    'The oil road',
+    'Guard the northern oilfields and the pipeline to the Mediterranean.',
+    'Mosul',
+  ],
   IR: [
     'The Persian corridor',
     'Defend Abadan, the largest refinery in the world, and the railway north.',

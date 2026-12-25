@@ -184,7 +184,7 @@
           </p>
           <p>At 22 or 68 km/day. Ignores borders, weather and delays.</p>
         } @else {
-          <p>Direct distance. No connected overland route. The US coast is shown in an inset.</p>
+          <p>Direct distance. No connected overland route.</p>
         }
       } @else {
         <p>
@@ -207,6 +207,9 @@
       <div>{{ m.parent?.name }}</div>
     } @else if (o.a) {
       <div>{{ o.a.name }} · {{ o.a.troops.toLocaleString('en-US') }}</div>
+    } @else if (o.f) {
+      <div>⚓ {{ o.f.name }} · {{ o.f.ships.length }} ships</div>
+      <div>{{ o.f.commander }} · {{ o.f.mission }}</div>
     }
     <div>{{ o.p.terrain }} · {{ o.p.weather }} · {{ o.p.resource }}</div>
     @if (layer === 'Recon') {

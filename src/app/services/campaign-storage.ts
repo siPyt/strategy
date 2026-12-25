@@ -3,6 +3,7 @@ import { operations, serviceRecord } from './game-data.service';
 import { organize } from './formations.service';
 import { enforceRules } from './campaign-rules';
 import { registerSea } from './sea.service';
+import { initialFleets } from './navy.service';
 
 const key = 'battleground.world.campaign.v2';
 type Slot = 'manual' | 'weekly';
@@ -58,6 +59,8 @@ export function loadCampaign(atlas: Atlas, slot: Slot = 'manual'): Game | undefi
       if (matches.length === 1 && g.land[destination.slice(0, -1)]) entry.armyId = matches[0].id;
     }
     g.armies.forEach((a, i) => (a.formation ??= organize(a.name, a.strength, a.armor, i)));
+    g.fleets ??= initialFleets(g.land);
+    g.shipyard ??= [];
     for (const c of Object.values(g.countries))
       c.invasions ??= c.id === 'DE' && c.wars.includes('PL') ? ['PL'] : [];
     enforceRules(g);

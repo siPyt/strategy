@@ -87,6 +87,19 @@
                 <span>{{ unit.trait }}</span>
               </div>
             }
+            @if (navies[t.country]; as fleets) {
+              @for (f of fleets; track f[0]) {
+                <div class="unit">
+                  <strong>⚓ {{ f[0] }} · {{ f[3].length }} warships</strong>
+                  <p>{{ f[2] }} · {{ f[1] }}</p>
+                  <span>
+                    @for (s of f[3]; track s[0]; let last = $last) {
+                      {{ s[0] }} ({{ shipSpecs[s[1]].code }}){{ last ? '' : ', ' }}
+                    }
+                  </span>
+                </div>
+              }
+            }
           } @else {
             <ol>
               @for (step of t.steps; track $index) {

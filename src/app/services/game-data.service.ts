@@ -2,6 +2,7 @@ import { Army, Atlas, CampaignRules, Game, Operations, Resource, Side } from '..
 import { defaults } from './campaign-rules';
 import { organize } from './formations.service';
 import { registerSea } from './sea.service';
+import { initialFleets } from './navy.service';
 
 export function operations(): Operations {
   return {
@@ -218,7 +219,17 @@ const nations: Record<string, Nation> = {
     25,
     'Anastasio Somoza García',
   ],
-  CU: ['Cuba', 'Havana', 'Federico Laredo Brú', 'Neutral', '#c9c2a4', 90, 8, 35, 'Fulgencio Batista'],
+  CU: [
+    'Cuba',
+    'Havana',
+    'Federico Laredo Brú',
+    'Neutral',
+    '#c9c2a4',
+    90,
+    8,
+    35,
+    'Fulgencio Batista',
+  ],
   VE: [
     'Venezuela',
     'Caracas',
@@ -232,19 +243,29 @@ const nations: Record<string, Nation> = {
   ],
   CO: ['Colombia', 'Bogota', 'Eduardo Santos', 'Neutral', '#c8b691', 160, 12, 20, 'General Staff'],
   PE: ['Peru', 'Lima', 'Óscar Benavides', 'Neutral', '#d4bf98', 140, 10, 5, 'Eloy Ureta'],
-  BR: [
-    'Brazil',
-    'Rio',
-    'Getúlio Vargas',
+  BR: ['Brazil', 'Rio', 'Getúlio Vargas', 'Neutral', '#a9bf9a', 900, 45, 10, 'Eurico Gaspar Dutra'],
+  AR: [
+    'Argentina',
+    'Buenos-Aires',
+    'Roberto Ortiz',
     'Neutral',
-    '#a9bf9a',
-    900,
-    45,
-    10,
-    'Eurico Gaspar Dutra',
+    '#b8c8c6',
+    500,
+    40,
+    -10,
+    'General Staff',
   ],
-  AR: ['Argentina', 'Buenos-Aires', 'Roberto Ortiz', 'Neutral', '#b8c8c6', 500, 40, -10, 'General Staff'],
-  CL: ['Chile', 'Santiago', 'Pedro Aguirre Cerda', 'Neutral', '#cbb4a0', 150, 14, 5, 'General Staff'],
+  CL: [
+    'Chile',
+    'Santiago',
+    'Pedro Aguirre Cerda',
+    'Neutral',
+    '#cbb4a0',
+    150,
+    14,
+    5,
+    'General Staff',
+  ],
   LR: ['Liberia', 'Monrovia', 'Edwin Barclay', 'Neutral', '#c8c0a0', 20, 3, 20, 'Frontier Force'],
   IQ: [
     'Iraq',
@@ -268,7 +289,17 @@ const nations: Record<string, Nation> = {
     -5,
     'Ahmad Amir-Ahmadi',
   ],
-  SA: ['Saudi Arabia', 'Riyadh', 'Ibn Saud', 'Neutral', '#d6c494', 100, 6, 5, 'Faisal bin Abdulaziz'],
+  SA: [
+    'Saudi Arabia',
+    'Riyadh',
+    'Ibn Saud',
+    'Neutral',
+    '#d6c494',
+    100,
+    6,
+    5,
+    'Faisal bin Abdulaziz',
+  ],
   AF: [
     'Afghanistan',
     'Kabul',
@@ -471,6 +502,8 @@ export function initialState(
     countries: {},
     land: {},
     armies: [],
+    fleets: initialFleets(atlas.provinces),
+    shipyard: [],
     player,
     hour: 0,
     log: [],
@@ -522,9 +555,16 @@ export function initialState(
     const capital = g.countries[p.core].capital === name;
     const bastion =
       p.core === 'CH' ||
-      ['Metz', 'Strasbourg', 'Belfort', 'Singapore', 'Gibraltar', 'Malta', 'Manila', 'Tobruk'].includes(
-        name,
-      );
+      [
+        'Metz',
+        'Strasbourg',
+        'Belfort',
+        'Singapore',
+        'Gibraltar',
+        'Malta',
+        'Manila',
+        'Tobruk',
+      ].includes(name);
     const sites = {
       airbase: capital
         ? 2
@@ -576,7 +616,9 @@ export function initialState(
           : 0,
       // Chain Home covered only the British Isles in 1939.
       radar:
-        p.core === 'GB' && p.coast && (p.lat ?? 55) > 49.5 && Math.abs((p.lon ?? 0) + 4) < 7 ? 1 : 0,
+        p.core === 'GB' && p.coast && (p.lat ?? 55) > 49.5 && Math.abs((p.lon ?? 0) + 4) < 7
+          ? 1
+          : 0,
       port: p.coast ? 1 : 0,
       refinery: ['Ruhr', 'Leipzig', 'Abadan', 'Palembang', 'Houston', 'Curacao', 'Haifa'].includes(
         name,

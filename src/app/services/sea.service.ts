@@ -254,7 +254,10 @@ export function blockedPassage(g: Game, nation: string, from: string, to: string
   if (!net || seaRoute(g, nation, from, to)) return [];
   const closed = closedStraits(g, nation);
   if (!closed.length) return [];
-  const peace: Game = { ...g, countries: { ...g.countries, [nation]: { ...g.countries[nation], wars: [] } } };
+  const peace: Game = {
+    ...g,
+    countries: { ...g.countries, [nation]: { ...g.countries[nation], wars: [] } },
+  };
   return seaRoute(peace, nation, from, to) ? closed.map((s) => s.name) : [];
 }
 

@@ -226,7 +226,14 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
       const copies = [0, -WORLD.width, WORLD.width].filter(
         (o) => !o || (WORLD.left + o < right && WORLD.left + WORLD.width + o > left),
       );
-      ctx.setTransform(scale * dpr, 0, 0, scale * dpr, (w / 2 - cx * scale) * dpr, (h / 2 - cy * scale) * dpr);
+      ctx.setTransform(
+        scale * dpr,
+        0,
+        0,
+        scale * dpr,
+        (w / 2 - cx * scale) * dpr,
+        (h / 2 - cy * scale) * dpr,
+      );
       this.geo.base(ctx, this.scene, scale, 'Political', false, copies);
       // Encircled forces are hatched in red, held anchors outlined in gold.
       for (const offset of copies) {
@@ -276,9 +283,11 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const placed: Box[] = [];
     // Earlier phases remain as faint arrows so the campaign reads as a sequence.
-    this.battle.phases.slice(0, this.phase).forEach((p) =>
-      p.arrows.forEach((a, i) => this.arrow(ctx, a, i, screen, 1, 0.26, placed, false)),
-    );
+    this.battle.phases
+      .slice(0, this.phase)
+      .forEach((p) =>
+        p.arrows.forEach((a, i) => this.arrow(ctx, a, i, screen, 1, 0.26, placed, false)),
+      );
     this.current.arrows.forEach((a, i) => {
       const t = Math.max(0, Math.min(1, (elapsed - i * 180) / (PHASE_MS - 500)));
       this.arrow(ctx, a, i, screen, t, 1, placed, true);

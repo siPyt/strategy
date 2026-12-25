@@ -82,6 +82,7 @@
         [atlas]="atlas"
         [g]="g"
         [army]="army"
+        [fleet]="tab === 'Navy' ? fleet : undefined"
         [code]="code"
         [preview]="plan?.path ?? emptyPath"
         [group]="operationGroup"
@@ -98,7 +99,13 @@
         [panel]="panel"
         [targeting]="!!banner || !!plan || !!lineView"
         [highlight]="
-          ring || grand ? '' : tab === 'Industry' || tab === 'Province' ? location : target
+          ring || grand
+            ? ''
+            : tab === 'Navy'
+              ? navalPort
+              : tab === 'Industry' || tab === 'Province'
+                ? location
+                : target
         "
         [circle]="tab === 'Air ops' && base ? { at: base, range: range } : undefined"
         (pick)="pick($event)"
@@ -751,6 +758,188 @@
                       <button (click)="switchTab('Industry')">Build here</button>
                     } @else {
                       <button (click)="switchTab('Diplomacy')">Open diplomacy</button>
+                    }
+                  }
+                  @case ('Navy') {
+                    <h2>Naval command</h2>
+                    @if (fleets.length) {
+                      <small>Active fleet · {{ fleets.length }} in commission</small>
+                      <select
+                        aria-label="Active fleet"
+                        [value]="fleet?.id"
+                        (change)="chooseFleet($any($event.target).value)"
+                      >
+                        @for (f of fleets; track f.id) {
+                          <option [value]="f.id">
+                            {{ f.name }} · {{ f.ships.length }} ships ({{ f.at }})
+                          </option>
+                        }
+                      </select>
+                      @if (fleet; as f) {
+                        <div class="fleet-card">
+                          <div class="row">
+                            <b>{{ f.commander }}</b>
+                            <span>{{ fleetHealth(f) }}% hull</span>
+                          </div>
+                          <p>{{ fleetSummary(f) }} · {{ fleetFuel(f) }} fuel/sortie</p>
+                          <div class="row">
+                            <button (click)="map?.focus(f.base)">
+                              <ico name="Anchor" />Base · {{ f.base }}
+                            </button>
+                            <button (click)="map?.focus(f.at)">
+                              <ico name="MapPin" />{{ f.at }}
+                            </button>
+                          </div>
+                          <div class="row">
+                            <span>Orders</span>
+                            <b>
+                              @if (f.target) {
+                                {{ f.mission }} → {{ f.target }} ({{
+                                  round((f.progress ?? 0) * 100)
+                                }}%)
+                              } @else {
+                                {{ f.mission }} at {{ f.at }}
+                              }
+                            </b>
+                          </div>
+                          @if (f.readyAt > g.hour) {
+                            <p class="risk">
+                              Carrier air wings rearming · {{ f.readyAt - g.hour }}h remaining
+                            </p>
+                          }
+                          @if (f.sunk) {
+                            <p>
+                              Enemy warships & flotillas sunk · <b>{{ f.sunk }}</b>
+                            </p>
+                          }
+                        </div>
+                        <small>Naval mission · {{ distanceText(fleetRange) }} sea range</small>
+                        <div class="grid">
+                          @for (m of activeNavalMissions; track m) {
+                            <button
+                              [disabled]="!canNavalMission(m)"
+                              [class.on]="navalMission === m"
+                              (click)="chooseNavalMission(m)"
+                            >
+                              {{ m }}
+                            </button>
+                          }
+                        </div>
+                        <small>Sea station / target harbor</small>
+                        @if (navalDestinations.length) {
+                          <select
+                            aria-label="Naval destination"
+                            [value]="navalPort"
+                            (change)="navalPort = $any($event.target).value; map?.focus(navalPort)"
+                          >
+                            @for (p of navalDestinations; track p.name) {
+                              <option [value]="p.name">{{ p.name }} · {{ p.owner }}</option>
+                            }
+                          </select>
+                        } @else {
+                          <p class="risk">
+                            No valid coastal target within sea range for {{ navalMission }}.
+                          </p>
+                        }
+                        <div class="grid">
+                          <button (click)="aimFleet()"><ico name="Crosshair" />Pick on map</button>
+                          <button (click)="repairFleet()">
+                            <ico name="Wrench" />Repair at base
+                          </button>
+                        </div>
+                        @if (
+                          navalPort &&
+                            g.land[navalPort] &&
+                            ['Strike', 'Bombard', 'Raiding', 'Intercept'].includes(navalMission) &&
+                            retaliationWarning(g, g.land[navalPort]);
+                          as warning
+                        ) {
+                          <p class="risk">{{ warning }}</p>
+                        }
+                        <button
+                          class="primary"
+                          [disabled]="!navalPort || !navalDestinations.length"
+                          (click)="dispatchFleet()"
+                        >
+                          Dispatch {{ navalMission }}
+                        </button>
+                        <small>Warships in {{ f.name }}</small>
+                        <div class="ships">
+                          @for (s of f.ships; track s.id) {
+                            <div class="ship-row">
+                              <span>
+                                <b>{{ shipSpecs[s.hull].code }}</b> {{ s.name }}
+                              </span>
+                              <i
+                                ><em
+                                  [style.width.%]="s.strength"
+                                  [style.background]="
+                                    s.strength > 65
+                                      ? '#85c392'
+                                      : s.strength > 35
+                                        ? '#ddac6e'
+                                        : '#d6655a'
+                                  "
+                                ></em
+                              ></i>
+                              <small>{{ s.strength }}%</small>
+                            </div>
+                          }
+                        </div>
+                      }
+                    } @else {
+                      <p>
+                        No commissioned warships at sea. Lay down ships at a controlled naval port
+                        below.
+                      </p>
+                    }
+                    <small
+                      >Naval shipyard · {{ industry }} free IC ·
+                      {{ count(nation.stock.steel) }} steel</small
+                    >
+                    @if (dockyards.length) {
+                      <select
+                        aria-label="Naval dockyard"
+                        [value]="dockyard"
+                        (change)="dockyard = $any($event.target).value; map?.focus(dockyard)"
+                      >
+                        @for (p of dockyards; track p.name) {
+                          <option [value]="p.name">
+                            {{ p.name }} · Port Lv. {{ p.sites.port }}
+                          </option>
+                        }
+                      </select>
+                      @for (slip of shipyardSlips; track slip.id) {
+                        <div class="row">
+                          <span
+                            >{{ slip.name }} ({{ shipSpecs[slip.hull].code }}) ·
+                            {{ slip.port }}</span
+                          >
+                          <b>{{ slip.days }}d</b>
+                        </div>
+                      }
+                      @for (h of hulls; track h) {
+                        <button class="entry" (click)="layDownShip(h)" [title]="shipSpecs[h].role">
+                          <ico name="Anchor" />
+                          <span
+                            >Lay down {{ shipSpecs[h].label }} ({{ shipSpecs[h].code }})<sub
+                              >{{ shipSpecs[h].steel }} steel · {{ shipSpecs[h].ic }} IC ·
+                              {{ shipSpecs[h].days }} days</sub
+                            ><sub>{{ shipSpecs[h].role }}</sub></span
+                          >
+                        </button>
+                      }
+                    } @else {
+                      <p>Capture or build a coastal naval port to construct warships.</p>
+                    }
+                    @if (navalActions.length) {
+                      <small>Admiralty action log</small>
+                      @for (act of navalActions; track act.hour + act.at) {
+                        <div class="naval-log">
+                          <b>{{ act.title }} · {{ dateAt(act.hour) }}</b>
+                          <p>{{ act.attacker }} vs {{ act.defender }} — {{ act.summary }}</p>
+                        </div>
+                      }
                     }
                   }
                   @case ('Industry') {

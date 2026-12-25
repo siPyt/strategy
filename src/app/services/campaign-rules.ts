@@ -86,6 +86,22 @@ export function enforceRules(g: Game) {
     a.fighting = false;
     a.intent = 'Hold the frontier';
   }
+  for (const f of g.fleets ?? []) {
+    if (
+      f.nation === g.player ||
+      f.mission === 'Patrol' ||
+      f.mission === 'Repair' ||
+      f.mission === 'Rebase'
+    )
+      continue;
+    const dest = g.land[f.target ?? f.at];
+    if (dest && canInvade(g, g.countries[f.nation], dest.owner)) continue;
+    f.mission = 'Patrol';
+    f.at = f.base;
+    f.target = undefined;
+    f.progress = undefined;
+    f.duration = undefined;
+  }
 }
 
 export function setRules(g: Game, rules: CampaignRules) {

@@ -10,16 +10,20 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { Army, Atlas, Game, Layer, Point, Province, span } from '../../models/game.types';
+import { Army, Atlas, Fleet, Game, Layer, Point, Province, span } from '../../models/game.types';
 import { WORLD, project, unitsPerKm, unwrapLine, wrapX } from '../../models/world';
 import { Icon } from '../icon.component';
 import { Box, Cartography, lettering, overlaps } from './cartography';
 import {
+  FleetToken,
   Token,
   counters,
   drawCounter,
+  drawFleet,
+  drawFleetTracks,
   drawLeg,
   drawRetreat,
+  fleetCounters,
   vectors,
   annotations,
   hit,
@@ -46,7 +50,12 @@ import type { GrandOperation } from '../../models/game.types';
 export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('field') field!: ElementRef<HTMLCanvasElement>;
   @ViewChild('mini') mini!: ElementRef<HTMLCanvasElement>;
-  @Output() pick = new EventEmitter<{ province: Province; army?: Army; quick: boolean }>();
+  @Output() pick = new EventEmitter<{
+    province: Province;
+    army?: Army;
+    fleet?: Fleet;
+    quick: boolean;
+  }>();
   @Output() unitPicked = new EventEmitter<string>();
   @Output() zoomChange = new EventEmitter<number>();
   @Output() surveyChange = new EventEmitter<boolean>();
@@ -126,6 +135,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input({ required: true }) g!: Game;
   @Input({ required: true }) atlas!: Atlas;
   @Input() army?: Army;
+  @Input() fleet?: Fleet;
   @Input() highlight = '';
   @Input() circle?: { at: string; range: number };
   @Input() targeting = false;
@@ -140,6 +150,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private frame = 0;
   private animation = 0;
   private tokens: Token[] = [];
+  private fleetTokens: FleetToken[] = [];
   private replays = new Map<Army, number>();
   private touches = new Map<number, Point>();
   private moved = false;
@@ -163,7 +174,15 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     Weather: 'CloudSun',
   };
   layersOpen = false;
-  hover?: { p: Province; a?: Army; x: number; y: number; marker?: Marker; altitude?: number };
+  hover?: {
+    p: Province;
+    a?: Army;
+    f?: Fleet;
+    x: number;
+    y: number;
+    marker?: Marker;
+    altitude?: number;
+  };
   get scale() {
     return Math.max(0.135, Math.min(this.width / 7150, this.h / 4500)) * this.zoom;
   }
@@ -396,6 +415,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     ctx.resetTransform();
     ctx.drawImage(this.base, 0, 0);
     this.tokens = [];
+    this.fleetTokens = [];
     this.markers = [];
     this.postLabels = [];
     const front = (this.front ??= readFront(this.g, this.army));
@@ -545,9 +565,15 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       : list;
     if (!this.ring && !this.operation && (!this.line || this.army?.front))
       vectors(ctx, this.g, focused, this.layer, this.screen, this.preview);
+    if (!planning && !this.inspecting) drawFleetTracks(ctx, this.g, this.screen, this.fleet);
     if (!planning && this.army && (this.layer === 'Political' || this.layer === 'Supply'))
       drawLastRoad(ctx, this.g, this.army, front, this.screen);
     annotations(ctx, this.g, this.screen, this.layer, this.zoom);
+    const fleets =
+      planning || this.inspecting || this.choosingLine
+        ? []
+        : fleetCounters(this.g, this.screen, this.zoom, occupied, this.fleet);
+    this.fleetTokens.push(...fleets);
     if ((!planning || this.army?.front) && this.zoom >= 4) {
       ctx.save();
       ctx.lineWidth = 1.6;
@@ -605,16 +631,10 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       if (this.choosingLine) ctx.globalAlpha = 0.32;
       if (this.group && !focused.includes(token) && token.army.nation === this.g.player)
         ctx.globalAlpha = 0.53;
-      drawCounter(
-        ctx,
-        token,
-        this.g,
-        this.layer,
-        markers,
-        !!this.group && focused.includes(token),
-      );
+      drawCounter(ctx, token, this.g, this.layer, markers, !!this.group && focused.includes(token));
       ctx.restore();
     }
+    for (const ft of fleets) drawFleet(ctx, ft, this.g);
     if (this.line) {
       ctx.save();
       ctx.font = '600 12px "IBM Plex Sans"';
@@ -751,6 +771,14 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (marker) return { p: this.g.land[marker.army.at], a: marker.army, marker };
     const token = !this.choosingLine && this.tokens.find((t) => hit(t, pos));
     if (token) return { p: this.g.land[token.army.at], a: token.army, marker: undefined };
+    const naval =
+      !this.choosingLine &&
+      !this.inspecting &&
+      this.fleetTokens.find(
+        (t) => Math.abs(pos.x - t.x) <= t.w / 2 + 3 && Math.abs(pos.y - t.y) <= t.h / 2 + 3,
+      );
+    if (naval)
+      return { p: this.g.land[naval.fleet.at], a: undefined, f: naval.fleet, marker: undefined };
     const world = this.world(pos),
       ctx = this.canvas.getContext('2d')!;
     world.x = wrapX(world.x);
@@ -836,7 +864,12 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       return;
     }
     if (found)
-      this.pick.emit({ province: found.p, army: found.a, quick: e.type === 'contextmenu' });
+      this.pick.emit({
+        province: found.p,
+        army: found.a,
+        fleet: found.f,
+        quick: e.type === 'contextmenu',
+      });
     this.hover = undefined;
   }
   wheel(e: WheelEvent) {

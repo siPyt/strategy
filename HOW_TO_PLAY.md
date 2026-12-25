@@ -1,4 +1,4 @@
-# How to play Battleground · Europe 1939
+# How to play Battleground · World War 1939
 
 Start with **First campaign** for a guided two-army advance. Press **F1** or **?** in the game, or select **How to play**. The in-game guide pauses the clock and can check your current resources. Here, use Ctrl+F or Cmd+F to search for a command, rule or place.
 
@@ -15,6 +15,7 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 - [Air ops](#air-ops)
 - [Map](#map)
 - [World war](#world-war)
+- [Naval war](#naval-war)
 - [Countries](#countries)
 
 ## First campaign
@@ -370,7 +371,7 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 3. Region names mark colonies such as British India, French Indochina and the Dutch East Indies while their home power holds them. Zoom in for sector names and terrain.
 4. All 52 nations of 1939 are on the map. Choose nation lists every country, its commanders and its troops in the field and in reserve.
 
-> The world has 580 sectors and 1,253 road and rail corridors. Distances, travel times and air ranges always use true ground distance, not the size drawn on the map.
+> The world has 580 sectors and 1,192 road and rail corridors. Distances, travel times and air ranges always use true ground distance, not the size drawn on the map.
 
 ### Sail the sea lanes and command the straits
 
@@ -413,12 +414,34 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Study the Battleground Series
 
-1. Select Battlegrounds at the bottom of the screen or press B. Fifteen campaigns run from Fall Weiss in 1939 to August Storm in 1945.
+1. Select Battlegrounds at the bottom of the screen or press B. Sixteen campaigns run from Fall Weiss in 1939 to August Storm in 1945, including the Battle of the Atlantic, Pearl Harbor, Midway and Island Hopping.
 2. Each campaign plays as phases on the world map. Arrows show attacks, sea crossings, air strikes, supply and retreats. Red hatching marks encircled forces and gold outlines mark held anchors.
 3. Use Play or the arrow keys to step through the phases. Each phase explains what happened and why. The last phase gives the outcome.
 4. Read Lessons for your campaign, then select Start drill. A new campaign begins as the battle’s nation and the map frames the battlefield. Follow the drill steps with the game’s own orders.
 
 > Drills start in September 1939 with your current difficulty and pacing. Later battles show the strategy to practise, not the exact historical positions. Save before starting a drill.
+
+## Naval war
+
+### Command fleets, carriers and U-boat wolfpacks
+
+1. Open Navy or click a blue anchor fleet badge on the map. Every fleet operates from a friendly naval port along the world sea-lane grid and respects closed enemy straits.
+2. Patrol guards sea lanes around a harbor, escorts friendly supply convoys and amphibious transports, hunts enemy raiders with destroyers and spots coastal forces.
+3. Raiding dispatches U-boat wolfpacks or surface raiders to starve enemy overseas supply lines and drain hostile fuel and grain stocks unless driven off by ASW escorts.
+4. Strike requires an operational aircraft carrier. Carrier air wings hit enemy fleets in harbor or at sea beyond gun range, damage port works and return to base to rearm for 36 hours.
+5. Bombard puts battleships and cruisers offshore to shell enemy coastal defenses (+22% friendly land attack power and escorted amphibious landings). Intercept seeks a decisive fleet battle; Rebase shifts the fleet to a new friendly port up to 9,500 km away.
+
+> Naval battles resolve in three phases: carrier air strikes beyond gun range, battleship and cruiser gunnery, then submarine and destroyer torpedoes against ASW screens.
+
+### Build warships and play the four great navies
+
+1. In Navy → Naval shipyard, choose any controlled working port to lay down Aircraft Carriers (CV), Battleships (BB), Cruisers (CA), Destroyers (DD) or Submarines (SS) using steel and free IC. Upgrading a port to level II or III shortens build times and speeds hull repairs.
+2. United States: U.S. Pacific Fleet (Enterprise, Lexington, Saratoga, Arizona at Pearl Harbor), Atlantic Fleet (Yorktown, Ranger at New York) and Asiatic Fleet (Manila). Use Panama to shift fleets between oceans and lay down Essex carriers and Iowa battleships.
+3. Japan: Kidō Butai (Akagi, Kaga, Sōryū, Hiryū at Hiroshima), Combined Fleet (Nagato, Mutsu, Kongō at Tokyo), China Area Fleet (Shanghai) and 4th Fleet (Truk). Strike enemy fleets early and secure Palembang oil to keep your task forces steaming.
+4. Germany: Kriegsmarine Surface Fleet (Scharnhorst, Gneisenau), Panzerschiff Raiders (Admiral Graf Spee) and Dönitz’s U-Bootwaffe wolfpacks. Raid Liverpool and Gibraltar sea lanes while laying down Bismarck and Type VII-C packs.
+5. Great Britain: Home Fleet (Hood, Nelson, Ark Royal at Inverness), Mediterranean Fleet (Warspite, Eagle at Alexandria), Force H (Gibraltar), Western Approaches escorts (Liverpool) and Eastern Fleet (Singapore). Keep Destroyer patrols on your imperial lifelines.
+
+> Battered fleets below 45% hull strength automatically withdraw to their base port for dockyard repair.
 
 ## Countries
 
@@ -449,6 +472,10 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | I Australian Corps | 80,000 | Sydney | Thomas Blamey | Steady Morale |
 | Northern Force | 22,000 | Darwin | Leslie Morshead | Pocket Holdout |
 | New Guinea Force | 12,000 | Port-Moresby | Sydney Rowell | Harsh Terrain March |
+
+| Fleet | Base | Commander | Warships |
+| --- | --- | --- | --- |
+| Royal Australian Navy Squadron | Sydney | RAdm. John Crace | HMAS Canberra (CA), HMAS Sydney (CA), RAN Destroyer Flotilla (DD) |
 
 ### Belgium · Starting forces
 
@@ -483,6 +510,10 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | --- | ---: | --- | --- | --- |
 | 1st Canadian Division | 60,000 | Halifax | Andrew McNaughton | Methodical Preparation |
 | Pacific Command | 25,000 | Vancouver | Kenneth Stuart | Prepared Defense |
+
+| Fleet | Base | Commander | Warships |
+| --- | --- | --- | --- |
+| Royal Canadian Navy Escorts | Halifax | RAdm. Percy Nelles | Halifax Escort Force (DD), Newfoundland Corvette Group (DD) |
 
 ### Central America · Starting forces
 
@@ -567,6 +598,11 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | Army of the Levant | 80,000 | Damascus | Eugène Mittelhauser | Prepared Defense |
 | Indochina Army | 60,000 | Hanoi | Georges Catroux | Harsh Terrain March |
 
+| Fleet | Base | Commander | Warships |
+| --- | --- | --- | --- |
+| Force de Raid | Brest-FR | Adm. Marcel Gensoul | MN Dunkerque (BB), MN Strasbourg (BB), MN Béarn (CV), Contre-Torpilleurs (DD) |
+| Flotte de la Méditerranée | Marseille | Adm. François Darlan | MN Bretagne (BB), MN Algérie (CA), Escadre de Toulon (DD), Sous-Marins (SS) |
+
 ### Germany · Starting forces
 
 **1,652,000 fielded** · 4,800,000 reserves · Capital at Berlin
@@ -580,6 +616,12 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | 7th Panzer Division | 92,000 | Küstrin | Erwin Rommel | Mobile Vanguard |
 | Army Group C | 260,000 | Saarbrücken | Wilhelm von Leeb | Prepared Defense |
 | 1st Army | 175,000 | Ruhr | Erwin von Witzleben | Prepared Defense |
+
+| Fleet | Base | Commander | Warships |
+| --- | --- | --- | --- |
+| Kriegsmarine Surface Fleet | Wilhelmshaven | Adm. Erich Raeder | KM Scharnhorst (BB), KM Gneisenau (BB), KM Admiral Hipper (CA), 1. Zerstörerflottille (DD) |
+| Panzerschiff Raiders | Hamburg | Kpt. Hans Langsdorff | KM Admiral Graf Spee (CA), KM Deutschland (CA), 2. Zerstörerflottille (DD) |
+| U-Bootwaffe · BdU | Wilhelmshaven | KAdm. Karl Dönitz | 1. U-Flottille (U-47) (SS), 2. U-Flottille (Saltzwedel) (SS), 7. U-Flottille (Wolfpack) (SS) |
 
 ### Greece · Starting forces
 
@@ -634,6 +676,10 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | 10th Army | 100,000 | Tobruk | Mario Berti | Harsh Terrain March |
 | East Africa Command | 250,000 | Addis-Ababa | Amedeo of Aosta | High-Ground Defense |
 
+| Fleet | Base | Commander | Warships |
+| --- | --- | --- | --- |
+| Regia Marina Battle Fleet | Taranto | Adm. Inigo Campioni | RN Conte di Cavour (BB), RN Giulio Cesare (BB), RN Zara (CA), RN Pola (CA), Squadriglia Cacciatorpediniere (DD),  Sommergibili Mediterranei (SS) |
+
 ### Japan · Starting forces
 
 **1,660,000 fielded** · 4,100,000 reserves · Capital at Tokyo
@@ -648,6 +694,13 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | Korea Army | 90,000 | Seoul | Kōtarō Nakamura | Prepared Defense |
 | Home Army | 180,000 | Tokyo | Tomoyuki Yamashita | Mobile Warfare Specialist |
 | Naval Landing Force | 60,000 | Hiroshima | Isoroku Yamamoto | Master Coordinator |
+
+| Fleet | Base | Commander | Warships |
+| --- | --- | --- | --- |
+| 1st Air Fleet · Kidō Butai | Hiroshima | VAdm. Chūichi Nagumo | IJN Akagi (CV), IJN Kaga (CV), IJN Sōryū (CV), IJN Hiryū (CV), IJN Hiei (BB), IJN Kirishima (BB), IJN Tone (CA), 1st Destroyer Squadron (DD) |
+| Combined Fleet | Tokyo | Adm. Isoroku Yamamoto | IJN Nagato (BB), IJN Mutsu (BB), IJN Kongō (BB), IJN Haruna (BB), IJN Atago (CA), 2nd Destroyer Squadron (DD), 6th Submarine Fleet (I-Boats) (SS) |
+| China Area Fleet | Shanghai | VAdm. Koshirō Oikawa | IJN Myōkō (CA), IJN Mogami (CA), 3rd Destroyer Squadron (DD) |
+| South Seas Force · 4th Fleet | Truk | VAdm. Nobutake Kondō | IJN Ryūjō (CV), IJN Takao (CA), 4th Destroyer Squadron (DD), South Seas Submarines (SS) |
 
 ### Latvia · Starting forces
 
@@ -713,6 +766,10 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | --- | ---: | --- | --- | --- |
 | National Army | 147,000 | Amsterdam | Henri Winkelman | Prepared Defense |
 | KNIL | 85,000 | Batavia | Hein ter Poorten | Harsh Terrain March |
+
+| Fleet | Base | Commander | Warships |
+| --- | --- | --- | --- |
+| East Indies Squadron | Surabaya | RAdm. Karel Doorman | HNLMS De Ruyter (CA), HNLMS Java (CA), ABDA Destroyers (DD), O-Class Submarines (SS) |
 
 ### New Zealand · Starting forces
 
@@ -856,6 +913,14 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | Malaya Command | 30,000 | Singapore | Lionel Bond | Prepared Defense |
 | East Africa Force | 25,000 | Nairobi | Alan Cunningham | Harsh Terrain March |
 
+| Fleet | Base | Commander | Warships |
+| --- | --- | --- | --- |
+| Home Fleet | Inverness | Adm. John Tovey | HMS Ark Royal (CV), HMS Furious (CV), HMS Hood (BB), HMS Nelson (BB), HMS Rodney (BB), HMS Norfolk (CA), HMS Sheffield (CA), Home Fleet Destroyers (DD) |
+| Mediterranean Fleet | Alexandria | Adm. Andrew Cunningham | HMS Eagle (CV), HMS Warspite (BB), HMS Malaya (BB), HMS Ajax (CA), Med Destroyer Flotilla (DD), 1st Submarine Flotilla (SS) |
+| Force H | Gibraltar | VAdm. James Somerville | HMS Renown (BB), HMS Exeter (CA), Force H Destroyers (DD) |
+| Western Approaches Command | Liverpool | Adm. Max Horton | HMS Belfast (CA), Western Escort Group (DD), North Atlantic Escort Group (DD) |
+| Eastern Fleet · China Station | Singapore | Adm. Tom Phillips | HMS Hermes (CV), HMS Repulse (BB), HMS Cornwall (CA), Eastern Destroyers (DD) |
+
 ### United States · Starting forces
 
 **678,000 fielded** · 8,500,000 reserves · Capital at Washington
@@ -872,6 +937,12 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | Alaska Defense Command | 22,000 | Anchorage | Simon B. Buckner Jr. | Winter Forest |
 | 1st Marine Brigade | 30,000 | San-Diego | Holland Smith | Master Coordinator |
 
+| Fleet | Base | Commander | Warships |
+| --- | --- | --- | --- |
+| U.S. Pacific Fleet | Pearl-Harbor | Adm. Chester Nimitz | USS Enterprise (CV-6) (CV), USS Lexington (CV-2) (CV), USS Saratoga (CV-3) (CV), USS Arizona (BB-39) (BB), USS Pennsylvania (BB-38) (BB), USS California (BB-44) (BB), USS Indianapolis (CA-35) (CA), Destroyer Flotilla 1 (DD), Pacific Submarines (SS) |
+| U.S. Atlantic Fleet | New-York | Adm. Ernest King | USS Yorktown (CV-5) (CV), USS Ranger (CV-4) (CV), USS Texas (BB-35) (BB), USS New York (BB-34) (BB), USS Augusta (CA-31) (CA), Atlantic Escort Group (DD), Atlantic Destroyer Screen (DD) |
+| U.S. Asiatic Fleet | Manila | Adm. Thomas Hart | USS Houston (CA-30) (CA), Destroyer Division 59 (DD), Asiatic Submarines (SS) |
+
 ### USSR · Starting forces
 
 **2,227,000 fielded** · 9,200,000 reserves · Capital at Moscow
@@ -884,6 +955,12 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | Leningrad Front | 365,000 | Leningrad | Ivan Konev | Artillery Shock |
 | Far Eastern Front | 420,000 | Khabarovsk | Grigori Shtern | Prepared Defense |
 | 1st Army Group | 57,000 | Khalkhin-Gol | Ivan Fedyuninsky | Deep Operations |
+
+| Fleet | Base | Commander | Warships |
+| --- | --- | --- | --- |
+| Red Banner Baltic Fleet | Leningrad | VAdm. Vladimir Tributs | SN Oktyabrskaya Revolutsiya (BB), SN Kirov (CA), Baltic Submarines (SS) |
+| Black Sea Fleet | Sevastopol | VAdm. Filipp Oktyabrsky | SN Parizhskaya Kommuna (BB), SN Voroshilov (CA), Black Sea Destroyers (DD) |
+| Soviet Pacific Fleet | Vladivostok | VAdm. Ivan Yumashev | Pacific Destroyer Division (DD), Vladivostok Submarines (SS) |
 
 ### Venezuela · Starting forces
 

@@ -31,6 +31,7 @@ describe('Battleground Series', () => {
   });
   it('covers every major theater of the world war', () => {
     const theaters = new Set(battlegrounds.map((b) => b.theater));
-    for (const t of ['Europe', 'Eastern Front', 'Africa', 'Pacific', 'Asia']) expect(theaters).toContain(t);
+    for (const t of ['Europe', 'Eastern Front', 'Africa', 'Pacific', 'Asia'])
+      expect(theaters).toContain(t);
   });
 });

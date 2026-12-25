@@ -1,10 +1,12 @@
 import { startingForces } from '../../services/game-data.service';
 import { corpsCost } from '../../services/economy.service';
+import { navalForces, shipSpecs } from '../../services/navy.service';
 import type { Desk } from '../staff/staff.component';
 
 export type Destination =
   | Desk
   | 'Army'
+  | 'Navy'
   | 'Industry'
   | 'Air ops'
   | 'Diplomacy'
@@ -611,7 +613,7 @@ const world: Topic[] = [
       'Region names mark colonies such as British India, French Indochina and the Dutch East Indies while their home power holds them. Zoom in for sector names and terrain.',
       'All 52 nations of 1939 are on the map. Choose nation lists every country, its commanders and its troops in the field and in reserve.',
     ],
-    note: 'The world has 580 sectors and 1,253 road and rail corridors. Distances, travel times and air ranges always use true ground distance, not the size drawn on the map.',
+    note: 'The world has 580 sectors and 1,192 road and rail corridors. Distances, travel times and air ranges always use true ground distance, not the size drawn on the map.',
   },
   {
     id: 'straits',
@@ -684,12 +686,47 @@ const world: Topic[] = [
     keywords:
       'battleground series battles history illustrated campaigns examples tutorial strategy lessons poland france barbarossa stalingrad midway pearl harbor normandy el alamein guadalcanal drill practice',
     steps: [
-      'Select Battlegrounds at the bottom of the screen or press B. Fifteen campaigns run from Fall Weiss in 1939 to August Storm in 1945.',
+      'Select Battlegrounds at the bottom of the screen or press B. Sixteen campaigns run from Fall Weiss in 1939 to August Storm in 1945, including the Battle of the Atlantic, Pearl Harbor, Midway and Island Hopping.',
       'Each campaign plays as phases on the world map. Arrows show attacks, sea crossings, air strikes, supply and retreats. Red hatching marks encircled forces and gold outlines mark held anchors.',
       'Use Play or the arrow keys to step through the phases. Each phase explains what happened and why. The last phase gives the outcome.',
       'Read Lessons for your campaign, then select Start drill. A new campaign begins as the battle’s nation and the map frames the battlefield. Follow the drill steps with the game’s own orders.',
     ],
     note: 'Drills start in September 1939 with your current difficulty and pacing. Later battles show the strategy to practise, not the exact historical positions. Save before starting a drill.',
+  },
+];
+
+const naval: Topic[] = [
+  {
+    id: 'navy',
+    section: 'Naval war',
+    title: 'Command fleets, carriers and U-boat wolfpacks',
+    open: 'Navy',
+    keywords:
+      'navy naval fleet fleets warships carriers aircraft carrier battleship cruiser destroyer submarine u-boat wolfpack patrol raiding strike bombard intercept rebase sea battle escort asw',
+    steps: [
+      'Open Navy or click a blue anchor fleet badge on the map. Every fleet operates from a friendly naval port along the world sea-lane grid and respects closed enemy straits.',
+      'Patrol guards sea lanes around a harbor, escorts friendly supply convoys and amphibious transports, hunts enemy raiders with destroyers and spots coastal forces.',
+      'Raiding dispatches U-boat wolfpacks or surface raiders to starve enemy overseas supply lines and drain hostile fuel and grain stocks unless driven off by ASW escorts.',
+      'Strike requires an operational aircraft carrier. Carrier air wings hit enemy fleets in harbor or at sea beyond gun range, damage port works and return to base to rearm for 36 hours.',
+      'Bombard puts battleships and cruisers offshore to shell enemy coastal defenses (+22% friendly land attack power and escorted amphibious landings). Intercept seeks a decisive fleet battle; Rebase shifts the fleet to a new friendly port up to 9,500 km away.',
+    ],
+    note: 'Naval battles resolve in three phases: carrier air strikes beyond gun range, battleship and cruiser gunnery, then submarine and destroyer torpedoes against ASW screens.',
+  },
+  {
+    id: 'navies',
+    section: 'Naval war',
+    title: 'Build warships and play the four great navies',
+    open: 'Navy',
+    keywords:
+      'shipyard lay down build ships bismarck tirpitz yamato enterprise akagi kido butai hood ark royal kriegsmarine royal navy us navy imperial japanese navy dockyard',
+    steps: [
+      'In Navy → Naval shipyard, choose any controlled working port to lay down Aircraft Carriers (CV), Battleships (BB), Cruisers (CA), Destroyers (DD) or Submarines (SS) using steel and free IC. Upgrading a port to level II or III shortens build times and speeds hull repairs.',
+      'United States: U.S. Pacific Fleet (Enterprise, Lexington, Saratoga, Arizona at Pearl Harbor), Atlantic Fleet (Yorktown, Ranger at New York) and Asiatic Fleet (Manila). Use Panama to shift fleets between oceans and lay down Essex carriers and Iowa battleships.',
+      'Japan: Kidō Butai (Akagi, Kaga, Sōryū, Hiryū at Hiroshima), Combined Fleet (Nagato, Mutsu, Kongō at Tokyo), China Area Fleet (Shanghai) and 4th Fleet (Truk). Strike enemy fleets early and secure Palembang oil to keep your task forces steaming.',
+      'Germany: Kriegsmarine Surface Fleet (Scharnhorst, Gneisenau), Panzerschiff Raiders (Admiral Graf Spee) and Dönitz’s U-Bootwaffe wolfpacks. Raid Liverpool and Gibraltar sea lanes while laying down Bismarck and Type VII-C packs.',
+      'Great Britain: Home Fleet (Hood, Nelson, Ark Royal at Inverness), Mediterranean Fleet (Warspite, Eagle at Alexandria), Force H (Gibraltar), Western Approaches escorts (Liverpool) and Eastern Fleet (Singapore). Keep Destroyer patrols on your imperial lifelines.',
+    ],
+    note: 'Battered fleets below 45% hull strength automatically withdraw to their base port for dockyard repair.',
   },
 ];
 
@@ -738,10 +775,16 @@ const roster: Topic[] = Object.values(startingForces)
       s.capital,
       'army armies soldiers roster initial fielded troops manpower reserves',
       ...s.commands.flatMap((u) => [u.commander, u.at, u.name, u.trait, number(u.troops)]),
+      ...(navalForces[s.id] ?? []).flatMap(([fname, adm, port, ships]) => [
+        fname,
+        adm,
+        port,
+        ...ships.flatMap(([sname, hull]) => [sname, hull, shipSpecs[hull].code]),
+      ]),
     ].join(' '),
     steps: [],
     note: 'These are starting strengths in the 1939 scenario. Use Intelligence to check sightings during your campaign.',
   }));
 
-export const topics = [...lessons, ...guides, ...world, ...roster];
+export const topics = [...lessons, ...guides, ...world, ...naval, ...roster];
 export const sections = Array.from(new Set(topics.map((t) => t.section)));

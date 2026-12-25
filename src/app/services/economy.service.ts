@@ -41,8 +41,13 @@ export const capacity = (g: Game, c: Country) =>
   );
 export const afterConstruction = (g: Game, c: Country) =>
   capacity(g, c) - Object.values(g.land).filter((p) => p.owner === c.id && p.works).length * 12;
+export const shipyardLoad = (g: Game, c: Country) =>
+  (g.shipyard ?? []).filter((s) => s.nation === c.id).reduce((sum, s) => sum + s.ic, 0);
 export const available = (g: Game, c: Country) =>
-  Math.max(0, afterConstruction(g, c) - (c.id === g.player ? g.ops.lines.length * 8 : 0));
+  Math.max(
+    0,
+    afterConstruction(g, c) - shipyardLoad(g, c) - (c.id === g.player ? g.ops.lines.length * 8 : 0),
+  );
 
 export function commission(g: Game, kit: Kit) {
   const c = g.countries[g.player],

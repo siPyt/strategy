@@ -262,7 +262,8 @@ nav button {
   flex-direction: column;
   gap: 5px;
   height: 61px;
-  font-size: 12px;
+  font-size: 11px;
+  padding-inline: 2px;
   font-weight: 500;
   color: #bdc5cc;
   border-bottom: 2px solid transparent;
@@ -968,6 +969,60 @@ article small {
   height: 52px;
   margin: 5px 0;
   background: #06141942;
+}
+.fleet-card,
+.naval-log {
+  background: #0c182480;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 10px 11px;
+  display: grid;
+  gap: 6px;
+}
+.naval-log p {
+  margin: 0;
+  font-size: 12px;
+  color: #c2ced8;
+}
+.ships {
+  display: grid;
+  gap: 5px;
+}
+.ship-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px 34px;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  padding: 5px 8px;
+  background: #0d1a2678;
+  border: 1px solid #ffffff1a;
+  border-radius: 3px;
+}
+.ship-row span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ship-row b {
+  color: var(--gold);
+  margin-right: 4px;
+}
+.ship-row i {
+  height: 5px;
+  background: #ffffff1f;
+  border-radius: 3px;
+  overflow: hidden;
+  display: block;
+}
+.ship-row em {
+  display: block;
+  height: 100%;
+}
+.ship-row small {
+  text-align: right;
+  font-size: 10px;
+  letter-spacing: 0.4px;
 }
 @media (min-width: 385px) and (max-width: 720px) {
   header .step {

@@ -39,7 +39,7 @@ export function corridorPath(
     a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
   const push = (item: [number, number, string]) => {
     heap.push(item);
-    for (let i = heap.length - 1; i > 0; ) {
+    for (let i = heap.length - 1; i > 0;) {
       const up = (i - 1) >> 1;
       if (!less(heap[i], heap[up])) break;
       [heap[i], heap[up]] = [heap[up], heap[i]];
@@ -51,7 +51,7 @@ export function corridorPath(
       last = heap.pop()!;
     if (heap.length) {
       heap[0] = last;
-      for (let i = 0; ; ) {
+      for (let i = 0; ;) {
         const l = 2 * i + 1,
           r = l + 1;
         let m = i;
@@ -131,7 +131,9 @@ export function centerline(start: Province, end: Province): Point[] {
 
 /** A road between neighbors, or the convoy track between harbors that share no frontier. */
 export function legLine(g: Game, nation: string, start: Province, end: Province): Point[] {
-  return start.links.includes(end.name) ? centerline(start, end) : seaLine(g, nation, start.name, end.name);
+  return start.links.includes(end.name)
+    ? centerline(start, end)
+    : seaLine(g, nation, start.name, end.name);
 }
 
 // Cut the traveled section from the road so the moving counter and the route stay aligned.

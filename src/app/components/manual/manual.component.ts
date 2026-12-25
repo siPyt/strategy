@@ -12,6 +12,7 @@ import {
 import { Game } from '../../models/game.types';
 import { recruitment } from '../../services/economy.service';
 import { startingForces } from '../../services/game-data.service';
+import { navalForces, shipSpecs } from '../../services/navy.service';
 import { Icon } from '../icon.component';
 import { Destination, Topic, number, sections, topics, lessons } from './topics';
 import { searchManual } from './search';
@@ -38,6 +39,8 @@ export class ManualComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('page') page?: ElementRef<HTMLElement>;
   readonly sections = sections;
   readonly starts = startingForces;
+  readonly navies = navalForces;
+  readonly shipSpecs = shipSpecs;
   readonly number = number;
   section = '';
   term = '';

@@ -33,7 +33,9 @@
         </div>
       </nav>
       <section class="stage">
-        <button class="back" (click)="reading = false"><ico name="ArrowLeft" />All campaigns</button>
+        <button class="back" (click)="reading = false">
+          <ico name="ArrowLeft" />All campaigns
+        </button>
         <div class="frame">
           <canvas
             #stage
@@ -97,15 +99,18 @@
         <h4><ico name="Target" />Drill it in Battleground</h4>
         <ol>
           @for (s of battle.drill.steps; track $index) {
-            <li><b>{{ $index + 1 }}</b><span>{{ s }}</span></li>
+            <li>
+              <b>{{ $index + 1 }}</b
+              ><span>{{ s }}</span>
+            </li>
           }
         </ol>
         <button class="jump" (click)="startDrill()">
           <ico name="Flag" />Start drill as {{ nationName(battle.drill.nation) }}
         </button>
         <p class="note">
-          A drill starts a new campaign on 1 September 1939 with your current difficulty and
-          pacing, then frames the battlefield. Save first to keep your current campaign.
+          A drill starts a new campaign on 1 September 1939 with your current difficulty and pacing,
+          then frames the battlefield. Save first to keep your current campaign.
         </p>
       </article>
     </div>

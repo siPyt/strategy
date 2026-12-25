@@ -16,12 +16,12 @@ for (const width of [1366, 390]) {
 
       const dialog = page.getByRole('dialog', { name: 'Battleground Series' });
       await expect(dialog).toBeVisible();
-      await expect(dialog.locator('header')).toContainText('1 of 15');
-      await expect(dialog.locator('header h2')).toHaveText('Fall Weiss · Poland 1939');
+      await expect(dialog.locator('header')).toContainText('1 of 16');
+      await expect(dialog.locator('header h2')).toHaveText('Fall Weiss');
 
       // Choose Midway from the campaign list (on phone, selecting enters reading view).
-      await dialog.getByRole('button', { name: /Midway 1942/ }).click();
-      await expect(dialog.locator('header h2')).toHaveText('Midway 1942');
+      await dialog.getByRole('button', { name: /Midway/ }).click();
+      await expect(dialog.locator('header h2')).toHaveText('Midway');
       await expect(dialog.locator('article')).toContainText('Phase 1 of');
 
       await dialog.getByRole('button', { name: 'Next phase', exact: true }).click();
@@ -30,7 +30,6 @@ for (const width of [1366, 390]) {
 
       await dialog.getByRole('button', { name: 'Start drill as United States' }).click();
       await expect(dialog).toHaveCount(0);
-      if (width === 390) await page.locator('.open').click();
       await expect(page.locator('.nation h2')).toHaveText('United States');
       expect(errors).toEqual([]);
     },
