@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { searchManual } from '../src/app/components/manual/search';
+import { demoForTopic } from '../src/app/components/manual/demos';
 import { topics } from '../src/app/components/manual/topics';
 import { fieldManual } from '../tools/field-manual';
 import { Atlas } from '../src/app/models/game.types';
@@ -37,6 +38,7 @@ describe('Field manual', () => {
       ['Kidō Butai', 'navies'],
       ['Nimitz', 'start-US'],
       ['Yamamoto', 'start-JP'],
+      ['how to fight', 'how-to-fight'],
       ['how to fight and win battles', 'how-to-fight'],
       ['combined arms modifiers', 'combined-arms'],
     ])
@@ -48,6 +50,29 @@ describe('Field manual', () => {
     expect(searchManual('zzzzzz')).toEqual([]);
     expect(searchManual('').length).toBe(topics.length);
     expect(new Set(topics.map((t) => t.id)).size).toBe(topics.length);
+  });
+  it('provides a multi-scene animated tactical demonstration for every instructional topic', () => {
+    const instructional = topics.filter((t) => !t.country);
+    expect(instructional.length).toBeGreaterThanOrEqual(43);
+    for (const t of instructional) {
+      const d = demoForTopic(t.id);
+      expect(d, `missing demo for topic ${t.id}`).toBeDefined();
+      expect(d!.badge.length).toBeGreaterThan(10);
+      expect(d!.durationMs).toBeGreaterThanOrEqual(3000);
+      expect(d!.scenes.length).toBeGreaterThanOrEqual(3);
+      for (const s of d!.scenes) {
+        expect(s.label.length).toBeGreaterThan(3);
+        expect(s.caption.length).toBeGreaterThan(15);
+        expect(s.uiButton.length).toBeGreaterThan(3);
+        expect(s.clickAt).toBeGreaterThan(0);
+        expect(s.clickAt).toBeLessThan(1);
+        for (const coord of [...s.cursorFrom, ...s.cursorTo]) {
+          expect(coord).toBeGreaterThanOrEqual(0);
+          expect(coord).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+    expect(demoForTopic('start-DE')).toBeUndefined();
   });
   it('checks the current country without modifying it and matches the actual recruitment rules', () => {
     const g = campaign(atlas, 'FI'),

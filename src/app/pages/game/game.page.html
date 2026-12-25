@@ -286,7 +286,7 @@
                   }
                   @if (activeCombat; as c) {
                     <div class="tactical-card combat-live">
-                      <button class="withdrawal" (click)="showDesk('Battles')">
+                      <button class="battle-link" (click)="showDesk('Battles')">
                         <ico name="Swords" /><span
                           >{{ c.enemy }} · {{ count(c.enemyTroops) }} troops ({{ c.enemyMorale }}%
                           morale)

@@ -273,6 +273,7 @@ export function assessActiveBattle(g: Game, a: Army) {
     : Math.round((100 * ownPower) / Math.max(1, ownPower + foePower));
 
   const foes = attacking ? defenders : attackers;
+  if (!foes.length) return undefined;
   const enemy =
     foes.length > 1
       ? `${foes[0].name} +${foes.length - 1}`

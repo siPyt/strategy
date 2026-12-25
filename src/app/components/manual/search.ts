@@ -13,6 +13,8 @@ const forms: Record<string, string> = {
   attacking: 'attack',
   attacked: 'attack',
   attacks: 'attack',
+  fighting: 'fight',
+  fights: 'fight',
   recruiting: 'recruit',
   recruitment: 'recruit',
   countries: 'country',
@@ -48,11 +50,12 @@ const entries = topics.map((topic) => ({
 
 // Each meaningful query word must match. Rank exact titles before aliases and body text.
 export function searchManual(query: string, section = '') {
+  const raw = query.trim().toLowerCase();
   const terms = [...new Set(words(query))];
   const results = [];
   for (const { topic, fields } of entries) {
     if (section && topic.section !== section) continue;
-    let score = 0;
+    let score = raw.length >= 4 && topic.title.toLowerCase().includes(raw) ? 5 : 0;
     let matches = true;
     for (const word of terms) {
       const points = fields.map((field, i) => {

@@ -190,6 +190,7 @@ function retreat(g: Game, a: Army, victor?: string, battle?: Province) {
   Object.assign(a, trace(g, a));
   a.post = undefined;
   a.morale = a.trait === 'Ordered Withdrawal' ? 47 : 32;
+  a.fighting = false;
   a.assembling = 2;
   a.dug = 0;
 }

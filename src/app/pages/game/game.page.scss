@@ -482,7 +482,8 @@ sub {
   width: max-content;
   font-size: 14px;
 }
-.withdrawal {
+.withdrawal,
+.battle-link {
   color: var(--gold);
   display: flex;
   gap: 9px;

@@ -1,3 +1,17 @@
+# 2026.12.25-00014 · 25 December 2026
+
+Added interactive animated tactical demonstrations (`demos.ts`,
+`demo.component.ts`) across all 43 instructional lessons and guides in the
+Field Manual, illustrating 2-army flanking, combined-arms multipliers, movement
+modes, pocket encirclements, synchronized grand operations, Hold Front
+entrenchment, carrier strikes and U-boat wolfpacks, controllable straits and
+amphibious landings, air reconnaissance and bombing, industry and recruitment,
+command echelons, morale/halting and campaign controls with Play/Pause, Replay
+and clickable step chapters. Improved manual search phrase ranking and cleared
+active combat flags immediately upon retreat. Followed the shared global,
+Angular and TypeScript guides with the Expert Prompt Engineer, JavaScript Game
+Developer and UI/UX Designer personas.
+
 # 2026.12.25-00013 · 25 December 2026
 
 Added the Tactical Combat Advisor (`combat-advisor.service.ts`), one-click

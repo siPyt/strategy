@@ -54,4 +54,58 @@ for (const width of [1366, 390]) {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    'Play, pause, step and replay animated tactical demonstrations at ' + width + 'px',
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/');
+      const button = (name: string) => page.getByRole('button', { name, exact: true });
+      const manual = page.getByRole('dialog', { name: 'Field manual' });
+      const search = manual.getByRole('searchbox');
+
+      await button('Field manual').click();
+      await search.fill('how to fight');
+      await search.press('Enter');
+      await expect(manual.locator('h3')).toHaveText(
+        'How to fight and win battles · 5 golden rules',
+      );
+
+      const demo = manual.getByRole('region', { name: 'Animated tactical demonstration' });
+      await expect(demo).toBeVisible();
+      await expect(demo.locator('.badge')).toContainText('Frontage & 2-Army Flanking');
+
+      const box = await demo.locator('canvas').boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThanOrEqual(260);
+      expect(box!.height).toBeGreaterThanOrEqual(180);
+
+      const step2 = demo.getByRole('tab', { name: /2 · Open a 2nd front/ });
+      await step2.click();
+      await expect(step2).toHaveAttribute('aria-selected', 'true');
+      await expect(demo.locator('.caption')).toContainText('Coordinate flank');
+
+      await button('Pause demonstration').click();
+      await expect(button('Play demonstration')).toBeVisible();
+
+      await button('Replay demonstration').click();
+      await expect(button('Pause demonstration')).toBeVisible();
+      await expect(demo.getByRole('tab', { name: /1 · Single-road bottleneck/ })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+
+      await search.fill('u-boat wolfpack');
+      await search.press('Enter');
+      await expect(demo.locator('.badge')).toContainText('Carriers, Wolfpacks & Shipyards');
+
+      const overflow = await manual
+        .locator('article')
+        .evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(2);
+      expect(errors).toEqual([]);
+    },
+  );
 }

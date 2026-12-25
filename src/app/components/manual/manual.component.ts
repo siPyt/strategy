@@ -14,12 +14,13 @@ import { recruitment } from '../../services/economy.service';
 import { startingForces } from '../../services/game-data.service';
 import { navalForces, shipSpecs } from '../../services/navy.service';
 import { Icon } from '../icon.component';
+import { ManualDemoComponent } from './demo.component';
 import { Destination, Topic, number, sections, topics, lessons } from './topics';
 import { searchManual } from './search';
 
 @Component({
   selector: 'field-manual',
-  imports: [Icon],
+  imports: [Icon, ManualDemoComponent],
   templateUrl: './manual.component.html',
   styleUrl: './manual.component.scss',
 })

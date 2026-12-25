@@ -101,6 +101,7 @@
               }
             }
           } @else {
+            <manual-demo [topicId]="t.id" />
             <ol>
               @for (step of t.steps; track $index) {
                 <li>

@@ -133,11 +133,15 @@ search the [complete field manual](HOW_TO_PLAY.md). Run `npm run manual`
 after changing the in-game instructions or starting forces. The test suite
 compares the portable guide with the text and rosters used in the game.
 
-Open **How to play** or press **F1** or **?**. Search for an order, a rule,
-a commander or a country. **Choose nation** shows the troops in the field and
-reserves separately for all 52 countries. Finland starts with 144,000 under
-Mannerheim at Helsinki and another 410,000 in reserve. Intelligence and map
-counters depend on observation once the campaign starts.
+Open **How to play** or press **F1** or **?**. Every instructional lesson and
+guide includes an interactive **Animated Tactical Demonstration** at the top of
+the page—showing step-by-step map maneuvers, converging arrows, battle
+tug-of-war bars and the exact UI buttons clicked on the command panel, complete
+with **Play / Pause**, **Replay** and clickable chapter tabs. Search for an
+order, a rule, a commander or a country. **Choose nation** shows the troops in
+the field and reserves separately for all 52 countries. Finland starts with
+144,000 under Mannerheim at Helsinki and another 410,000 in reserve.
+Intelligence and map counters depend on observation once the campaign starts.
 
 Search **raise armies** to check your country's current resources. To form a
 corps, hold your capital and use **Industry → Raise reserves** with 50,000
