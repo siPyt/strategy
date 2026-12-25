@@ -67,13 +67,17 @@ for (const width of [1366, 390]) {
       const search = manual.getByRole('searchbox');
 
       await button('Field manual').click();
+      const demo = manual.getByRole('region', { name: 'Animated tactical demonstration' });
+      if (width > 720) {
+        await expect(demo).toBeVisible();
+        await expect(demo.locator('.badge')).toContainText('First Campaign Setup & Briefing');
+      }
       await search.fill('how to fight');
       await search.press('Enter');
       await expect(manual.locator('h3')).toHaveText(
         'How to fight and win battles · 5 golden rules',
       );
 
-      const demo = manual.getByRole('region', { name: 'Animated tactical demonstration' });
       await expect(demo).toBeVisible();
       await expect(demo.locator('.badge')).toContainText('Frontage & 2-Army Flanking');
 
@@ -82,8 +86,8 @@ for (const width of [1366, 390]) {
       expect(box!.width).toBeGreaterThanOrEqual(260);
       expect(box!.height).toBeGreaterThanOrEqual(180);
 
+      await manual.getByRole('button', { name: 'Watch step 2 in video', exact: true }).click();
       const step2 = demo.getByRole('tab', { name: /2 · Open a 2nd front/ });
-      await step2.click();
       await expect(step2).toHaveAttribute('aria-selected', 'true');
       await expect(demo.locator('.caption')).toContainText('Coordinate flank');
 
@@ -97,8 +101,10 @@ for (const width of [1366, 390]) {
         'true',
       );
 
-      await search.fill('u-boat wolfpack');
+      await search.fill('Nimitz');
       await search.press('Enter');
+      await expect(manual.locator('h3')).toHaveText('United States · Starting forces');
+      await expect(demo).toBeVisible();
       await expect(demo.locator('.badge')).toContainText('Carriers, Wolfpacks & Shipyards');
 
       const overflow = await manual

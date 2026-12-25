@@ -1449,6 +1449,19 @@
                     <ico name="FolderOpen" />Load campaign
                   </button>
                 </div>
+                <div class="grid">
+                  <button (click)="exportSave()"><ico name="Save" />Export save (.json)</button>
+                  <button (click)="saveFile.click()">
+                    <ico name="FolderOpen" />Import save (.json)
+                  </button>
+                  <input
+                    #saveFile
+                    type="file"
+                    accept="application/json,.json"
+                    hidden
+                    (change)="importSave($event)"
+                  />
+                </div>
                 @if (weekly) {
                   <button (click)="load('weekly')" aria-label="Load weekly autosave">
                     Load autosave · {{ weekly }}

@@ -1,3 +1,15 @@
+# 2026.12.25-00015 · 25 December 2026
+
+Embedded auto-playing video walkthroughs across all 101 Field Manual topics
+(including Lesson 1 setup and all 52 Country rosters) with live timeline
+scrubbers, sidebar `▶ Video` badges and inline `Watch step in video` buttons;
+generated 14 self-contained CSS-animated SVG walkthroughs (`src/assets/demos/`)
+embedded directly into `HOW_TO_PLAY.md`; added one-click `.json` save export and
+import in the Campaign menu; and set `no-cache` headers on `index.html` in
+`vercel.json`. Followed the shared global, Angular and TypeScript guides with
+the Expert Prompt Engineer, JavaScript Game Developer and UI/UX Designer
+personas.
+
 # 2026.12.25-00014 · 25 December 2026
 
 Added interactive animated tactical demonstrations (`demos.ts`,

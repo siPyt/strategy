@@ -42,13 +42,14 @@
       <nav aria-label="Manual topics">
         <small role="status"
           >{{ matches.length }} {{ matches.length === 1 ? 'topic' : 'topics' }} ·
-          {{ term ? 'Search results' : section || 'Contents' }}</small
+          {{ term ? 'Search results' : section || 'Contents' }} · Animated videos included</small
         >
         <div class="list" #list>
           @for (t of matches; track t.id) {
             <button [attr.aria-current]="t === selected ? 'true' : null" (click)="read(t)">
               <div>
-                <span>{{ t.section }}</span>{{ t.title }}
+                <span>{{ t.section }} · <i class="vid-pill">▶ Video</i></span
+                >{{ t.title }}
               </div>
               <ico name="ChevronRight" />
             </button>
@@ -71,6 +72,7 @@
             {{ t.country ? '1 September 1939' : g.difficulty + ' / ' + g.pace }}</small
           >
           <h3 id="topic-title">{{ t.title }}</h3>
+          <manual-demo #player [topicId]="t.id" />
           @if (t.country && starts[t.country]; as force) {
             <div class="counts">
               <div>
@@ -101,12 +103,18 @@
               }
             }
           } @else {
-            <manual-demo [topicId]="t.id" />
             <ol>
               @for (step of t.steps; track $index) {
                 <li>
                   <b>{{ $index + 1 }}</b>
-                  <p>{{ step }}</p>
+                  <div class="step-body">
+                    <p>{{ step }}</p>
+                    @if ($index < player.sceneCount) {
+                      <button type="button" class="watch-step" (click)="player.watchStep($index)">
+                        <ico name="Play" />Watch step {{ $index + 1 }} in video
+                      </button>
+                    }
+                  </div>
                 </li>
               }
             </ol>

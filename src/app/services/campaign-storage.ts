@@ -10,23 +10,26 @@ type Slot = 'manual' | 'weekly';
 const slotKey = (slot: Slot) => (slot === 'manual' ? key : key + '.weekly');
 
 // Geometry is immutable, so keep it out of browser storage.
+export function serializeCampaign(g: Game): string {
+  const land = Object.fromEntries(
+    Object.entries(g.land).map(([name, p]) => {
+      const { owner, damage, weather, sites, works, raidUntil } = p;
+      return [name, { owner, damage, weather, sites, works, raidUntil }];
+    }),
+  );
+  return JSON.stringify({ ...g, land });
+}
 export function saveCampaign(g: Game, slot: Slot = 'manual') {
   try {
-    const land = Object.fromEntries(
-      Object.entries(g.land).map(([name, p]) => {
-        const { owner, damage, weather, sites, works, raidUntil } = p;
-        return [name, { owner, damage, weather, sites, works, raidUntil }];
-      }),
-    );
-    localStorage.setItem(slotKey(slot), JSON.stringify({ ...g, land }));
+    localStorage.setItem(slotKey(slot), serializeCampaign(g));
     return true;
   } catch {
     return false;
   }
 }
-export function loadCampaign(atlas: Atlas, slot: Slot = 'manual'): Game | undefined {
+export function parseCampaign(atlas: Atlas, raw: string | null): Game | undefined {
   try {
-    const g: Game = JSON.parse(localStorage.getItem(slotKey(slot)) ?? 'null');
+    const g: Game = JSON.parse(raw ?? 'null');
     if (!g?.countries[g.player] || !Number.isFinite(g.hour) || !Array.isArray(g.armies)) return;
     if (!difficulties.includes(g.difficulty)) g.difficulty = 'Medium';
     if (!paces.includes(g.pace)) g.pace = 'Standard';
@@ -68,4 +71,12 @@ export function loadCampaign(atlas: Atlas, slot: Slot = 'manual'): Game | undefi
   } catch {
     return;
   }
+}
+export function loadCampaign(atlas: Atlas, slot: Slot = 'manual'): Game | undefined {
+  return parseCampaign(atlas, localStorage.getItem(slotKey(slot)));
+}
+export function importCampaign(atlas: Atlas, raw: string): Game | undefined {
+  const g = parseCampaign(atlas, raw);
+  if (g) saveCampaign(g, 'manual');
+  return g;
 }

@@ -1,4 +1,5 @@
 import { topics, sections, number } from '../src/app/components/manual/topics';
+import { demoForTopic } from '../src/app/components/manual/demos';
 import { startingForces } from '../src/app/services/game-data.service';
 import { navalForces, shipSpecs } from '../src/app/services/navy.service';
 
@@ -60,6 +61,13 @@ export function fieldManual() {
           );
         }
       } else {
+        const demo = demoForTopic(t.id);
+        if (demo) {
+          lines.push(
+            `![${demo.badge.replace('Tactical Demo · ', 'Video Walkthrough · ')}](src/assets/demos/${demo.kind}.svg)`,
+            '',
+          );
+        }
         lines.push(...t.steps.map((step, i) => i + 1 + '. ' + step), '', '> ' + t.note, '');
       }
     }

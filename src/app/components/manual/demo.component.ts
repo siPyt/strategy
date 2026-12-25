@@ -23,11 +23,12 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp01(t);
   imports: [Icon],
   template: `
     @if (demo; as d) {
-      <section class="demo-player" aria-label="Animated tactical demonstration">
+      <section #root class="demo-player" aria-label="Animated tactical demonstration">
         <div class="demo-top">
-          <span class="badge"
-            ><ico name="Play" /><b>{{ d.badge }}</b></span
-          >
+          <span class="badge">
+            <i class="live-dot" [class.paused]="!playing"></i>
+            <b>{{ d.badge.replace('Tactical Demo · ', 'Video Walkthrough · ') }}</b>
+          </span>
           <span class="time">{{ timeLabel }}</span>
         </div>
         <div class="screen" (click)="toggle()">
@@ -36,8 +37,26 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp01(t);
             role="img"
             [attr.aria-label]="d.badge + ' · ' + d.scenes[scene].label"
           ></canvas>
-          <div class="caption">{{ d.scenes[scene].caption }}</div>
+          @if (!playing) {
+            <div class="paused-overlay" aria-hidden="true">
+              <span><ico name="Play" /></span>
+            </div>
+          }
         </div>
+        <div
+          class="scrubber"
+          role="progressbar"
+          aria-label="Video timeline"
+          [attr.aria-valuenow]="Math.round(totalProgress * 100)"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          (click)="scrub($event)"
+        >
+          <div class="track">
+            <div class="fill" [style.width.%]="totalProgress * 100"></div>
+          </div>
+        </div>
+        <div class="caption">{{ d.scenes[scene].caption }}</div>
         <div class="transport">
           <button
             class="play-btn"
@@ -112,9 +131,17 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp01(t);
       white-space: nowrap;
       font-weight: 600;
     }
-    .badge ico {
-      width: 13px;
-      height: 13px;
+    .live-dot {
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff5d4d;
+      box-shadow: 0 0 8px #ff5d4dcc;
+    }
+    .live-dot.paused {
+      background: #e4c181;
+      box-shadow: none;
     }
     .time {
       flex: none;
@@ -126,10 +153,49 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp01(t);
       cursor: pointer;
       background: #162430;
     }
+    .paused-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #09131c4d;
+      pointer-events: none;
+    }
+    .paused-overlay span {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #12202de6;
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 16px #0009;
+    }
+    .paused-overlay ico {
+      width: 24px;
+      height: 24px;
+    }
+    .scrubber {
+      padding: 6px 12px;
+      background: #0f1b27;
+      border-top: 1px solid #ffffff17;
+      cursor: pointer;
+    }
+    .scrubber .track {
+      height: 5px;
+      background: #ffffff21;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .scrubber .fill {
+      height: 100%;
+      background: linear-gradient(90deg, #d8ad64, #ffe09e);
+    }
     canvas {
       display: block;
       width: 100%;
-      height: 224px;
+      height: 232px;
     }
     .caption {
       padding: 7px 12px;
@@ -235,7 +301,9 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp01(t);
 export class ManualDemoComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input({ required: true }) topicId!: string;
   @ViewChild('stage') stage?: ElementRef<HTMLCanvasElement>;
+  @ViewChild('root') root?: ElementRef<HTMLElement>;
   private cdr = inject(ChangeDetectorRef);
+  readonly Math = Math;
   demo?: DemoSpec;
   scene = 0;
   progress = 0;
@@ -243,10 +311,15 @@ export class ManualDemoComponent implements AfterViewInit, OnChanges, OnDestroy 
   private raf = 0;
   private lastTick = 0;
   private observer?: ResizeObserver;
-  private readonly reduceMotion =
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)')
-      : { matches: false };
+
+  get sceneCount() {
+    return this.demo?.scenes.length ?? 0;
+  }
+
+  get totalProgress() {
+    if (!this.demo || !this.demo.scenes.length) return 0;
+    return clamp01((this.scene + this.progress) / this.demo.scenes.length);
+  }
 
   get timeLabel() {
     if (!this.demo) return '';
@@ -263,8 +336,8 @@ export class ManualDemoComponent implements AfterViewInit, OnChanges, OnDestroy 
     const next = demoForTopic(this.topicId);
     this.demo = next;
     this.scene = 0;
-    this.progress = this.reduceMotion.matches ? 0.65 : 0;
-    this.playing = !this.reduceMotion.matches;
+    this.progress = 0;
+    this.playing = true;
     this.lastTick = performance.now();
     queueMicrotask(() => {
       this.bindObserver();
@@ -314,6 +387,29 @@ export class ManualDemoComponent implements AfterViewInit, OnChanges, OnDestroy 
   jump(index: number) {
     this.scene = index;
     this.progress = this.playing ? 0.18 : 0.68;
+    this.lastTick = performance.now();
+    this.draw();
+  }
+
+  watchStep(index: number) {
+    if (!this.demo || !this.demo.scenes.length) return;
+    this.scene = Math.max(0, Math.min(this.demo.scenes.length - 1, index));
+    this.progress = 0.12;
+    this.playing = true;
+    this.lastTick = performance.now();
+    this.startLoop();
+    this.draw();
+    this.root?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  scrub(event: MouseEvent) {
+    if (!this.demo || !this.demo.scenes.length) return;
+    const bar = event.currentTarget as HTMLElement;
+    const rect = bar.getBoundingClientRect();
+    const ratio = clamp01((event.clientX - rect.left) / Math.max(1, rect.width));
+    const exact = ratio * this.demo.scenes.length;
+    this.scene = Math.min(this.demo.scenes.length - 1, Math.floor(exact));
+    this.progress = clamp01(exact - this.scene);
     this.lastTick = performance.now();
     this.draw();
   }
@@ -608,6 +704,41 @@ export class ManualDemoComponent implements AfterViewInit, OnChanges, OnDestroy 
   ) {
     const after = clamp01((t - 0.28) / 0.55);
     switch (kind) {
+      case 'setup': {
+        if (scene < 2) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(w * 0.1, h * 0.14, w * 0.8, h * 0.72, 6);
+          ctx.fillStyle = '#14222ff2';
+          ctx.fill();
+          ctx.strokeStyle = '#e4c18199';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = '#e4c181';
+          ctx.font = '600 10px "IBM Plex Sans", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('CHOOSE NATION · 1 SEPTEMBER 1939', w * 0.16, h * 0.26);
+          ctx.fillStyle = '#fff5e0';
+          ctx.font = '700 15px "Barlow Condensed", sans-serif';
+          ctx.fillText('✠  GERMANY · Berlin (1,652,000 in field)', w * 0.16, h * 0.41);
+          ctx.fillStyle = '#8ad697';
+          ctx.font = '600 11px "IBM Plex Sans", sans-serif';
+          ctx.fillText('Difficulty: EASY   ·   Pace: LONG', w * 0.16, h * 0.55);
+          ctx.fillStyle = scene === 1 ? '#ffd884' : '#b7c6d2';
+          ctx.font = '500 10.5px "IBM Plex Sans", sans-serif';
+          ctx.fillText('☐ Start with five invasion orders (Unchecked)', w * 0.16, h * 0.7);
+          ctx.restore();
+        } else {
+          this.drawLabel(ctx, w * 0.5, h * 0.15, '01 SEP 1939 · 06:00 · PAUSED · BRIEFING');
+          this.drawLabel(ctx, w * 0.24, h * 0.46, 'Breslau · 420k');
+          this.drawLabel(ctx, w * 0.3, h * 0.88, 'Gleiwitz · 250k');
+          this.drawLabel(ctx, w * 0.74, h * 0.65, 'Katowice');
+          this.drawCounterBox(ctx, w * 0.24, h * 0.31, '31', '#34414a', 95, false, true);
+          this.drawCounterBox(ctx, w * 0.3, h * 0.72, '18', '#34414a', 95, true, true);
+          this.drawCounterBox(ctx, w * 0.74, h * 0.49, '12', '#ae4940', 88);
+        }
+        break;
+      }
       case 'flank': {
         this.drawLabel(ctx, w * 0.22, h * 0.14, 'Küstrin');
         this.drawLabel(ctx, w * 0.22, h * 0.87, 'Breslau');

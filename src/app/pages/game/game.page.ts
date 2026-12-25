@@ -91,7 +91,12 @@ import {
   observation,
   visible,
 } from '../../services/recon.service';
-import { saveCampaign, loadCampaign } from '../../services/campaign-storage';
+import {
+  saveCampaign,
+  loadCampaign,
+  serializeCampaign,
+  importCampaign,
+} from '../../services/campaign-storage';
 import {
   levels,
   zoomLevel,
@@ -1126,6 +1131,29 @@ export class GamePage implements OnInit, OnDestroy {
     const g = loadCampaign(this.atlas, slot);
     if (g) this.begin(g);
     else this.toast('No compatible save found.');
+  }
+  exportSave() {
+    const blob = new Blob([serializeCampaign(this.g)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `battleground-${this.g.player.toLowerCase()}-day-${1 + Math.floor(this.g.hour / 24)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    this.toast('Downloaded campaign save file (.json).');
+  }
+  async importSave(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const raw = await file.text();
+    const g = importCampaign(this.atlas, raw);
+    if (g) {
+      this.hasSave = true;
+      this.begin(g);
+      this.toast('Imported campaign save file.');
+    } else this.toast('Invalid or incompatible save file.');
   }
   show(name: Dialog) {
     if (this.surveying) this.map?.closeSurvey();

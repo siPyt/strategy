@@ -1,16 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { searchManual } from '../src/app/components/manual/search';
-import { demoForTopic } from '../src/app/components/manual/demos';
+import { allDemoSpecs, demoForTopic } from '../src/app/components/manual/demos';
 import { topics } from '../src/app/components/manual/topics';
 import { fieldManual } from '../tools/field-manual';
+import { renderDemoSvg } from '../tools/demo-svgs';
 import { Atlas } from '../src/app/models/game.types';
 import { campaign } from '../src/app/services/game-engine.service';
 import { recruit, recruitment } from '../src/app/services/economy.service';
 
 const atlas: Atlas = JSON.parse(readFileSync('src/assets/theater.json', 'utf8'));
 describe('Field manual', () => {
-  it('keeps HOW_TO_PLAY.md in sync with the game', async () => {
+  it('keeps HOW_TO_PLAY.md and animated demo SVGs in sync with the game', async () => {
+    for (const spec of allDemoSpecs()) {
+      await expect(renderDemoSvg(spec)).toMatchFileSnapshot(`../src/assets/demos/${spec.kind}.svg`);
+    }
     await expect(fieldManual()).toMatchFileSnapshot('../HOW_TO_PLAY.md');
   });
   it('ranks questions, alternative names and body text', () => {
@@ -51,10 +55,9 @@ describe('Field manual', () => {
     expect(searchManual('').length).toBe(topics.length);
     expect(new Set(topics.map((t) => t.id)).size).toBe(topics.length);
   });
-  it('provides a multi-scene animated tactical demonstration for every instructional topic', () => {
-    const instructional = topics.filter((t) => !t.country);
-    expect(instructional.length).toBeGreaterThanOrEqual(43);
-    for (const t of instructional) {
+  it('provides a multi-scene animated tactical demonstration for every manual topic', () => {
+    expect(topics.length).toBeGreaterThanOrEqual(95);
+    for (const t of topics) {
       const d = demoForTopic(t.id);
       expect(d, `missing demo for topic ${t.id}`).toBeDefined();
       expect(d!.badge.length).toBeGreaterThan(10);
@@ -72,7 +75,7 @@ describe('Field manual', () => {
         }
       }
     }
-    expect(demoForTopic('start-DE')).toBeUndefined();
+    expect(demoForTopic('nonexistent-topic')).toBeUndefined();
   });
   it('checks the current country without modifying it and matches the actual recruitment rules', () => {
     const g = campaign(atlas, 'FI'),

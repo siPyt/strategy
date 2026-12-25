@@ -22,6 +22,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### 1 · Start here for your first campaign
 
+![Video Walkthrough · First Campaign Setup & Briefing](src/assets/demos/setup.svg)
+
 1. Save any campaign you want to keep. Open Campaign → Choose nation. Pick Germany for this exercise so the army names match. Choose Easy and Long.
 2. Leave Start with five invasion orders into Poland unchecked. Select Start campaign. Keep the clock paused while you give orders.
 3. Open Briefing to see your objectives. In this exercise you will move two armies past Katowice and learn when to stop for supplies.
@@ -30,6 +32,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### 2 · Find your two armies
 
+![Video Walkthrough · Command Hierarchy, Detach & Scale](src/assets/demos/echelons.svg)
+
 1. Open Army → Field armies. Select Army Group South, based at Breslau with 420,000 troops. Find the 10th Army at Gleiwitz with 250,000.
 2. Zoom in on a friendly counter to see its smaller commands. Return to army level for this exercise. You can move both armies without detaching any units.
 3. Try Scale → Army span. Return to the map and open Supply to find the route home for each command. Look for any sector that would cut off a whole army if lost.
@@ -37,6 +41,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > You have 670,000 soldiers in these two commands. Those troops are already in the field. If you want a separate reserve force, search “raise armies” for the cost and training time.
 
 ### 3 · Draw two lines of advance
+
+![Video Walkthrough · Synchronized Multi-Phase Operations](src/assets/demos/operations.svg)
 
 1. Open Plans → Grand operations. Name the operation Southern Front. Set Start in to 7 days and Regroup to 3 days. Check Wait for my orders after each regroup.
 2. For Axis 1 choose Army Group South, March, waypoint Częstochowa, final objective Łódź.
@@ -47,6 +53,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### 4 · Wait for the slower army
 
+![Video Walkthrough · Synchronized Multi-Phase Operations](src/assets/demos/operations.svg)
+
 1. Select Issue grand operation. The first seven days are for assembly. Use Run to phase end to advance at 24×. The clock may stop early for urgent reports. Read War log or Battles before continuing.
 2. Once both armies arrive, open Plans. Look for Regrouping. If one army arrives first, it waits on its objective. A delayed battle can change the arrival date.
 3. Open Supply before taking the next step. Look for the Kraków Army at Katowice under Encirclement planner. If it stayed there and you hold both approaches, it should now be isolated.
@@ -54,6 +62,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Do not release the next phase yet. Holding the captured sectors can be more valuable than moving both armies forward immediately.
 
 ### 5 · Hold the line or continue
+
+![Video Walkthrough · Pocket Encirclement & Supply Cut](src/assets/demos/encircle.svg)
 
 1. Select the isolated army to see which sectors could reopen its supply. Check for a stationary guard at each. Send fresh troops to the captured sectors using Field orders if you intend to leave.
 2. Allow three days for regrouping. In Plans, Awaiting orders means the armies will hold until you give permission. Use that time to check morale, fatigue, fuel and supply. Save your progress.
@@ -65,6 +75,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Raise a new army
 
+![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
+
 1. Open Industry in the army panel. On a phone, tap the army name on the map to open the panel first.
 2. Select Raise reserves. You spend 50,000 reservists and 90 steel. You must hold your capital and have 15 free IC (industrial capacity).
 3. Your new Reserve Corps appears in the capital immediately. The game selects it for you. Find it again under Army → Field armies.
@@ -72,6 +84,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > New troops start with 55% equipment and 60% morale. They can move immediately, but fight at 65% power during training. Search “training” for ways to shorten it.
 
 ### Reinforce a damaged army
+
+![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
 
 1. Select the damaged army. Halt it outside combat and wait until reassembly finishes. Check that supply is at least 40%.
 2. Keep 20 steel and 10 free IC available. Choose Reinforce to refit for seven days.
@@ -81,6 +95,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Train recruits and use officer schools
 
+![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
+
 1. Open Army → Field armies to see remaining training days. At full officer cadre a new corps needs 180 days. Losing cadre lengthens future training.
 2. Keep the unit at 40% supply or higher and provide one steel per training day per corps. Training pauses when either is missing.
 3. While troops are training, open Briefing → Cabinet decisions → Officer schools. Expand schools spends 45 steel to cut 60 days from all current training.
@@ -88,6 +104,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Officer schools is a one-time decision. Commit instructors instead gives your forces 8 morale at the cost of 12 cadre.
 
 ### Find armies and see who commands them
+
+![Video Walkthrough · Command Hierarchy, Detach & Scale](src/assets/demos/echelons.svg)
 
 1. All 52 playable countries start with troops in the field. Search this manual for a country, commander or city to see its opening forces.
 2. Open Army → Field armies to see your current roster. Pick a command to center it. Next army cycles through your forces.
@@ -97,6 +115,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Detach a division or regiment and rejoin
 
+![Video Walkthrough · Command Hierarchy, Detach & Scale](src/assets/demos/echelons.svg)
+
 1. Halt a supplied army outside combat and wait for refitting to finish. Choose Corps, Division or Regiment above the map and select a subordinate rectangle.
 2. Choose Detach for independent orders. The unit needs 600 troops or more. Leave at least 5,000 in the army and a sibling in the parent formation.
 3. To rejoin, halt both forces in the same sector, in supply and outside combat. Open the detached commander and choose Rejoin parent formation.
@@ -104,6 +124,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Detaching divides existing troops. A detached force cannot split again until it rejoins. Survivors bring their losses, fatigue and equipment condition back.
 
 ### Hold Front and deploy corps
+
+![Video Walkthrough · Hold Front & Entrenchment](src/assets/demos/front.svg)
 
 1. Select a supplied parent army outside combat. Halt its current march, then open Army → Hold Front. Choose the first and last sectors from the lists or use Pick ends on map. Both ends must be on the same continuous frontier you control against a country at war.
 2. Try Army Group South from Breslau to Gleiwitz. Check the proposed distribution through Oppeln. Each sector needs at least one corps. Choose Deploy front to divide the troops and start real marches. The first group stays under the original headquarters. Each group digs in when it reaches its post.
@@ -118,6 +140,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Campaign rules at a glance
 
+![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
+
 1. Open Campaign → Choose nation and select your country. Starting a new campaign replaces unsaved progress. The opening date is 1 September 1939.
 2. Open Briefing to see your objectives and opponents. You command your own armies. Allies make their own decisions.
 3. Give orders while paused. Movement, contact and fighting resolve hourly. Weather, industry and army condition update daily.
@@ -126,6 +150,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > New games start on Medium with Long pacing. Search “difficulty” for who can attack first or “victory” for the surrender conditions.
 
 ### Who can attack first?
+
+![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
 
 1. Easy commanders defend, reinforce and withdraw. They never attack, even to recover lost ground.
 2. On Medium, only the country you attack can counterattack you. Defenders can also reclaim home sectors you occupy. A march counts when it reaches hostile ground. A destructive air or missile strike counts at launch, even if intercepted.
@@ -136,6 +162,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Win the campaign or prevent surrender
 
+![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
+
 1. Capture the opposing capital. The country must also lose all field armies or fall to 15% war support or less.
 2. In Long mode the capital must stay occupied for 90 continuous days. Liberation resets the clock. A rear supply base can keep surviving forces supplied.
 3. Check the National report for your own support and Diplomacy for the enemy’s. Capitulation is checked daily. Defeating your final enemy as the victor opens the victory screen.
@@ -144,6 +172,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Control time, pauses and shortcuts
 
+![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
+
 1. Press Space to pause or resume. Use 1, 2 or 5 to set speed. Press period for one hour or Shift + period for up to one day.
 2. The clock stops for headquarters, dialogs and route previews. Close them before advancing. Campaign → Pause on urgent reports controls automatic stops.
 3. Use + and − to zoom, arrow keys to pan and R for Scale. Open this guide with ? or F1. Escape closes it.
@@ -151,6 +181,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Long pacing reduces hourly combat exposure to one third of Standard. After opening orders, each computer country can send a new offensive column every 14 days. Home defense and territorial recovery do not need that delay.
 
 ### Save, load or change countries
+
+![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
 
 1. Open Campaign in the top right. Save campaign writes your current game to the manual slot in this browser.
 2. Use Load campaign for your manual save. Load autosave restores the separate rolling checkpoint made every seven game days.
@@ -162,6 +194,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Move an army or attack a sector
 
+![Video Walkthrough · Movement Modes & Preview](src/assets/demos/move.svg)
+
 1. Select a friendly rectangle, then Move / Attack. Pick a mode and tap a sector, or use Choose a destination.
 2. Check the route, arrival date, fuel, supply and warnings. Route via adds a friendly waypoint. Tap a leg to inspect its terrain.
 3. Choose the Issue button for the selected mode, then resume time. Right-clicking a destination on the map issues an immediate order without a preview.
@@ -169,6 +203,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Only the final sector may be hostile. For neutral ground, negotiate staging rights or declare war. A force still reassembling must wait.
 
 ### Plan a grand strategic maneuver
+
+![Video Walkthrough · Synchronized Multi-Phase Operations](src/assets/demos/operations.svg)
 
 1. Open Plans → Grand operations. Choose a start delay and how many days to regroup after each phase. Both can run from zero to ninety days. Add one axis per army, with an optional waypoint and a final objective deep beyond the front.
 2. Try Germany on Easy. Send Army Group South through Częstochowa to Łódź. Add the 10th Army through Kraków to Radom. Choose a week to prepare and three days to regroup. Preview axes shows each required halt on the map.
@@ -179,6 +215,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Coordinate several armies and reserves
 
+![Video Walkthrough · Synchronized Multi-Phase Operations](src/assets/demos/operations.svg)
+
 1. Open Plans → Field orders, then New plan if needed. Choose an objective and up to ninety days of preparation. Select idle, supplied commands and assign each a movement mode.
 2. Timed arrival schedules departures toward a shared arrival. On contact sends a reserve when your troops engage there. After capture waits for friendly control.
 3. Review approaches, projected fatigue and fuel. Choose Issue operation, then Show routes. Blue columns are waiting and red columns are moving.
@@ -186,6 +224,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Waiting forces keep their entrenchment and use no motor fuel. Reserve orders expire 7 days after planned arrival on offense or 30 days on defense. Weather and traffic can separate arrivals.
 
 ### Halt, recall or cancel orders
+
+![Video Walkthrough · Morale, Halting Early & Recovery](src/assets/demos/morale.svg)
 
 1. Select an army and choose Halt to cancel its land order. Choose Dig in to stop and begin entrenching instead.
 2. In Briefing, use Halt all unengaged land orders to stop idle or marching commands outside battle.
@@ -195,6 +235,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Choose march, motorized, forced or rail
 
+![Video Walkthrough · Movement Modes & Preview](src/assets/demos/move.svg)
+
 1. March covers a base 22 km per day. Forced raises this to 31.9 km but increases fatigue and reduces combat power while moving.
 2. Motorized starts at 68 km per day. It needs 5 fuel and 25% equipment to start. Vehicles consume fuel hourly and switch to foot travel when fuel runs out.
 3. Rail needs 20 coal and a free, friendly rail route. Avoid marshes and damage above 20%. A force in transit has no combat power and reassembles for three days on arrival.
@@ -202,6 +244,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Shared approaches and fatigue above 75% each halve movement speed. Below 80% supply a moving column pauses every fourth hour.
 
 ### Transport troops by sea or evacuate
+
+![Video Walkthrough · Global Sea Lanes, Straits & Landings](src/assets/demos/straits.svg)
 
 1. Move to a port. Check the destination also has a port and both are open. Storms, active raids or damage of 80% or more close ports.
 2. Open Move / Attack and select Transport to cross to a friendly or hostile port. Evacuate returns to a port you own.
@@ -213,6 +257,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### How to fight and win battles · 5 golden rules
 
+![Video Walkthrough · Frontage & 2-Army Flanking](src/assets/demos/flank.svg)
+
 1. Preview before attacking: select an army and click Move / Attack (rather than blind right-click) to read the Tactical Assessment card (Favorable, Even, Risky or Unknown). If the sector is Unknown, click Fly Air Recon right on the card first.
 2. Attack from two directions, never one crowded road: Frontage limits a single approach to 180k troops on plains, 130k in hills, 105k in forest and 65k in mountains. Click Coordinate flank on the preview (or Send to flank mid-battle) to bring a second army from another neighboring sector for +35% flanking firepower, +35% wider frontage and 1.5× defender morale loss.
 3. Stack combined arms in one click: use the tactical buttons on the preview or live battle card to fire Artillery shells (+25% power for 3 days), lay a Pontoon train (cancels −22% river penalties), Bomb defenders from a level II airbase, or order Battleship/Cruiser Shore bombardment (+22% coastal power and 85% escorted amphibious landings).
@@ -223,6 +269,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Combine artillery, air strikes and naval gunfire
 
+![Video Walkthrough · Combined Arms Multipliers](src/assets/demos/combined.svg)
+
 1. Flanking (+35% attack, +35% frontage, 1.5× morale pressure): attack the same sector simultaneously from two or more different neighboring sectors (each wing needs at least 2,500 troops and 5% of total attacking strength).
 2. Artillery & Pontoons: order batches in Industry → Equipment production. Deploy Artillery shells (+25% firepower for 3d), Pontoon trains (cancel −22% river crossing for 10d), Motor pools (+20 supply & +20% speed for 7d) or Field workshops (+15% equipment).
 3. Air Power: Recon reveals defenders for 72h; Bombing (Lv. II+ airbase) damages forts/depots, cuts defender troops and drops morale; Air cover grants +15% power in clear skies for 72h.
@@ -232,6 +280,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Dig in and set a combat stance
 
+![Video Walkthrough · Hold Front & Entrenchment](src/assets/demos/front.svg)
+
 1. Select the force and choose Dig in. Entrenchment builds while resting, up to level 5. Each level adds 6% to the defensive modifier. Moving removes it.
 2. Tap the commander’s name to choose a formation stance. Cautious adds 12% defense and reduces attack by 18%. It also reduces casualties.
 3. Assault adds 20% attack and reduces defense by 12%, with heavier losses and fatigue. Balanced applies neither adjustment.
@@ -239,6 +289,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > A fort adds 17% per level to the defensive modifier. Place reserves near vulnerable crossings and protect routes to the capital.
 
 ### Read a battle and plan a flank
+
+![Video Walkthrough · Frontage & 2-Army Flanking](src/assets/demos/flank.svg)
 
 1. Open Battles and choose an engagement. Review its cause, approaches, committed forces and power history. Expand each command to see losses and readiness.
 2. Under clear skies one approach fits 180,000 troops per side on plains or 65,000 in mountains. Fog and blizzards cut frontage by 20%. Excess troops stay behind the line.
@@ -250,6 +302,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Plan an encirclement
 
+![Video Walkthrough · Pocket Encirclement & Supply Cut](src/assets/demos/encircle.svg)
+
 1. Open Supply and choose an observed enemy army in the Encirclement planner. If none appear, locate hostile armies with Recon. Show ring marks the projected pocket in red and numbers the sectors to take in gold.
 2. Try Germany on Easy with opening orders off. Select the Kraków Army at Katowice. Take Częstochowa and Kraków to close both routes while the army remains there.
 3. Choose a different idle command for each objective. Check the departure times, fuel and observed defenders. Issue timed orders to coordinate contact. Plans lets you review or recall each wing.
@@ -260,6 +314,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Protect your supply routes
 
+![Video Walkthrough · Pocket Encirclement & Supply Cut](src/assets/demos/encircle.svg)
+
 1. Open Supply and expand Supply risks when it appears beneath the planner. Each entry gives the troops that would lose all supply if that sector fell. A command may depend on several sectors, so avoid adding the totals.
 2. Select a sector to inspect it. Look for a frontier with no stationary guard. Move a reserve there, dig in or open an alternative road or convoy.
 3. Check the warnings under each phase in Grand operations. These estimates use the positions your armies would occupy after capturing that phase’s objectives.
@@ -267,6 +323,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > The test removes one intermediate sector at a time and checks every alternate route. It excludes the army’s own position and its supply base. Multiple simultaneous losses may still cut a route.
 
 ### Restore supply and break an encirclement
+
+![Video Walkthrough · Pocket Encirclement & Supply Cut](src/assets/demos/encircle.svg)
 
 1. Open Supply. Look under Supply routes for the path to your national base and remaining rations. Select a cut-off command in the Encirclement planner.
 2. Compare the time left after marching, breaking out or sending outside relief. Taking any listed sector can restore supply. Leave time to fight. If no single sector works, advance in stages or reopen a convoy with fuel.
@@ -276,6 +334,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > At zero supply an army consumes its pocket reserves. It can surrender when rations run out or morale falls below 15%. Low supply also cuts combat strength and can stop training.
 
 ### Recover morale and reduce fatigue
+
+![Video Walkthrough · Morale, Halting Early & Recovery](src/assets/demos/morale.svg)
 
 1. Halt in a supplied sector outside combat. Check the morale, supply, fatigue and equipment bars under the commander.
 2. Keep supply at 40% or above and grain in stock. Hunger can cause casualties. Briefing may offer Emergency rations for 30 grain.
@@ -289,6 +349,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Free up industrial capacity (IC)
 
+![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
+
 1. Open Production to compare total capacity with free IC. Each construction project uses 12 IC and each equipment batch uses 8.
 2. Wait for construction or production to finish, or cancel a batch to release its line and recover part of the steel.
 3. Check Briefing → Factory shifts. Overtime trades 8 support for 24 IC. It requires at least 9 support and can be chosen only once.
@@ -296,6 +358,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Losing home territory reduces capacity. Below 35% war support the industry multiplier drops to 55%. Raising a new corps needs 15 free IC. Reinforcement needs 10.
 
 ### Manage steel, fuel, grain and manpower
+
+![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
 
 1. Open National report for stocks and daily changes. Map layers → Resources shows what each sector produces. Damage reduces output.
 2. Coal and free industrial capacity support steelmaking. Build a synthetic refinery to convert coal into fuel. Trade can bring in a partner’s surplus.
@@ -305,6 +369,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Build forts, depots, ports and airbases
 
+![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
+
 1. Open Industry. Under Engineering select a province you control. Each sector can run one construction project at a time.
 2. Choose an installation to start construction. Keep 12 free IC, 500 reservists and the displayed steel cost available. Ports need a coast.
 3. Check days remaining in Industry. Upgrades cost more steel and time. Level III unlocks in January 1941.
@@ -312,6 +378,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Choose a depot for throughput, a fort for defense or a radar site for interception. Losing a sector cancels work there.
 
 ### Produce and deploy support equipment
+
+![Video Walkthrough · Combined Arms Multipliers](src/assets/demos/combined.svg)
 
 1. Open Production and order a batch with the displayed steel and 8 free IC. When it finishes, the equipment enters field stores.
 2. Select a supplied formation and tap the commander’s name. Pick an item under Support stores to use it.
@@ -323,6 +391,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Declare war or negotiate peace
 
+![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
+
 1. Open Diplomacy and select another active country. Review its military plan, coalition, alignment and support.
 2. Choose Declare war and confirm to start a conflict. Attacked neutrals mobilize and join the opposing coalition. Breaking a pact costs 15 support.
 3. To end a war, select the opponent and choose Seek armistice. At least one government must have 45% support or less.
@@ -330,6 +400,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > An armistice creates a pact and clears that conflict’s retaliation record. Other wars can continue.
 
 ### Gain allies, trade and staging rights
+
+![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
 
 1. Open Diplomacy and select a country at peace with you. Influence costs 2 support. Lend-lease sends 35 fuel and 35 steel. Envoys need five days before either action can be repeated there.
 2. To invite a neutral into your coalition, reach 55 alignment toward your side and 50% readiness. A neutral player can select a coalition member to join its side.
@@ -341,6 +413,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Launch air cover, airlifts and bombing
 
+![Video Walkthrough · Air Recon, Bombing & Fighter Cover](src/assets/demos/air.svg)
+
 1. Open Air ops, choose a mission and select a friendly launch site. Bombing needs a level II or III airbase. Check range and weather at both ends.
 2. Select a target. Airlift and Air cover require your troops there. Bombing requires hostile territory. Choose Launch when ready.
 3. An aircraft mission needs 12 fuel and at least 10% wing strength. Crews recover for 24 hours. Fog, storms and blizzards prevent takeoff.
@@ -349,6 +423,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Find enemy armies with reconnaissance
 
+![Video Walkthrough · Air Recon, Bombing & Fighter Cover](src/assets/demos/air.svg)
+
 1. Select Map layers → Recon. Friendly frontiers, field contact, scouts and high ground can reveal units. Distant armies may be hidden.
 2. In Air ops, choose Recon, a launch site and a target in range. A patrol can reveal clear sectors for 72 hours.
 3. Open Intelligence for the contact source, location and time. Select a report to center the map there.
@@ -356,6 +432,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > A dated contact shows the last known position. Reports can remain for seven days without revealing hidden movement.
 
 ### Unlock technology, rockets and atomic missions
+
+![Video Walkthrough · Air Recon, Bombing & Fighter Cover](src/assets/demos/air.svg)
 
 1. Open Campaign → Technology. Advances unlock automatically by date and country.
 2. Germany can build rocket sites in June 1944. V-1 unlocks that month and V-2 in September 1944. Each requires 8 rare metals and 12 fuel. Rocket crews recover for 48 hours.
@@ -367,6 +445,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Read counters and zoom into formations
 
+![Video Walkthrough · Command Hierarchy, Detach & Scale](src/assets/demos/echelons.svg)
+
 1. Drag the map to pan. Pinch or scroll to zoom. The small map repositions the view. Center map returns to the opening scale.
 2. Select a friendly rectangle. A gold border marks the selected force. Crossed lines indicate infantry and an oval indicates armor. The number on an army counter counts divisions.
 3. Double-click or use the level buttons. Corps appear at 4×, divisions at 8× and regiments or support battalions at 16×.
@@ -374,6 +454,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Linked units move with their parent. To give separate orders, search “detach”. Map layers show terrain, supply, observation, resources and weather.
 
 ### Measure distance and army size
+
+![Video Walkthrough · Command Hierarchy, Detach & Scale](src/assets/demos/echelons.svg)
 
 1. Open Scale below the zoom buttons or press R. Army span connects your two most distant commands. Each full gold square represents 1,000 troops.
 2. Choose Across Europe and drag the day slider to compare a march with a truck column. Measure lets you choose any two sector centers.
@@ -385,6 +467,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Navigate the world map
 
+![Video Walkthrough · Global Sea Lanes, Straits & Landings](src/assets/demos/straits.svg)
+
 1. Zoom out with the minus button or scroll until the whole globe is in view. The minimap shows the world and your current view.
 2. Keep dragging east past Japan and Hawaii. The map wraps around the globe at 141°W, the Alaska–Yukon frontier, so the Pacific continues into the Americas.
 3. Region names mark colonies such as British India, French Indochina and the Dutch East Indies while their home power holds them. Zoom in for sector names and terrain.
@@ -393,6 +477,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > The world has 580 sectors and 1,192 road and rail corridors. Distances, travel times and air ranges always use true ground distance, not the size drawn on the map.
 
 ### Sail the sea lanes and command the straits
+
+![Video Walkthrough · Global Sea Lanes, Straits & Landings](src/assets/demos/straits.svg)
 
 1. Convoys sail a world ocean network around the coasts. The Move / Attack preview shows the sailing distance, such as London to Alexandria through Gibraltar or around Africa.
 2. Seven narrows control the sea lanes: the Strait of Gibraltar, the Suez Canal, the Panama Canal, the Turkish Straits, the Danish Straits, the Singapore Strait and Bab-el-Mandeb.
@@ -404,6 +490,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Fight the war in the Pacific and China
 
+![Video Walkthrough · Carriers, Wolfpacks & Shipyards](src/assets/demos/navy.svg)
+
 1. Japan and China have been at war since 1937. Japan holds 15 Chinese sectors at the start, from Beijing to Guangzhou, plus Korea, Formosa, Manchukuo and the Pacific mandates.
 2. Japan, Manchukuo and China stand outside both coalitions in 1939. Axis victories pull neutrals toward the Axis, but a battle far away counts for as little as a sixth. If Japan joins a coalition, it enters all of that coalition’s wars.
 3. On Medium a computer nation counterattacks only after you attack it, so the Sino-Japanese front stays quiet unless you play one side. Choose Hard to watch the computer fight it.
@@ -413,6 +501,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Defend an empire across the oceans
 
+![Video Walkthrough · Global Sea Lanes, Straits & Landings](src/assets/demos/straits.svg)
+
 1. Colonies are home sectors of their power. British India, Egypt and Malaya are British. Algeria, Syria and Indochina are French. The Dutch East Indies, the Belgian Congo, Libya and Italian East Africa belong to their empires.
 2. An overseas army traces supply by convoy to a home harbor connected by land to the capital. Railways across your own homeland cost little supply; occupied and foreign sectors cost the full price of an exposed line. Open Supply to see the route.
 3. Canada, Australia, New Zealand and South Africa are separate Allied nations. They are at war with Germany from the start, as they were within ten days of the invasion of Poland.
@@ -421,6 +511,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Every sector produces its resource each day. Oil from Abadan, Palembang, Balikpapan, Maracaibo or Ploiești can decide how long your motorized columns keep moving.
 
 ### Choose a world power
+
+![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
 
 1. Germany: the classic opening. Five optional orders open the war on Poland. Watch the Danish Straits for the Baltic.
 2. Britain: an empire on every ocean. Hold Gibraltar, Suez and Singapore, and supply the Western Desert Force at Matruh and the Indian Army at Delhi.
@@ -433,6 +525,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Study the Battleground Series
 
+![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
+
 1. Select Battlegrounds at the bottom of the screen or press B. Sixteen campaigns run from Fall Weiss in 1939 to August Storm in 1945, including the Battle of the Atlantic, Pearl Harbor, Midway and Island Hopping.
 2. Each campaign plays as phases on the world map. Arrows show attacks, sea crossings, air strikes, supply and retreats. Red hatching marks encircled forces and gold outlines mark held anchors.
 3. Use Play or the arrow keys to step through the phases. Each phase explains what happened and why. The last phase gives the outcome.
@@ -444,6 +538,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Command fleets, carriers and U-boat wolfpacks
 
+![Video Walkthrough · Carriers, Wolfpacks & Shipyards](src/assets/demos/navy.svg)
+
 1. Open Navy or click a blue anchor fleet badge on the map. Every fleet operates from a friendly naval port along the world sea-lane grid and respects closed enemy straits.
 2. Patrol guards sea lanes around a harbor, escorts friendly supply convoys and amphibious transports, hunts enemy raiders with destroyers and spots coastal forces.
 3. Raiding dispatches U-boat wolfpacks or surface raiders to starve enemy overseas supply lines and drain hostile fuel and grain stocks unless driven off by ASW escorts.
@@ -453,6 +549,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Naval battles resolve in three phases: carrier air strikes beyond gun range, battleship and cruiser gunnery, then submarine and destroyer torpedoes against ASW screens.
 
 ### Build warships and play the four great navies
+
+![Video Walkthrough · Carriers, Wolfpacks & Shipyards](src/assets/demos/navy.svg)
 
 1. In Navy → Naval shipyard, choose any controlled working port to lay down Aircraft Carriers (CV), Battleships (BB), Cruisers (CA), Destroyers (DD) or Submarines (SS) using steel and free IC. Upgrading a port to level II or III shortens build times and speeds hull repairs.
 2. United States: U.S. Pacific Fleet (Enterprise, Lexington, Saratoga, Arizona at Pearl Harbor), Atlantic Fleet (Yorktown, Ranger at New York) and Asiatic Fleet (Manila). Use Panama to shift fleets between oceans and lay down Essex carriers and Iowa battleships.

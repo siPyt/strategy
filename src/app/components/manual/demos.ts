@@ -1,4 +1,5 @@
 export type DemoKind =
+  | 'setup'
   | 'flank'
   | 'combined'
   | 'move'
@@ -30,6 +31,40 @@ export interface DemoSpec {
 }
 
 const catalog: Record<DemoKind, DemoSpec> = {
+  setup: {
+    kind: 'setup',
+    badge: 'Tactical Demo · First Campaign Setup & Briefing',
+    durationMs: 4300,
+    scenes: [
+      {
+        label: '1 · Germany · Easy & Long',
+        caption:
+          'Open Campaign → Choose nation. Pick Germany on Easy difficulty and Long pacing so opponents defend while you learn.',
+        uiButton: 'Germany · Easy / Long',
+        clickAt: 0.28,
+        cursorFrom: [0.25, 0.42],
+        cursorTo: [0.79, 0.26],
+      },
+      {
+        label: '2 · Start paused (no orders)',
+        caption:
+          'Leave "Start with five invasion orders" unchecked and click Start campaign. Keep the clock paused at 06:00 while planning.',
+        uiButton: 'Start campaign (Paused)',
+        clickAt: 0.28,
+        cursorFrom: [0.79, 0.26],
+        cursorTo: [0.79, 0.45],
+      },
+      {
+        label: '3 · Check Briefing objectives',
+        caption:
+          'Open Briefing to inspect your objectives and locate Army Group South (Breslau) and 10th Army (Gleiwitz) facing Katowice.',
+        uiButton: 'Open Briefing',
+        clickAt: 0.28,
+        cursorFrom: [0.79, 0.45],
+        cursorTo: [0.79, 0.63],
+      },
+    ],
+  },
   flank: {
     kind: 'flank',
     badge: 'Tactical Demo · Frontage & 2-Army Flanking',
@@ -482,7 +517,7 @@ const topicMap: Record<string, DemoKind> = {
   stores: 'combined',
   defend: 'front',
   // First campaign & operations
-  first: 'operations',
+  first: 'setup',
   orient: 'echelons',
   exercise: 'operations',
   wait: 'operations',
@@ -535,7 +570,23 @@ const topicMap: Record<string, DemoKind> = {
   allies: 'campaign',
 };
 
+const navalCountries = new Set(['US', 'JP', 'GB', 'IT', 'FR', 'CA', 'AU', 'NZ', 'NL']);
+const armorCountries = new Set(['DE', 'SU']);
+const straitCountries = new Set(['ES', 'PT', 'TR', 'DK', 'EG', 'PA', 'NO', 'GR']);
+
 export function demoForTopic(id: string): DemoSpec | undefined {
   const kind = topicMap[id];
-  return kind ? catalog[kind] : undefined;
+  if (kind) return catalog[kind];
+  if (id.startsWith('start-')) {
+    const code = id.slice(6);
+    if (navalCountries.has(code)) return catalog.navy;
+    if (armorCountries.has(code)) return catalog.flank;
+    if (straitCountries.has(code)) return catalog.straits;
+    return catalog.front;
+  }
+  return undefined;
+}
+
+export function allDemoSpecs(): DemoSpec[] {
+  return Object.values(catalog);
 }
