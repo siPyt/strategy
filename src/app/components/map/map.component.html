@@ -1,7 +1,7 @@
 <canvas
   #field
   class="field"
-  aria-label="European theater. Drag to pan, scroll to zoom, select a province or army."
+  aria-label="World theater. Drag to pan, scroll to zoom, select a province or army."
   [class.aim]="targeting || !!survey"
   [class.over]="hover"
   (pointerdown)="down($event)"
@@ -22,7 +22,7 @@
       aria-label="Zoom out"
       title="Zoom out (-)"
       (click)="zoomBy(0.8)"
-      [disabled]="zoom <= (survey ? 0.15 : 1)"
+      [disabled]="zoom <= (survey ? 0.12 : 0.28)"
     >
       <ico name="Minus" />
     </button>

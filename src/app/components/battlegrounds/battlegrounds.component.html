@@ -1,0 +1,113 @@
+<dialog
+  #modal
+  class="sheet"
+  aria-label="Battleground Series"
+  (cancel)="$event.preventDefault(); dismiss.emit()"
+  (keydown)="keys($event)"
+>
+  <div class="series" [class.reading]="reading">
+    <header>
+      <ico name="Swords" />
+      <div>
+        <small>Battleground Series · {{ series.indexOf(battle) + 1 }} of {{ series.length }}</small>
+        <h2>{{ battle.title }}</h2>
+        <p>{{ battle.subtitle }} · {{ battle.date }}</p>
+      </div>
+      <button aria-label="Close Battleground Series" title="Close (Esc)" (click)="dismiss.emit()">
+        <ico name="X" />
+      </button>
+    </header>
+    <div class="body">
+      <nav aria-label="Battles">
+        <small>Campaigns · {{ series.length }}</small>
+        <div class="list">
+          @for (b of series; track b.id; let i = $index) {
+            <button [attr.aria-current]="b === battle || null" (click)="select(b)">
+              <b>{{ i + 1 }}</b>
+              <span>
+                <em>{{ b.theater }} · {{ year(b) }}</em>
+                {{ b.title }}
+              </span>
+            </button>
+          }
+        </div>
+      </nav>
+      <section class="stage">
+        <button class="back" (click)="reading = false"><ico name="ArrowLeft" />All campaigns</button>
+        <div class="frame">
+          <canvas
+            #stage
+            role="img"
+            [attr.aria-label]="battle.title + ' · phase ' + (phase + 1) + ': ' + current.title"
+          ></canvas>
+          <div class="legend">
+            @for (f of forces; track f) {
+              <span><i [style.background]="forceColor[f]"></i>{{ forceName[f] }}</span>
+            }
+            @if (hasPocket) {
+              <span><i class="pocket"></i>Encircled</span>
+            }
+            @if (hasHold) {
+              <span><i class="hold"></i>Held</span>
+            }
+            <span><i class="sea"></i>By sea</span>
+            <span><i class="air"></i>By air</span>
+          </div>
+        </div>
+        <div class="controls">
+          <button aria-label="Previous phase" [disabled]="!phase" (click)="go(phase - 1)">
+            <ico name="ChevronLeft" />
+          </button>
+          <button
+            class="play"
+            [attr.aria-label]="playing ? 'Pause the campaign' : 'Play the campaign'"
+            (click)="toggle()"
+          >
+            <ico [name]="playing ? 'Pause' : 'Play'" />{{ playing ? 'Pause' : 'Play' }}
+          </button>
+          <button aria-label="Next phase" [disabled]="last" (click)="go(phase + 1)">
+            <ico name="ChevronRight" />
+          </button>
+          <div class="phases">
+            @for (p of battle.phases; track $index) {
+              <button
+                [attr.aria-current]="$index === phase || null"
+                [attr.aria-label]="'Phase ' + ($index + 1) + ': ' + p.title"
+                (click)="go($index)"
+              >
+                <b>{{ $index + 1 }}</b><span>{{ p.title }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+      <article tabindex="-1">
+        <small>Phase {{ phase + 1 }} of {{ battle.phases.length }} · {{ current.date }}</small>
+        <h3>{{ current.title }}</h3>
+        <p class="story">{{ current.text }}</p>
+        @if (last) {
+          <p class="outcome"><b>Outcome</b> {{ battle.outcome }}</p>
+        }
+        <h4><ico name="Medal" />Lessons for your campaign</h4>
+        <ul>
+          @for (l of battle.lessons; track $index) {
+            <li>{{ l }}</li>
+          }
+        </ul>
+        <h4><ico name="Target" />Drill it in Battleground</h4>
+        <ol>
+          @for (s of battle.drill.steps; track $index) {
+            <li><b>{{ $index + 1 }}</b><span>{{ s }}</span></li>
+          }
+        </ol>
+        <button class="jump" (click)="startDrill()">
+          <ico name="Flag" />Start drill as {{ nationName(battle.drill.nation) }}
+        </button>
+        <p class="note">
+          A drill starts a new campaign on 1 September 1939 with your current difficulty and
+          pacing, then frames the battlefield. Save first to keep your current campaign.
+        </p>
+      </article>
+    </div>
+  </div>
+</dialog>

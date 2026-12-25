@@ -164,7 +164,11 @@ function paper() {
 }
 
 // Convert the local geographic shade grid into transparent shadows and lit ridgelines once.
-async function relief() {
+let shading: Promise<HTMLCanvasElement> | undefined;
+function relief() {
+  return (shading ??= processRelief());
+}
+async function processRelief() {
   const image = new Image();
   image.src = 'assets/relief.png';
   await image.decode();

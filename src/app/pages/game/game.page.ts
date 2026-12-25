@@ -10,6 +10,7 @@ import { IonApp } from '@ionic/angular/standalone';
 import { MapComponent } from '../../components/map/map.component';
 import { Icon } from '../../components/icon.component';
 import { ManualComponent } from '../../components/manual/manual.component';
+import { BattlegroundsComponent } from '../../components/battlegrounds/battlegrounds.component';
 import type { Destination } from '../../components/manual/topics';
 import {
   Action,
@@ -144,17 +145,33 @@ const fmtNumber = new Intl.NumberFormat('en-US');
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'battle-game',
-  imports: [IonApp, MapComponent, Icon, StaffComponent, ManualComponent],
+  imports: [IonApp, MapComponent, Icon, StaffComponent, ManualComponent, BattlegroundsComponent],
   templateUrl: './game.page.html',
   styleUrl: './game.page.scss',
 })
 export class GamePage implements OnInit, OnDestroy {
   readonly desks = desks;
   manual?: string;
+  // The Battleground Series overlay. An empty string opens the first campaign.
+  series?: string;
+  openSeries(id = '') {
+    this.speed = 0;
+    this.series = id;
+  }
+  // A drill restarts the campaign as the battle's nation and frames the battlefield.
+  drillBattle({ nation, focus }: { nation: string; focus: string[] }) {
+    this.series = undefined;
+    this.choice = nation;
+    this.begin(campaign(this.atlas, nation, { ...this.rules }));
+    const places = focus.map((k) => this.g.land[k]).filter((p) => !!p);
+    setTimeout(() => this.map?.fit(places, true, 6), 80);
+    this.toast('Drill · ' + this.nation.name + '. Follow the steps from the Battleground Series.');
+  }
   lesson = '';
   fromManual({ open, country }: { open: Destination; country?: string }) {
     this.manual = undefined;
     this.speed = 0;
+    if (open === 'Battlegrounds') return this.openSeries(country ?? '');
     if (this.surveying) this.map?.closeSurvey();
     this.dialog = undefined;
     this.desk = undefined;
@@ -1145,7 +1162,7 @@ export class GamePage implements OnInit, OnDestroy {
     this.refresh(error);
   }
   @HostListener('window:keydown', ['$event']) keys(e: KeyboardEvent) {
-    if (this.manual !== undefined) return;
+    if (this.manual !== undefined || this.series !== undefined) return;
     if (this.g && (e.key === '?' || e.key === 'F1') && !(e.target instanceof HTMLInputElement)) {
       e.preventDefault();
       this.manual = this.lesson;
@@ -1175,6 +1192,10 @@ export class GamePage implements OnInit, OnDestroy {
       return;
     }
     if (this.dialog || this.desk || !this.g || this.plan) return;
+    if (e.key.toLowerCase() === 'b' && !this.banner) {
+      this.openSeries();
+      return;
+    }
     if (e.key.toLowerCase() === 'r' && !this.banner && !this.operationGroup) {
       if (this.surveying) this.map?.closeSurvey();
       else this.map?.openSurvey();

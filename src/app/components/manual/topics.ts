@@ -12,6 +12,7 @@ export type Destination =
   | 'Technology'
   | 'National report'
   | 'Scale'
+  | 'Battlegrounds'
   | 'Choose nation';
 export interface Topic {
   id: string;
@@ -331,7 +332,7 @@ const guides: Topic[] = [
       'Open Move / Attack and select Transport to cross to a friendly or hostile port. Evacuate returns to a port you own.',
       'Reserve 24 fuel per voyage. Confirm the order only when ready. You cannot cancel embarkation.',
     ],
-    note: 'Evacuation leaves only 12% of equipment. An amphibious attacker fights at 58% of its usual power. Storms or raids can delay the crossing.',
+    note: 'Evacuation leaves only 12% of equipment. An amphibious attacker fights at 58% of its usual power. Storms or raids can delay the crossing. Convoys follow the world sea lanes, so search “straits” before sailing past an enemy coast.',
   },
   {
     id: 'hold-front',
@@ -591,26 +592,136 @@ const guides: Topic[] = [
       'Choose Across Europe and drag the day slider to compare a march with a truck column. Measure lets you choose any two sector centers.',
       'Use Escape to return to your previous map view. Measure issues no orders. For operational travel times, preview the route under Move / Attack.',
     ],
-    note: 'The ruler ignores borders, weather and delays. Roads and railways are modeled. The US coast is drawn as an inset.',
+    note: 'The ruler measures true ground distance on the globe and ignores borders, weather and delays. Roads and railways are modeled. The Mercator map enlarges high latitudes, so Scandinavia and Canada look larger than they are.',
+  },
+];
+
+// The world war: the globe, the sea lanes and the war in Asia.
+const world: Topic[] = [
+  {
+    id: 'world',
+    section: 'World war',
+    title: 'Navigate the world map',
+    open: 'Army',
+    keywords:
+      'world globe whole earth map wrap seam pacific americas asia australia japan china usa zoom out minimap continents',
+    steps: [
+      'Zoom out with the minus button or scroll until the whole globe is in view. The minimap shows the world and your current view.',
+      'Keep dragging east past Japan and Hawaii. The map wraps around the globe at 141°W, the Alaska–Yukon frontier, so the Pacific continues into the Americas.',
+      'Region names mark colonies such as British India, French Indochina and the Dutch East Indies while their home power holds them. Zoom in for sector names and terrain.',
+      'All 52 nations of 1939 are on the map. Choose nation lists every country, its commanders and its troops in the field and in reserve.',
+    ],
+    note: 'The world has 580 sectors and 1,293 road and rail corridors. Distances, travel times and air ranges always use true ground distance, not the size drawn on the map.',
+  },
+  {
+    id: 'straits',
+    section: 'World war',
+    title: 'Sail the sea lanes and command the straits',
+    open: 'Army',
+    keywords:
+      'sea lanes straits strait canal suez panama gibraltar bosporus dardanelles danish singapore malacca bab el mandeb chokepoint blockade convoy route closed naval shipping',
+    steps: [
+      'Convoys sail a world ocean network around the coasts. The Move / Attack preview shows the sailing distance, such as London to Alexandria through Gibraltar or around Africa.',
+      'Seven narrows control the sea lanes: the Strait of Gibraltar, the Suez Canal, the Panama Canal, the Turkish Straits, the Danish Straits, the Singapore Strait and Bab-el-Mandeb.',
+      'A diamond marks each strait in the colors of the power that holds the commanding sector. A red ring means the strait is closed to you because a country at war with you holds it.',
+      'Capture the commanding sector, such as Gibraltar, Suez or Singapore, to close the strait to your enemies. Closing the Turkish or Danish Straits seals the Black Sea or the Baltic completely.',
+      'Sea supply costs 12 supply for a short crossing and one more for every 1,000 km beyond 2,000 km, up to 30. A closed strait can force a much longer voyage or cut an overseas army off.',
+    ],
+    note: 'Italian East Africa is the classic trap. Its short sea route runs through the British-held Suez Canal, which closes the day Italy and Britain go to war.',
+  },
+  {
+    id: 'pacific',
+    section: 'World war',
+    title: 'Fight the war in the Pacific and China',
+    open: 'Diplomacy',
+    keywords:
+      'pacific china japan japanese chinese manchukuo manchuria sino war 1937 kwantung pearl harbor hawaii philippines islands carriers mongolia khalkhin gol burma road',
+    steps: [
+      'Japan and China have been at war since 1937. Japan holds 15 Chinese sectors at the start, from Beijing to Guangzhou, plus Korea, Formosa, Manchukuo and the Pacific mandates.',
+      'Japan, Manchukuo and China stand outside both coalitions in 1939. Axis victories pull neutrals toward the Axis, but a battle far away counts for as little as a sixth. If Japan joins a coalition, it enters all of that coalition’s wars.',
+      'On Medium a computer nation counterattacks only after you attack it, so the Sino-Japanese front stays quiet unless you play one side. Choose Hard to watch the computer fight it.',
+      'Japanese armies on the mainland are supplied across the Korea Strait from Fukuoka and Hiroshima. China depends on the land route through Kunming and Burma. Cut those links to starve an army.',
+    ],
+    note: 'Soviet troops stand at Khalkhin-Gol under the Mongolian mutual assistance pact. The USSR and Japan are not at war in September 1939.',
+  },
+  {
+    id: 'empires',
+    section: 'World war',
+    title: 'Defend an empire across the oceans',
+    open: 'Supply',
+    keywords:
+      'empire colonies colonial british india egypt malaya french africa indochina dutch indies belgian congo portuguese dominions commonwealth canada australia new zealand south africa overseas',
+    steps: [
+      'Colonies are home sectors of their power. British India, Egypt and Malaya are British. Algeria, Syria and Indochina are French. The Dutch East Indies, the Belgian Congo, Libya and Italian East Africa belong to their empires.',
+      'An overseas army traces supply by convoy to a home harbor connected by land to the capital. Open Supply to see the route and how a long voyage reduces supply.',
+      'Canada, Australia, New Zealand and South Africa are separate Allied nations. They are at war with Germany from the start, as they were within ten days of the invasion of Poland.',
+      'In Long campaigns a country whose capital falls moves its supply base to its best remaining home sector. An empire can fight on from an overseas base.',
+    ],
+    note: 'Every sector produces its resource each day. Oil from Abadan, Palembang, Balikpapan, Maracaibo or Ploiești can decide how long your motorized columns keep moving.',
+  },
+  {
+    id: 'powers',
+    section: 'World war',
+    title: 'Choose a world power',
+    open: 'Choose nation',
+    keywords:
+      'which nation to play best country beginner japan usa united states china britain ussr italy strategy guide opening plan',
+    steps: [
+      'Germany: the classic opening. Five optional orders open the war on Poland. Watch the Danish Straits for the Baltic.',
+      'Britain: an empire on every ocean. Hold Gibraltar, Suez and Singapore, and supply the Western Desert Force at Matruh and the Indian Army at Delhi.',
+      'Japan: seven armies from Manchukuo to Canton and a Naval Landing Force at Hiroshima. Oil is the problem. Palembang and Balikpapan are the solution.',
+      'United States: neutral, with nine commands from Washington to Manila. The Panama Canal links your two oceans. You must declare war before you can attack.',
+      'China: 9 million reservists and a capital at Chongqing. Trade space for time, hold Changsha and keep Kunming open.',
+      'USSR: two fronts. The Far Eastern Front at Khabarovsk and the 1st Army Group in Mongolia watch the Kwantung Army while the west faces Germany.',
+    ],
+    note: 'Each country’s Briefing gives its strategic objective. Search a country name for its starting armies.',
+  },
+  {
+    id: 'battlegrounds',
+    section: 'World war',
+    title: 'Study the Battleground Series',
+    open: 'Battlegrounds',
+    keywords:
+      'battleground series battles history illustrated campaigns examples tutorial strategy lessons poland france barbarossa stalingrad midway pearl harbor normandy el alamein guadalcanal drill practice',
+    steps: [
+      'Select Battlegrounds at the bottom of the screen or press B. Fifteen campaigns run from Fall Weiss in 1939 to August Storm in 1945.',
+      'Each campaign plays as phases on the world map. Arrows show attacks, sea crossings, air strikes, supply and retreats. Red hatching marks encircled forces and gold outlines mark held anchors.',
+      'Use Play or the arrow keys to step through the phases. Each phase explains what happened and why. The last phase gives the outcome.',
+      'Read Lessons for your campaign, then select Start drill. A new campaign begins as the battle’s nation and the map frames the battlefield. Follow the drill steps with the game’s own orders.',
+    ],
+    note: 'Drills start in September 1939 with your current difficulty and pacing. Later battles show the strategy to practise, not the exact historical positions. Save before starting a drill.',
   },
 ];
 
 const countryNames: Record<string, string> = {
   SU: 'Russia Soviet Union Russian',
   US: 'USA America American',
-  GB: 'Britain British England UK',
+  GB: 'Britain British England UK India Empire',
   FI: 'Finnish Suomi',
   NO: 'Norwegian',
   SE: 'Swedish',
-  DK: 'Danish',
+  DK: 'Danish Greenland',
   PL: 'Polish',
   DE: 'German',
-  NL: 'Holland Dutch',
+  NL: 'Holland Dutch Indies',
   CH: 'Swiss',
-  FR: 'French',
-  IT: 'Italian',
+  FR: 'French Indochina Algeria',
+  IT: 'Italian Libya Ethiopia',
   ES: 'Spanish',
   GR: 'Greek',
+  JP: 'Japanese Nippon',
+  CN: 'Chinese Nationalist Kuomintang',
+  MC: 'Manchuria',
+  AU: 'Australian',
+  CA: 'Canadian',
+  NZ: 'Kiwi',
+  ZA: 'South African',
+  MX: 'Mexican',
+  BR: 'Brazilian',
+  AR: 'Argentine',
+  TH: 'Siam Thai',
+  IR: 'Persia Persian',
+  MN: 'Mongolian',
 };
 
 const roster: Topic[] = Object.values(startingForces)
@@ -632,5 +743,5 @@ const roster: Topic[] = Object.values(startingForces)
     note: 'These are starting strengths in the 1939 scenario. Use Intelligence to check sightings during your campaign.',
   }));
 
-export const topics = [...lessons, ...guides, ...roster];
+export const topics = [...lessons, ...guides, ...world, ...roster];
 export const sections = Array.from(new Set(topics.map((t) => t.section)));

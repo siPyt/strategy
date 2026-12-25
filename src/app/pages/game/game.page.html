@@ -5,7 +5,7 @@
         <img src="assets/images/command.svg" alt="" />
         <div>
           <h1>BATTLEGROUND</h1>
-          <small>EUROPE 1939</small>
+          <small>WORLD WAR 1939</small>
         </div>
       </div>
       <button class="stocks" (click)="show('National report')" title="National report">
@@ -968,6 +968,14 @@
       </button>
       <button
         class="help"
+        aria-label="Battleground Series"
+        title="Battleground Series · illustrated campaigns (B)"
+        (click)="openSeries()"
+      >
+        <ico name="Swords" />Battlegrounds
+      </button>
+      <button
+        class="help"
         aria-label="Field manual"
         title="How to play · Field manual (F1 or ?)"
         (click)="manual = lesson"
@@ -1203,6 +1211,14 @@
         (navigate)="fromManual($event)"
       />
     }
+    @if (series !== undefined) {
+      <battleground-series
+        [atlas]="atlas"
+        [initial]="series"
+        (dismiss)="series = undefined"
+        (drill)="drillBattle($event)"
+      />
+    }
     @if (notice && retreatNotice) {
       <div class="toast sheet withdrawal" role="status">
         <button (click)="findArmy(retreatNotice.id)">
@@ -1219,6 +1235,6 @@
       </button>
     }
   } @else {
-    <h2>{{ failure || 'Preparing the European theater…' }}</h2>
+    <h2>{{ failure || 'Preparing the world theater…' }}</h2>
   }
 </ion-app>

@@ -14,6 +14,7 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 - [Diplomacy](#diplomacy)
 - [Air ops](#air-ops)
 - [Map](#map)
+- [World war](#world-war)
 - [Countries](#countries)
 
 ## First campaign
@@ -205,7 +206,7 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 2. Open Move / Attack and select Transport to cross to a friendly or hostile port. Evacuate returns to a port you own.
 3. Reserve 24 fuel per voyage. Confirm the order only when ready. You cannot cancel embarkation.
 
-> Evacuation leaves only 12% of equipment. An amphibious attacker fights at 58% of its usual power. Storms or raids can delay the crossing.
+> Evacuation leaves only 12% of equipment. An amphibious attacker fights at 58% of its usual power. Storms or raids can delay the crossing. Convoys follow the world sea lanes, so search “straits” before sailing past an enemy coast.
 
 ## Combat
 
@@ -358,7 +359,66 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 2. Choose Across Europe and drag the day slider to compare a march with a truck column. Measure lets you choose any two sector centers.
 3. Use Escape to return to your previous map view. Measure issues no orders. For operational travel times, preview the route under Move / Attack.
 
-> The ruler ignores borders, weather and delays. Roads and railways are modeled. The US coast is drawn as an inset.
+> The ruler measures true ground distance on the globe and ignores borders, weather and delays. Roads and railways are modeled. The Mercator map enlarges high latitudes, so Scandinavia and Canada look larger than they are.
+
+## World war
+
+### Navigate the world map
+
+1. Zoom out with the minus button or scroll until the whole globe is in view. The minimap shows the world and your current view.
+2. Keep dragging east past Japan and Hawaii. The map wraps around the globe at 141°W, the Alaska–Yukon frontier, so the Pacific continues into the Americas.
+3. Region names mark colonies such as British India, French Indochina and the Dutch East Indies while their home power holds them. Zoom in for sector names and terrain.
+4. All 52 nations of 1939 are on the map. Choose nation lists every country, its commanders and its troops in the field and in reserve.
+
+> The world has 580 sectors and 1,293 road and rail corridors. Distances, travel times and air ranges always use true ground distance, not the size drawn on the map.
+
+### Sail the sea lanes and command the straits
+
+1. Convoys sail a world ocean network around the coasts. The Move / Attack preview shows the sailing distance, such as London to Alexandria through Gibraltar or around Africa.
+2. Seven narrows control the sea lanes: the Strait of Gibraltar, the Suez Canal, the Panama Canal, the Turkish Straits, the Danish Straits, the Singapore Strait and Bab-el-Mandeb.
+3. A diamond marks each strait in the colors of the power that holds the commanding sector. A red ring means the strait is closed to you because a country at war with you holds it.
+4. Capture the commanding sector, such as Gibraltar, Suez or Singapore, to close the strait to your enemies. Closing the Turkish or Danish Straits seals the Black Sea or the Baltic completely.
+5. Sea supply costs 12 supply for a short crossing and one more for every 1,000 km beyond 2,000 km, up to 30. A closed strait can force a much longer voyage or cut an overseas army off.
+
+> Italian East Africa is the classic trap. Its short sea route runs through the British-held Suez Canal, which closes the day Italy and Britain go to war.
+
+### Fight the war in the Pacific and China
+
+1. Japan and China have been at war since 1937. Japan holds 15 Chinese sectors at the start, from Beijing to Guangzhou, plus Korea, Formosa, Manchukuo and the Pacific mandates.
+2. Japan, Manchukuo and China stand outside both coalitions in 1939. Axis victories pull neutrals toward the Axis, but a battle far away counts for as little as a sixth. If Japan joins a coalition, it enters all of that coalition’s wars.
+3. On Medium a computer nation counterattacks only after you attack it, so the Sino-Japanese front stays quiet unless you play one side. Choose Hard to watch the computer fight it.
+4. Japanese armies on the mainland are supplied across the Korea Strait from Fukuoka and Hiroshima. China depends on the land route through Kunming and Burma. Cut those links to starve an army.
+
+> Soviet troops stand at Khalkhin-Gol under the Mongolian mutual assistance pact. The USSR and Japan are not at war in September 1939.
+
+### Defend an empire across the oceans
+
+1. Colonies are home sectors of their power. British India, Egypt and Malaya are British. Algeria, Syria and Indochina are French. The Dutch East Indies, the Belgian Congo, Libya and Italian East Africa belong to their empires.
+2. An overseas army traces supply by convoy to a home harbor connected by land to the capital. Open Supply to see the route and how a long voyage reduces supply.
+3. Canada, Australia, New Zealand and South Africa are separate Allied nations. They are at war with Germany from the start, as they were within ten days of the invasion of Poland.
+4. In Long campaigns a country whose capital falls moves its supply base to its best remaining home sector. An empire can fight on from an overseas base.
+
+> Every sector produces its resource each day. Oil from Abadan, Palembang, Balikpapan, Maracaibo or Ploiești can decide how long your motorized columns keep moving.
+
+### Choose a world power
+
+1. Germany: the classic opening. Five optional orders open the war on Poland. Watch the Danish Straits for the Baltic.
+2. Britain: an empire on every ocean. Hold Gibraltar, Suez and Singapore, and supply the Western Desert Force at Matruh and the Indian Army at Delhi.
+3. Japan: seven armies from Manchukuo to Canton and a Naval Landing Force at Hiroshima. Oil is the problem. Palembang and Balikpapan are the solution.
+4. United States: neutral, with nine commands from Washington to Manila. The Panama Canal links your two oceans. You must declare war before you can attack.
+5. China: 9 million reservists and a capital at Chongqing. Trade space for time, hold Changsha and keep Kunming open.
+6. USSR: two fronts. The Far Eastern Front at Khabarovsk and the 1st Army Group in Mongolia watch the Kwantung Army while the west faces Germany.
+
+> Each country’s Briefing gives its strategic objective. Search a country name for its starting armies.
+
+### Study the Battleground Series
+
+1. Select Battlegrounds at the bottom of the screen or press B. Fifteen campaigns run from Fall Weiss in 1939 to August Storm in 1945.
+2. Each campaign plays as phases on the world map. Arrows show attacks, sea crossings, air strikes, supply and retreats. Red hatching marks encircled forces and gold outlines mark held anchors.
+3. Use Play or the arrow keys to step through the phases. Each phase explains what happened and why. The last phase gives the outcome.
+4. Read Lessons for your campaign, then select Start drill. A new campaign begins as the battle’s nation and the map frames the battlefield. Follow the drill steps with the game’s own orders.
+
+> Drills start in September 1939 with your current difficulty and pacing. Later battles show the strategy to practise, not the exact historical positions. Save before starting a drill.
 
 ## Countries
 
