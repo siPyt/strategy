@@ -779,6 +779,38 @@
                     </option>
                   }
                 </select>
+                @if (startingForces[choice]; as start) {
+                  <section class="initial-forces" aria-label="Starting forces">
+                    <small>Starting forces · {{ start.country }}</small>
+                    <div class="row">
+                      <div>
+                        <b>{{ quantity(start.troops) }}</b> in the field
+                      </div>
+                      <div>
+                        <b>{{ quantity(start.reserves) }}</b> reserves
+                      </div>
+                    </div>
+                    @if (start.commands.length === 1) {
+                      <p>
+                        {{ start.commands[0].name }} · {{ start.commands[0].at }}<br />{{
+                          start.commands[0].commander
+                        }}
+                        · {{ start.commands[0].trait }}
+                      </p>
+                    } @else {
+                      <details>
+                        <summary>{{ start.commands.length }} field commands</summary>
+                        @for (unit of start.commands; track unit.name) {
+                          <p>
+                            {{ unit.name }} · {{ quantity(unit.troops) }} · {{ unit.at }}<br />{{
+                              unit.commander
+                            }}
+                          </p>
+                        }
+                      </details>
+                    }
+                  </section>
+                }
               }
               <div class="rules">
                 <small>Difficulty</small>

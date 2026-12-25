@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { Atlas, armyOf, atWar, dateCode, wolf, Game } from '../src/app/models/game.types';
 import { campaign, power, surrender, tick } from '../src/app/services/game-engine.service';
+import { startingForces } from '../src/app/services/game-data.service';
 import {
   trace,
   travelHours,
@@ -24,9 +25,16 @@ describe('September campaign', () => {
   it('can start with every command, linked provinces, valid capital and a standing army', () => {
     for (const id of Object.keys(atlas.borders)) {
       const g = start(id);
-      expect(armyOf(g, id).length).toBeGreaterThan(0);
+      const army = armyOf(g, id);
+      expect(army.length).toBeGreaterThan(0);
+      expect(army.every((a) => a.troops > 0 && a.commander && g.land[a.at] && a.supply > 0)).toBe(
+        true,
+      );
+      expect(startingForces[id].troops).toBe(army.reduce((n, a) => n + a.troops, 0));
+      expect(startingForces[id].reserves).toBe(g.countries[id].reserve);
       expect(g.land[g.countries[id].capital].owner).toBe(id);
     }
+    expect(startingForces.FI).toMatchObject({ troops: 144000, reserves: 410000 });
     const g = start();
     for (const p of Object.values(g.land))
       for (const key of p.links) expect(g.land[key].links, p.name + ' ' + key).toContain(p.name);

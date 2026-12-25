@@ -486,6 +486,26 @@ sub {
     display: none;
   }
 }
+.initial-forces {
+  padding: 12px 14px;
+  border-left: 2px solid var(--gold);
+  background: #0e182378;
+  font-size: 13px;
+  b {
+    font: 600 21px var(--display);
+    display: block;
+  }
+  .row {
+    margin: 7px 0 9px;
+  }
+  summary {
+    cursor: pointer;
+    color: var(--gold);
+  }
+  details p {
+    margin-top: 7px;
+  }
+}
 .rules {
   display: grid;
   gap: 8px;

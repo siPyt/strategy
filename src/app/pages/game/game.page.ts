@@ -31,6 +31,7 @@ import {
   wolf,
 } from '../../models/game.types';
 import { campaign, tick } from '../../services/game-engine.service';
+import { startingForces } from '../../services/game-data.service';
 import {
   defaults,
   occupationLeft,
@@ -380,6 +381,7 @@ export class GamePage implements OnInit, OnDestroy {
   mode?: Mode;
   airTarget = false;
   choice = 'DE';
+  readonly startingForces = startingForces;
   readonly difficulties = difficulties;
   readonly paces = paces;
   readonly difficultyHelp = {

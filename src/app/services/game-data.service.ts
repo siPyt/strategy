@@ -200,6 +200,40 @@ const formations: Record<string, Formation[]> = {
   ],
 };
 
+// The nation picker and manual use public opening records. They never read
+// another nation's current positions or losses outside observation.
+function openingForces(id: string, nation: Nation) {
+  const [country, capital, , , , reserve, , , commander] = nation;
+  const list: Formation[] = formations[id] ?? [
+    [
+      id === 'CH' ? 'Alpine Army' : 'National Army',
+      commander!,
+      capital,
+      Math.round(reserve * 0.35),
+      id === 'CH' ? 'National Redoubt' : id === 'FI' ? 'Winter Forest' : 'Prepared Defense',
+    ],
+  ];
+  const commands = list.map(([name, commander, at, size, trait]) => ({
+    name,
+    commander,
+    at,
+    troops: size * 1000,
+    trait,
+  }));
+  return {
+    id,
+    country,
+    capital,
+    list,
+    commands,
+    reserves: reserve * 1000,
+    troops: commands.reduce((n, f) => n + f.troops, 0),
+  };
+}
+export const startingForces = Object.fromEntries(
+  Object.entries(nations).map(([id, nation]) => [id, openingForces(id, nation)]),
+);
+
 export function makeArmy(nation: string, data: Formation, serial: number): Army {
   const [name, commander, at, size, trait, armor = false] = data;
   return {
@@ -254,7 +288,7 @@ export function initialState(
     seed: 19390901,
   };
   for (const [id, entry] of Object.entries(nations)) {
-    const [name, capital, leader, side, color, reserve, industry, lean, commander] = entry;
+    const [name, capital, leader, side, color, , industry, lean] = entry;
     g.countries[id] = {
       id,
       name,
@@ -262,7 +296,7 @@ export function initialState(
       leader,
       side,
       color,
-      reserve: reserve * 1000,
+      reserve: startingForces[id].reserves,
       industry,
       lean,
       support: id === 'DE' ? 82 : 76,
@@ -291,16 +325,7 @@ export function initialState(
       airReady: 0,
       recruits: 0,
     };
-    const list = formations[id] ?? [
-      [
-        id === 'CH' ? 'Alpine Army' : 'National Army',
-        commander!,
-        capital,
-        Math.round(reserve * 0.35),
-        id === 'CH' ? 'National Redoubt' : id === 'FI' ? 'Winter Forest' : 'Prepared Defense',
-      ],
-    ];
-    list.forEach((f, i) => g.armies.push(makeArmy(id, f, i)));
+    startingForces[id].list.forEach((f, i) => g.armies.push(makeArmy(id, f, i)));
   }
   for (const [name, p] of Object.entries(atlas.provinces)) {
     const capital = g.countries[p.core].capital === name;
