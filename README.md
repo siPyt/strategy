@@ -88,9 +88,9 @@ positions instead of the compressed staging inset.
 
 ## Planning an operation
 
-Open **Plans** in headquarters. A land operation can coordinate multiple formations
+Open **Plans → Field orders**. A land operation can coordinate multiple formations
 against one objective. Select the forces, set each movement mode and choose up to
-seven days of preparation. A unit already moving must halt before joining a new plan.
+ninety days of preparation. A unit already moving must halt before joining a new plan.
 Issuing a plan replaces the selected opening orders and leaves other commands alone.
 
 | Release condition | What the formation does |
@@ -110,6 +110,33 @@ Waiting units keep their entrenchment and consume no motor fuel. Changes in traf
 weather, access or combat can split the planned arrival times. A defensive relief
 order stops if its destination falls. Offensive reserve watches expire seven days
 after the planned arrival and defensive watches expire after thirty days.
+
+## Grand operations
+
+Choose **Plans → Grand operations** to coordinate several armies over weeks
+or months. Each axis has a command, movement mode, optional waypoint and
+final objective. The staff plots a land route that accounts for terrain,
+political access and observed defenders. Each waypoint and hostile sector
+becomes a separate phase objective. **Preview axes** shows numbered stops.
+
+For a two-phase example, start as Germany on Easy without opening orders.
+
+| Command | Movement | Waypoint | Final objective |
+| --- | --- | --- | --- |
+| Army Group South | March | Częstochowa | Łódź |
+| 10th Army | Motorized | Kraków | Radom |
+
+Set seven days of preparation and three days to regroup. The staff times
+departures to coordinate contact. The second phase waits until both armies
+arrive and complete that rest. You can allow up to 90 days for preparation
+and another 90 between phases. **Wait for my orders after each regroup**
+holds the line indefinitely until you select **Release next phase**.
+
+**Run to phase end** advances the hourly simulation at 24×. Pause at any time.
+Urgent reports interrupt the clock when automatic pauses are enabled. A lost
+command, closed route or conflicting order can interrupt the operation.
+Review the cause in Plans and retry or cancel. Saving preserves phase progress,
+including a hold for orders. Estimates exclude combat delays and future weather.
 
 ## Encirclement and relief
 

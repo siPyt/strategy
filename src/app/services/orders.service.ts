@@ -70,8 +70,8 @@ export function timetable(g: Game, d: Directive, rendezvous = 0): Timetable | st
   const p = g.land[d.target];
   if (!p) return 'Choose an objective.';
   if (!d.columns.length) return 'Select at least one command.';
-  if (!Number.isInteger(d.preparation) || d.preparation < 0 || d.preparation > 168)
-    return 'Choose up to seven days of preparation.';
+  if (!Number.isInteger(d.preparation) || d.preparation < 0 || d.preparation > 90 * 24)
+    return 'Choose up to ninety days of preparation.';
   const hostile = atWar(g, g.player, p.owner);
   if (!hostile && !friendly(g, g.player, p.owner)) return 'No access to this sector.';
   const ids = new Set(d.columns.map((c) => c.id));
@@ -191,7 +191,7 @@ export function issueDirective(g: Game, d: Directive): string {
   return '';
 }
 
-function commitOrders(g: Game, d: Directive, plan: Timetable) {
+export function commitOrders(g: Game, d: Directive, plan: Timetable, operation?: string) {
   const target = g.land[d.target];
   const group = g.hour + '-' + d.columns.map((c) => c.id).join(',');
   for (const { army: a, route, depart, role } of plan.columns) {
@@ -203,6 +203,7 @@ function commitOrders(g: Game, d: Directive, plan: Timetable) {
       progress: 0,
       schedule: {
         group,
+        operation,
         release: role,
         waiting: true,
         issued: g.hour,

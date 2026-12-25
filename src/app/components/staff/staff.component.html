@@ -25,12 +25,28 @@
     <div class="body" #body>
       @switch (active) {
         @case ('Plans') {
-          <battle-plans
-            [g]="g"
-            [selected]="selectedArmy"
-            (locate)="locate.emit($event)"
-            (changed)="changed.emit($event); body.scrollTop = 0"
-          />
+          <div class="scope">
+            <button [class.active]="!grandOpen" (click)="strategic = false">Field orders</button>
+            <button [class.active]="grandOpen" (click)="strategic = true">Grand operations</button>
+          </div>
+          @if (grandOpen) {
+            <battle-grand
+              [g]="g"
+              [selected]="selectedArmy"
+              [view]="grandFocus"
+              (locate)="locate.emit($event)"
+              (changed)="
+                strategic = true; grandFocus = undefined; changed.emit($event); body.scrollTop = 0
+              "
+            />
+          } @else {
+            <battle-plans
+              [g]="g"
+              [selected]="selectedArmy"
+              (locate)="locate.emit($event)"
+              (changed)="changed.emit($event); body.scrollTop = 0"
+            />
+          }
         }
         @case ('Briefing') {
           <div class="hero">

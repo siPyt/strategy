@@ -192,6 +192,21 @@ const guides: Topic[] = [
     note: 'Save before starting another campaign. Clearing site data can erase both saves. A new game will replace the weekly checkpoint after seven game days.',
   },
   {
+    id: 'grand',
+    section: 'Orders',
+    title: 'Plan a grand strategic maneuver',
+    open: 'Plans',
+    keywords:
+      'strategy maneuvers manoeuvres long campaign phases objectives advance axes waypoint timetable months wait simultaneous regroup strategic offensive weeks time fast forward',
+    steps: [
+      'Open Plans → Grand operations. Choose a start delay and how many days to regroup after each phase. Both can run from zero to ninety days. Add one axis per army, with an optional waypoint and a final objective deep beyond the front.',
+      'Try Germany on Easy. Send Army Group South through Częstochowa to Łódź. Add the 10th Army through Kraków to Radom. Choose a week to prepare and three days to regroup. Preview axes shows each required halt on the map.',
+      'Issue the operation. The staff synchronizes arrivals and waits for every army before regrouping. Commands that finish early hold their final position. Choose Wait for my orders to hold indefinitely after regrouping, then use Release next phase when ready.',
+      'Run to phase end advances at 24×. Pause at any time. If orders change, a command is lost, or supply or access fails, review the operation. Resolve the problem and retry the phase, or cancel and plan a new route.',
+    ],
+    note: 'Plans use current borders and observed defenders. The estimated finish excludes combat and future weather. Field orders can replace an army’s assigned march and interrupt the grand operation. Saving keeps your orders and phase progress.',
+  },
+  {
     id: 'plans',
     section: 'Orders',
     title: 'Coordinate several armies and reserves',
@@ -199,7 +214,7 @@ const guides: Topic[] = [
     keywords:
       'plans operation synchronize attack together multiple command group reserve on contact after capture timed arrival preparation orders delay',
     steps: [
-      'Open Plans, then New plan if needed. Choose an objective and up to seven days of preparation. Select idle, supplied commands and assign each a movement mode.',
+      'Open Plans → Field orders, then New plan if needed. Choose an objective and up to ninety days of preparation. Select idle, supplied commands and assign each a movement mode.',
       'Timed arrival schedules departures toward a shared arrival. On contact sends a reserve when your troops engage there. After capture waits for friendly control.',
       'Review approaches, projected fatigue and fuel. Choose Issue operation, then Show routes. Blue columns are waiting and red columns are moving.',
     ],

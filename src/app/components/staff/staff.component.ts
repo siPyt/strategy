@@ -26,6 +26,8 @@ import { Icon } from '../icon.component';
 import { PlansComponent } from './plans.component';
 import { EncirclementComponent } from './encirclement.component';
 import type { RingView } from './encirclement.component';
+import { GrandComponent, GrandView } from './grand.component';
+import type { GrandOperation } from '../../models/game.types';
 
 export type Desk = 'Briefing' | 'Plans' | 'Battles' | 'Supply' | 'Production' | 'Intelligence';
 export const desks: [Desk, string][] = [
@@ -42,12 +44,14 @@ export interface Locate {
   army?: Army;
   group?: string;
   ring?: RingView;
+  grand?: GrandView;
+  run?: GrandOperation;
   breakout?: 'March' | 'Breakout' | 'Motorized';
 }
 
 @Component({
   selector: 'battle-staff',
-  imports: [Icon, PlansComponent, EncirclementComponent],
+  imports: [Icon, PlansComponent, EncirclementComponent, GrandComponent],
   templateUrl: './staff.component.html',
   styleUrl: './staff.component.scss',
 })
@@ -56,6 +60,11 @@ export class StaffComponent {
   @Input({ required: true }) active!: Desk;
   @Input() selectedArmy?: Army;
   @Input() ringFocus?: RingView;
+  @Input() grandFocus?: GrandView;
+  strategic?: boolean;
+  get grandOpen() {
+    return this.strategic ?? (!!this.grandFocus || !!this.g.ops.operations?.length);
+  }
   @Output() dismiss = new EventEmitter<void>();
   @Output() locate = new EventEmitter<Locate>();
   @Output() changed = new EventEmitter<string>();

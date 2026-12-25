@@ -90,6 +90,8 @@ import {
 } from '../../services/geography.service';
 import { StaffComponent, Desk, desks, Locate } from '../../components/staff/staff.component';
 import type { RingView } from '../../components/staff/encirclement.component';
+import type { GrandView } from '../../components/staff/grand.component';
+import type { GrandOperation } from '../../models/game.types';
 import { Estimate, estimate } from '../../services/estimate.service';
 import { resolveObjectives } from '../../services/operations.service';
 import { recordContacts } from '../../services/recon.service';
@@ -157,6 +159,9 @@ export class GamePage implements OnInit, OnDestroy {
   pauseOnContact = true;
   operationGroup = '';
   ring?: RingView;
+  grand?: GrandView;
+  grandFocus?: GrandView;
+  runningPhase?: { op: GrandOperation; phase: number };
   ringFocus?: RingView;
   surveying = false;
   setSurvey(open: boolean) {
@@ -172,6 +177,7 @@ export class GamePage implements OnInit, OnDestroy {
       : [];
   }
   leaveOverview() {
+    this.grand = undefined;
     this.ring = undefined;
     this.operationGroup = '';
     this.target = '';
@@ -231,14 +237,37 @@ export class GamePage implements OnInit, OnDestroy {
     this.dialog = undefined;
   }
   onStaffChange(message: string) {
+    this.grandFocus = undefined;
     if (this.desk === 'Plans' || this.desk === 'Supply') this.speed = 0;
     this.refresh(message);
   }
-  locate({ key, layer, army, group, ring, breakout }: Locate) {
+  locate({ key, layer, army, group, ring, breakout, grand, run }: Locate) {
     this.desk = undefined;
     this.resetTarget();
     if (!this.map) return;
     this.map.layer = layer;
+    if (run) {
+      this.runningPhase = { op: run, phase: run.phase };
+      this.speed = 24;
+      this.panel = false;
+      this.notice = '';
+      this.map.fit(
+        run.axes.flatMap((a) => a.path.map((k) => this.g.land[k])),
+        true,
+      );
+      return;
+    }
+    if (grand) {
+      this.grand = this.grandFocus = grand;
+      this.speed = 0;
+      this.panel = false;
+      this.notice = '';
+      this.map.fit(
+        grand.op.axes.flatMap((a) => a.path.map((k) => this.g.land[k])),
+        true,
+      );
+      return;
+    }
     if (ring) {
       this.ring = ring;
       this.ringFocus = ring;
@@ -311,7 +340,8 @@ export class GamePage implements OnInit, OnDestroy {
       this.surveying
     )
       return;
-    if (this.ring) this.resetTarget();
+    if (this.ring || this.grand) this.resetTarget();
+    this.grandFocus = undefined;
     this.ringFocus = undefined;
     for (let i = 0; i < n; i++) {
       const start = this.g.hour;
@@ -325,12 +355,29 @@ export class GamePage implements OnInit, OnDestroy {
         this.dialog = 'Campaign result';
         break;
       }
+      const running = this.runningPhase;
+      if (
+        running &&
+        (running.op.phase !== running.phase ||
+          running.op.state === 'Review' ||
+          running.op.state === 'Awaiting orders' ||
+          !this.g.ops.operations?.includes(running.op))
+      ) {
+        this.speed = 0;
+        this.toast(
+          running.op.name +
+            ' · ' +
+            (running.op.note || 'Phase complete. Review the next advance in Plans.'),
+        );
+        break;
+      }
       if (this.pauseOnContact && this.g.log.some((e) => e.hour > start && e.urgent)) {
         this.speed = 0;
         this.toast('Clock paused · ' + this.g.log.find((e) => e.hour > start && e.urgent)!.message);
         break;
       }
     }
+    if (!this.speed) this.runningPhase = undefined;
     if (this.operationGroup && !this.tracking.length) this.resetTarget();
     if (!this.army || !this.g.armies.includes(this.army)) {
       this.army = this.armies[0];
@@ -626,6 +673,8 @@ export class GamePage implements OnInit, OnDestroy {
     );
   }
   begin(g: Game) {
+    this.grandFocus = undefined;
+    this.runningPhase = undefined;
     this.ringFocus = undefined;
     this.surveying = false;
     this.desk = undefined;
@@ -651,6 +700,7 @@ export class GamePage implements OnInit, OnDestroy {
   }
   speedTo(n: number) {
     if (this.dialog || this.desk || this.plan || this.surveying) return;
+    this.runningPhase = undefined;
     this.speed = n;
     if (n) this.previous = n;
   }
@@ -700,6 +750,7 @@ export class GamePage implements OnInit, OnDestroy {
   }
   resetTarget() {
     this.operationGroup = '';
+    this.grand = undefined;
     this.ring = undefined;
     this.plan = undefined;
     this.mode = undefined;
@@ -729,6 +780,10 @@ export class GamePage implements OnInit, OnDestroy {
   }
   pick({ province: p, army, quick }: { province: Province; army?: Army; quick: boolean }) {
     if (this.dialog) return;
+    if (this.grand) {
+      this.showDesk('Plans');
+      return;
+    }
     if (this.ring) {
       this.showDesk('Supply');
       return;
@@ -892,7 +947,7 @@ export class GamePage implements OnInit, OnDestroy {
       else if (this.plan) this.switchTab('Orders');
       else if (this.dialog) this.close();
       else if (this.surveying) this.map?.closeSurvey();
-      else if (this.operationGroup || this.ring) this.leaveOverview();
+      else if (this.operationGroup || this.ring || this.grand) this.leaveOverview();
       else if (this.mode || this.airTarget) {
         this.resetTarget();
         this.panel = true;

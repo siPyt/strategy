@@ -1,3 +1,11 @@
+# 2026.12.24-00007 · 24 December 2026
+
+Added grand operations with multiple axes, numbered map previews, staged
+advances, synchronized contact, up to ninety days to prepare and regroup,
+optional holds for orders, and a clock that stops at the phase boundary.
+Followed the shared global, Angular and TypeScript guides with the Expert
+Prompt Engineer and JavaScript Game Developer personas.
+
 # 2026.12.24-00006 · 24 December 2026
 
 Added searchable instructions, live recruitment checks and field army rosters

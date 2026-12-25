@@ -76,7 +76,32 @@ export interface Encirclement {
   reopenedAt?: number;
   prisoners?: number;
 }
+export interface AxisOrder {
+  id: string;
+  mode: 'March' | 'Motorized' | 'Forced';
+  via: string;
+  objective: string;
+}
+export interface GrandOperation {
+  id: string;
+  name: string;
+  started: number;
+  phase: number;
+  ready: number;
+  restDays: number;
+  manualRelease?: boolean;
+  state: 'Assembling' | 'Advancing' | 'Regrouping' | 'Awaiting orders' | 'Review' | 'Complete';
+  note: string;
+  axes: (AxisOrder & {
+    origin: string;
+    stops: string[];
+    owners: string[];
+    path: string[];
+    name: string;
+  })[];
+}
 export interface Operations {
+  operations?: GrandOperation[];
   rings?: Encirclement[];
   stores: Record<Kit, number>;
   lines: { kit: Kit; days: number }[];
@@ -199,6 +224,7 @@ export interface Country {
 }
 export type Release = 'Timed' | 'Contact' | 'Secured';
 export interface Schedule {
+  operation?: string;
   group: string;
   release: Release;
   waiting: boolean;

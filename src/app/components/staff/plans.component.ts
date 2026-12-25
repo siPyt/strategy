@@ -33,7 +33,7 @@ export class PlansComponent implements OnInit {
   readonly reserveStatus = reserveStatus;
   readonly count = (n: number) => n.toLocaleString('en-US');
   readonly date = (h: number) => new Date(Date.UTC(1939, 8, 1, 6 + h)).toUTCString().slice(5, 22);
-  readonly delays = [0, 6, 12, 24, 48, 72, 168];
+  readonly delays = [0, 6, 12, 24, 48, 72, 168, 336, 720, 1440, 2160];
   readonly roles = { Timed: 'Timed arrival', Contact: 'On contact', Secured: 'After capture' };
   get forces() {
     return armyOf(this.g, this.g.player);

@@ -36,7 +36,11 @@
         <strong>{{ dateAt(g.hour) }}</strong><small
           >{{ timeAt(g.hour) }} ·
           {{
-            speed && !dialog && !desk && !plan && manual === undefined ? 'Running' : 'Paused'
+            speed && !dialog && !desk && !plan && manual === undefined
+              ? speed === 24
+                ? '24×'
+                : 'Running'
+              : 'Paused'
           }}</small
         >
       </div>
@@ -82,6 +86,7 @@
         [preview]="plan?.path ?? emptyPath"
         [group]="operationGroup"
         [ring]="ring"
+        [operation]="grand?.op"
         (unitPicked)="focusSubunit($event)"
         (zoomChange)="zoomChanged($event)"
         (surveyChange)="setSurvey($event)"
@@ -89,11 +94,34 @@
         [revision]="revision"
         [panel]="panel"
         [targeting]="!!banner || !!plan"
-        [highlight]="ring ? '' : tab === 'Industry' || tab === 'Province' ? location : target"
+        [highlight]="
+          ring || grand ? '' : tab === 'Industry' || tab === 'Province' ? location : target
+        "
         [circle]="tab === 'Air ops' && base ? { at: base, range: range } : undefined"
         (pick)="pick($event)"
       />
-      @if (ring) {
+      @if (grand) {
+        <div class="overview sheet">
+          <button (click)="showDesk('Plans')">
+            <ico name="Compass" /><span
+              >{{ grand.op.name }}<em>Numbered phases · Back to grand operations</em></span
+            >
+          </button>
+          <button aria-label="Exit grand operation map" (click)="leaveOverview()">
+            <ico name="X" />
+          </button>
+        </div>
+      } @else if (speed === 24 && runningPhase) {
+        <div class="overview sheet">
+          <button (click)="speedTo(0)">
+            <ico name="Pause" /><span
+              >{{ runningPhase.op.name }} · 24×<em
+                >Phase {{ runningPhase.phase + 1 }} · {{ runningPhase.op.state }} · Pause</em
+              ></span
+            >
+          </button>
+        </div>
+      } @else if (ring) {
         <div class="overview sheet">
           <button (click)="showDesk('Supply')">
             <ico name="Compass" /><span
@@ -732,7 +760,7 @@
             }
           </div>
         </section>
-      } @else if (!banner && !operationGroup && !ring) {
+      } @else if (!banner && !operationGroup && !ring && !grand) {
         <button class="open sheet" (click)="togglePanel()">
           <ico name="Swords" />{{ army?.name || nation.name }}<ico name="ChevronDown" />
         </button>
@@ -760,6 +788,7 @@
         [g]="g"
         [selectedArmy]="army"
         [ringFocus]="ringFocus"
+        [grandFocus]="grandFocus"
         [active]="deskName"
         (switch)="desk = $event"
         (dismiss)="desk = undefined"

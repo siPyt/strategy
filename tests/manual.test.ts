@@ -21,6 +21,7 @@ describe('Field manual', () => {
       ['encirclements', 'encirclement'],
       ['how do i encircle', 'encirclement'],
       ['breakout', 'supply'],
+      ['grand strategic maneuvers', 'grand'],
       ['Mannerheim', 'start-FI'],
       ['helsinki', 'start-FI'],
       ['Poznan', 'start-PL'],

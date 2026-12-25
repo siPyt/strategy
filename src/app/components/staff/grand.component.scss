@@ -1,0 +1,153 @@
+:host {
+  display: block;
+  font-size: 13px;
+}
+.heading,
+.actions,
+.phase {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.heading {
+  justify-content: space-between;
+}
+.actions {
+  flex-wrap: wrap;
+  margin-top: 13px;
+}
+.setup,
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+.fields {
+  grid-template-columns: 1.45fr 0.8fr 1fr 1fr;
+}
+small,
+label {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  min-width: 0;
+}
+h2,
+h3 {
+  font-weight: 600;
+  font-size: 26px;
+}
+h3 {
+  font-size: 22px;
+  margin: 4px 0 10px;
+}
+p {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #c3d1dc;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+select,
+input {
+  display: block;
+  margin-top: 6px;
+  font: 500 13px var(--body);
+  height: 36px;
+  color: var(--cream);
+  width: 100%;
+}
+input {
+  background: #23313e;
+  border: 1px solid #ffffff30;
+  border-radius: 4px;
+  padding: 8px;
+}
+button {
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  border-radius: 4px;
+  color: var(--gold);
+  font-weight: 600;
+}
+button.close {
+  border: 0;
+  padding: 2px;
+}
+button.issue {
+  background: var(--gold);
+  color: var(--ink);
+}
+button.issue:hover {
+  background: #ffe2aa;
+  color: #17232f;
+}
+.confirm {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  text-transform: none;
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--cream);
+  cursor: pointer;
+  margin: 14px 0;
+}
+.confirm input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+.summary,
+article {
+  padding: 13px 16px;
+  margin: 12px 0;
+  background: #101c26;
+  border-left: 2px solid var(--gold);
+}
+.phase {
+  border-top: 1px solid var(--line);
+  padding: 8px 0 4px;
+}
+.phase b {
+  color: var(--gold);
+  width: 20px;
+  text-align: center;
+  flex: none;
+}
+.phase p {
+  margin: 3px 0;
+}
+.warning {
+  color: #f5ba88;
+}
+.done {
+  color: #96c8aa;
+}
+.focus {
+  color: var(--gold);
+  font-weight: 600;
+}
+@media (max-width: 740px) {
+  .setup,
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .setup label:first-child {
+    grid-column: 1/-1;
+  }
+  article,
+  .summary {
+    padding: 10px 11px;
+  }
+  h2 {
+    font-size: 22px;
+  }
+  button {
+    padding: 8px;
+  }
+}

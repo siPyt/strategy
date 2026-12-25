@@ -22,6 +22,7 @@ import { Block, drawTheater } from './draw-theater';
 import { visible, observation } from '../../services/recon.service';
 import { Echelon } from '../../models/game.types';
 import type { RingView } from '../staff/encirclement.component';
+import type { GrandOperation } from '../../models/game.types';
 
 @Component({
   selector: 'battle-map',
@@ -96,6 +97,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() preview: string[] = [];
   @Input() group = '';
   @Input() ring?: RingView;
+  @Input() operation?: GrandOperation;
 
   readonly levels = levels;
   get echelon() {
@@ -393,7 +395,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     const list = counters(this.g, this.screen, this.zoom, this.army);
     this.tokens = list;
     this.markers =
-      this.targeting || this.group || this.ring
+      this.targeting || this.group || this.ring || this.operation
         ? []
         : subcommands(
             list,
@@ -419,12 +421,29 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
         }
       }
     }
+    const colors = ['#174d70', '#943a23', '#236348', '#634282'];
+    if (this.operation) {
+      for (const [axisIndex, axis] of this.operation.axes.entries()) {
+        const color = colors[axisIndex % colors.length];
+        for (let i = 1; i < axis.path.length; i++) {
+          drawLeg(
+            ctx,
+            centerline(this.g.land[axis.path[i - 1]], this.g.land[axis.path[i]]).map(this.screen),
+            color,
+            4,
+            true,
+          );
+        }
+        for (const k of axis.stops) occupied.push({ ...this.screen(this.g.land[k]), w: 46, h: 46 });
+      }
+    }
     lettering(ctx, this.g, this.screen, this.zoom, occupied);
     if (this.zoom >= 4) this.terrain?.names(ctx, this.screen, this.zoom, occupied);
     const focused = this.group
       ? list.filter((t) => t.army.order?.schedule?.group === this.group)
       : list;
-    if (!this.ring) vectors(ctx, this.g, focused, this.layer, this.screen, this.preview);
+    if (!this.ring && !this.operation)
+      vectors(ctx, this.g, focused, this.layer, this.screen, this.preview);
     annotations(ctx, this.g, this.screen, this.layer, this.zoom);
     drawTree(ctx, this.markers, list);
     for (const token of [...list].reverse()) {
@@ -439,6 +458,32 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
         this.markers,
         !!this.group && focused.includes(token),
       );
+      ctx.restore();
+    }
+    if (this.operation) {
+      ctx.save();
+      ctx.font = '600 13px "IBM Plex Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const repeated = new Map<string, number>();
+      for (const [axisIndex, axis] of this.operation.axes.entries()) {
+        for (const [phase, k] of axis.stops.entries()) {
+          const offset = repeated.get(k) ?? 0;
+          repeated.set(k, offset + 1);
+          const p = this.screen(this.g.land[k]);
+          const x = p.x + offset * 32,
+            y = p.y - (list.some((t) => t.army.at === k) ? 45 : 0);
+          ctx.beginPath();
+          ctx.arc(x, y, 14, 0, Math.PI * 2);
+          ctx.fillStyle = colors[axisIndex % colors.length];
+          ctx.fill();
+          ctx.strokeStyle = '#fff3cd';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.fillText(String(phase + 1), x, y);
+        }
+      }
       ctx.restore();
     }
     if (this.ring) {

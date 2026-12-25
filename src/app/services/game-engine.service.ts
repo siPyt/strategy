@@ -36,6 +36,7 @@ import { recordContacts } from './recon.service';
 import { resolveObjectives } from './operations.service';
 import { fight, closeReports } from './battle.service';
 import { releaseOrders } from './orders.service';
+import { advanceOperations } from './grand-operations.service';
 export { power } from './battle.service';
 
 export function campaign(
@@ -379,6 +380,7 @@ export function tick(g: Game, hours = 1) {
           true,
         );
     }
+    if (g.ops.operations?.length) advanceOperations(g);
     if (g.hour % 24 !== 0) continue;
     weather(g);
     economy(g);

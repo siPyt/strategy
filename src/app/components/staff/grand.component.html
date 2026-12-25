@@ -1,0 +1,203 @@
+<div class="heading">
+  <h2>Grand operations</h2>
+  @if (!editing) {
+    <button (click)="create()"><ico name="Plus" />New operation</button>
+  } @else if (operations.length) {
+    <button (click)="editing = false">Active operations</button>
+  }
+</div>
+@if (editing) {
+  <p>
+    Choose a final objective beyond the front for each army. A waypoint sets the direction of
+    advance. The staff divides each route into phases at hostile sectors and waypoints.
+  </p>
+  <div class="setup">
+    <label
+      >Operation name<input
+        maxlength="48"
+        aria-label="Operation name"
+        placeholder="Name this operation"
+        [value]="draft.name"
+        (input)="draft.name = $any($event.target).value"
+    /></label>
+    <label
+      >Start in<select
+        aria-label="Start in"
+        (change)="draft.startDays = +$any($event.target).value; preview()"
+      >
+        @for (n of days; track n) {
+          <option [value]="n" [selected]="draft.startDays === n">
+            {{ n ? (n === 1 ? '1 day' : n + ' days') : 'Immediately' }}
+          </option>
+        }
+      </select></label
+    >
+    <label
+      >Regroup<select
+        aria-label="Regroup between phases"
+        (change)="draft.restDays = +$any($event.target).value; preview()"
+      >
+        @for (n of days; track n) {
+          <option [value]="n" [selected]="draft.restDays === n">
+            {{ n ? (n === 1 ? '1 day' : n + ' days') : 'No rest' }}
+          </option>
+        }
+      </select></label
+    >
+  </div>
+  <label class="confirm"
+    ><input
+      type="checkbox"
+      [checked]="!!draft.manualRelease"
+      (change)="draft.manualRelease = $any($event.target).checked; preview()"
+    />Wait for my orders after each regroup</label
+  >
+  @if (!ready.length) {
+    <p class="warning">No idle, supplied army available. Check existing orders and readiness.</p>
+  }
+  @for (axis of draft.axes; track axis; let i = $index) {
+    <article>
+      <div class="heading">
+        <small>Axis {{ i + 1 }}</small>
+        <button class="close" [attr.aria-label]="'Remove axis ' + (i + 1)" (click)="remove(i)">
+          <ico name="X" />
+        </button>
+      </div>
+      <div class="fields">
+        <label
+          >Command<select
+            [attr.aria-label]="'Axis ' + (i + 1) + ' command'"
+            (change)="select(i, $any($event.target).value)"
+          >
+            @for (a of ready; track a.id) {
+              <option [value]="a.id" [selected]="axis.id === a.id" [disabled]="busy(a.id, i)">
+                {{ a.name }} · {{ a.at }}
+              </option>
+            }
+          </select></label
+        >
+        <label
+          >Movement<select
+            [attr.aria-label]="'Axis ' + (i + 1) + ' movement'"
+            (change)="axis.mode = $any($event.target).value; preview()"
+          >
+            @for (mode of ['March', 'Motorized', 'Forced']; track mode) {
+              <option [selected]="axis.mode === mode">{{ mode }}</option>
+            }
+          </select></label
+        >
+        @for (step of ['Waypoint', 'Final objective']; track step; let via = $first) {
+          <label
+            >{{ step
+            }}<select
+              [attr.aria-label]="'Axis ' + (i + 1) + ' ' + step"
+              (change)="stop(i, via, $any($event.target).value)"
+            >
+              @if (via) {
+                <option value="" [selected]="!axis.via">Automatic route</option>
+              }
+              @for (group of destinations; track $index; let hostile = $first) {
+                <optgroup [label]="hostile ? 'At war' : 'Friendly'">
+                  @for (k of group; track k) {
+                    <option [value]="k" [selected]="(via ? axis.via : axis.objective) === k">
+                      {{ k }} · {{ g.land[k].owner }}
+                    </option>
+                  }
+                </optgroup>
+              }
+            </select></label
+          >
+        }
+      </div>
+      @if (result; as f) {
+        <p>{{ f.op.axes[i].origin }} → {{ f.op.axes[i].stops.join(' → ') }}</p>
+      }
+    </article>
+  }
+  <button (click)="add()" [disabled]="!next"><ico name="Plus" />Add axis</button>
+  @if (error) {
+    <p role="alert" class="warning">{{ error }}</p>
+  }
+  @if (result; as f) {
+    <div class="summary">
+      <small
+        >{{ count(f.troops) }} troops · {{ count(f.fuel) }} fuel ·
+        {{ f.phases.length }} phases</small
+      >
+      <h3>Earliest finish · {{ date(f.phases[f.phases.length - 1].contact) }}</h3>
+      @for (p of f.phases; track $index; let i = $index) {
+        <div class="phase">
+          <b>{{ i + 1 }}</b>
+          <div>
+            <strong>{{ p.objectives.join(' · ') }}</strong>
+            <p>
+              {{ date(p.ready) }} → {{ date(p.contact) }} · {{ distance(p.distance) }} total ·
+              Lowest supply {{ p.supply }}%
+            </p>
+          </div>
+        </div>
+      }
+      <p>
+        Each phase waits for all commands to arrive. Regrouping starts after capture. These
+        estimates exclude fighting and future weather.
+      </p>
+      @if (f.warnings.length) {
+        <p class="warning">{{ f.warnings.join(' ') }}</p>
+      }
+      <div class="actions">
+        <button (click)="map(f.op)">Preview axes</button
+        ><button class="issue" (click)="issue()">Issue grand operation</button>
+      </div>
+    </div>
+  }
+} @else {
+  @for (op of operations; track op) {
+    <article>
+      <small
+        >{{ op.state }} · Phase {{ op.state === 'Complete' ? op.phase : op.phase + 1 }} of
+        {{ phaseCount(op) }}</small
+      >
+      <h3>{{ op.name }}</h3>
+      @if (op.state === 'Regrouping' || op.state === 'Assembling') {
+        <p>Next departure window · {{ date(op.ready) }} · {{ op.ready - g.hour }} h left</p>
+      }
+      @if (op.note) {
+        <p [class.warning]="op.state === 'Review'">{{ op.note }}</p>
+      }
+      @for (axis of op.axes; track axis.id) {
+        <div class="phase">
+          <div>
+            <strong>{{ axis.name }} · {{ status(axis.id) }}</strong>
+            <p>
+              {{ axis.origin }}
+              @for (k of axis.stops; track $index; let i = $index) {
+                → <span [class.done]="i < op.phase" [class.focus]="i === op.phase">{{ k }}</span>
+              }
+            </p>
+          </div>
+        </div>
+      }
+      <div class="actions">
+        <button (click)="map(op)">Show axes</button>
+        @if (op.state === 'Awaiting orders') {
+          <button class="issue" (click)="resume(op)">Release next phase</button>
+        } @else if (op.state === 'Review') {
+          <button (click)="resume(op)">Retry phase</button>
+        } @else if (op.state !== 'Complete') {
+          <button class="issue" (click)="run(op)">Run to phase end</button>
+        }
+        <button (click)="cancel(op)">
+          {{ op.state === 'Complete' ? 'Archive' : 'Cancel operation' }}
+        </button>
+      </div>
+      @if (op.state !== 'Complete') {
+        <p>
+          Run at 24× until the phase ends or an urgent report pauses the clock. Cancel recalls
+          unengaged columns.
+        </p>
+      }
+    </article>
+  } @empty {
+    <p>No grand operations under way.</p>
+  }
+}
