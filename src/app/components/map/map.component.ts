@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   EventEmitter,
@@ -25,6 +26,7 @@ import type { RingView } from '../staff/encirclement.component';
 import type { GrandOperation } from '../../models/game.types';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'battle-map',
   imports: [Icon],
   templateUrl: './map.component.html',

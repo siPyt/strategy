@@ -1,6 +1,6 @@
 # Battleground · Europe 1939
 
-Run `npm ci` and `npm start` with Node 24. Open http://127.0.0.1:4200.
+Run `npm ci` and `npm start` with Node 26. Open http://127.0.0.1:4200.
 The game starts paused on 1 September 1939, with **Medium** difficulty and
 **Long** pacing. Open **Campaign** in the top right to change either setting
 while playing, or choose a nation to start again. Your troops wait for orders.
@@ -213,8 +213,8 @@ small scouting party from granting an entire army a flanking advantage.
 
 Vercel builds the commit on GitHub. Compare the hash in the clone log with
 `git rev-parse --short HEAD` before retrying a failed deployment. Redeploying an
-older revision will reuse its old Angular template. This project selects Node 24.x
-in package.json and installs the locked dependencies with `npm ci`.
+older revision will reuse its old files. Use Node 26.x in Vercel project settings.
+See the [deployment fix and verification notes](DEPLOYMENT.md).
 
 The Angular standalone app uses Ionic and an HTML canvas. All simulation data stays on device.
 The 231 operational sectors, September borders, initial alliances, formation names

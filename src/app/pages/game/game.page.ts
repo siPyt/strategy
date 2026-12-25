@@ -1,4 +1,11 @@
-﻿import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+﻿import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
 import { IonApp } from '@ionic/angular/standalone';
 import { MapComponent } from '../../components/map/map.component';
 import { Icon } from '../../components/icon.component';
@@ -115,6 +122,7 @@ const fmtDate = new Intl.DateTimeFormat('en-GB', {
 const fmtNumber = new Intl.NumberFormat('en-US');
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'battle-game',
   imports: [IonApp, MapComponent, Icon, StaffComponent, ManualComponent],
   templateUrl: './game.page.html',

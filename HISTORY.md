@@ -1,3 +1,11 @@
+# 2026.12.24-00008 · 24 December 2026
+
+Added five linked lessons, a generated how-to document and projected supply
+risks. Updated the Angular build and testing tools, adopted Node 26 for Vercel
+and recorded the deployment fix. Followed the shared global, Angular and
+TypeScript guides with the Expert Prompt Engineer and JavaScript Game Developer
+personas.
+
 # 2026.12.24-00007 · 24 December 2026
 
 Added grand operations with multiple axes, numbered map previews, staged

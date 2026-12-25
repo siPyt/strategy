@@ -2,25 +2,22 @@
   "name": "battleground-europe-1939",
   "version": "0.1.0",
   "private": true,
-  "engines": {
-    "node": "24.x"
-  },
   "scripts": {
     "start": "ng serve --host 127.0.0.1",
     "build": "ng build",
     "test": "vitest run --coverage",
-    "manual": "vitest run tests/manual.test.ts -t HOW_TO_PLAY --update",
     "test:browser": "playwright test",
-    "format": "prettier --write src/app src/main.ts src/styles.scss tests"
+    "format": "prettier --write src/app src/main.ts src/styles.scss tests",
+    "manual": "vitest run tests/manual.test.ts -t HOW_TO_PLAY --update"
   },
   "dependencies": {
-    "@angular/common": "^20.3.0",
-    "@angular/compiler": "^20.3.0",
-    "@angular/core": "^20.3.0",
-    "@angular/forms": "^20.3.0",
-    "@angular/platform-browser": "^20.3.0",
-    "@angular/router": "^20.3.0",
-    "@capacitor/core": "^7.4.0",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
+    "@capacitor/core": "^9.2.1",
     "@fontsource/barlow-condensed": "^5.2.0",
     "@fontsource/ibm-plex-sans": "^5.2.0",
     "@ionic/angular": "^8.7.0",
@@ -30,14 +27,20 @@
     "zone.js": "~0.15.0"
   },
   "devDependencies": {
-    "@angular/build": "^20.3.0",
-    "@angular/cli": "^20.3.0",
-    "@angular/compiler-cli": "^20.3.0",
-    "@capacitor/cli": "^7.4.0",
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "@capacitor/cli": "^9.2.1",
     "@playwright/test": "^1.55.0",
-    "@vitest/coverage-v8": "^3.2.4",
+    "@vitest/coverage-v8": "^5.1.2",
     "prettier": "^3.6.2",
-    "typescript": "~5.9.2",
-    "vitest": "^3.2.4"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@parcel/watcher@2.6.0": true,
+    "lmdb@3.5.9": true,
+    "msgpackr-extract@3.0.7": true
   }
 }
