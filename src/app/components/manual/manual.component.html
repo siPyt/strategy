@@ -1,0 +1,142 @@
+<dialog
+  #modal
+  class="sheet"
+  aria-labelledby="manual-title"
+  (cancel)="$event.preventDefault(); dismiss.emit()"
+  (click)="$event.target === modal && dismiss.emit()"
+>
+  <div class="book" [class.reading]="details">
+    <header>
+      <ico name="BookOpen" />
+      <div>
+        <small>How to play</small>
+        <h2 id="manual-title">Field manual</h2>
+      </div>
+      <button aria-label="Close field manual" (click)="dismiss.emit()"><ico name="X" /></button>
+    </header>
+    <div class="tools">
+      <div class="search">
+        <ico name="Search" />
+        <input
+          #query
+          type="search"
+          aria-label="Search field manual"
+          placeholder="Search armies, rules, Finland…"
+          autocomplete="off"
+          [value]="term"
+          (input)="filter(query.value)"
+          (keydown.enter)="read(selected)"
+        />
+        @if (term) {
+          <button aria-label="Clear search" (click)="reset()"><ico name="X" /></button>
+        }
+      </div>
+      <select aria-label="Filter by topic" (change)="filter('', $any($event.target).value)">
+        <option value="" [selected]="!section">All topics</option>
+        @for (s of sections; track s) {
+          <option [value]="s" [selected]="section === s">{{ s }}</option>
+        }
+      </select>
+    </div>
+    <div class="pages">
+      <nav aria-label="Manual topics">
+        <small role="status"
+          >{{ matches.length }} {{ matches.length === 1 ? 'topic' : 'topics' }} ·
+          {{ term ? 'Search results' : section || 'Contents' }}</small
+        >
+        <div class="list" #list>
+          @for (t of matches; track t.id) {
+            <button [attr.aria-current]="t === selected ? 'true' : null" (click)="read(t)">
+              <div>
+                <span>{{ t.section }}</span>{{ t.title }}
+              </div>
+              <ico name="ChevronRight" />
+            </button>
+          } @empty {
+            <div class="empty">
+              <h3>No matching topics</h3>
+              <p>Try “recruit”, “supply”, a country or a commander.</p>
+              <button (click)="reset()">Browse all topics</button>
+            </div>
+          }
+        </div>
+      </nav>
+      @if (selected; as t) {
+        <article #page tabindex="-1" aria-labelledby="topic-title">
+          <button class="back" (click)="details = false">
+            <ico name="ChevronLeft" />Back to topics
+          </button>
+          <small
+            >{{ t.section }} ·
+            {{ t.country ? '1 September 1939' : g.difficulty + ' / ' + g.pace }}</small
+          >
+          <h3 id="topic-title">{{ t.title }}</h3>
+          @if (t.country && starts[t.country]; as force) {
+            <div class="counts">
+              <div>
+                <b>{{ number(force.troops) }}</b>In the field
+              </div>
+              <div>
+                <b>{{ number(force.reserves) }}</b>Reserves
+              </div>
+            </div>
+            @for (unit of force.commands; track unit.name) {
+              <div class="unit">
+                <strong>{{ unit.name }} · {{ number(unit.troops) }}</strong>
+                <p>{{ unit.at }} · {{ unit.commander }}</p>
+                <span>{{ unit.trait }}</span>
+              </div>
+            }
+          } @else {
+            <ol>
+              @for (step of t.steps; track $index) {
+                <li>
+                  <b>{{ $index + 1 }}</b>
+                  <p>{{ step }}</p>
+                </li>
+              }
+            </ol>
+          }
+          @if (t.id === 'raise') {
+            <section class="requirements">
+              <strong
+                >{{ g.countries[g.player].name }} ·
+                {{ check.ready ? 'Ready to recruit' : 'Requirements to meet' }}</strong
+              >
+              <div [class.short]="!check.capitalHeld">
+                <ico [name]="check.capitalHeld ? 'Check' : 'ShieldAlert'" />Capital ·
+                {{ check.capital }}<span>{{ check.capitalHeld ? 'Held' : 'Recover capital' }}</span>
+              </div>
+              @for (r of check.resources; track r.name) {
+                <div [class.short]="r.held < r.need">
+                  <ico [name]="r.held >= r.need ? 'Check' : 'ShieldAlert'" />{{ r.name
+                  }}<span
+                    >{{ number(r.held) }} / {{ number(r.need) }}
+                    @if (r.held < r.need) {
+                      · {{ number(r.need - r.held) }} short
+                    }
+                  </span>
+                </div>
+              }
+              <p>Training for a new corps · {{ check.training }} days</p>
+            </section>
+          }
+          <p class="note">{{ t.note }}</p>
+          <button class="jump" (click)="navigate.emit(t)">
+            {{
+              t.country
+                ? 'Review ' + starts[t.country].country + ' in Choose nation'
+                : 'Open ' + t.open
+            }}<ico name="ArrowRight" />
+          </button>
+          @if (t.id === 'map') {
+            <p class="credits">
+              Terrain from Mapzen Terrain Tiles and Natural Earth.
+              <a href="assets/terrain-credits.txt" target="_blank" rel="noopener">Map credits</a>
+            </p>
+          }
+        </article>
+      }
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,500 @@
+import { startingForces } from '../../services/game-data.service';
+import { corpsCost } from '../../services/economy.service';
+import type { Desk } from '../staff/staff.component';
+
+export type Destination =
+  | Desk
+  | 'Army'
+  | 'Industry'
+  | 'Air ops'
+  | 'Diplomacy'
+  | 'Campaign'
+  | 'Technology'
+  | 'National report'
+  | 'Scale'
+  | 'Choose nation';
+export interface Topic {
+  id: string;
+  section: string;
+  title: string;
+  keywords: string;
+  steps: string[];
+  note: string;
+  open: Destination;
+  country?: string;
+}
+
+export const number = (n: number) => n.toLocaleString('en-US');
+
+const guides: Topic[] = [
+  {
+    id: 'raise',
+    section: 'Armies',
+    title: 'Raise a new army',
+    open: 'Industry',
+    keywords:
+      'raise armies recruit recruitment recruiting build create make get more troops soldiers military forces units enlist conscripts spawn mobilize mobilise deploy new army manpower reserves 50k cost requirements',
+    steps: [
+      'Open Industry in the army panel. On a phone, tap the army name on the map to open the panel first.',
+      'Select Raise reserves. You spend ' +
+        number(corpsCost.reserves) +
+        ' reservists and ' +
+        corpsCost.steel +
+        ' steel. You must hold your capital and have ' +
+        corpsCost.industry +
+        ' free IC (industrial capacity).',
+      'Your new Reserve Corps appears in the capital immediately. The game selects it for you. Find it again under Army → Field armies.',
+    ],
+    note: 'New troops start with 55% equipment and 60% morale. They can move immediately, but fight at 65% power during training. Search “training” for ways to shorten it.',
+  },
+  {
+    id: 'rules',
+    section: 'Campaign',
+    title: 'Campaign rules at a glance',
+    open: 'Campaign',
+    keywords:
+      'game rules how to play basics guide overview tutorial starting beginner first turn start objective goals instructions gameplay',
+    steps: [
+      'Open Campaign → Choose nation and select your country. Starting a new campaign replaces unsaved progress. The opening date is 1 September 1939.',
+      'Open Briefing to see your objectives and opponents. You command your own armies. Allies make their own decisions.',
+      'Give orders while paused. Movement, contact and fighting resolve hourly. Weather, industry and army condition update daily.',
+      'You can enter friendly territory or attack an enemy at war. Keep a supply route open and defend your capital.',
+    ],
+    note: 'New games start on Medium with Long pacing. Search “difficulty” for who can attack first or “victory” for the surrender conditions.',
+  },
+  {
+    id: 'move',
+    section: 'Orders',
+    title: 'Move an army or attack a sector',
+    open: 'Army',
+    keywords:
+      'issue command orders invade troops march destination walk advance capture movement route path cannot move greyed out',
+    steps: [
+      'Select a friendly rectangle, then Move / Attack. Pick a mode and tap a sector, or use Choose a destination.',
+      'Check the route, arrival date, fuel, supply and warnings. Route via adds a friendly waypoint. Tap a leg to inspect its terrain.',
+      'Choose the Issue button for the selected mode, then resume time. Right-clicking a destination on the map issues an immediate order without a preview.',
+    ],
+    note: 'Only the final sector may be hostile. For neutral ground, negotiate staging rights or declare war. A force still reassembling must wait.',
+  },
+  {
+    id: 'difficulty',
+    section: 'Campaign',
+    title: 'Who can attack first?',
+    open: 'Campaign',
+    keywords:
+      'easy medium hard AI difficulty levels rules of engagement enemy aggression attacked invaded poland why did they attack me retaliation first strike defend defense only',
+    steps: [
+      'Easy commanders defend, reinforce and withdraw. They never attack, even to recover lost ground.',
+      'On Medium, only the country you attack can counterattack you. Defenders can also reclaim home sectors you occupy. A march counts when it reaches hostile ground. A destructive air or missile strike counts at launch, even if intercepted.',
+      'On Hard, existing enemies can attack first by land or sea. A computer-controlled Germany opens with orders to invade Poland.',
+      'Open Campaign to change difficulty during play. Diplomacy shows each government’s plan and the first strike you made against it.',
+    ],
+    note: 'On Medium, a declaration, canceled march or reconnaissance flight alone does not trigger retaliation. A signed armistice clears the first strike.',
+  },
+  {
+    id: 'reinforce',
+    section: 'Armies',
+    title: 'Reinforce a damaged army',
+    open: 'Army',
+    keywords:
+      'reinforcements replace replacements troops casualties losses replenish refill repair equipment resupply manpower army strength refit',
+    steps: [
+      'Select the damaged army. Halt it outside combat and wait until reassembly finishes. Check that supply is at least 40%.',
+      'Keep 20 steel and 10 free IC available. Choose Reinforce to refit for seven days.',
+      'The formation gains up to 30,000 soldiers from reserves and 12 equipment points, capped at full strength.',
+    ],
+    note: 'In Long campaigns, resting forces with at least 60% supply and no hunger also draw replacements every 14 days. Each gets up to 2% of strength or 5,000 troops, whichever is lower. Each started thousand costs one steel. The last 20 steel are protected.',
+  },
+  {
+    id: 'training',
+    section: 'Armies',
+    title: 'Train recruits and use officer schools',
+    open: 'Briefing',
+    keywords:
+      'training time recruited soldiers reserves conscripts green experience cadre instructors recruit new corps stuck faster',
+    steps: [
+      'Open Army → Field armies to see remaining training days. At full officer cadre a new corps needs 180 days. Losing cadre lengthens future training.',
+      'Keep the unit at 40% supply or higher and provide one steel per training day per corps. Training pauses when either is missing.',
+      'While troops are training, open Briefing → Cabinet decisions → Officer schools. Expand schools spends 45 steel to cut 60 days from all current training.',
+    ],
+    note: 'Officer schools is a one-time decision. Commit instructors instead gives your forces 8 morale at the cost of 12 cadre.',
+  },
+  {
+    id: 'starting',
+    section: 'Armies',
+    title: 'Find armies and see who commands them',
+    open: 'Army',
+    keywords:
+      'army list find roster countries starting armies nations missing troops small minor neutral map where soldiers reserve commander general manpower',
+    steps: [
+      'All ' +
+        Object.keys(startingForces).length +
+        ' playable countries start with troops in the field. Search this manual for a country, commander or city to see its opening forces.',
+      'Open Army → Field armies to see your current roster. Pick a command to center it. Next army cycles through your forces.',
+      'Tap a commander’s name to see stance, experience, losses, stores and subordinate units. Manpower in the national report is the unused reserve.',
+    ],
+    note: 'A foreign counter can disappear outside observation. The starting roster is a scenario reference. For current sightings, open Intelligence.',
+  },
+  {
+    id: 'split',
+    section: 'Armies',
+    title: 'Detach a division or regiment and rejoin',
+    open: 'Army',
+    keywords:
+      'separate subunit split troops organize merge combine attach join parent formation detach division corps regiment battalion zoom rectangles smaller independent orders',
+    steps: [
+      'Halt a supplied army outside combat and wait for refitting to finish. Choose Corps, Division or Regiment above the map and select a subordinate rectangle.',
+      'Choose Detach for independent orders. The unit needs 600 troops or more. Leave at least 5,000 in the army and a sibling in the parent formation.',
+      'To rejoin, halt both forces in the same sector, in supply and outside combat. Open the detached commander and choose Rejoin parent formation.',
+    ],
+    note: 'Detaching divides existing troops. A detached force cannot split again until it rejoins. Survivors bring their losses, fatigue and equipment condition back.',
+  },
+  {
+    id: 'victory',
+    section: 'Campaign',
+    title: 'Win the campaign or prevent surrender',
+    open: 'National report',
+    keywords:
+      'rules victory defeat win lose losing capitulation surrender capital captured occupation war support end game sandbox',
+    steps: [
+      'Capture the opposing capital. The country must also lose all field armies or fall to 15% war support or less.',
+      'In Long mode the capital must stay occupied for 90 continuous days. Liberation resets the clock. A rear supply base can keep surviving forces supplied.',
+      'Check the National report for your own support and Diplomacy for the enemy’s. Capitulation is checked daily. Defeating your final enemy as the victor opens the victory screen.',
+    ],
+    note: 'The campaign has no calendar deadline. Select Continue sandbox after victory to keep playing. Completing a staff objective alone does not end the war.',
+  },
+  {
+    id: 'clock',
+    section: 'Campaign',
+    title: 'Control time, pauses and shortcuts',
+    open: 'Campaign',
+    keywords:
+      'keyboard hotkeys speed fast forward slow play unpause resume paused clock stuck time controls day hour long standard pace rules',
+    steps: [
+      'Press Space to pause or resume. Use 1, 2 or 5 to set speed. Press period for one hour or Shift + period for up to one day.',
+      'The clock stops for headquarters, dialogs and route previews. Close them before advancing. Campaign → Pause on urgent reports controls automatic stops.',
+      'Use + and − to zoom, arrow keys to pan and R for Scale. Open this guide with ? or F1. Escape closes it.',
+    ],
+    note: 'Long pacing reduces hourly combat exposure to one third of Standard. After opening orders, each computer country can send a new offensive column every 14 days. Home defense and territorial recovery do not need that delay.',
+  },
+  {
+    id: 'save',
+    section: 'Campaign',
+    title: 'Save, load or change countries',
+    open: 'Campaign',
+    keywords:
+      'restart new game choose country nation switch reset resume continue autosave local storage progress restore',
+    steps: [
+      'Open Campaign in the top right. Save campaign writes your current game to the manual slot in this browser.',
+      'Use Load campaign for your manual save. Load autosave restores the separate rolling checkpoint made every seven game days.',
+      'To start over, select Choose nation, pick a country, difficulty and pace, then Start campaign. Playing Germany lets you opt into five opening orders against Poland.',
+    ],
+    note: 'Save before starting another campaign. Clearing site data can erase both saves. A new game will replace the weekly checkpoint after seven game days.',
+  },
+  {
+    id: 'plans',
+    section: 'Orders',
+    title: 'Coordinate several armies and reserves',
+    open: 'Plans',
+    keywords:
+      'plans operation synchronize attack together multiple command group reserve on contact after capture timed arrival preparation orders delay',
+    steps: [
+      'Open Plans, then New plan if needed. Choose an objective and up to seven days of preparation. Select idle, supplied commands and assign each a movement mode.',
+      'Timed arrival schedules departures toward a shared arrival. On contact sends a reserve when your troops engage there. After capture waits for friendly control.',
+      'Review approaches, projected fatigue and fuel. Choose Issue operation, then Show routes. Blue columns are waiting and red columns are moving.',
+    ],
+    note: 'Waiting forces keep their entrenchment and use no motor fuel. Reserve orders expire 7 days after planned arrival on offense or 30 days on defense. Weather and traffic can separate arrivals.',
+  },
+  {
+    id: 'halt',
+    section: 'Orders',
+    title: 'Halt, recall or cancel orders',
+    open: 'Briefing',
+    keywords:
+      'stop abort cancel attack retreat recall opening germany invasion poland stand down defensive',
+    steps: [
+      'Select an army and choose Halt to cancel its land order. Choose Dig in to stop and begin entrenching instead.',
+      'In Briefing, use Halt all unengaged land orders to stop idle or marching commands outside battle.',
+      'For a single operation open Plans and choose Recall unengaged. Commands in combat retain their orders.',
+    ],
+    note: 'Once a sea crossing starts you cannot halt embarkation. Inspect the route before issuing Transport or Evacuate.',
+  },
+  {
+    id: 'travel',
+    section: 'Orders',
+    title: 'Choose march, motorized, forced or rail',
+    open: 'Army',
+    keywords:
+      'motorised trains transport speed fuel trucks railway coal traffic route slow blocked unavailable forced march',
+    steps: [
+      'March covers a base 22 km per day. Forced raises this to 31.9 km but increases fatigue and reduces combat power while moving.',
+      'Motorized starts at 68 km per day. It needs 5 fuel and 25% equipment to start. Vehicles consume fuel hourly and switch to foot travel when fuel runs out.',
+      'Rail needs 20 coal and a free, friendly rail route. Avoid marshes and damage above 20%. A force in transit has no combat power and reassembles for three days on arrival.',
+    ],
+    note: 'Shared approaches and fatigue above 75% each halve movement speed. Below 80% supply a moving column pauses every fourth hour.',
+  },
+  {
+    id: 'ports',
+    section: 'Orders',
+    title: 'Transport troops by sea or evacuate',
+    open: 'Army',
+    keywords:
+      'navy naval ships sea crossing ferry invasion coastal harbor port embark evacuation amphibious transport convoy beaches',
+    steps: [
+      'Move to a port. Check the destination also has a port and both are open. Storms, active raids or damage of 80% or more close ports.',
+      'Open Move / Attack and select Transport to cross to a friendly or hostile port. Evacuate returns to a port you own.',
+      'Reserve 24 fuel per voyage. Confirm the order only when ready. You cannot cancel embarkation.',
+    ],
+    note: 'Evacuation leaves only 12% of equipment. An amphibious attacker fights at 58% of its usual power. Storms or raids can delay the crossing.',
+  },
+  {
+    id: 'defend',
+    section: 'Combat',
+    title: 'Dig in and set a combat stance',
+    open: 'Army',
+    keywords:
+      'defend defense defence fortification fort retreat assault cautious balanced entrenchment commander stance hold frontier border',
+    steps: [
+      'Select the force and choose Dig in. Entrenchment builds while resting, up to level 5. Each level adds 6% to the defensive modifier. Moving removes it.',
+      'Tap the commander’s name to choose a formation stance. Cautious adds 12% defense and reduces attack by 18%. It also reduces casualties.',
+      'Assault adds 20% attack and reduces defense by 12%, with heavier losses and fatigue. Balanced applies neither adjustment.',
+    ],
+    note: 'A fort adds 17% per level to the defensive modifier. Place reserves near vulnerable crossings and protect routes to the capital.',
+  },
+  {
+    id: 'battle',
+    section: 'Combat',
+    title: 'Read a battle and plan a flank',
+    open: 'Battles',
+    keywords:
+      'battle rules combat fighting damage losing casualties fronts frontage flanks troops numbers power terrain rivers weather engagement history',
+    steps: [
+      'Open Battles and choose an engagement. Review its cause, approaches, committed forces and power history. Expand each command to see losses and readiness.',
+      'Under clear skies one approach fits 180,000 troops per side on plains or 65,000 in mountains. Fog and blizzards cut frontage by 20%. Excess troops stay behind the line.',
+      'Coordinate attacks from different neighboring sectors. Each approach needs at least 2,500 troops and 5% of attacking strength to count. Two qualifying approaches give a 35% attack bonus.',
+    ],
+    note: 'Forces arriving in the same hour join a single exchange. Crossing a river normally reduces attack power by 22%. A pontoon train cancels that penalty.',
+  },
+  {
+    id: 'supply',
+    section: 'Supply',
+    title: 'Restore supply and break an encirclement',
+    open: 'Supply',
+    keywords:
+      'supply supplies logistics supply lines cut off pocket encircled surrounded surrender isolated rescue missing rations attrition convoy depot starving',
+    steps: [
+      'Open Supply. Select a command to trace the route from its sector to the national supply base. Check nearby enemy sectors, damaged links and port access.',
+      'Restore a friendly corridor or a working convoy with fuel. Depots improve a connected route. An isolated depot cannot supply an army alone.',
+      'If cut off, check the remaining rations. Airlift can buy time. Withdraw toward friendly sectors or evacuate from an open port.',
+    ],
+    note: 'At zero supply an army consumes its pocket reserves. It can surrender when rations run out or morale falls below 15%. Low supply also cuts combat strength and can stop training.',
+  },
+  {
+    id: 'morale',
+    section: 'Supply',
+    title: 'Recover morale and reduce fatigue',
+    open: 'Army',
+    keywords:
+      'tired exhaustion hungry food grain starving fatigue morale rout retreat recover rest health casualties training',
+    steps: [
+      'Halt in a supplied sector outside combat. Check the morale, supply, fatigue and equipment bars under the commander.',
+      'Keep supply at 40% or above and grain in stock. Hunger can cause casualties. Briefing may offer Emergency rations for 30 grain.',
+      'Rest before another advance. Fatigue above 75% cuts combat power by 40%. Mud, blizzards, climbing and forced marches can prolong operations.',
+    ],
+    note: 'A force below 15% morale may rout. Trapped or unsupplied formations may surrender instead. Losing large formations can sharply reduce national support.',
+  },
+  {
+    id: 'ic',
+    section: 'Industry',
+    title: 'Free up industrial capacity (IC)',
+    open: 'Production',
+    keywords:
+      'ic factories industry industrial capacity production free increase need more insufficient low cost requirements build shortage',
+    steps: [
+      'Open Production to compare total capacity with free IC. Each construction project uses 12 IC and each equipment batch uses 8.',
+      'Wait for construction or production to finish, or cancel a batch to release its line and recover part of the steel.',
+      'Check Briefing → Factory shifts. Overtime trades 8 support for 24 IC. It requires at least 9 support and can be chosen only once.',
+    ],
+    note: 'Losing home territory reduces capacity. Below 35% war support the industry multiplier drops to 55%. Raising a new corps needs 15 free IC. Reinforcement needs 10.',
+  },
+  {
+    id: 'resources',
+    section: 'Industry',
+    title: 'Manage steel, fuel, grain and manpower',
+    open: 'National report',
+    keywords:
+      'get more resources production steel oil fuel stockpile material wheat food grain manpower reserves rare metals coal uranium income balance daily',
+    steps: [
+      'Open National report for stocks and daily changes. Map layers → Resources shows what each sector produces. Damage reduces output.',
+      'Coal and free industrial capacity support steelmaking. Build a synthetic refinery to convert coal into fuel. Trade can bring in a partner’s surplus.',
+      'Manpower is finite. Recruiting, replacing losses and construction draw from reserves. Engineers return when their project finishes. Prisoners return to reserves after the last war ends in an armistice.',
+    ],
+    note: 'If steel is low, check active training and combat. For fuel shortages, halt motorized marches and review sortie costs.',
+  },
+  {
+    id: 'build',
+    section: 'Industry',
+    title: 'Build forts, depots, ports and airbases',
+    open: 'Industry',
+    keywords:
+      'construct construction upgrade infrastructure engineering buildings airfield refinery radar flak level fortifications rocket site',
+    steps: [
+      'Open Industry. Under Engineering select a province you control. Each sector can run one construction project at a time.',
+      'Choose an installation to start construction. Keep 12 free IC, 500 reservists and the displayed steel cost available. Ports need a coast.',
+      'Check days remaining in Industry. Upgrades cost more steel and time. Level III unlocks in January 1941.',
+    ],
+    note: 'Choose a depot for throughput, a fort for defense or a radar site for interception. Losing a sector cancels work there.',
+  },
+  {
+    id: 'stores',
+    section: 'Industry',
+    title: 'Produce and deploy support equipment',
+    open: 'Production',
+    keywords:
+      'production support stores equipment supplies artillery shells pontoon river bridge parts field workshop trucks motor pool firepower batch repair',
+    steps: [
+      'Open Production and order a batch with the displayed steel and 8 free IC. When it finishes, the equipment enters field stores.',
+      'Select a supplied formation and tap the commander’s name. Pick an item under Support stores to use it.',
+      'Shells add 25% power for three days. A motor pool costs 18 fuel and improves supply and speed for seven days. Pontoons offset river penalties for ten days.',
+    ],
+    note: 'A field workshop immediately restores up to 15 equipment points. Manufacturing a batch alone does not equip an army.',
+  },
+  {
+    id: 'peace',
+    section: 'Diplomacy',
+    title: 'Declare war or negotiate peace',
+    open: 'Diplomacy',
+    keywords:
+      'foreign attack country declare war peace stop ceasefire end truce treaty armistice surrender non aggression pact neutral support diplomacy',
+    steps: [
+      'Open Diplomacy and select another active country. Review its military plan, coalition, alignment and support.',
+      'Choose Declare war and confirm to start a conflict. Attacked neutrals mobilize and join the opposing coalition. Breaking a pact costs 15 support.',
+      'To end a war, select the opponent and choose Seek armistice. At least one government must have 45% support or less.',
+    ],
+    note: 'An armistice creates a pact and clears that conflict’s retaliation record. Other wars can continue.',
+  },
+  {
+    id: 'allies',
+    section: 'Diplomacy',
+    title: 'Gain allies, trade and staging rights',
+    open: 'Diplomacy',
+    keywords:
+      'invite join coalition allies alliance axis neutral country neutral trade access staging influence lend lease readiness embargo pact',
+    steps: [
+      'Open Diplomacy and select a country at peace with you. Influence costs 2 support. Lend-lease sends 35 fuel and 35 steel. Envoys need five days before either action can be repeated there.',
+      'To invite a neutral into your coalition, reach 55 alignment toward your side and 50% readiness. A neutral player can select a coalition member to join its side.',
+      'Use Staging rights for access. A pact or favorable alignment can help. Trade exchanges surplus resources. An embargo ends trade.',
+    ],
+    note: 'Joining a coalition can bring you into its wars. On Medium, coalition membership alone does not authorize a counterattack.',
+  },
+  {
+    id: 'air',
+    section: 'Air ops',
+    title: 'Launch air cover, airlifts and bombing',
+    open: 'Air ops',
+    keywords:
+      'air planes aircraft aviation airforce sortie launch site bombing strike airlift drops air cover fighters range blocked bad weather wing',
+    steps: [
+      'Open Air ops, choose a mission and select a friendly launch site. Bombing needs a level II or III airbase. Check range and weather at both ends.',
+      'Select a target. Airlift and Air cover require your troops there. Bombing requires hostile territory. Choose Launch when ready.',
+      'An aircraft mission needs 12 fuel and at least 10% wing strength. Crews recover for 24 hours. Fog, storms and blizzards prevent takeoff.',
+    ],
+    note: 'Airlift reduces isolation by up to three days and hunger by 35 points. Air cover lasts 72 hours and gives a combat bonus in clear weather.',
+  },
+  {
+    id: 'recon',
+    section: 'Air ops',
+    title: 'Find enemy armies with reconnaissance',
+    open: 'Intelligence',
+    keywords:
+      'fog of war hidden invisible missing enemy troops map scout where see reveal sighting intel spying reconnaissance recon patrol contacts',
+    steps: [
+      'Select Map layers → Recon. Friendly frontiers, field contact, scouts and high ground can reveal units. Distant armies may be hidden.',
+      'In Air ops, choose Recon, a launch site and a target in range. A patrol can reveal clear sectors for 72 hours.',
+      'Open Intelligence for the contact source, location and time. Select a report to center the map there.',
+    ],
+    note: 'A dated contact shows the last known position. Reports can remain for seven days without revealing hidden movement.',
+  },
+  {
+    id: 'tech',
+    section: 'Air ops',
+    title: 'Unlock technology, rockets and atomic missions',
+    open: 'Technology',
+    keywords:
+      'technology research unlock tech timeline upgrades tanks armor jets missiles rockets v1 v2 v-1 v-2 atom atomic nuclear bomb uranium rare metals',
+    steps: [
+      'Open Campaign → Technology. Advances unlock automatically by date and country.',
+      'Germany can build rocket sites in June 1944. V-1 unlocks that month and V-2 in September 1944. Each requires 8 rare metals and 12 fuel. Rocket crews recover for 48 hours.',
+      'Atomic missions unlock for the US and Germany in July 1945 and the USSR in August 1949. They require 40 uranium, a level II or better airbase and a ready wing.',
+    ],
+    note: 'Missiles and atomic missions require a hostile target. On Medium an offensive launch can trigger retaliation even if intercepted.',
+  },
+  {
+    id: 'map',
+    section: 'Map',
+    title: 'Read counters and zoom into formations',
+    open: 'Army',
+    keywords:
+      'map zoom rectangle symbols numbers legend counter army groups corps divisions regiments units details land terrain controls',
+    steps: [
+      'Drag the map to pan. Pinch or scroll to zoom. The small map repositions the view. Center map returns to the opening scale.',
+      'Select a friendly rectangle. A gold border marks the selected force. Crossed lines indicate infantry and an oval indicates armor. The number on an army counter counts divisions.',
+      'Double-click or use the level buttons. Corps appear at 4×, divisions at 8× and regiments or support battalions at 16×.',
+    ],
+    note: 'Linked units move with their parent. To give separate orders, search “detach”. Map layers show terrain, supply, observation, resources and weather.',
+  },
+  {
+    id: 'scale',
+    section: 'Map',
+    title: 'Measure distance and army size',
+    open: 'Scale',
+    keywords:
+      'scale ruler miles kilometers km days distance far vastness how big thousands footprint span travel measure across europe',
+    steps: [
+      'Open Scale below the zoom buttons or press R. Army span connects your two most distant commands. Each full gold square represents 1,000 troops.',
+      'Choose Across Europe and drag the day slider to compare a march with a truck column. Measure lets you choose any two sector centers.',
+      'Use Escape to return to your previous map view. Measure issues no orders. For operational travel times, preview the route under Move / Attack.',
+    ],
+    note: 'The ruler ignores borders, weather and delays. Roads and railways are modeled. The US coast is drawn as an inset.',
+  },
+];
+
+const countryNames: Record<string, string> = {
+  SU: 'Russia Soviet Union Russian',
+  US: 'USA America American',
+  GB: 'Britain British England UK',
+  FI: 'Finnish Suomi',
+  NO: 'Norwegian',
+  SE: 'Swedish',
+  DK: 'Danish',
+  PL: 'Polish',
+  DE: 'German',
+  NL: 'Holland Dutch',
+  CH: 'Swiss',
+  FR: 'French',
+  IT: 'Italian',
+  ES: 'Spanish',
+  GR: 'Greek',
+};
+
+const roster: Topic[] = Object.values(startingForces)
+  .sort((a, b) => a.country.localeCompare(b.country))
+  .map((s) => ({
+    id: 'start-' + s.id,
+    section: 'Countries',
+    title: s.country + ' · Starting forces',
+    country: s.id,
+    open: 'Choose nation',
+    keywords: [
+      s.id,
+      countryNames[s.id],
+      s.capital,
+      'army armies soldiers roster initial fielded troops manpower reserves',
+      ...s.commands.flatMap((u) => [u.commander, u.at, u.name, u.trait, number(u.troops)]),
+    ].join(' '),
+    steps: [],
+    note: 'These are starting strengths in the 1939 scenario. Use Intelligence to check sightings during your campaign.',
+  }));
+
+export const topics = [...guides, ...roster];
+export const sections = Array.from(new Set(topics.map((t) => t.section)));

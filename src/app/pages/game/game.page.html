@@ -35,7 +35,9 @@
       <div class="clock">
         <strong>{{ dateAt(g.hour) }}</strong><small
           >{{ timeAt(g.hour) }} ·
-          {{ speed && !dialog && !desk && !plan ? 'Running' : 'Paused' }}</small
+          {{
+            speed && !dialog && !desk && !plan && manual === undefined ? 'Running' : 'Paused'
+          }}</small
         >
       </div>
       <div class="speed">
@@ -549,6 +551,9 @@
                     <button (click)="raise()">
                       <ico name="Users" />Raise reserves · 50k / 90 steel
                     </button>
+                    <button class="back" (click)="manual = 'raise'">
+                      <ico name="CircleHelp" />How to raise an army
+                    </button>
                     <small>Engineering</small>
                     <select
                       aria-label="Construction province"
@@ -745,8 +750,13 @@
         ><span>{{ g.log[0].message }}</span
         ><ico name="ChevronUp" />
       </button>
-      <button aria-label="Field manual" (click)="show('Field manual')">
-        <ico name="CircleHelp" />
+      <button
+        class="help"
+        aria-label="Field manual"
+        title="How to play · Field manual (F1 or ?)"
+        (click)="manual = ''"
+      >
+        <ico name="CircleHelp" />How to play
       </button>
     </footer>
     @if (dialog) {
@@ -852,6 +862,9 @@
             @switch (dialog) {
               @case ('Campaign') {
                 <button class="primary" (click)="close()">Return to map</button>
+                <button (click)="manual = ''">
+                  <ico name="BookOpen" />Field manual · How to play
+                </button>
                 <button (click)="show('Choose nation')"><ico name="Flag" />Choose nation</button>
                 <div class="grid">
                   <button (click)="save()"><ico name="Save" />Save campaign</button>
@@ -894,76 +907,6 @@
                     >{{ e.message }}
                   </article>
                 }
-              }
-              @case ('Field manual') {
-                <div class="art"></div>
-                <h3>Command the front</h3>
-                <p>
-                  Open Scale (R) to see each thousand troops and the span of your armies. Across
-                  Europe compares a march with a motor column. Drag the day slider or choose Measure
-                  and tap two sectors to compare their distances. The simulation stays paused.
-                </p>
-                <p>
-                  Open Plans to coordinate an operation. Pick the objective and field commands, then
-                  choose movement and release conditions. Timed columns aim to arrive together.
-                  Reserves wait for combat or capture before setting out. Blue routes show waiting
-                  columns.
-                </p>
-                <p>
-                  Check Battles to see who attacked, how many troops can fight at once and how the
-                  balance is changing. Narrow ground limits frontage. Each approach must carry at
-                  least 2,500 troops and 5% of the attacking force to count toward a flank.
-                </p>
-                <p>
-                  Press . to step an hour or Shift + . for a day. Staff estimates pause the clock.
-                  Headquarters shows the current campaign brief, battle losses and logistics. Use
-                  Production to manufacture equipment and click a commander to deploy it.
-                </p>
-                <p>
-                  Double-click a counter or use the four map levels. At 4×, 8× and 16× you can
-                  inspect corps, divisions and regiments. Halt a supplied force to detach a unit.
-                  Return both to the same sector and halt to rejoin.
-                </p>
-                <p>
-                  Your armies wait for orders unless you choose Germany’s opening offensive. Change
-                  difficulty and campaign pace from Campaign. On Medium, reaching enemy territory or
-                  launching an air or missile strike allows that country to retaliate until peace.
-                  Reconnaissance, planned marches and declarations alone do not count.
-                </p>
-                <p>
-                  Choose your country from the nation panel. Time starts paused. Press Space or use
-                  the speed controls to advance. The clock pauses on urgent reports by default.
-                </p>
-                <p>
-                  Select a counter, then Move / Attack and a destination. Right-click for a quick
-                  order. Counter numbers show divisions. Crossed lines mean infantry, an oval means
-                  armor. Your selected force has a gold border.
-                </p>
-                <p>
-                  Drag to pan, pinch or scroll to zoom. Switch map layers to inspect resources and
-                  supply. Only contact, observation and reconnaissance reveal enemy troops.
-                </p>
-                <p>
-                  Take the enemy capital and break their army or war support. Keep a route to your
-                  capital or a working convoy port. Encircled troops can surrender in days. Halt to
-                  recover fatigue and reinforce. Evacuation saves troops at the cost of most
-                  equipment.
-                </p>
-                <p>
-                  Campaign saves are local to this browser. A separate autosave updates every seven
-                  game days. There is no end date. You can continue after victory.
-                </p>
-                <p>
-                  Terrain from Mapzen Terrain Tiles and Natural Earth. Roads and railways are
-                  modeled.
-                  <a
-                    href="assets/terrain-credits.txt"
-                    target="_blank"
-                    rel="noopener"
-                    style="color: var(--gold)"
-                    >Map credits</a
-                  >
-                </p>
               }
               @case ('Technology') {
                 @for (t of tech; track t[0]) {
@@ -1029,6 +972,14 @@
           </div>
         </section>
       </div>
+    }
+    @if (manual !== undefined) {
+      <field-manual
+        [g]="g"
+        [initial]="manual"
+        (dismiss)="manual = undefined"
+        (navigate)="fromManual($event)"
+      />
     }
     @if (notice) {
       <button class="toast sheet" role="status" (click)="notice = ''">

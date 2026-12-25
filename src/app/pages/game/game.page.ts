@@ -2,6 +2,8 @@
 import { IonApp } from '@ionic/angular/standalone';
 import { MapComponent } from '../../components/map/map.component';
 import { Icon } from '../../components/icon.component';
+import { ManualComponent } from '../../components/manual/manual.component';
+import type { Destination } from '../../components/manual/topics';
 import {
   Action,
   Atlas,
@@ -96,7 +98,6 @@ type Dialog =
   | 'Campaign'
   | 'Choose nation'
   | 'War log'
-  | 'Field manual'
   | 'Technology'
   | 'National report'
   | 'Confirm war'
@@ -111,12 +112,42 @@ const fmtNumber = new Intl.NumberFormat('en-US');
 
 @Component({
   selector: 'battle-game',
-  imports: [IonApp, MapComponent, Icon, StaffComponent],
+  imports: [IonApp, MapComponent, Icon, StaffComponent, ManualComponent],
   templateUrl: './game.page.html',
   styleUrl: './game.page.scss',
 })
 export class GamePage implements OnInit, OnDestroy {
   readonly desks = desks;
+  manual?: string;
+  fromManual({ open, country }: { open: Destination; country?: string }) {
+    this.manual = undefined;
+    this.speed = 0;
+    if (this.surveying) this.map?.closeSurvey();
+    this.dialog = undefined;
+    this.desk = undefined;
+    this.resetTarget();
+    switch (open) {
+      case 'Campaign':
+      case 'National report':
+      case 'Technology':
+      case 'Choose nation':
+        this.show(open);
+        if (country) this.choice = country;
+        break;
+      case 'Scale':
+        this.map?.openSurvey();
+        break;
+      case 'Army':
+      case 'Industry':
+      case 'Air ops':
+      case 'Diplomacy':
+        this.switchTab(open);
+        document.querySelector('.panel .scroll')?.scrollTo(0, 0);
+        break;
+      default:
+        this.showDesk(open);
+    }
+  }
   readonly reserveStatus = reserveStatus;
   readonly emptyPath: string[] = [];
   desk?: Desk;
@@ -249,7 +280,15 @@ export class GamePage implements OnInit, OnDestroy {
     }
   }
   advanceTime(n: number) {
-    if (this.dialog || this.desk || this.plan || !this.g || this.surveying) return;
+    if (
+      this.manual !== undefined ||
+      this.dialog ||
+      this.desk ||
+      this.plan ||
+      !this.g ||
+      this.surveying
+    )
+      return;
     for (let i = 0; i < n; i++) {
       const start = this.g.hour;
       tick(this.g);
@@ -449,7 +488,6 @@ export class GamePage implements OnInit, OnDestroy {
   readonly menu: [Dialog, string][] = [
     ['National report', 'ChartNoAxesColumn'],
     ['Technology', 'Radar'],
-    ['Field manual', 'BookOpen'],
   ];
   readonly round = Math.round;
   readonly floor = Math.floor;
@@ -805,6 +843,12 @@ export class GamePage implements OnInit, OnDestroy {
     this.refresh(error);
   }
   @HostListener('window:keydown', ['$event']) keys(e: KeyboardEvent) {
+    if (this.manual !== undefined) return;
+    if (this.g && (e.key === '?' || e.key === 'F1') && !(e.target instanceof HTMLInputElement)) {
+      e.preventDefault();
+      this.manual = '';
+      return;
+    }
     if (
       (e.key !== 'Escape' &&
         (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement)) ||

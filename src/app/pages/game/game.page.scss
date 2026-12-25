@@ -188,6 +188,14 @@ footer b {
 footer ico:last-child {
   margin-left: auto;
 }
+footer .help {
+  flex: none;
+  font-size: 13px;
+  font-weight: 500;
+  height: 100%;
+  color: var(--gold);
+  white-space: nowrap;
+}
 .panel {
   position: absolute;
   top: 20px;

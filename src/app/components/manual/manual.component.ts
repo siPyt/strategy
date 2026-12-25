@@ -1,0 +1,77 @@
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+} from '@angular/core';
+import { Game } from '../../models/game.types';
+import { recruitment } from '../../services/economy.service';
+import { startingForces } from '../../services/game-data.service';
+import { Icon } from '../icon.component';
+import { Destination, Topic, number, sections, topics } from './topics';
+import { searchManual } from './search';
+
+@Component({
+  selector: 'field-manual',
+  imports: [Icon],
+  templateUrl: './manual.component.html',
+  styleUrl: './manual.component.scss',
+})
+export class ManualComponent implements OnInit, AfterViewInit, OnDestroy {
+  @Input({ required: true }) g!: Game;
+  @Input() initial = '';
+  @Output() dismiss = new EventEmitter<void>();
+  @Output() navigate = new EventEmitter<{ open: Destination; country?: string }>();
+  @ViewChild('modal') modal!: ElementRef<HTMLDialogElement>;
+  @ViewChild('query') query!: ElementRef<HTMLInputElement>;
+  @ViewChild('list') list!: ElementRef<HTMLElement>;
+  @ViewChild('page') page?: ElementRef<HTMLElement>;
+  readonly sections = sections;
+  readonly starts = startingForces;
+  readonly number = number;
+  section = '';
+  term = '';
+  matches = topics;
+  selected?: Topic;
+  details = false;
+  check!: ReturnType<typeof recruitment>;
+  ngOnInit() {
+    this.check = recruitment(this.g);
+    this.selected = topics.find((t) => t.id === this.initial) ?? topics[0];
+    this.details = !!this.initial;
+  }
+  ngAfterViewInit() {
+    this.modal.nativeElement.showModal();
+    if (!this.initial && window.matchMedia('(pointer:fine)').matches)
+      this.query.nativeElement.focus();
+  }
+  ngOnDestroy() {
+    this.modal.nativeElement.close();
+  }
+  filter(term: string, section = '') {
+    this.term = term;
+    this.section = section;
+    this.matches = searchManual(term, section);
+    this.selected = this.matches[0];
+    this.details = false;
+    this.list.nativeElement.scrollTop = 0;
+    this.page?.nativeElement.scrollTo(0, 0);
+  }
+  reset() {
+    this.filter('');
+    this.query.nativeElement.focus();
+  }
+  read(topic?: Topic) {
+    if (!topic) return;
+    this.selected = topic;
+    this.details = true;
+    this.query.nativeElement.blur();
+    this.page?.nativeElement.scrollTo(0, 0);
+    requestAnimationFrame(() => this.page?.nativeElement.focus({ preventScroll: true }));
+  }
+}

@@ -126,25 +126,41 @@ export function reinforce(g: Game, a: Army) {
   return '';
 }
 
+export const corpsCost = { reserves: 50000, steel: 90, industry: 15 } as const;
+
+// The manual and the order both check the same stockpiles and uncommitted IC.
+export function recruitment(g: Game) {
+  const c = g.countries[g.player];
+  const capitalHeld = g.land[c.capital].owner === c.id;
+  const resources = [
+    { name: 'Reserves', held: c.reserve, need: corpsCost.reserves },
+    { name: 'Steel', held: Math.floor(c.stock.steel), need: corpsCost.steel },
+    { name: 'Free IC', held: available(g, c), need: corpsCost.industry },
+  ];
+  const ready = capitalHeld && resources.every((r) => r.held >= r.need);
+  return {
+    capital: c.capital,
+    capitalHeld,
+    resources,
+    ready,
+    training: Math.round(180 + 1.8 * (100 - c.cadre)),
+  };
+}
+
 export function recruit(g: Game) {
   const c = g.countries[g.player];
-  if (
-    c.reserve < 50000 ||
-    c.stock.steel < 90 ||
-    available(g, c) < 15 ||
-    g.land[c.capital].owner !== c.id
-  )
-    return 'Requires the capital, 50k reserves, 90 steel and 15 free IC.';
-  c.reserve -= 50000;
-  c.stock.steel -= 90;
+  const check = recruitment(g);
+  if (!check.ready) return 'Requires the capital, 50k reserves, 90 steel and 15 free IC.';
+  c.reserve -= corpsCost.reserves;
+  c.stock.steel -= corpsCost.steel;
   const n = ++c.recruits;
   const commander = 'Reserve staff ' + n;
   const a = makeArmy(
     c.id,
-    ['Reserve Corps ' + n, commander, c.capital, 50, 'Green Conscripts'],
+    ['Reserve Corps ' + n, commander, c.capital, corpsCost.reserves / 1000, 'Green Conscripts'],
     100 + n,
   );
-  a.training = Math.round(180 + 1.8 * (100 - c.cadre));
+  a.training = check.training;
   a.equipment = 55;
   a.morale = 60;
   g.armies.push(a);
