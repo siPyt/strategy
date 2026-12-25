@@ -1,3 +1,12 @@
+# 2026.12.24-00006 · 24 December 2026
+
+Added searchable instructions, live recruitment checks and field army rosters
+for every country. Added a map for encirclements, coordinated orders, persistent
+operation tracking, hourly rations and relief and breakout previews. Verified
+the map label fix in the production build. Followed the shared global, Angular
+and TypeScript guides with the Expert Prompt Engineer and JavaScript Game
+Developer personas.
+
 # 2026.12.24-00005 · 24 December 2026
 
 Added three difficulty modes, optional German opening orders, long campaigns,

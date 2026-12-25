@@ -6,6 +6,19 @@ The game starts paused on 1 September 1939, with **Medium** difficulty and
 while playing, or choose a nation to start again. Your troops wait for orders.
 Germany's five opening marches into Poland are optional when you play Germany.
 
+## Field manual and starting armies
+
+Open **How to play** or press **F1** or **?**. Search for an order, a rule,
+a commander or a country. **Choose nation** shows the troops in the field and
+reserves separately for all 28 countries. Finland starts with 144,000 under
+Mannerheim at Helsinki and another 410,000 in reserve. Intelligence and map
+counters depend on observation once the campaign starts.
+
+Search **raise armies** to check your country's current resources. To form a
+corps, hold your capital and use **Industry → Raise reserves** with 50,000
+reservists, 90 steel and 15 free industrial capacity. The corps appears at
+the capital and needs training.
+
 ## Difficulty and campaign length
 
 | Difficulty | What computer commanders may do |
@@ -97,6 +110,32 @@ Waiting units keep their entrenchment and consume no motor fuel. Changes in traf
 weather, access or combat can split the planned arrival times. A defensive relief
 order stops if its destination falls. Offensive reserve watches expire seven days
 after the planned arrival and defensive watches expire after thirty days.
+
+## Encirclement and relief
+
+1. Start as Germany on Easy with opening orders off. Open **Supply** and
+   select **Kraków Army · Katowice**. **Show ring** marks the projected pocket
+   in red and the two sectors to take in gold. Select the heading to return.
+2. Assign different commands to Częstochowa and Kraków. The planner uses
+   the fastest combination that covers the most reachable objectives. Check
+   fuel, opposition and departure times, then issue the timed orders. Review
+   or recall either wing in **Plans**. Orders aim for simultaneous contact.
+   Fighting on either approach can delay capture.
+3. Return to **Supply** as the campaign advances. The last twelve operations
+   retain their original objectives across saves. Check the guards and watch
+   for relief. If the target leaves observation, send Recon. Removing a
+   tracker leaves the orders intact.
+4. To rescue your own isolated army, compare the ration deadline with the
+   preview times for marching out, emergency breakout and outside relief.
+   Breakout doubles base marching speed and permanently abandons half the
+   equipment on issue. Allow time to fight at the objective. A successful
+   airlift can restore up to three days of rations. Reopening supply resets
+   the isolation clock immediately.
+
+The planner finds a minimum set of sectors separating the target from its
+current base. It includes allied access and convoy routes and assumes enemy
+fuel is available. A direct connection to the base can prevent isolation.
+Recheck the plan after territory changes, a port reopens or a base relocates.
 
 ## Reading the battle report
 
