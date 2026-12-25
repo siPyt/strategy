@@ -8,6 +8,7 @@ import {
   allied,
   armyOf,
   atWar,
+  km,
 } from '../models/game.types';
 import { organize } from './formations.service';
 
@@ -159,13 +160,18 @@ export function negotiate(g: Game, id: string, action: Action) {
   return '';
 }
 
-export function momentum(g: Game, victor: string, shift: number) {
+export function momentum(g: Game, victor: string, shift: number, place?: string) {
   const side = g.countries[victor].side;
   if (side === 'Neutral') return;
+  const scene = place ? g.land[place] : undefined;
   for (const c of Object.values(g.countries)) {
     if (c.side !== 'Neutral' || c.defeated) continue;
-    c.lean = clamp(100 + c.lean + (side === 'Axis' ? -shift : shift), 200) - 100;
-    c.readiness = clamp(c.readiness + shift);
+    // News of a victory weighs most on its neighbors. Distant capitals feel
+    // a sixth of the pressure from a battle on the far side of the world.
+    const reach = scene ? Math.max(1 / 6, 1 - km(g.land[c.capital], scene) / 9000) : 1;
+    const push = shift * reach;
+    c.lean = clamp(100 + c.lean + (side === 'Axis' ? -push : push), 200) - 100;
+    c.readiness = clamp(c.readiness + push);
     if (c.id !== g.player && Math.abs(c.lean) >= 75 && c.readiness >= 70)
       align(g, c, c.lean > 0 ? 'Allies' : 'Axis');
   }

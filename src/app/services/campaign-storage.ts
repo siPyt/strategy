@@ -2,8 +2,9 @@ import { Atlas, Game, difficulties, paces } from '../models/game.types';
 import { operations, serviceRecord } from './game-data.service';
 import { organize } from './formations.service';
 import { enforceRules } from './campaign-rules';
+import { registerSea } from './sea.service';
 
-const key = 'battleground.europe.campaign.v1';
+const key = 'battleground.world.campaign.v2';
 type Slot = 'manual' | 'weekly';
 const slotKey = (slot: Slot) => (slot === 'manual' ? key : key + '.weekly');
 
@@ -28,6 +29,7 @@ export function loadCampaign(atlas: Atlas, slot: Slot = 'manual'): Game | undefi
     if (!g?.countries[g.player] || !Number.isFinite(g.hour) || !Array.isArray(g.armies)) return;
     if (!difficulties.includes(g.difficulty)) g.difficulty = 'Medium';
     if (!paces.includes(g.pace)) g.pace = 'Standard';
+    registerSea(atlas.sea);
     for (const [name, p] of Object.entries(atlas.provinces)) {
       if (!g.land[name]?.sites || !g.countries[g.land[name].owner]) return;
       g.land[name] = { ...g.land[name], ...p, name };

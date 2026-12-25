@@ -1,4 +1,6 @@
-# Country | city longitude latitude terrain primary-resource port-flag
+# Country | city longitude latitude terrain primary-resource [port] [isle]
+# 'port' marks a harbor on the sea-lane network. 'isle' guarantees a visible,
+# selectable island even where the coastline is smaller than the map detail.
 DE Berlin 13.41 52.52 plains steel
 DE Hamburg 10 53.55 plains grain port
 DE Wilhelmshaven 8.1 53.5 plains coal port
@@ -59,7 +61,7 @@ GB Newcastle -1.61 54.98 hills coal port
 GB Edinburgh -3.19 55.95 hills steel port
 GB Inverness -4.22 57.48 mountain grain port
 GB Belfast -5.93 54.6 hills steel port
-GB Gibraltar -5.35 36.14 ridge steel port
+GB Gibraltar -5.35 36.14 ridge steel port isle
 GB Malta 14.5 35.9 hills steel port
 GB Cyprus 33.36 35.18 hills grain port
 FR Paris 2.35 48.86 plains steel
@@ -130,9 +132,48 @@ SU Kuibyshev 50.15 53.2 plains steel
 SU Perm 56.23 58 hills uranium
 SU Urals 60.6 56.84 mountain steel
 SU Chelyabinsk 61.4 55.16 hills coal
-US Washington -1570 100 hills steel port
-US New-York -1380 -140 plains oil port
-US Boston -1270 -295 forest uranium port
+US Washington -77.04 38.91 hills steel port
+US New-York -74.01 40.71 plains oil port
+US Boston -71.06 42.36 forest uranium port
+US Pittsburgh -79.99 40.44 hills steel
+US Detroit -83.05 42.33 plains steel
+US Chicago -87.63 41.88 plains steel
+US Knoxville -83.92 35.96 ridge uranium
+US Atlanta -84.39 33.75 hills grain
+US Charleston -79.93 32.78 plains grain port
+US Miami -80.19 25.76 marsh grain port
+US New-Orleans -90.07 29.95 marsh oil port
+US St-Louis -90.2 38.63 plains grain
+US Minneapolis -93.27 44.98 plains grain
+US Kansas-City -94.58 39.1 plains grain
+US Omaha -95.94 41.26 plains grain
+US Bismarck -100.78 46.81 plains grain
+US Dallas -96.8 32.78 plains oil
+US Houston -95.37 29.76 plains oil port
+US Oklahoma-City -97.52 35.47 plains oil
+US Denver -104.99 39.74 mountain rare
+US Albuquerque -106.65 35.08 mountain uranium
+US Phoenix -112.07 33.45 plains rare
+US Salt-Lake -111.89 40.76 mountain rare
+US Helena -112.03 46.59 mountain rare
+US Reno -119.81 39.53 mountain rare
+US Seattle -122.33 47.61 forest steel port
+US San-Francisco -122.42 37.77 hills steel port
+US Los-Angeles -118.24 34.05 hills oil port
+US San-Diego -117.16 32.72 hills grain port
+US Anchorage -149.9 61.22 mountain grain port
+US Fairbanks -147.72 64.84 forest rare
+US Dutch-Harbor -166.54 53.89 mountain grain port isle
+US Attu 173.2 52.9 mountain grain port isle
+US Pearl-Harbor -157.95 21.35 hills grain port isle
+US Midway -177.37 28.21 plains grain port isle
+US Wake 166.61 19.29 plains grain port isle
+US Guam 144.79 13.44 hills grain port isle
+US Manila 120.98 14.6 hills grain port
+US Cebu 123.9 10.3 hills grain port
+US Mindanao 125.6 7.07 forest rare port
+US Panama -79.53 8.98 forest grain port
+US San-Juan -66.1 18.42 hills grain port isle
 ES Madrid -3.7 40.42 hills grain
 ES Galicia -8.41 43.36 hills rare port
 ES Bilbao -2.93 43.26 ridge steel port
@@ -159,8 +200,8 @@ NO Oslo 10.75 59.91 hills steel port
 NO Rjukan 8.59 59.88 mountain uranium
 NO Bergen 5.32 60.39 mountain coal port
 NO Trondheim 10.4 63.43 mountain steel port
-NO Narvik 17.43 68.44 mountain steel port
-NO Tromsø 18.96 69.65 mountain grain port
+NO Narvik 17.6 68.3 mountain steel port
+NO Tromsø 19.3 69.4 mountain grain port
 FI Helsinki 24.94 60.17 forest grain port
 FI Turku 22.27 60.45 forest steel port
 FI Viipuri 28.74 60.71 forest steel port
@@ -230,3 +271,317 @@ LV Daugavpils 26.54 55.87 forest grain
 LT Kaunas 23.9 54.9 plains grain
 LT Šiauliai 23.32 55.93 forest grain
 LT Palanga 21.06 55.92 plains grain port
+# ---------------------------------------------------------------- Empires abroad
+GB Cairo 31.24 30.04 plains grain
+GB Alexandria 29.92 31.2 plains grain port
+GB Suez 32.55 29.97 plains oil port
+GB Alamein 28.95 30.83 plains grain port
+GB Matruh 27.24 31.35 plains grain port
+GB Aswan 32.9 24.09 plains grain
+GB Khartoum 32.53 15.5 plains grain
+GB Port-Sudan 37.22 19.6 plains grain port
+GB Juba 31.58 6.5 marsh grain
+GB Jerusalem 35.21 31.77 hills grain
+GB Haifa 34.99 32.79 hills oil port
+GB Amman 36.4 31.4 plains grain
+GB Kuwait 47.98 29.37 plains oil port
+GB Bahrain 50.55 26.05 plains oil port isle
+GB Muscat 57.6 23.2 mountain grain port
+GB Aden 46.5 14.4 mountain grain port
+GB Berbera 45.5 9.5 plains grain port
+GB Nairobi 36.82 -1.29 hills grain
+GB Mombasa 39.67 -4.04 plains grain port
+GB Kampala 32.58 0.35 hills grain
+GB Dar-es-Salaam 37.5 -6.79 plains grain port
+GB Salisbury 30.05 -18.83 hills rare
+GB Lusaka 27.28 -14.39 hills rare
+GB Lagos 4.38 7.52 forest grain port
+GB Kano 8.52 12 plains grain
+GB Accra -1.19 6.6 forest rare port
+GB Freetown -12.23 8.48 forest grain port
+GB Delhi 77.21 28.61 plains grain
+GB Bombay 73.88 19.08 hills steel port
+GB Calcutta 88.36 23.57 marsh steel port
+GB Madras 79.27 13.08 plains grain port
+GB Karachi 67.51 25.36 plains grain port
+GB Lahore 74.34 31.55 plains grain
+GB Peshawar 71.58 34.01 mountain grain
+GB Kashmir 75.8 34.08 mountain rare
+GB Quetta 66.98 29.18 mountain rare
+GB Hyderabad 78.49 17.39 hills grain
+GB Nagpur 79.09 21.65 plains rare
+GB Lucknow 81.95 26.85 plains grain
+GB Imphal 93.94 24.82 mountain grain
+GB Chittagong 91.83 22.86 marsh grain port
+GB Ceylon 80.66 7.33 hills grain port
+GB Port-Blair 92.73 11.82 forest grain port isle
+GB Rangoon 96.2 17.37 marsh oil port
+GB Mandalay 96.08 21.97 plains grain
+GB Myitkyina 97.4 25.38 mountain rare
+GB Kuala-Lumpur 101.69 3.64 forest rare port
+GB Kota-Bharu 102.0 5.6 forest grain port
+GB Singapore 103.82 1.36 plains grain port isle
+GB Kuching 111.35 2.05 forest oil port
+GB Jesselton 116.57 5.48 forest rare port
+GB Hong-Kong 114.17 22.38 hills grain port isle
+GB Guadalcanal 160.0 -9.6 forest grain port isle
+GB Tarawa 172.98 1.45 plains grain port isle
+GB Fiji 178.04 -17.84 hills grain port isle
+GB Belize -88.7 17.25 forest grain port
+GB Kingston -77.29 18.12 hills rare port isle
+GB Trinidad -61.3 10.45 plains oil port isle
+GB Georgetown -58.86 5.8 forest rare port
+GB Falklands -58.85 -51.7 hills grain port isle
+FR Algiers 3.06 36.45 hills grain port
+FR Oran -0.63 35.4 hills grain port
+FR Constantine 6.61 36.17 mountain steel port
+FR Tunis 9.68 36.31 plains grain port
+FR Casablanca -6.59 33.27 plains rare port
+FR Marrakesh -7.5 31.0 mountain rare
+FR Sahara 5.52 25.79 mountain rare
+FR Dakar -16.47 14.72 plains grain port
+FR Bamako -8 12.64 plains grain
+FR Niamey 2.11 15.51 plains grain
+FR Abidjan -5.03 6.86 forest grain port
+FR Fort-Lamy 17.04 13.13 plains grain
+FR Douala 10.7 4.55 forest grain port
+FR Brazzaville 15.28 -2.27 forest rare
+FR Djibouti 42.55 11.59 plains grain port
+FR Tananarive 46.52 -18.91 hills grain port
+FR Diego-Suarez 49.29 -12.78 hills grain port
+FR Damascus 36.79 33.51 hills grain
+FR Beirut 35.8 34.1 ridge grain port
+FR Aleppo 37.66 36.0 plains grain
+FR Hanoi 105.85 21.03 plains grain port
+FR Hue 106.8 16.46 hills grain port
+FR Saigon 106.16 11.26 marsh grain port
+FR Vientiane 102.6 18.47 forest rare
+FR Noumea 165.46 -21.36 mountain rare port isle
+FR Tahiti -149.57 -17.63 mountain grain port isle
+FR Cayenne -53.03 4.42 forest grain port
+IT Tripoli 13.19 32.59 plains grain port
+IT Sirte 16.59 30.7 plains oil port
+IT Benghazi 20.37 32.02 plains grain port
+IT Tobruk 23.96 31.88 plains grain port
+IT Fezzan 14.43 26.54 plains grain
+IT Kufra 22.31 24.2 plains grain
+IT Massawa 39.05 15.61 plains grain port
+IT Gondar 37.47 12.6 mountain grain
+IT Addis-Ababa 38.75 9.03 mountain grain
+IT Harar 42.12 8.31 mountain grain
+IT Mogadishu 44.84 3.05 plains grain port
+IT Rhodes 28.0 36.25 hills grain port isle
+ES Tetouan -5.37 35.27 mountain grain port
+ES Canaries -15.43 28.1 mountain grain port isle
+ES Rio-de-Oro -14.8 24.3 plains grain port
+PT Azores -25.67 37.74 hills grain port isle
+PT Luanda 14.23 -9.84 plains grain port
+PT Lourenco-Marques 32.57 -24.97 plains grain port
+PT Beira 34.84 -18.83 marsh grain port
+PT Dili 125.8 -8.75 mountain grain port isle
+NL Batavia 106.85 -6.61 plains grain port
+NL Surabaya 112.25 -7.55 plains steel port
+NL Palembang 104.75 -3.28 marsh oil port
+NL Medan 98.67 3.3 forest rare port
+NL Padang 100.36 -0.95 mountain grain port
+NL Pontianak 110.33 0.03 forest grain port
+NL Balikpapan 116.33 -1.27 forest oil port
+NL Celebes 120.2 -2.0 hills rare port
+NL Ambon 128.18 -3.4 hills grain port isle
+NL Kupang 123.9 -9.97 hills grain port isle
+NL Hollandia 138.7 -4.53 forest grain port
+NL Paramaribo -55.7 4.85 forest rare port
+NL Curacao -68.93 12.15 plains oil port isle
+BE Matadi 14.46 -5.33 forest grain port
+BE Stanleyville 25.19 0.52 forest rare
+BE Katanga 26.48 -9.66 hills uranium
+DK Greenland -45.0 66.0 mountain rare port
+# ---------------------------------------------------------------- The Americas
+CA Ottawa -76.2 45.42 forest steel
+CA Montreal -72.57 46.0 plains steel port
+CA Toronto -79.38 44.15 plains steel
+CA Sudbury -81 47.49 forest rare
+CA Halifax -64.57 45.15 forest coal port
+CA St-Johns -55.71 48.56 forest grain port
+CA Goose-Bay -62.4 53.3 forest grain port
+CA Winnipeg -97.14 50.4 plains grain
+CA Hudson -94.17 57.77 marsh grain port
+CA Regina -105.6 50.95 plains grain
+CA Calgary -114.07 51.55 plains oil
+CA Vancouver -122.5 50.28 mountain rare port
+CA Yukon -136.06 62.22 mountain rare
+CA Yellowknife -114.37 63.45 forest uranium
+MX Mexico-City -99.13 19.43 mountain steel
+MX Monterrey -100.31 25.69 hills steel
+MX Tampico -98.36 22.25 plains oil port
+MX Guadalajara -103.35 20.67 hills grain
+MX Chihuahua -106.09 28.63 mountain rare
+MX Hermosillo -110.46 29.07 plains rare port
+MX Baja -111.8 26.14 mountain grain port
+MX Merida -89.62 20.47 plains grain port
+CT Guatemala -90.51 14.93 mountain grain port
+CT Managua -85.75 12.63 hills grain port
+CU Havana -79.87 22.13 plains grain port
+CU Santo-Domingo -71.43 18.89 hills grain port
+VE Caracas -66.9 9.8 mountain grain port
+VE Maracaibo -70.6 10.0 plains oil port
+CO Bogota -74.07 4.71 mountain grain
+CO Cartagena -75.01 9.89 plains grain port
+CO Quito -78.47 -1.18 mountain rare port
+PE Lima -76.54 -11.55 mountain rare port
+PE Iquitos -73.25 -3.75 forest grain
+PE Cuzco -71.97 -14.53 mountain rare
+PE La-Paz -66.15 -17.0 mountain rare
+BR Rio -43.67 -22.41 hills steel port
+BR Sao-Paulo -48.63 -22.55 hills steel port
+BR Belo-Horizonte -43.94 -18.92 hills steel
+BR Salvador -40.5 -12.97 plains grain port
+BR Recife -36.88 -7.55 plains grain port
+BR Belem -48.5 -2.46 forest grain port
+BR Manaus -60.02 -3.12 forest rare
+BR Goias -49.25 -14.68 plains grain
+BR Cuiaba -56.1 -12.6 plains grain
+BR Porto-Alegre -52.23 -29.53 plains grain port
+AR Buenos-Aires -60.38 -34.6 plains grain port
+AR Montevideo -55.86 -33.4 plains grain port
+AR Asuncion -58.58 -23.26 marsh grain
+AR Tucuman -65.2 -25.8 hills grain
+AR Cordoba -64.18 -31.42 plains grain
+AR Mendoza -68.84 -35.89 mountain oil
+AR Patagonia -68.5 -44.86 plains oil port
+AR Ushuaia -67.9 -54.0 mountain grain port
+CL Santiago -70.67 -33.45 mountain rare port
+CL Antofagasta -69.4 -23.65 mountain rare port
+CL Concepcion -72.55 -37.83 hills coal port
+CL Punta-Arenas -72.3 -51.8 mountain grain port
+# ---------------------------------------------------------------- Africa, Middle East, Central Asia
+ZA Pretoria 28.19 -25.75 plains rare
+ZA Bloemfontein 26.21 -29.12 plains grain
+ZA Cape-Town 19.92 -33.42 mountain grain port
+ZA Durban 30.52 -29.36 hills coal port
+ZA Windhoek 17.08 -22.56 plains rare port
+LR Monrovia -9.8 6.8 forest rare port
+IQ Baghdad 44.36 33.31 plains grain
+IQ Mosul 43.13 36.34 hills oil
+IQ Basra 47.28 30.81 marsh oil port
+IR Tehran 51.39 35.69 mountain grain
+IR Tabriz 46.29 38.08 mountain grain
+IR Abadan 48.8 31.34 marsh oil port
+IR Isfahan 51.67 32.65 mountain rare
+IR Mashhad 59.6 35.3 mountain grain
+IR Bandar-Abbas 57.27 27.68 plains grain port
+SA Riyadh 46.72 24.69 plains grain
+SA Jeddah 40.17 21.49 plains grain port
+SA Dhahran 49.6 26.29 plains oil port
+SA Sanaa 44.21 15.85 mountain grain port
+AF Kabul 69.16 34.53 mountain grain
+AF Herat 62.2 34.35 mountain grain
+AF Kandahar 65.71 31.63 mountain grain
+SU Omsk 73.37 54.98 plains grain
+SU Tobolsk 68.25 58.2 marsh grain
+SU Novosibirsk 82.92 55.03 plains steel
+SU Krasnoyarsk 92.87 56.01 forest steel
+SU Norilsk 88.2 69.35 forest rare
+SU Irkutsk 104.28 52.29 forest grain
+SU Chita 113.5 52.03 mountain rare
+SU Blagoveshchensk 127.53 50.27 forest grain
+SU Khabarovsk 135.07 48.48 forest grain
+SU Vladivostok 132.39 43.62 hills steel port
+SU Yakutsk 129.73 62.03 forest rare
+SU Magadan 150.8 60.56 mountain rare port
+SU Kamchatka 158.65 54.02 mountain grain port
+SU Sakhalin 142.73 51.4 forest oil port
+SU Chukotka 172.51 65.73 mountain grain port
+SU Tashkent 69.24 41.3 plains grain
+SU Alma-Ata 76.89 43.24 mountain rare
+SU Ashkhabad 58.38 37.95 plains grain
+SU Karaganda 73.1 49.8 plains coal
+SU Aktyubinsk 57.2 50.28 plains oil
+# ---------------------------------------------------------------- East Asia and the Pacific
+MN Ulan-Bator 106.92 47.92 plains grain
+MN Khalkhin-Gol 115.5 47.6 plains grain
+MN Kobdo 93.64 48.0 mountain grain
+TB Lhasa 89.11 31.15 mountain grain
+CN Chongqing 106.55 29.56 mountain grain
+CN Chengdu 104.07 30.67 plains grain
+CN Kunming 102.83 24.88 mountain rare
+CN Guiyang 106.71 26.65 mountain grain
+CN Guilin 110.29 25.27 hills grain
+CN Changsha 112.94 28.23 hills grain
+CN Nanchang 115.89 28.68 plains grain
+CN Wuhan 114.3 30.59 plains steel
+CN Xian 108.94 34.34 hills grain
+CN Lanzhou 103.83 36.06 mountain oil
+CN Yanan 109.49 36.59 hills grain
+CN Taiyuan 112.55 37.87 hills coal
+CN Beijing 116.41 39.9 plains grain
+CN Tianjin 117.2 39.13 plains steel port
+CN Jinan 117 36.65 plains grain
+CN Qingdao 120.0 36.37 hills grain port
+CN Xuzhou 117.18 34.26 plains coal
+CN Nanjing 118.8 32.06 plains grain
+CN Shanghai 121.0 31.23 plains steel port
+CN Hangzhou 120.16 29.77 hills grain port
+CN Fuzhou 119.0 26.08 hills grain port
+CN Xiamen 117.59 24.98 hills grain port
+CN Guangzhou 113.26 23.13 plains grain port
+CN Nanning 108.37 22.82 hills grain
+CN Zhengzhou 113.62 34.75 plains grain
+CN Hainan 109.83 19.53 forest rare port isle
+CN Hohhot 111.75 40.84 plains coal
+CN Xining 98.78 36.62 mountain grain
+CN Urumqi 87.62 43.83 mountain oil
+CN Kashgar 79.99 38.97 mountain grain
+MC Hsinking 125.32 43.88 plains steel
+MC Mukden 123.43 41.8 plains steel
+MC Dairen 121.91 39.41 hills steel port
+MC Jehol 117.94 41.45 mountain coal
+MC Harbin 126.53 45.8 plains grain
+MC Qiqihar 123.97 47.35 plains grain
+MC Hailar 120.7 49.7 plains grain
+MC Mudanjiang 129.6 44.58 forest grain
+JP Tokyo 139.69 35.79 plains steel port
+JP Nagoya 136.91 35.38 plains steel port
+JP Osaka 135.5 34.79 plains steel port
+JP Hiroshima 132.46 34.49 hills steel port
+JP Matsuyama 133.27 33.74 mountain grain port
+JP Fukuoka 130.6 33.39 hills coal port
+JP Kagoshima 130.76 31.8 mountain grain port
+JP Niigata 139.04 37.72 plains oil port
+JP Sendai 140.77 38.77 hills grain port
+JP Sapporo 142.35 43.36 forest coal port
+JP Karafuto 142.5 47.3 forest coal port
+JP Kurils 147.8 45.0 mountain grain port isle
+JP Okinawa 127.88 26.41 hills grain port isle
+JP Iwo-Jima 141.32 24.78 hills grain port isle
+JP Seoul 127.18 37.27 hills grain port
+JP Pusan 128.68 35.38 hills grain port
+JP Pyongyang 125.75 39.02 hills coal port
+JP Hungnam 127.6 40.33 mountain steel port
+JP Taipei 121.36 24.83 hills grain port
+JP Kaohsiung 120.6 22.92 plains grain port
+JP Saipan 145.75 15.18 hills grain port isle
+JP Truk 151.85 7.45 hills grain port isle
+JP Palau 134.55 7.45 forest grain port isle
+JP Kwajalein 167.73 8.72 plains grain port isle
+TH Bangkok 100.5 14.26 plains grain port
+TH Chiang-Mai 98.99 18.79 mountain rare
+TH Korat 102.6 15.47 plains grain
+TH Songkhla 100.3 7.7 forest rare port
+AU Canberra 149.13 -35.28 hills grain
+AU Sydney 150.71 -33.37 hills steel port
+AU Melbourne 144.96 -37.31 plains steel port
+AU Brisbane 152.53 -26.97 plains grain port
+AU Adelaide 138.6 -33.93 plains grain port
+AU Perth 116.36 -31.45 plains grain port
+AU Kalgoorlie 123.47 -29.75 plains rare
+AU Alice-Springs 133.88 -23.7 plains rare
+AU Darwin 132.34 -13.46 forest grain port
+AU Townsville 145.82 -19.76 plains grain port
+AU Hobart 146.83 -42.38 forest rare port
+AU Port-Moresby 146.68 -8.44 forest grain port
+AU Lae 145.49 -5.73 forest grain port
+AU Rabaul 151.67 -5.1 forest grain port isle
+NZ Auckland 174.76 -36.85 hills grain port
+NZ Wellington 175.78 -40.29 hills grain port
+NZ Christchurch 171.64 -43.53 plains grain port

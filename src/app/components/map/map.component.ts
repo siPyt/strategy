@@ -10,7 +10,8 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { Army, Atlas, Game, Layer, Point, Province, km } from '../../models/game.types';
+import { Army, Atlas, Game, Layer, Point, Province, span } from '../../models/game.types';
+import { WORLD, project, unitsPerKm, unwrapLine, wrapX } from '../../models/world';
 import { Icon } from '../icon.component';
 import { Box, Cartography, lettering, overlaps } from './cartography';
 import {
@@ -85,7 +86,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     const data = this.survey;
     if (!data?.result) return;
     const forces = data.mode === 'Army span';
-    const points = forces && data.sites.length ? data.sites : data.result.line;
+    const points = unwrapLine(forces && data.sites.length ? data.sites : data.result.line);
     const xs = points.map((p) => p.x),
       ys = points.map((p) => p.y);
     const minX = Math.min(...xs),
@@ -143,7 +144,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private touches = new Map<number, Point>();
   private moved = false;
   private anchor = { x: 0, y: 0 };
-  private center = { x: -195, y: 0 };
+  private center = project(10.2, 51);
   private initial = true;
   private width = 1;
   private h = 1;
@@ -250,7 +251,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   home() {
     this.zoom = this.width <= 720 ? 2.3 : 2.85;
     this.zoomChange.emit(this.zoom);
-    if (this.g.player === 'DE' && !this.g.hour && this.width > 720) this.center = { x: -195, y: 0 };
+    if (this.g.player === 'DE' && !this.g.hour && this.width > 720) this.center = project(10.2, 51);
     else this.focus(this.army?.at ?? this.g.countries[this.g.player].capital);
     this.render();
   }
@@ -276,6 +277,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.render();
   }
   fit(points: Point[], overview = false, ceiling = 16) {
+    points = unwrapLine(points);
     const xs = points.map((p) => p.x),
       ys = points.map((p) => p.y);
     const x = Math.min(...xs),
@@ -317,9 +319,10 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.render();
   }
   pan(x: number, y: number) {
+    // East and west wrap around the globe. North and south stop at the map edge.
     this.center = {
-      x: Math.min(4050, Math.max(-3100, this.center.x + x / this.scale)),
-      y: Math.min(2470, Math.max(-2530, this.center.y + y / this.scale)),
+      x: wrapX(this.center.x + x / this.scale),
+      y: Math.min(WORLD.bottom, Math.max(WORLD.top, this.center.y + y / this.scale)),
     };
     this.render();
   }
@@ -331,7 +334,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     },
   ) {
     const before = this.world(anchor);
-    this.zoom = Math.min(40, Math.max(this.survey ? 0.15 : 1, this.zoom * amount));
+    this.zoom = Math.min(40, Math.max(this.survey ? 0.12 : 0.28, this.zoom * amount));
     if (!this.survey) this.zoomChange.emit(this.zoom);
     const after = this.world(anchor);
     this.pan((before.x - after.x) * this.scale, (before.y - after.y) * this.scale);
@@ -366,36 +369,63 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       ...Object.values(this.g.land).map((p) => p.owner + (p.damage > 20 ? '!' : '')),
     ].join(',');
     const origin = this.screen({ x: 0, y: 0 });
+    const copies = this.copies();
     if (hash !== this.key) {
       this.key = hash;
       const bg = this.base.getContext('2d')!;
       bg.setTransform(s * d, 0, 0, s * d, origin.x * d, origin.y * d);
-      this.geo.base(bg, this.g, s, this.layer);
-      if (this.zoom >= 4 && this.width / s <= 1800 && this.h / s <= 1650)
-        this.terrain?.draw(bg, this.g, s, this.layer, this.zoom);
-      if (this.layer === 'Recon') {
-        for (const p of Object.values(this.g.land)) {
-          const source = observation(this.g, p);
-          if (!source || source === 'Air patrol') {
-            bg.fillStyle = source ? '#56e6c04a' : '#0c20366e';
-            bg.fill(this.geo.paths[p.name], 'evenodd');
+      this.geo.base(bg, this.g, s, this.layer, false, copies);
+      for (const offset of copies) {
+        bg.save();
+        bg.translate(offset, 0);
+        if (this.zoom >= 4 && this.width / s <= 1800 && this.h / s <= 1650)
+          this.terrain?.draw(bg, this.g, s, this.layer, this.zoom);
+        if (this.layer === 'Recon') {
+          for (const p of Object.values(this.g.land)) {
+            const source = observation(this.g, p);
+            if (!source || source === 'Air patrol') {
+              bg.fillStyle = source ? '#56e6c04a' : '#0c20366e';
+              bg.fill(this.geo.paths[p.name], 'evenodd');
+            }
           }
         }
+        bg.restore();
       }
       this.miniDraw();
     }
     ctx.resetTransform();
     ctx.drawImage(this.base, 0, 0);
-    if (this.survey) {
-      ctx.setTransform(d, 0, 0, d, 0, 0);
-      this.tokens = [];
-      this.markers = [];
-      lettering(ctx, this.g, this.screen, this.zoom, []);
-      this.blocks = drawTheater(ctx, this.survey, this.screen, this.width, this.h);
-      return;
-    }
-    ctx.setTransform(s * d, 0, 0, s * d, origin.x * d, origin.y * d);
+    this.tokens = [];
+    this.markers = [];
+    this.postLabels = [];
     const front = (this.front ??= readFront(this.g, this.army));
+    const home = this.center;
+    // Draw every overlay once for each visible copy of the world.
+    try {
+      for (const offset of copies) {
+        this.center = { x: home.x - offset, y: home.y };
+        if (this.survey) {
+          ctx.setTransform(d, 0, 0, d, 0, 0);
+          lettering(ctx, this.g, this.screen, this.zoom, []);
+          if (!offset) this.blocks = drawTheater(ctx, this.survey, this.screen, this.width, this.h);
+        } else this.overlay(ctx, front, s, d);
+      }
+    } finally {
+      this.center = home;
+    }
+  }
+  // World offsets whose copy of the map is on screen, the primary copy first.
+  private copies() {
+    const left = this.world({ x: 0, y: 0 }).x,
+      right = this.world({ x: this.width, y: 0 }).x;
+    return [0, -WORLD.width, WORLD.width].filter(
+      (o) => !o || (WORLD.left + o < right && WORLD.left + WORLD.width + o > left),
+    );
+  }
+  private overlay(ctx: CanvasRenderingContext2D, front: FrontMap, s: number, d: number) {
+    if (!this.geo) return;
+    const origin = this.screen({ x: 0, y: 0 });
+    ctx.setTransform(s * d, 0, 0, s * d, origin.x * d, origin.y * d);
     if (this.line) {
       for (const key of this.line) {
         const path = this.geo.paths[key];
@@ -422,7 +452,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       const p = this.g.land[this.circle.at];
       if (p) {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, this.circle.range, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, this.circle.range * unitsPerKm(p), 0, Math.PI * 2);
         ctx.fillStyle = '#fff2a323';
         ctx.fill();
         ctx.strokeStyle = '#3b4e46';
@@ -461,8 +491,8 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     );
     if (!planning && this.layer === 'Political') drawHistory(ctx, this.g, this.screen);
     const list = counters(this.g, this.screen, this.zoom, this.army, front, planning && !this.line);
-    this.tokens = list;
-    this.markers =
+    this.tokens.push(...list);
+    const markers =
       this.targeting || this.group || this.ring || this.operation || !this.inspecting
         ? []
         : subcommands(
@@ -473,9 +503,10 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
               ? Math.max(70, Math.min(105, (this.h * 0.43 - 116) / 1.65))
               : 126,
           );
+    this.markers.push(...markers);
     const occupied: Box[] = [
       ...list.map((t) => ({ ...t, h: t.h + (t.selected ? 60 : 12), w: t.w + 10 })),
-      ...this.markers.map((m) => ({ ...m, h: m.h + 30 })),
+      ...markers.map((m) => ({ ...m, h: m.h + 30 })),
     ];
     if (this.line)
       for (const k of this.line) occupied.push({ ...this.screen(this.g.land[k]), w: 130, h: 64 });
@@ -537,7 +568,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       ctx.save();
       for (const token of list) {
         const edge = token.anchor?.at;
-        if (!edge || km(token, edge) < Math.max(token.w, token.h) * 0.85) continue;
+        if (!edge || span(token, edge) < Math.max(token.w, token.h) * 0.85) continue;
         ctx.beginPath();
         ctx.moveTo(token.x, token.y);
         ctx.lineTo(edge.x, edge.y);
@@ -568,7 +599,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       }
       if (this.replays.size) this.render();
     }
-    drawTree(ctx, this.markers, list);
+    drawTree(ctx, markers, list);
     for (const token of [...list].reverse()) {
       ctx.save();
       if (this.choosingLine) ctx.globalAlpha = 0.32;
@@ -579,7 +610,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
         token,
         this.g,
         this.layer,
-        this.markers,
+        markers,
         !!this.group && focused.includes(token),
       );
       ctx.restore();
@@ -619,7 +650,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
         ctx.strokeRect(box.x - box.w / 2, box.y - 12, box.w, 24);
         ctx.fillText(label, box.x, box.y);
       }
-      this.postLabels = placed;
+      this.postLabels.push(...placed);
       ctx.restore();
     }
     if (this.operation) {
@@ -671,22 +702,24 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private miniDraw() {
     const canvas = this.mini.nativeElement,
       ctx = canvas.getContext('2d')!;
-    const s = canvas.width / 7150;
-    ctx.setTransform(s, 0, 0, s, 3100 * s, 2530 * s);
+    const s = canvas.width / WORLD.width;
+    ctx.setTransform(s, 0, 0, s, -WORLD.left * s, -WORLD.top * s);
     this.geo!.base(ctx, this.g, s, 'Political', true);
     const from = this.world({ x: 0, y: 0 });
     ctx.lineWidth = 3 / s;
     ctx.strokeStyle = '#ffdf96';
     ctx.fillStyle = '#ffdfa224';
-    ctx.fillRect(from.x, from.y, this.width / this.scale, this.h / this.scale);
-    ctx.strokeRect(from.x, from.y, this.width / this.scale, this.h / this.scale);
+    for (const offset of [0, -WORLD.width, WORLD.width]) {
+      ctx.fillRect(from.x + offset, from.y, this.width / this.scale, this.h / this.scale);
+      ctx.strokeRect(from.x + offset, from.y, this.width / this.scale, this.h / this.scale);
+    }
   }
   miniMove(e: PointerEvent) {
     if (e.type === 'pointermove' && !e.buttons) return;
     const rect = this.mini.nativeElement.getBoundingClientRect();
     this.center = {
-      x: ((e.clientX - rect.left) / rect.width) * 7150 - 3100,
-      y: ((e.clientY - rect.top) / rect.height) * 5000 - 2530,
+      x: ((e.clientX - rect.left) / rect.width) * WORLD.width + WORLD.left,
+      y: ((e.clientY - rect.top) / rect.height) * WORLD.height + WORLD.top,
     };
     this.render();
   }
@@ -720,6 +753,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (token) return { p: this.g.land[token.army.at], a: token.army, marker: undefined };
     const world = this.world(pos),
       ctx = this.canvas.getContext('2d')!;
+    world.x = wrapX(world.x);
     ctx.save();
     ctx.resetTransform();
     const name = Object.keys(this.geo!.paths).find((k) =>
@@ -750,11 +784,11 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (old) {
       if (this.touches.size === 2) {
         const other = Array.from(this.touches.values()).find((q) => q !== old)!;
-        this.zoomBy(km(p, other) / Math.max(1, km(old, other)), {
+        this.zoomBy(span(p, other) / Math.max(1, span(old, other)), {
           x: (p.x + other.x) / 2,
           y: (p.y + other.y) / 2,
         });
-      } else if (this.moved || km(p, this.anchor) > 4) {
+      } else if (this.moved || span(p, this.anchor) > 4) {
         this.moved = true;
         this.pan(old.x - p.x, old.y - p.y);
       }

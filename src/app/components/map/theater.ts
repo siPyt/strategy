@@ -1,10 +1,9 @@
-import { Army, Game, Point, Province, armyOf, km } from '../../models/game.types';
+import { Army, Game, Point, Province, armyOf, span } from '../../models/game.types';
 import {
   centerline,
   corridorPath,
   directDistance,
   distanceText,
-  insetTransit,
   miles,
   position,
   road,
@@ -13,7 +12,6 @@ import {
 
 export type View = 'Army span' | 'Across Europe' | 'Measure';
 export interface Station extends Point {
-  geo?: number[];
   name: string;
   units: Army[];
   troops: number;
@@ -48,7 +46,7 @@ export function measure(
     const next = g.land[name],
       leg = road(prev, next);
     const points = centerline(prev, next);
-    const pieces = points.slice(1).map((p, i) => km(points[i], p));
+    const pieces = points.slice(1).map((p, i) => span(points[i], p));
     const sum = pieces.reduce((s, v) => s + v, 0);
     let travelled = 0;
     for (const piece of pieces) {
@@ -89,7 +87,6 @@ export function deploymentSites(g: Game) {
       x: point.x,
       y: point.y,
       name: moving ? a.name : a.at,
-      geo: insetTransit(g, a),
       units: [],
       troops: 0,
     };

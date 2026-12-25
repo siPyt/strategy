@@ -15,6 +15,7 @@ import {
 import { visible } from './recon.service';
 import { corridorPath, directDistance, road } from './geography.service';
 import { combatRate, supplyBase } from './campaign-rules';
+import { blockedPassage, seaRoute } from './sea.service';
 
 export const convoyPort = (p: Province, g: Game) =>
   p.sites.port > 0 && p.raidUntil <= g.hour && p.damage < 80;
@@ -39,6 +40,20 @@ export function route(
       ? travelHours(g, army, p, mode, source)
       : road(source, p).distance * (1 + p.damage / 100 + (p.weather === 'Mud' ? 0.5 : 0)) + 30;
   });
+}
+
+// Sectors reachable over friendly ground, as used for supply to and from harbors.
+export function reachable(g: Game, nation: string, start: string) {
+  const seen = new Set([start]),
+    queue = [start];
+  while (queue.length) {
+    for (const next of g.land[queue.pop()!].links) {
+      if (seen.has(next) || !friendly(g, nation, g.land[next].owner)) continue;
+      seen.add(next);
+      queue.push(next);
+    }
+  }
+  return seen;
 }
 
 export const congestion = (g: Game, a: Army, from = a.at, next = a.order?.path[0]) =>
@@ -84,7 +99,7 @@ export function trace(g: Game, a: Army) {
   const start = g.land[a.at];
   const landRoute = route(g, a.nation, a.at, home, true);
   let chain = landRoute.length ? landRoute : route(g, a.nation, a.at, home);
-  let sea = false;
+  let sea = 0;
   let weatherDelay = false;
   if (!friendly(g, a.nation, source.owner) || !friendly(g, a.nation, start.owner))
     return { supply: 0, chain: [] };
@@ -94,19 +109,31 @@ export function trace(g: Game, a: Army) {
     const ports = Object.values(g.land).filter(
       (p) => convoyPort(p, g) && friendly(g, a.nation, p.owner),
     );
-    const priority = (p: Province) => km(start, p) + (openPort(p, g) ? 0 : 10000);
+    const distance = new Map(ports.map((p) => [p, km(start, p) + (openPort(p, g) ? 0 : 10000)]));
+    const priority = (p: Province) => distance.get(p)!;
+    // Search the friendly road network once from each end instead of once per harbor.
+    const near = reachable(g, a.nation, a.at),
+      base = reachable(g, a.nation, home);
     const inbound = ports
-      .filter((p) => homePort(p, a.nation))
+      .filter((p) => homePort(p, a.nation) && base.has(p.name))
       .sort((a, b) => priority(a) - priority(b));
-    for (const port of ports.sort((a, b) => priority(a) - priority(b))) {
-      const toPort = route(g, a.nation, a.at, port.name);
-      if (!toPort.length && a.at !== port.name) continue;
+    const outbound = ports.filter((p) => near.has(p.name)).sort((a, b) => priority(a) - priority(b));
+    for (const port of outbound) {
       for (const landing of inbound) {
-        const back = route(g, a.nation, landing.name, home);
-        if (!back.length && landing.name !== home) continue;
+        // Convoys need open sea lanes. An enemy astride a strait forces a
+        // longer passage or cuts the overseas army off entirely. Sailing is
+        // symmetric, so search from the few home harbors rather than every
+        // overseas one.
+        const passage =
+          landing.name === port.name
+            ? { distance: 0 }
+            : seaRoute(g, a.nation, landing.name, port.name);
+        if (!passage) continue;
+        const toPort = a.at === port.name ? [] : route(g, a.nation, a.at, port.name);
+        const back = landing.name === home ? [] : route(g, a.nation, landing.name, home);
         chain = [...toPort, landing.name, ...back];
         weatherDelay = !openPort(port, g) || !openPort(landing, g);
-        sea = true;
+        sea = Math.max(1, passage.distance);
         break;
       }
       if (sea) break;
@@ -129,9 +156,12 @@ export function trace(g: Game, a: Army) {
   if (wolf(g) && km(start, g.land.Rastenburg) < 220 && a.nation === 'DE') cost -= 15;
   if (!a.order?.schedule?.waiting && congestion(g, a)) cost += 23;
   if (a.truckUntil > g.hour) cost -= 20;
+  // Ocean convoys lose a little more for every thousand kilometres beyond
+  // the short European crossings, to a maximum of 30 supply.
+  const convoy = sea ? Math.min(30, 12 + Math.max(0, sea - 2000) / 1000) : 0;
   return {
     supply: Math.round(
-      clamp(100 - Math.min(92, Math.max(0, cost) + (sea ? 12 : 0)), weatherDelay ? 45 : 100),
+      clamp(100 - Math.min(92, Math.max(0, cost) + convoy), weatherDelay ? 45 : 100),
     ),
     chain: [a.at, ...chain],
   };
@@ -190,9 +220,13 @@ export function refreshSupply(g: Game, notify = false) {
 }
 
 export const maritime = (m: Mode) => m === 'Transport' || m === 'Evacuate';
+/** Sailing distance for a convoy, or the direct distance between sectors that are not linked by sea. */
+export function convoyDistance(g: Game, nation: string, start: Province, end: Province) {
+  return seaRoute(g, nation, start.name, end.name)?.distance ?? directDistance(start, end);
+}
 export function travelHours(g: Game, a: Army, end: Province, mode: Mode, start = g.land[a.at]) {
   const profile = road(start, end),
-    d = maritime(mode) ? directDistance(start, end) : profile.distance;
+    d = maritime(mode) ? convoyDistance(g, a.nation, start, end) : profile.distance;
   const transit = a.trait === 'Master Coordinator' || a.trait === 'Strategic Logistics' ? 1.2 : 1;
   if (maritime(mode)) return Math.ceil(((8 - start.sites.port * 1.7) * 24 + d / 28) / transit);
   if (mode === 'Rail') return Math.ceil((10 + d / 18) / transit);
@@ -256,6 +290,12 @@ export function checkRoute(
     if (!openPort(p, g) || !openPort(end, g)) return 'Two intact, open ports are required.';
     if (mode === 'Evacuate' && end.owner !== a.nation) return 'Evacuate to a home port.';
     if (c.stock.oil < 24) return 'Convoys need 24 fuel.';
+    if (!seaRoute(g, a.nation, a.at, destination)) {
+      const closed = blockedPassage(g, a.nation, a.at, destination);
+      return closed.length
+        ? 'Sea lanes closed by the enemy at ' + closed.join(' and ') + '.'
+        : 'No sea route connects these harbors.';
+    }
     path = [destination];
   } else {
     const stops = via ? [via, destination] : [destination];

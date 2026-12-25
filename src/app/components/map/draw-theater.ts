@@ -1,4 +1,4 @@
-import { Point, km } from '../../models/game.types';
+import { Point, span } from '../../models/game.types';
 import { miles } from '../../services/geography.service';
 import { Box, overlaps } from './cartography';
 import { Station, Theater, milestones, pointAt } from './theater';
@@ -78,7 +78,7 @@ function layout(view: Theater, screen: Project, w: number, h: number) {
       const cost =
         conflicts * 2000 +
         hidden * 300 +
-        km(origin, box) +
+        span(origin, box) +
         (x + bw / 2 > w - 65 && y - bh / 2 < 225 ? 600 : 0);
       if (cost < penalty) {
         best = box;
@@ -145,14 +145,14 @@ export function drawTheater(
     path(ctx, line, gold, 2);
     ctx.setLineDash([]);
     if (!forces) {
-      const span = km(a, b);
+      const length = span(a, b);
       const step =
         [1, 5, 10, 25, 50, 100, 250, 500, 1000, 2000, 5000].find(
-          (v) => (v * span) / miles(r.distance) > 100,
+          (v) => (v * length) / miles(r.distance) > 100,
         ) ?? 5000;
       for (const marker of milestones(r, step)) {
         const p = screen(marker);
-        if (km(p, a) < 50 || km(p, b) < 50 || p.x < 0 || p.x > w) continue;
+        if (span(p, a) < 50 || span(p, b) < 50 || p.x < 0 || p.x > w) continue;
         pin(ctx, p, 4);
         tag(ctx, { x: p.x, y: p.y + 21 }, marker.miles.toLocaleString('en-US') + ' mi', false, w);
       }

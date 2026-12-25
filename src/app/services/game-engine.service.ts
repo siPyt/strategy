@@ -109,7 +109,7 @@ export function surrender(g: Game, a: Army, victor?: string) {
       if (ring) ring.prisoners = a.troops;
     }
     g.countries[captor].stock.steel += a.equipment * 0.25;
-    momentum(g, captor, Math.round(share * 22));
+    momentum(g, captor, Math.round(share * 22), a.at);
   }
   if (c.id === g.player || captor === g.player)
     report(
@@ -252,7 +252,7 @@ function arrive(g: Game, a: Army, end: Province) {
     end.works = undefined;
     former.support = clamp(former.support - (capital ? 32 : 4));
     c.support = clamp(c.support + 1);
-    momentum(g, c.id, capital ? 12 : 2);
+    momentum(g, c.id, capital ? 12 : 2, end.name);
     if (a.nation === g.player || former.id === g.player || capital)
       report(g, c.name + ' captures ' + end.name + '.', capital);
   }
@@ -373,7 +373,7 @@ function status(g: Game, c: Country) {
       other.invasions = other.invasions.filter((id) => id !== c.id);
     }
     c.wars = [];
-    momentum(g, victor.id, 18);
+    momentum(g, victor.id, 18, c.capital);
     report(g, c.name + ' capitulates to ' + victor.name + '.', true);
     if (c.id === g.player) g.outcome = 'Defeat';
     else if (victor.id === g.player && !victor.wars.length) g.outcome = 'Victory';

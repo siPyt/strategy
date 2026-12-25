@@ -87,7 +87,7 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Find armies and see who commands them
 
-1. All 28 playable countries start with troops in the field. Search this manual for a country, commander or city to see its opening forces.
+1. All 52 playable countries start with troops in the field. Search this manual for a country, commander or city to see its opening forces.
 2. Open Army → Field armies to see your current roster. Pick a command to center it. Next army cycles through your forces.
 3. Tap a commander’s name to see stance, experience, losses, stores and subordinate units. Manpower in the national report is the unused reserve.
 
@@ -364,13 +364,48 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 These are starting strengths for the scenario on 1 September 1939. Open Intelligence for sightings in your current campaign.
 
+### Afghanistan · Starting forces
+
+**42,000 fielded** · 120,000 reserves · Capital at Kabul
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 42,000 | Kabul | Shah Mahmud Khan | Prepared Defense |
+
+### Argentina · Starting forces
+
+**175,000 fielded** · 500,000 reserves · Capital at Buenos-Aires
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 175,000 | Buenos-Aires | General Staff | Prepared Defense |
+
+### Australia · Starting forces
+
+**114,000 fielded** · 500,000 reserves · Capital at Canberra
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| I Australian Corps | 80,000 | Sydney | Thomas Blamey | Steady Morale |
+| Northern Force | 22,000 | Darwin | Leslie Morshead | Pocket Holdout |
+| New Guinea Force | 12,000 | Port-Moresby | Sydney Rowell | Harsh Terrain March |
+
 ### Belgium · Starting forces
 
-**186,000 fielded** · 530,000 reserves · Capital at Brussels
+**204,000 fielded** · 530,000 reserves · Capital at Brussels
 
 | Formation | Troops | Sector | Commander | Trait |
 | --- | ---: | --- | --- | --- |
 | National Army | 186,000 | Brussels | Raoul Van Overstraeten | Prepared Defense |
+| Force Publique | 18,000 | Stanleyville | Auguste Gilliaert | Harsh Terrain March |
+
+### Brazil · Starting forces
+
+**315,000 fielded** · 900,000 reserves · Capital at Rio
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 315,000 | Rio | Eurico Gaspar Dutra | Prepared Defense |
 
 ### Bulgaria · Starting forces
 
@@ -379,6 +414,60 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | Formation | Troops | Sector | Commander | Trait |
 | --- | ---: | --- | --- | --- |
 | National Army | 151,000 | Sofia | Nikola Mihov | Prepared Defense |
+
+### Canada · Starting forces
+
+**85,000 fielded** · 600,000 reserves · Capital at Ottawa
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| 1st Canadian Division | 60,000 | Halifax | Andrew McNaughton | Methodical Preparation |
+| Pacific Command | 25,000 | Vancouver | Kenneth Stuart | Prepared Defense |
+
+### Central America · Starting forces
+
+**42,000 fielded** · 120,000 reserves · Capital at Guatemala
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 42,000 | Guatemala | Anastasio Somoza García | Prepared Defense |
+
+### Chile · Starting forces
+
+**53,000 fielded** · 150,000 reserves · Capital at Santiago
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 53,000 | Santiago | General Staff | Prepared Defense |
+
+### China · Starting forces
+
+**1,820,000 fielded** · 9,000,000 reserves · Capital at Chongqing
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| Central Army | 300,000 | Chongqing | Chen Cheng | Strategic Logistics |
+| 9th War Area | 420,000 | Changsha | Xue Yue | Pocket Holdout |
+| 1st War Area | 380,000 | Zhengzhou | Wei Lihuang | Prepared Defense |
+| 5th War Area | 350,000 | Guilin | Li Zongren | Counter-Stroke Tactician |
+| Eighth Route Army | 220,000 | Yanan | Zhu De | Cavalry Screen |
+| Yunnan Army | 150,000 | Kunming | Long Yun | High-Ground Master |
+
+### Colombia · Starting forces
+
+**56,000 fielded** · 160,000 reserves · Capital at Bogota
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 56,000 | Bogota | General Staff | Prepared Defense |
+
+### Cuba · Starting forces
+
+**31,000 fielded** · 90,000 reserves · Capital at Havana
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 31,000 | Havana | Fulgencio Batista | Prepared Defense |
 
 ### Denmark · Starting forces
 
@@ -406,7 +495,7 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 
 ### France · Starting forces
 
-**885,000 fielded** · 3,500,000 reserves · Capital at Paris
+**1,185,000 fielded** · 3,500,000 reserves · Capital at Paris
 
 | Formation | Troops | Sector | Commander | Trait |
 | --- | ---: | --- | --- | --- |
@@ -414,6 +503,9 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | Armored Reserve | 130,000 | Reims | Charles de Gaulle | Armored Counter-Attack |
 | Alpine Army | 190,000 | Grenoble | Alphonse Juin | High-Ground Master |
 | 2nd Army | 285,000 | Belfort | Maxime Weygand | Ordered Withdrawal |
+| Army of Africa | 160,000 | Algiers | Charles Noguès | Prepared Defense |
+| Army of the Levant | 80,000 | Damascus | Eugène Mittelhauser | Prepared Defense |
+| Indochina Army | 60,000 | Hanoi | Georges Catroux | Harsh Terrain March |
 
 ### Germany · Starting forces
 
@@ -445,6 +537,22 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | --- | ---: | --- | --- | --- |
 | National Army | 217,000 | Budapest | Henrik Werth | Prepared Defense |
 
+### Iran · Starting forces
+
+**91,000 fielded** · 260,000 reserves · Capital at Tehran
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 91,000 | Tehran | Ahmad Amir-Ahmadi | Prepared Defense |
+
+### Iraq · Starting forces
+
+**42,000 fielded** · 120,000 reserves · Capital at Baghdad
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 42,000 | Baghdad | Salah al-Din al-Sabbagh | Prepared Defense |
+
 ### Ireland · Starting forces
 
 **46,000 fielded** · 130,000 reserves · Capital at Dublin
@@ -455,13 +563,31 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 
 ### Italy · Starting forces
 
-**700,000 fielded** · 2,400,000 reserves · Capital at Rome
+**1,140,000 fielded** · 2,400,000 reserves · Capital at Rome
 
 | Formation | Troops | Sector | Commander | Trait |
 | --- | ---: | --- | --- | --- |
 | 1st Army | 260,000 | Turin | Giovanni Messe | Mobile Warfare Specialist |
 | Eastern Army | 230,000 | Trieste | Pietro Badoglio | High-Ground Defense |
 | Central Army | 210,000 | Rome | Rodolfo Graziani | Harsh Terrain March |
+| 5th Army | 90,000 | Tripoli | Italo Gariboldi | Prepared Defense |
+| 10th Army | 100,000 | Tobruk | Mario Berti | Harsh Terrain March |
+| East Africa Command | 250,000 | Addis-Ababa | Amedeo of Aosta | High-Ground Defense |
+
+### Japan · Starting forces
+
+**1,660,000 fielded** · 4,100,000 reserves · Capital at Tokyo
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| Kwantung Army | 360,000 | Hsinking | Kenkichi Ueda | Prepared Defense |
+| North China Area Army | 320,000 | Beijing | Hajime Sugiyama | Relentless Assault |
+| Central China Army | 300,000 | Nanjing | Toshizō Nishio | Senior Strategist |
+| 11th Army | 230,000 | Wuhan | Yasuji Okamura | Relentless Assault |
+| 21st Army | 120,000 | Guangzhou | Rikichi Andō | Harsh Terrain March |
+| Korea Army | 90,000 | Seoul | Kōtarō Nakamura | Prepared Defense |
+| Home Army | 180,000 | Tokyo | Tomoyuki Yamashita | Mobile Warfare Specialist |
+| Naval Landing Force | 60,000 | Hiroshima | Isoroku Yamamoto | Master Coordinator |
 
 ### Latvia · Starting forces
 
@@ -470,6 +596,14 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | Formation | Troops | Sector | Commander | Trait |
 | --- | ---: | --- | --- | --- |
 | National Army | 49,000 | Riga | Krišjānis Berķis | Prepared Defense |
+
+### Liberia · Starting forces
+
+**7,000 fielded** · 20,000 reserves · Capital at Monrovia
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 7,000 | Monrovia | Frontier Force | Prepared Defense |
 
 ### Lithuania · Starting forces
 
@@ -487,13 +621,46 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | --- | ---: | --- | --- | --- |
 | National Army | 4,000 | Luxembourg | Émile Speller | Prepared Defense |
 
+### Manchukuo · Starting forces
+
+**105,000 fielded** · 300,000 reserves · Capital at Hsinking
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 105,000 | Hsinking | Zhang Haipeng | Prepared Defense |
+
+### Mexico · Starting forces
+
+**140,000 fielded** · 400,000 reserves · Capital at Mexico-City
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 140,000 | Mexico-City | Manuel Ávila Camacho | Prepared Defense |
+
+### Mongolia · Starting forces
+
+**25,000 fielded** · 70,000 reserves · Capital at Ulan-Bator
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 25,000 | Ulan-Bator | Jamyangiin Lkhagvasuren | Prepared Defense |
+
 ### Netherlands · Starting forces
 
-**147,000 fielded** · 420,000 reserves · Capital at Amsterdam
+**232,000 fielded** · 420,000 reserves · Capital at Amsterdam
 
 | Formation | Troops | Sector | Commander | Trait |
 | --- | ---: | --- | --- | --- |
 | National Army | 147,000 | Amsterdam | Henri Winkelman | Prepared Defense |
+| KNIL | 85,000 | Batavia | Hein ter Poorten | Harsh Terrain March |
+
+### New Zealand · Starting forces
+
+**30,000 fielded** · 140,000 reserves · Capital at Wellington
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| 2nd NZ Division | 30,000 | Wellington | Bernard Freyberg | Relentless Assault |
 
 ### Norway · Starting forces
 
@@ -502,6 +669,14 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | Formation | Troops | Sector | Commander | Trait |
 | --- | ---: | --- | --- | --- |
 | National Army | 84,000 | Oslo | Otto Ruge | Prepared Defense |
+
+### Peru · Starting forces
+
+**49,000 fielded** · 140,000 reserves · Capital at Lima
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 49,000 | Lima | Eloy Ureta | Prepared Defense |
 
 ### Poland · Starting forces
 
@@ -531,6 +706,14 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | --- | ---: | --- | --- | --- |
 | National Army | 312,000 | Bucharest | Ion Antonescu | Prepared Defense |
 
+### Saudi Arabia · Starting forces
+
+**35,000 fielded** · 100,000 reserves · Capital at Riyadh
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 35,000 | Riyadh | Faisal bin Abdulaziz | Prepared Defense |
+
 ### Slovakia · Starting forces
 
 **59,000 fielded** · 170,000 reserves · Capital at Bratislava
@@ -539,13 +722,22 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | --- | ---: | --- | --- | --- |
 | National Army | 59,000 | Bratislava | Ferdinand Čatloš | Prepared Defense |
 
+### South Africa · Starting forces
+
+**88,000 fielded** · 250,000 reserves · Capital at Pretoria
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 88,000 | Pretoria | Pierre van Ryneveld | Prepared Defense |
+
 ### Spain · Starting forces
 
-**385,000 fielded** · 1,100,000 reserves · Capital at Madrid
+**445,000 fielded** · 1,100,000 reserves · Capital at Madrid
 
 | Formation | Troops | Sector | Commander | Trait |
 | --- | ---: | --- | --- | --- |
 | National Army | 385,000 | Madrid | Agustín Muñoz Grandes | Prepared Defense |
+| Army of Africa | 60,000 | Tetouan | Luis Orgaz Yoldi | Harsh Terrain March |
 
 ### Sweden · Starting forces
 
@@ -563,6 +755,22 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | --- | ---: | --- | --- | --- |
 | Alpine Army | 140,000 | Bern | Henri Guisan | National Redoubt |
 
+### Thailand · Starting forces
+
+**88,000 fielded** · 250,000 reserves · Capital at Bangkok
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 88,000 | Bangkok | Phin Choonhavan | Prepared Defense |
+
+### Tibet · Starting forces
+
+**11,000 fielded** · 30,000 reserves · Capital at Lhasa
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 11,000 | Lhasa | Tsarong Dzasa | Prepared Defense |
+
 ### Turkey · Starting forces
 
 **448,000 fielded** · 1,280,000 reserves · Capital at Ankara
@@ -573,7 +781,7 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 
 ### United Kingdom · Starting forces
 
-**397,000 fielded** · 2,800,000 reserves · Capital at London
+**773,000 fielded** · 2,800,000 reserves · Capital at London
 
 | Formation | Troops | Sector | Commander | Trait |
 | --- | ---: | --- | --- | --- |
@@ -581,20 +789,32 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | Home Forces | 65,000 | London | Bernard Montgomery | Methodical Preparation |
 | Northern Command | 35,000 | Edinburgh | Harold Alexander | Steady Morale |
 | Southern Command | 32,000 | Portsmouth | Archibald Wavell | Physical Recon |
+| Western Desert Force | 36,000 | Matruh | Richard O’Connor | Mobile Warfare Specialist |
+| Army of the Nile | 55,000 | Cairo | Henry Maitland Wilson | Steady Morale |
+| Indian Army | 205,000 | Delhi | Robert Cassels | Strategic Logistics |
+| Burma Corps | 25,000 | Mandalay | William Slim | Steady Morale |
+| Malaya Command | 30,000 | Singapore | Lionel Bond | Prepared Defense |
+| East Africa Force | 25,000 | Nairobi | Alan Cunningham | Harsh Terrain March |
 
 ### United States · Starting forces
 
-**355,000 fielded** · 8,500,000 reserves · Capital at Washington
+**678,000 fielded** · 8,500,000 reserves · Capital at Washington
 
 | Formation | Troops | Sector | Commander | Trait |
 | --- | ---: | --- | --- | --- |
 | First Army | 160,000 | Washington | Dwight D. Eisenhower | Supreme Quartermaster |
 | Third Army | 85,000 | Boston | George S. Patton | Relentless Pursuit |
 | Second Army | 110,000 | New-York | Omar Bradley | Soldiers’ General |
+| Fourth Army | 90,000 | San-Francisco | John L. DeWitt | Prepared Defense |
+| Hawaiian Department | 43,000 | Pearl-Harbor | Walter Short | Prepared Defense |
+| Philippine Department | 110,000 | Manila | Douglas MacArthur | Pocket Holdout |
+| Panama Canal Department | 28,000 | Panama | Daniel Van Voorhis | Prepared Defense |
+| Alaska Defense Command | 22,000 | Anchorage | Simon B. Buckner Jr. | Winter Forest |
+| 1st Marine Brigade | 30,000 | San-Diego | Holland Smith | Master Coordinator |
 
 ### USSR · Starting forces
 
-**1,750,000 fielded** · 9,200,000 reserves · Capital at Moscow
+**2,227,000 fielded** · 9,200,000 reserves · Capital at Moscow
 
 | Formation | Troops | Sector | Commander | Trait |
 | --- | ---: | --- | --- | --- |
@@ -602,6 +822,16 @@ These are starting strengths for the scenario on 1 September 1939. Open Intellig
 | Ukrainian Front | 455,000 | Zhitomir | Konstantin Rokossovsky | Kessel Breaker |
 | Western Reserve | 420,000 | Moscow | Aleksandr Vasilevsky | Strategic Logistics |
 | Leningrad Front | 365,000 | Leningrad | Ivan Konev | Artillery Shock |
+| Far Eastern Front | 420,000 | Khabarovsk | Grigori Shtern | Prepared Defense |
+| 1st Army Group | 57,000 | Khalkhin-Gol | Ivan Fedyuninsky | Deep Operations |
+
+### Venezuela · Starting forces
+
+**25,000 fielded** · 70,000 reserves · Capital at Caracas
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 25,000 | Caracas | Isaías Medina Angarita | Prepared Defense |
 
 ### Yugoslavia · Starting forces
 

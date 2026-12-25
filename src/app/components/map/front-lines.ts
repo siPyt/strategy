@@ -1,4 +1,4 @@
-import { Army, Boundary, Game, Point, atWar, friendly, km } from '../../models/game.types';
+import { Army, Boundary, Game, Point, atWar, friendly, span } from '../../models/game.types';
 import { frontage } from '../../services/battle.service';
 import { supplyRisks } from '../../services/encirclement.service';
 import { trailHours } from '../../services/front.service';
@@ -122,7 +122,7 @@ export function alignment(face: Face, screen: (p: Point) => Point, fraction = 0.
   // Exterior rings run clockwise in the geographic source (downward screen y).
   const normal = { x: Math.sin(angle), y: -Math.cos(angle) };
   const tilt = angle - Math.round(angle / (Math.PI / 2)) * (Math.PI / 2);
-  return { at, normal, tilt: Math.max(-0.54, Math.min(0.54, tilt)), width: km(a, b) / (2 * step) };
+  return { at, normal, tilt: Math.max(-0.54, Math.min(0.54, tilt)), width: span(a, b) / (2 * step) };
 }
 
 function stroke(ctx: CanvasRenderingContext2D, color: string, width: number, dash: number[] = []) {
@@ -189,7 +189,7 @@ export function drawHistory(ctx: CanvasRenderingContext2D, g: Game, screen: (p: 
   for (const leg of g.ops.advances ?? []) {
     const start = screen(g.land[leg.from]),
       end = screen(g.land[leg.to]);
-    const d = km(start, end);
+    const d = span(start, end);
     if (d < 28) continue;
     ctx.save();
     ctx.globalAlpha = 0.76 * Math.max(0, 1 - (g.hour - leg.hour) / trailHours);

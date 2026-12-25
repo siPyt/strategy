@@ -1,3 +1,6 @@
+import { geodesic } from './world';
+import type { SeaGrid } from '../services/sea.service';
+
 export type Side = 'Axis' | 'Allies' | 'Neutral';
 export const difficulties = ['Easy', 'Medium', 'Hard'] as const;
 export type Difficulty = (typeof difficulties)[number];
@@ -168,6 +171,8 @@ export interface Sector extends Point {
   // Oriented polylines. The empty neighbor denotes a coast or map boundary.
   boundaries?: Boundary[];
   elevation?: number;
+  lon?: number;
+  lat?: number;
   roads?: Record<string, Corridor>;
   crossings: Record<string, string>;
   path: string;
@@ -180,6 +185,8 @@ export interface Sector extends Point {
 export type Boundary = [neighbor: string, points: number[]];
 export interface Atlas {
   detail?: Geography;
+  bounds?: number[];
+  sea?: SeaGrid;
   provinces: Record<string, Sector>;
   outer: string;
   lakes: string;
@@ -310,7 +317,10 @@ export interface Game extends CampaignRules {
 }
 export const height = { plains: 0, marsh: 0, forest: 1, hills: 2, ridge: 3, mountain: 4 };
 export const clamp = (n: number, max = 100) => Math.max(0, Math.min(max, n));
-export const km = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+/** Ground distance in kilometres between two map positions. */
+export const km = (a: Point, b: Point) => geodesic(a, b);
+/** Straight-line distance in map units or screen pixels, for drawing only. */
+export const span = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 export const now = (g: Game) => new Date(Date.UTC(1939, 8, 1, 6 + g.hour));
 export const dateCode = (g: Game) => {
   const d = now(g);

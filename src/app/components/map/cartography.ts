@@ -1,44 +1,144 @@
 import { Atlas, Game, Layer, Point, Province } from '../../models/game.types';
+import { MERIDIAN, WORLD, latitudeLines, project } from '../../models/world';
+import { closedStraits, straits } from '../../services/sea.service';
 
-export const labels: Record<string, [number, number, number, number]> = {
-  DE: [-103, 48, 0, 26],
-  PL: [704, -39, -8, 24],
-  GB: [-949, -354, 6, 19],
-  FR: [-870, 376, -7, 25],
-  SU: [1420, -295, -6, 29],
-  IT: [-118, 886, 27, 22],
-  ES: [-1470, 1095, -9, 26],
-  PT: [-1845, 1110, -65, 14],
-  NO: [-136, -1360, -42, 17],
-  SE: [144, -860, -65, 21],
-  FI: [599, -1345, 1, 18],
-  IE: [-1360, -450, -16, 16],
-  DK: [-187, -570, -15, 14],
-  NL: [-510, -231, -22, 13],
-  BE: [-574, 25, -6, 13],
-  CH: [-351, 477, -8, 13],
-  SK: [495, 191, -10, 13],
-  HU: [526, 341, -8, 17],
-  RO: [971, 450, -8, 21],
-  YU: [415, 614, 15, 18],
-  BG: [985, 753, -6, 16],
-  TR: [1940, 1022, -9, 22],
-  GR: [770, 1140, 38, 15],
-  EE: [741, -920, -10, 13],
-  LV: [750, -686, -8, 15],
-  LT: [651, -555, -10, 14],
-  US: [-2690, -515, 0, 17],
+// Country names: longitude, latitude, rotation in degrees and type size.
+const places: Record<string, [number, number, number, number]> = {
+  DE: [11.5, 50.6, -1, 26],
+  PL: [23.1, 50.9, 0, 24],
+  GB: [-1.5, 53.3, -5, 19],
+  FR: [1.4, 47.0, -16, 25],
+  SU: [40, 55.5, 0, 29],
+  IT: [11.6, 43.0, 26, 22],
+  ES: [-4.1, 39.6, -22, 26],
+  PT: [-8.2, 38.6, -82, 14],
+  NO: [10.3, 63.2, -44, 17],
+  SE: [15.5, 58.7, -63, 21],
+  FI: [24.6, 62.7, 10, 18],
+  IE: [-7.9, 53.3, -32, 16],
+  DK: [10.0, 56.1, -17, 14],
+  NL: [5.3, 52.8, -28, 13],
+  BE: [4.8, 50.5, -12, 13],
+  CH: [8.4, 46.6, -12, 13],
+  SK: [19.8, 49.1, -5, 13],
+  HU: [20.1, 47.7, -2, 17],
+  RO: [25.7, 46.2, 2, 21],
+  YU: [18.3, 45.3, 19, 18],
+  BG: [25.2, 43.5, 4, 16],
+  TR: [35.5, 39.1, 9, 22],
+  GR: [22.0, 40.3, 45, 15],
+  EE: [25.9, 58.7, 0, 13],
+  LV: [25.3, 56.6, 2, 15],
+  LT: [23.4, 55.6, -2, 14],
+  US: [-98, 39.5, 0, 26],
+  CA: [-103, 56, 0, 26],
+  MX: [-102, 24.5, 28, 20],
+  CT: [-87.5, 14.3, -20, 12],
+  CU: [-78.5, 21.6, 14, 12],
+  VE: [-66, 7.5, 0, 14],
+  CO: [-74, 2.5, 0, 15],
+  PE: [-74.5, -9.5, 0, 16],
+  BR: [-52, -10, 0, 26],
+  AR: [-65, -36, 0, 20],
+  CL: [-71, -27, -85, 13],
+  JP: [138.5, 36.6, -38, 18],
+  MC: [126, 46.5, 0, 18],
+  CN: [104, 31, 0, 28],
+  MN: [103, 46.5, 0, 20],
+  TB: [88, 32, 0, 14],
+  TH: [101, 15.5, 0, 13],
+  AU: [134, -26, 0, 26],
+  NZ: [173.5, -41.5, -52, 12],
+  ZA: [24, -30.5, 0, 16],
+  IQ: [43.5, 33, 0, 13],
+  IR: [54, 32.5, 0, 18],
+  SA: [45, 23.5, 0, 18],
+  AF: [66, 33.5, 0, 14],
+  LR: [-9.4, 6.5, 0, 10],
 };
-const seaLabels: [string, number, number, number][] = [
-  ['North Sea', -584, -471, -16],
-  ['Baltic Sea', 402, -589, -21],
-  ['English Channel', -1055, 32, -15],
-  ['Black Sea', 1525, 541, -8],
-  ['Bay of Biscay', -1435, 485, 0],
-  ['Mediterranean Sea', -422, 1529, 0],
-  ['Adriatic Sea', 163, 822, 38],
-  ['Atlantic Ocean', -2100, 66, -85],
+export const labels: Record<string, [number, number, number, number]> = Object.fromEntries(
+  Object.entries(places).map(([id, [lon, lat, angle, size]]) => {
+    const p = project(lon, lat);
+    return [id, [p.x, p.y, angle, size]];
+  }),
+);
+// Colonies and dependencies: name, longitude, latitude, rotation, size and a
+// reference sector. The name is shown while its home power holds that sector.
+const regions: [string, number, number, number, number, string][] = [
+  ['British India', 79, 22, 0, 22, 'Delhi'],
+  ['Egypt', 29.5, 26.5, 0, 14, 'Cairo'],
+  ['Anglo-Egyptian Sudan', 30, 14, 0, 12, 'Khartoum'],
+  ['Libya', 18, 27, 0, 18, 'Tripoli'],
+  ['Italian East Africa', 41, 8, 0, 13, 'Addis-Ababa'],
+  ['Algeria', 2.5, 29, 0, 18, 'Algiers'],
+  ['Morocco', -6.5, 31.8, 0, 12, 'Casablanca'],
+  ['French West Africa', -4, 17, 0, 18, 'Dakar'],
+  ['French Equatorial Africa', 18, 8, 0, 13, 'Fort-Lamy'],
+  ['Belgian Congo', 23, -3, 0, 16, 'Stanleyville'],
+  ['Angola', 17.5, -12.5, 0, 13, 'Luanda'],
+  ['Mozambique', 37, -15, -55, 12, 'Beira'],
+  ['Kenya', 38, 1, 0, 11, 'Nairobi'],
+  ['Rhodesia', 28.5, -16, 0, 11, 'Salisbury'],
+  ['Nigeria', 8, 9.5, 0, 12, 'Lagos'],
+  ['Madagascar', 46.8, -20, -70, 11, 'Tananarive'],
+  ['Syria', 38.5, 35, 0, 10, 'Damascus'],
+  ['Palestine', 35.2, 31, 0, 9, 'Jerusalem'],
+  ['Burma', 96, 21, 0, 12, 'Mandalay'],
+  ['Malaya', 102, 4, -60, 10, 'Kuala-Lumpur'],
+  ['French Indochina', 105.5, 16, -55, 12, 'Hanoi'],
+  ['Dutch East Indies', 113, -3.5, 0, 16, 'Batavia'],
+  ['Philippines', 122.5, 12.5, -70, 11, 'Manila'],
+  ['Korea', 127.5, 38.5, -60, 11, 'Seoul'],
+  ['Formosa', 121, 23.8, -70, 9, 'Taipei'],
+  ['Alaska', -152, 64, 0, 16, 'Anchorage'],
+  ['Hawaii', -156.5, 19.6, 0, 10, 'Pearl-Harbor'],
+  ['New Guinea', 144, -6, 0, 12, 'Lae'],
+  ['Greenland', -42, 73, 0, 16, 'Greenland'],
+  ['Siberia', 105, 63, 0, 26, 'Yakutsk'],
+  ['Kazakhstan', 67, 48, 0, 16, 'Karaganda'],
 ];
+// Seas and oceans: name, longitude, latitude, rotation and whether the label belongs to an ocean.
+const waters: [string, number, number, number, boolean][] = [
+  ['North Sea', 3.8, 54.9, -23, false],
+  ['Baltic Sea', 19.5, 56.1, -16, false],
+  ['English Channel', -1.9, 49.7, -27, false],
+  ['Black Sea', 32.4, 43.6, 0, false],
+  ['Bay of Biscay', -5.5, 45.0, -14, false],
+  ['Mediterranean Sea', 8.3, 37.1, 0, false],
+  ['Adriatic Sea', 15.0, 43.6, 40, false],
+  ['Norwegian Sea', 2, 68, 0, false],
+  ['Barents Sea', 40, 73, 0, false],
+  ['Caspian Sea', 50.5, 42, 65, false],
+  ['Red Sea', 38, 20, 58, false],
+  ['Persian Gulf', 51.5, 27, -30, false],
+  ['Arabian Sea', 64, 15, 0, false],
+  ['Bay of Bengal', 88, 15, 0, false],
+  ['South China Sea', 114, 13, 0, false],
+  ['East China Sea', 126, 29, 0, false],
+  ['Yellow Sea', 123, 35.5, 0, false],
+  ['Sea of Japan', 135, 40, -35, false],
+  ['Philippine Sea', 133, 18, 0, false],
+  ['Java Sea', 111, -5, 0, false],
+  ['Coral Sea', 155, -15, 0, false],
+  ['Tasman Sea', 160, -38, 0, false],
+  ['Caribbean Sea', -75, 15, 0, false],
+  ['Gulf of Mexico', -90, 25, 0, false],
+  ['Hudson Bay', -85, 60, 0, false],
+  ['Atlantic Ocean', -40, 33, 0, true],
+  ['South Atlantic', -15, -25, 0, true],
+  ['Indian Ocean', 75, -15, 0, true],
+  ['Pacific Ocean', 170, 30, 0, true],
+  ['South Pacific', -125, -15, 0, true],
+  ['Arctic Ocean', 60, 78, 0, true],
+];
+const seaLabels = waters.map(([name, lon, lat, angle, ocean]) => {
+  const p = project(lon, lat);
+  return [name, p.x, p.y, angle, ocean] as const;
+});
+const regionLabels = regions.map(([name, lon, lat, angle, size, sector]) => {
+  const p = project(lon, lat);
+  return [name, p.x, p.y, angle, size, sector] as const;
+});
 const terrainColor = {
   mountain: '#aa9075',
   ridge: '#bead8e',
@@ -108,15 +208,49 @@ export class Cartography {
     });
   }
 
-  base(ctx: CanvasRenderingContext2D, g: Game, scale: number, layer: Layer, mini = false) {
+  base(
+    ctx: CanvasRenderingContext2D,
+    g: Game,
+    scale: number,
+    layer: Layer,
+    mini = false,
+    copies: number[] = [0],
+  ) {
     const pen = (color: string, width: number) => {
       ctx.strokeStyle = color;
       ctx.lineWidth = width / scale;
     };
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
+    ctx.save();
+    ctx.resetTransform();
     ctx.fillStyle = mini ? '#65818d' : '#8dabb4';
-    ctx.fillRect(-10000, -10000, 20000, 20000);
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.restore();
+    // Each copy repeats the world one map width east or west of the seam.
+    for (const offset of copies) {
+      ctx.save();
+      ctx.translate(offset, 0);
+      this.land(ctx, g, scale, layer, mini, pen);
+      ctx.restore();
+    }
+    if (!mini) {
+      ctx.save();
+      ctx.resetTransform();
+      ctx.fillStyle = ctx.createPattern(this.grain, 'repeat')!;
+      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      ctx.restore();
+    }
+  }
+
+  private land(
+    ctx: CanvasRenderingContext2D,
+    g: Game,
+    scale: number,
+    layer: Layer,
+    mini: boolean,
+    pen: (color: string, width: number) => void,
+  ) {
     if (!mini) {
       for (const [width, shade] of [
         [28, '#bad1cb48'],
@@ -148,7 +282,7 @@ export class Cartography {
     if (!mini) {
       if (this.relief) {
         ctx.globalAlpha = layer === 'Terrain' ? 1 : 0.76;
-        ctx.drawImage(this.relief, -3100, -2530, 7150, 5000);
+        ctx.drawImage(this.relief, WORLD.left, WORLD.top, WORLD.width, WORLD.height);
         ctx.globalAlpha = 1;
       }
       ctx.fillStyle = '#90aeb5';
@@ -180,11 +314,6 @@ export class Cartography {
           pen('#743d2a55', 0.9);
           ctx.stroke(this.paths[p.name]);
         }
-      ctx.save();
-      ctx.resetTransform();
-      ctx.fillStyle = ctx.createPattern(this.grain, 'repeat')!;
-      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-      ctx.restore();
     }
   }
 
@@ -192,19 +321,26 @@ export class Cartography {
     ctx.strokeStyle = '#3d47462b';
     ctx.lineWidth = 0.72 / s;
     ctx.beginPath();
-    for (let lon = -55; lon < 80; lon += 5) {
-      const t = (((lon - 13) * Math.PI) / 180) * 0.78;
-      ctx.moveTo(0, -5106);
-      ctx.lineTo(11000 * Math.sin(t), 11000 * Math.cos(t) - 5106);
+    for (let lon = -140; lon < 220; lon += 10) {
+      const x = (WORLD.width * (lon - MERIDIAN)) / 360;
+      ctx.moveTo(x, WORLD.top);
+      ctx.lineTo(x, WORLD.bottom);
     }
-    for (let lat = 20; lat <= 85; lat += 5) {
-      const radius = (97 - lat) * 111;
-      ctx.moveTo(radius, -5106);
-      ctx.arc(0, -5106, radius, 0, Math.PI);
+    for (const y of latitudeLines) {
+      ctx.moveTo(WORLD.left, y);
+      ctx.lineTo(WORLD.left + WORLD.width, y);
     }
+    ctx.stroke();
+    // The equator and the seam, the 141st meridian west.
+    ctx.strokeStyle = '#3d47464a';
+    ctx.lineWidth = 1.1 / s;
+    ctx.beginPath();
+    ctx.moveTo(WORLD.left, 0);
+    ctx.lineTo(WORLD.left + WORLD.width, 0);
     ctx.stroke();
   }
 }
+export const seamLongitude = MERIDIAN - 180;
 
 export interface Box extends Point {
   w: number;
@@ -259,17 +395,69 @@ export function lettering(
     const sz = Math.round(size * Math.min(1.22, Math.max(0.69, zoom / 2.85)));
     label(pos, text, 'bold ' + sz + 'px Georgia', '#2e2c24df', angle, sz * 0.12);
   }
-  for (const [title, x, y, angle] of seaLabels) {
-    if (zoom > 1.25 && zoom < 8)
+  for (const [title, x, y, angle, ocean] of seaLabels) {
+    if (ocean ? zoom < 3 : zoom > 0.9 && zoom < 8)
       label(
         screen({ x, y }),
-        title,
-        'italic ' + Math.min(22, 14 + zoom * 1.6) + 'px Georgia',
+        ocean ? title.toUpperCase() : title,
+        'italic ' + (ocean ? 17 + Math.min(6, zoom * 3) : Math.min(22, 13 + zoom * 1.6)) + 'px Georgia',
         '#344f5bcd',
         angle,
-        2.4,
+        ocean ? 5 : 2.4,
         true,
       );
+  }
+  // Straits and canals, colored by the power that commands them. A red ring
+  // marks a passage closed to your convoys.
+  if (zoom >= 0.45) {
+    const closed = new Set(closedStraits(g, g.player).map((s) => s.name));
+    for (const s of straits()) {
+      const owner = g.countries[g.land[s.sector]?.owner];
+      if (!owner) continue;
+      const p = screen(s);
+      const shut = closed.has(s.name);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = owner.color;
+      ctx.strokeStyle = shut ? '#a3271a' : '#203238';
+      ctx.lineWidth = shut ? 2.6 : 1.6;
+      ctx.fillRect(-5, -5, 10, 10);
+      ctx.strokeRect(-5, -5, 10, 10);
+      ctx.restore();
+      if (shut) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+        ctx.strokeStyle = '#a3271acc';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      taken.push({ ...p, w: 16, h: 16 });
+      if (zoom >= 1.1)
+        label(
+          { x: p.x, y: p.y + 17 },
+          s.name + (shut ? ' · closed' : ''),
+          'italic 600 12px Georgia',
+          shut ? '#8a1f12' : '#24414c',
+          0,
+          0.5,
+          true,
+        );
+    }
+  }
+  for (const [title, x, y, angle, size, sector] of regionLabels) {
+    const p = g.land[sector];
+    if (!p || p.owner !== p.core || zoom < 0.55 || zoom > 4.4) continue;
+    if (zoom < 1.2 && size < 14) continue;
+    const sz = Math.round(size * Math.min(1.1, Math.max(0.72, zoom / 2.85)));
+    label(
+      screen({ x, y }),
+      title.toUpperCase(),
+      'bold ' + sz + 'px Georgia',
+      '#4a4234b8',
+      angle,
+      sz * 0.1,
+    );
   }
   const capitals = new Set(Object.values(g.countries).map((c) => c.capital));
   const major = [
@@ -316,7 +504,7 @@ export function lettering(
     if (zoom > 1.5)
       label(
         { x: pos.x, y: pos.y + (capital ? 16 : 12) },
-        p.name.replace('-FR', '').replace('-', ' ') +
+        p.name.replace('-FR', '').replace(/-/g, ' ') +
           (zoom > 7 && p.elevation ? ' · ' + p.elevation + ' m' : ''),
         capital ? 'bold 15px Georgia' : '13px Georgia',
         '#302c26',

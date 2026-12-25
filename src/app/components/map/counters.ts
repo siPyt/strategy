@@ -1,10 +1,11 @@
-import { Army, Game, Point, km, Layer, wolf } from '../../models/game.types';
+import { Army, Game, Point, span, Layer, wolf } from '../../models/game.types';
 import { visible } from '../../services/recon.service';
 import { congestion, rationTime, recoveryHours } from '../../services/logistics.service';
 import { Box, overlaps } from './cartography';
 import {
   position,
   centerline,
+  legLine,
   remainingLeg,
   remainingLine,
 } from '../../services/geography.service';
@@ -112,7 +113,7 @@ export function counters(
       const offset = (Math.abs(normal.x) * w) / 2 + (Math.abs(normal.y) * h) / 2 + 7;
       const x = at.x + normal.x * offset,
         y = at.y + normal.y * offset;
-      const edge = km({ x, y }, pos);
+      const edge = span({ x, y }, pos);
       // At very high zoom, keep the detailed command tree near its geographic focus.
       if (edge < 155 || (!important && zoom < 8)) {
         item.anchor = anchor;
@@ -172,7 +173,7 @@ export function drawLeg(
   ctx.setLineDash([10, 4]);
   ctx.stroke();
   if (heading) {
-    const distances = line.slice(1).map((p, i) => km(line[i], p));
+    const distances = line.slice(1).map((p, i) => span(line[i], p));
     let left = distances.reduce((s, d) => s + d, 0) * 0.52;
     for (const [i, d] of distances.entries()) {
       if (d > 0 && left <= d) {
@@ -258,7 +259,7 @@ export function vectors(
     for (const [i, key] of path.entries()) {
       const target = g.land[key];
       const line =
-        i === 0 && !planning && !supplying ? remainingLeg(g, a) : centerline(source, target);
+        i === 0 && !planning && !supplying ? remainingLeg(g, a) : legLine(g, a.nation, source, target);
       const points = line.map(screen);
       if (i === 0) {
         if (supplying || planning) points.unshift(t);

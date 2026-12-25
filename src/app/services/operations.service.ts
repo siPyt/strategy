@@ -93,9 +93,9 @@ export const directives: Record<string, [string, string, string]> = {
     'Minsk',
   ],
   US: [
-    'Atlantic passage',
-    'Prepare an eastern port for expeditionary service. Secure staging rights before committing troops overseas.',
-    'Boston',
+    'Two-ocean war',
+    'Hold Pearl Harbor as the Pacific anchor and prepare an Atlantic port. Secure staging rights before committing troops overseas.',
+    'Pearl-Harbor',
   ],
   ES: [
     'The Pyrenees',
@@ -194,6 +194,74 @@ export const directives: Record<string, [string, string, string]> = {
     'Secure the coast and establish a supply hub near the frontier.',
     'Palanga',
   ],
+  JP: [
+    'The southern resource area',
+    'Finish the China Incident before the oil runs out. Palembang and Balikpapan hold the fuel your fleet needs.',
+    'Shanghai',
+  ],
+  CN: [
+    'Trade space for time',
+    'Hold Changsha and keep the Burma Road open through Kunming while the interior rearms.',
+    'Changsha',
+  ],
+  MC: [
+    'The Amur frontier',
+    'Fortify the northern border while the Kwantung Army watches the Soviet Far East.',
+    'Hailar',
+  ],
+  MN: [
+    'Khalkhin Gol',
+    'Hold the eastern steppe with Soviet support and keep the road to Ulan-Bator open.',
+    'Khalkhin-Gol',
+  ],
+  TB: ['The roof of the world', 'Keep the passes closed and the capital provisioned.', 'Lhasa'],
+  TH: [
+    'Between empires',
+    'Guard the southern isthmus where any invasion of Malaya must land.',
+    'Songkhla',
+  ],
+  CA: [
+    'The North Atlantic bridge',
+    'Turn Halifax into the convoy port for Britain and train the expeditionary divisions.',
+    'Halifax',
+  ],
+  AU: [
+    'Defend the north',
+    'Fortify Darwin and Port Moresby. They are the outer gates to the continent.',
+    'Port-Moresby',
+  ],
+  NZ: [
+    'Pacific outpost',
+    'Keep the harbors open and prepare a division for service overseas.',
+    'Auckland',
+  ],
+  ZA: [
+    'The Cape route',
+    'Protect the Cape harbors that carry the empire around Africa when the canals close.',
+    'Cape-Town',
+  ],
+  MX: ['The oil coast', 'Protect the Gulf oilfields and the northern frontier.', 'Tampico'],
+  CT: ['The isthmus', 'Guard the coasts on either side of the canal approaches.', 'Managua'],
+  CU: ['The Florida Straits', 'Fortify the harbor that watches the Gulf shipping lanes.', 'Havana'],
+  VE: ['Black gold', 'Protect the Maracaibo oilfields and their tanker harbor.', 'Maracaibo'],
+  CO: ['The northern coast', 'Prepare the Caribbean harbor near the Panama Canal.', 'Cartagena'],
+  PE: ['The Andean shield', 'Guard the highland mines and the Pacific coast.', 'Lima'],
+  BR: [
+    'The Atlantic narrows',
+    'Fortify the northeastern bulge, the shortest crossing between the Americas and Africa.',
+    'Recife',
+  ],
+  AR: ['The River Plate', 'Defend the estuary and the grain harbors.', 'Buenos-Aires'],
+  CL: ['The long coast', 'Protect the copper and nitrate harbors of the north.', 'Antofagasta'],
+  LR: ['Rubber coast', 'Keep the rubber plantations and harbor secure.', 'Monrovia'],
+  IQ: ['The oil road', 'Guard the northern oilfields and the pipeline to the Mediterranean.', 'Mosul'],
+  IR: [
+    'The Persian corridor',
+    'Defend Abadan, the largest refinery in the world, and the railway north.',
+    'Abadan',
+  ],
+  SA: ['The Gulf fields', 'Develop the new oilfield at Dhahran and guard the coast.', 'Dhahran'],
+  AF: ['The Khyber', 'Hold the mountain passes on both frontiers.', 'Kabul'],
 };
 
 export interface Objective {

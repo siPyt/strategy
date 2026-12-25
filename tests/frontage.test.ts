@@ -43,8 +43,11 @@ describe('Hold Front', () => {
         expect(borders(g.land[n])).toContain(p.name);
       }
     }
-    expect(g.land.Gibraltar.links).toContain('Malaga');
-    expect(borders(g.land.Gibraltar)).not.toContain('Malaga');
+    // Gibraltar joins Spain by land. The Alaska Highway is a route across
+    // the map seam, not a front.
+    expect(borders(g.land.Gibraltar)).toContain('Malaga');
+    expect(g.land.Fairbanks.links).toContain('Yukon');
+    expect(borders(g.land.Fairbanks)).not.toContain('Yukon');
     const options = stretches(frontier(g, g.armies[0]), 'Breslau', 2);
     expect(options.get('Oppeln')).toEqual(['Breslau', 'Oppeln']);
     expect(options.has('Gleiwitz')).toBe(false);

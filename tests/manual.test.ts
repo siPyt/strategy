@@ -36,7 +36,7 @@ describe('Field manual', () => {
       expect(searchManual(term)[0]?.id, term).toBe(id);
   });
   it('supports browsing, clearing and empty results', () => {
-    expect(searchManual('', 'Countries')).toHaveLength(28);
+    expect(searchManual('', 'Countries')).toHaveLength(52);
     expect(searchManual('Finland', 'Armies')).toEqual([]);
     expect(searchManual('zzzzzz')).toEqual([]);
     expect(searchManual('').length).toBe(topics.length);

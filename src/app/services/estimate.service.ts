@@ -10,8 +10,9 @@ import {
   progressPerHour,
   congestion,
   rationHours,
+  convoyDistance,
 } from './logistics.service';
-import { directDistance, road } from './geography.service';
+import { road } from './geography.service';
 import { observation, visible } from './recon.service';
 import { power, deployment } from './battle.service';
 
@@ -109,7 +110,7 @@ export function estimate(
       }
     }
     const duration = order.elapsed;
-    const d = sea ? Math.round(directDistance(p, from)) : profile.distance;
+    const d = sea ? Math.round(convoyDistance(g, a.nation, from, p)) : profile.distance;
     if (traffic) warnings.add('Road congestion near ' + from.name + ' halves speed.');
     if (!sea && !rail && (p.weather === 'Blizzard' || p.weather === 'Mud'))
       warnings.add(p.weather + ' near ' + key + ' slows this route.');
