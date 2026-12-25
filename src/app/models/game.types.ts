@@ -11,7 +11,8 @@ export type Resource = 'grain' | 'steel' | 'coal' | 'oil' | 'rare' | 'uranium';
 export type Weather = 'Clear' | 'Storm' | 'Fog' | 'Mud' | 'Blizzard';
 export type Terrain = 'plains' | 'forest' | 'hills' | 'ridge' | 'mountain' | 'marsh';
 export type Installation = 'fort' | 'port' | 'depot' | 'airbase' | 'radar' | 'refinery' | 'rocket';
-export type Mode = 'March' | 'Motorized' | 'Forced' | 'Rail' | 'Transport' | 'Evacuate';
+export type Mode =
+  'March' | 'Motorized' | 'Forced' | 'Rail' | 'Transport' | 'Evacuate' | 'Breakout';
 export type Mission = 'Recon' | 'Bombing' | 'Airlift' | 'Air cover' | 'V-1' | 'V-2' | 'Atomic';
 export type Stance = 'Cautious' | 'Balanced' | 'Assault';
 export type Kit = 'shells' | 'trucks' | 'bridges' | 'parts';
@@ -64,7 +65,19 @@ export interface Contact {
   armor: boolean;
   source: string;
 }
+export interface Encirclement {
+  armyId: string;
+  name: string;
+  enemy: string;
+  target: string;
+  started: number;
+  objectives: string[];
+  closedAt?: number;
+  reopenedAt?: number;
+  prisoners?: number;
+}
 export interface Operations {
+  rings?: Encirclement[];
   stores: Record<Kit, number>;
   lines: { kit: Kit; days: number }[];
   battles: Battle[];
@@ -230,6 +243,7 @@ export interface Army {
   equipment: number;
   hunger: number;
   pocket: number;
+  rationHour?: number;
   reserveDays: number;
   dug: number;
   assembling: number;

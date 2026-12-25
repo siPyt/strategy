@@ -24,6 +24,8 @@ import {
   progressPerHour,
   dailyFuel,
   congestion,
+  consumeRations,
+  rationHours,
 } from './logistics.service';
 import { economy, fieldReplacements } from './economy.service';
 import { momentum, peace } from './diplomacy.service';
@@ -97,7 +99,11 @@ export function surrender(g: Game, a: Army, victor?: string) {
     g.land[a.at].links.map((k) => g.land[k].owner).find((id) => atWar(g, c.id, id)) ??
     c.wars[0];
   if (captor && atWar(g, c.id, captor)) {
-    if (captor === g.player) g.ops.captured += a.troops;
+    if (captor === g.player) {
+      g.ops.captured += a.troops;
+      const ring = g.ops.rings?.find((r) => r.armyId === a.id && r.target === a.at && !r.prisoners);
+      if (ring) ring.prisoners = a.troops;
+    }
     g.countries[captor].stock.steel += a.equipment * 0.25;
     momentum(g, captor, Math.round(share * 22));
   }
@@ -362,12 +368,23 @@ export function tick(g: Game, hours = 1) {
     closeReports(g);
     recordContacts(g);
     if (territoryChanged || g.hour % 6 === 0) refreshSupply(g, true);
+    for (const a of [...g.armies]) {
+      if (a.supply) continue;
+      consumeRations(g, a);
+      if (a.pocket >= a.reserveDays) surrender(g, a);
+      else if (a.nation === g.player && rationHours(g, a) === 48)
+        report(
+          g,
+          a.name + ' has 48 hours of rations left at ' + a.at + '. Open Supply to plan relief.',
+          true,
+        );
+    }
     if (g.hour % 24 !== 0) continue;
     weather(g);
     economy(g);
     for (const a of [...g.armies]) {
       dailyCondition(g, a);
-      if (a.pocket >= a.reserveDays || (!a.supply && a.morale < 15)) surrender(g, a);
+      if (!a.supply && a.morale < 15) surrender(g, a);
       else if (a.morale < 15) retreat(g, a);
     }
     if (g.pace === 'Long' && g.hour % (14 * 24) === 0) fieldReplacements(g);

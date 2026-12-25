@@ -316,6 +316,21 @@ export function pincer(g: Game, enemyId: string, wings: Wing[], issue = false) {
     warnings.add('Partial operation. Supply can continue through unassigned sectors.');
   if (issue) {
     directives.forEach((d, i) => commitOrders(g, d, plans[i]));
+    const rings = (g.ops.rings ??= []);
+    const index = rings.findIndex(
+      (r) => r.armyId === enemy.id && r.target === enemy.at && !r.prisoners,
+    );
+    const previous = index >= 0 ? rings.splice(index, 1)[0] : undefined;
+    rings.unshift({
+      armyId: enemy.id,
+      name: enemy.name,
+      enemy: enemy.nation,
+      target: enemy.at,
+      started: previous?.started ?? g.hour,
+      objectives: [...new Set([...(previous?.objectives ?? []), ...ring.objectives])],
+      reopenedAt: previous?.reopenedAt,
+    });
+    rings.length = Math.min(12, rings.length);
     report(
       g,
       'Encirclement at ' +

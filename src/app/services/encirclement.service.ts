@@ -1,6 +1,6 @@
 import { Army, Game, Province, atWar, friendly } from '../models/game.types';
 import { supplyBase } from './campaign-rules';
-import { convoyPort, homePort, route, trace } from './logistics.service';
+import { convoyPort, homePort, route, reopensSupply } from './logistics.service';
 import { visible } from './recon.service';
 
 export interface Ring {
@@ -28,12 +28,7 @@ export function reliefSectors(g: Game, a: Army): Province[] {
       else if (atWar(g, a.nation, p.owner)) front.add(k);
     }
   }
-  return [...front]
-    .map((k) => g.land[k])
-    .filter((p) => {
-      const land = { ...g.land, [p.name]: { ...p, owner: a.nation, damage: 65 } };
-      return trace({ ...g, land }, a).supply > 0;
-    });
+  return [...front].map((k) => g.land[k]).filter((p) => reopensSupply(g, a, p));
 }
 
 // Split each sector into an entry and an exit. A capturable sector can carry

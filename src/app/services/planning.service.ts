@@ -9,7 +9,15 @@ import {
   height,
   km,
 } from '../models/game.types';
-import { assign, route, travelHours, hoursLeft, dailyFuel, congestion } from './logistics.service';
+import {
+  assign,
+  route,
+  travelHours,
+  hoursLeft,
+  dailyFuel,
+  congestion,
+  rationHours,
+} from './logistics.service';
 import { directions, frontage } from './battle.service';
 import { authorized, canInvade, combatRate, supplyBase } from './campaign-rules';
 import { reliefSectors } from './encirclement.service';
@@ -169,6 +177,16 @@ export function plan(g: Game, c: Country) {
     (p) => atWar(g, c.id, p.owner) && p.links.some((k) => friendly(g, c.id, g.land[k].owner)),
   );
   const underAttack = home.filter((p) => p.owner === c.id && threat(p) > 0);
+  const reliefTargets = new Map<string, Army>();
+  if (g.difficulty !== 'Easy')
+    for (const trapped of units.filter((a) => !a.supply)) {
+      for (const q of reliefSectors(g, trapped)) {
+        if (!authorized(g, c, q)) continue;
+        const prev = reliefTargets.get(q.name);
+        if (!prev || rationHours(g, trapped) < rationHours(g, prev))
+          reliefTargets.set(q.name, trapped);
+      }
+    }
   for (const a of units) {
     if (a.order || a.fighting || a.assembling) continue;
     const p = g.land[a.at];
@@ -198,7 +216,9 @@ export function plan(g: Game, c: Country) {
       // A surrounded command may try a weak point only if the rules permit
       // attacking the occupier and a single victory would reopen supply.
       if (g.difficulty !== 'Easy' && a.morale >= 35 && a.fatigue < 80) {
-        const relief = reliefSectors(g, a)
+        const relief = p.links
+          .filter((k) => reliefTargets.get(k) === a)
+          .map((k) => g.land[k])
           .filter(
             (q) =>
               authorized(g, c, q) &&
@@ -206,7 +226,28 @@ export function plan(g: Game, c: Country) {
               (pressure.get(q.name) ?? 0) * 1.25 < strength(a),
           )
           .sort((l, r) => (pressure.get(l.name) ?? 0) - (pressure.get(r.name) ?? 0));
-        if (relief.length && move(relief[0], 'Break out toward ' + relief[0].name)) continue;
+        if (relief.length) {
+          const q = relief[0];
+          const hours = (mode: 'March' | 'Breakout') =>
+            hoursLeft(
+              travelHours(g, a, q, mode),
+              a.fatigue,
+              congestion(g, a, a.at, q.name),
+              a.supply,
+            );
+          const left = rationHours(g, a);
+          if (
+            !a.armor &&
+            hours('March') >= left &&
+            hours('Breakout') < left &&
+            !pressure.has(q.name) &&
+            !assign(g, a, q.name, 'Breakout')
+          ) {
+            a.intent = 'Break out toward ' + q.name;
+            continue;
+          }
+          if (move(q, 'Break out toward ' + q.name)) continue;
+        }
       }
       hold(a, 'Hold the pocket');
       continue;
@@ -247,6 +288,7 @@ export function plan(g: Game, c: Country) {
       const river = p.crossings[q.name] ? 45 : 0;
       return (
         (q.name === g.countries[q.owner].capital ? 220 : 0) +
+        (reliefTargets.has(q.name) ? 500 : 0) +
         (homeDefense ? 480 : 0) +
         (q.sites.depot ? 45 : 0) +
         (q.sites.port ? 65 : 0) +
@@ -262,7 +304,14 @@ export function plan(g: Game, c: Country) {
       .filter((v) => Number.isFinite(v.score))
       .sort((a, b) => b.score - a.score);
     const chosen = candidates.find(({ q }) =>
-      move(q, q.core === c.id ? 'Recover ' + q.name : 'Advance on ' + q.name),
+      move(
+        q,
+        reliefTargets.has(q.name)
+          ? 'Relieve ' + reliefTargets.get(q.name)!.at + ' through ' + q.name
+          : q.core === c.id
+            ? 'Recover ' + q.name
+            : 'Advance on ' + q.name,
+      ),
     );
     if (chosen) {
       if (chosen.q.core !== c.id) c.nextOffensive = g.hour + 14 * 24;

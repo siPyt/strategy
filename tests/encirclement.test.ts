@@ -7,7 +7,8 @@ import {
   observedEnemies,
   reliefSectors,
 } from '../src/app/services/encirclement.service';
-import { assign, refreshSupply, trace } from '../src/app/services/logistics.service';
+import { assign, refreshSupply, trace, rationHours } from '../src/app/services/logistics.service';
+import { estimate } from '../src/app/services/estimate.service';
 import { matchWings, pincer, Wing } from '../src/app/services/orders.service';
 import { plan } from '../src/app/services/planning.service';
 import { sortie } from '../src/app/services/recon.service';
@@ -108,6 +109,7 @@ describe('Encirclement and relief', () => {
     }
     tick(g);
     expect(defender.supply).toBe(0);
+    expect(g.ops.rings?.[0].closedAt).toBe(1);
     expect(defender.captor).toBe('DE');
     expect(g.log.some((e) => e.message.includes('encircled at Katowice'))).toBe(true);
     defender.pocket = 5;
@@ -116,6 +118,7 @@ describe('Encirclement and relief', () => {
     expect(defender.pocket).toBe(0);
     expect(defender.supply).toBeGreaterThan(0);
     expect(defender.captor).toBeUndefined();
+    expect(g.ops.rings?.[0].reopenedAt).toBe(g.hour);
     expect(g.log.some((e) => e.message.includes('regained supply at Katowice'))).toBe(true);
   });
   it('identifies valid breakout corridors, and an airlift buys time without opening a route', () => {
@@ -142,6 +145,51 @@ describe('Encirclement and relief', () => {
     tick(g, operation.arrival + 24 * 40);
     expect(g.countries.PL.captured).toContain(defender.commander);
     expect(g.ops.captured).toBeGreaterThan(0);
+    expect(g.ops.rings?.[0].prisoners).toBe(g.ops.captured);
+  });
+  it('gives a full day from isolation and accepts relief on the last hour before surrender', () => {
+    const { g, defender } = setup('PL');
+    g.hour = 23;
+    defender.reserveDays = 3;
+    g.land.Kraków.owner = g.land.Częstochowa.owner = 'DE';
+    refreshSupply(g);
+    tick(g, 1);
+    expect(rationHours(g, defender)).toBe(71);
+    expect(defender.pocket).toBe(0);
+    tick(g, 70);
+    expect(g.log.some((e) => e.message.includes('48 hours of rations'))).toBe(true);
+    expect(rationHours(g, defender)).toBe(1);
+    const abandoned = structuredClone(g);
+    tick(abandoned);
+    expect(abandoned.countries.PL.captured).toContain(defender.commander);
+    const relief = armyOf(g, 'PL').find((a) => a.at === 'Warsaw')!;
+    expect(assign(g, relief, 'Kraków', 'March')).toBe('');
+    relief.at = relief.order!.path.at(-2)!;
+    relief.order!.path = ['Kraków'];
+    relief.order!.progress = 1;
+    tick(g);
+    expect(g.armies).toContain(defender);
+    expect(defender.supply).toBeGreaterThan(0);
+    expect(defender.rationHour).toBeUndefined();
+    expect(defender.pocket).toBe(0);
+  });
+  it('previews an emergency breakout for free and only abandons equipment on valid issue', () => {
+    const { g, defender } = setup('PL');
+    const gear = defender.equipment;
+    expect(assign(g, defender, 'Gleiwitz', 'Breakout')).toBeTruthy();
+    g.land.Kraków.owner = g.land.Częstochowa.owner = 'DE';
+    refreshSupply(g);
+    expect(assign(g, defender, 'Gleiwitz', 'Breakout')).toBeTruthy();
+    const march = estimate(g, defender, 'Kraków', 'March');
+    const fast = estimate(g, defender, 'Kraków', 'Breakout');
+    if (typeof march === 'string' || typeof fast === 'string') throw new Error('No route');
+    expect(fast.hours).toBeLessThan(march.hours);
+    expect(fast.warnings.join(' ')).toMatch(/equipment/);
+    expect(defender.equipment).toBe(gear);
+    expect(assign(g, defender, 'Kraków', 'Breakout')).toBe('');
+    expect(defender.equipment).toBe(Math.floor(gear / 2));
+    expect(assign(g, defender, 'Kraków', 'Breakout')).toBeTruthy();
+    expect(defender.equipment).toBe(Math.floor(gear / 2));
   });
   it('limits AI breakout attempts to permitted attacks', () => {
     const { g, defender } = setup();

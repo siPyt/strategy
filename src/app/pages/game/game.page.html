@@ -225,7 +225,7 @@
                   }
                   <div class="row">
                     <small>Orders</small
-                    ><span [class.danger]="a.pocket || a.fighting">{{ status }}</span>
+                    ><span [class.danger]="!a.supply || a.fighting">{{ status }}</span>
                   </div>
                   @if (a.order) {
                     <div class="row eta">
@@ -407,6 +407,12 @@
                             Estimated power ratio <b>{{ route.ratio.toFixed(2) }} to 1</b>
                           </div>
                         }
+                      }
+                      @if (route.mode === 'Breakout') {
+                        <p class="danger">
+                          Issuing this order immediately abandons half the equipment, even if you
+                          cancel.
+                        </p>
                       }
                       <button class="primary" (click)="order(route.target, route.mode, route.via)">
                         Issue {{ route.mode.toLowerCase() }} order

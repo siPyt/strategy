@@ -9,6 +9,7 @@ import {
   dailyCondition,
   progressPerHour,
   congestion,
+  rationHours,
 } from './logistics.service';
 import { directDistance, road } from './geography.service';
 import { observation, visible } from './recon.service';
@@ -65,6 +66,14 @@ export function estimate(
   // Forecast only our column. Weather, traffic, stock replenishment and enemy action
   // remain unknown. Keep training expenditure and condition changes off the live state.
   const projected: Army = { ...a, order: undefined, dug: 0, fighting: false };
+  if (mode === 'Breakout') {
+    projected.equipment = Math.floor(a.equipment / 2);
+    warnings.add(
+      'Abandon half the equipment on issue. Remaining equipment ' +
+        projected.equipment +
+        '%. Cancellation cannot recover it.',
+    );
+  }
   const c = g.countries[a.nation];
   const future: Game = {
     ...g,
@@ -142,6 +151,8 @@ export function estimate(
     { ...projected, at: target, order: undefined },
   ).supply;
   if (supply < 40) warnings.add('Projected supply is critical. Secure a depot or a relief route.');
+  if (!a.supply && hours >= rationHours(g, a))
+    warnings.add('No time for combat before rations run out. Airlift or outside relief is urgent.');
   if (fatigue > 75) warnings.add('Likely exhaustion. Speed and combat power will fall.');
   if (fuel > g.countries[a.nation].stock.oil)
     warnings.add('Fuel reserves may run out before arrival.');

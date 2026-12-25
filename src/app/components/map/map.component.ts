@@ -178,7 +178,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     document.fonts.ready.then(() => this.refresh());
     queueMicrotask(() => this.resize());
     this.animation = window.setInterval(() => {
-      if (this.g.armies.some((a) => a.pocket)) this.render();
+      if (this.g.armies.some((a) => !a.supply)) this.render();
     }, 120);
   }
   ngOnChanges() {

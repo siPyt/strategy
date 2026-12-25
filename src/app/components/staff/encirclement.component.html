@@ -30,18 +30,43 @@
     </div>
     @if (ring.own) {
       <p class="warning">
-        Rations for {{ unit.reserveDays - unit.pocket }} days · {{ count(unit.morale) }}% morale.
-        Airlift can buy up to three days.
+        Rations for {{ rationTime(g, unit) }} · Exhausted
+        {{ date(g.hour + rationHours(g, unit)) }} · {{ count(unit.morale) }}% morale. Airlift can
+        buy up to three days. Morale below 15% can force an earlier surrender.
       </p>
       @if (ring.objectives.length) {
         <p>
-          Taking any one of these sectors can reopen supply. Preview a breakout or send relief from
-          outside through Plans.
+          Capture any one of these sectors to reopen supply. Compare a march, a breakout at twice
+          marching speed with half the equipment abandoned, and the fastest available relief from
+          outside. Time margins exclude combat.
         </p>
         @for (key of ring.objectives; track key) {
-          <button class="breakout" (click)="breakout(key)">
-            Preview breakout to {{ key }} <ico name="ChevronRight" />
-          </button>
+          <div class="escape">
+            <b>{{ key }}</b>
+            @for (option of rescue; track $index) {
+              @if (option.target === key) {
+                <button (click)="breakout(option)">
+                  <span
+                    >{{ option.army === unit ? option.mode : 'Relief · ' + option.army.name
+                    }}<small [class.warning]="option.margin <= 0"
+                      >{{ option.hours }} h travel ·
+                      {{
+                        option.margin > 0
+                          ? option.margin + ' h to spare'
+                          : option.margin === 0
+                            ? 'No time for combat'
+                            : -option.margin + ' h too late'
+                      }}</small
+                    ></span
+                  >
+                  Preview <ico name="ChevronRight" />
+                </button>
+              }
+            }
+          </div>
+        }
+        @if (!rescue.length) {
+          <p>Halt an available command or finish reassembly before issuing new orders.</p>
         }
       } @else {
         <p>
@@ -54,6 +79,14 @@
         The pocket at {{ ring.target }} has no open supply route. Hold the perimeter against relief.
         A force can surrender from low morale or exhausted rations.
       </p>
+      @if (breaches.length) {
+        <p class="warning">Losing any of these sectors could reopen supply.</p>
+        @for (key of breaches; track key) {
+          <button class="breakout" (click)="locate.emit({ key, layer: 'Supply' })">
+            {{ key }} · {{ guard(key) }}
+          </button>
+        }
+      }
     } @else if (ring.status === 'At base') {
       <p>
         This army is at its supply base. It can draw stores locally. Choose a command farther
@@ -154,3 +187,25 @@
     </p>
   }
 </section>
+@for (r of g.ops.rings; track r) {
+  <article class="watch">
+    <div class="heading">
+      <b>{{ r.target }} · {{ r.name }}</b>
+      <button
+        [attr.aria-label]="'Stop tracking ' + r.target"
+        title="Stop tracking without recalling orders"
+        (click)="dismiss(r)"
+      >
+        <ico name="X" />
+      </button>
+    </div>
+    <small>Started {{ date(r.started) }} · {{ operation(r) }}</small>
+    <div class="guards">
+      @for (key of r.objectives; track key) {
+        <button (click)="locate.emit({ key, layer: 'Supply' })">
+          {{ key }} <small>{{ guard(key) }}</small>
+        </button>
+      }
+    </div>
+  </article>
+}

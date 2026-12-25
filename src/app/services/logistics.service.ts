@@ -135,6 +135,29 @@ export function trace(g: Game, a: Army) {
   };
 }
 
+export function reopensSupply(g: Game, a: Army, p: Province) {
+  const land = { ...g.land, [p.name]: { ...p, owner: a.nation, damage: 65 } };
+  return trace({ ...g, land }, a).supply > 0;
+}
+
+// A column cut off just before the daily update still has a full first day.
+export function rationHours(g: Game, a: Army) {
+  return Math.max(0, (a.reserveDays - a.pocket) * 24 - (g.hour - (a.rationHour ?? g.hour)));
+}
+export function rationTime(g: Game, a: Army) {
+  const left = rationHours(g, a);
+  return Math.floor(left / 24) + 'd ' + (left % 24) + 'h';
+}
+export function consumeRations(g: Game, a: Army) {
+  if (a.supply) return;
+  a.rationHour ??= g.hour;
+  const days = Math.floor((g.hour - a.rationHour) / 24);
+  if (days > 0) {
+    a.rationHour += days * 24;
+    a.pocket += days;
+  }
+}
+
 export function refreshSupply(g: Game, notify = false) {
   for (const a of g.armies) {
     const linked = !!a.supply;
@@ -142,14 +165,22 @@ export function refreshSupply(g: Game, notify = false) {
     Object.assign(a, trace(g, a));
     if (a.supply) {
       a.pocket = 0;
+      a.rationHour = undefined;
       a.captor = undefined;
-    } else if (linked) {
+    } else {
+      a.rationHour ??= g.hour;
       // Credit the force that severed the last route, even several sectors behind the front.
-      a.captor = previous.map((k) => g.land[k]?.owner).find((id) => id && atWar(g, a.nation, id));
+      if (linked)
+        a.captor = previous.map((k) => g.land[k]?.owner).find((id) => id && atWar(g, a.nation, id));
     }
     if (!notify || linked === !!a.supply) continue;
     const own = a.nation === g.player;
     if (!own && (!atWar(g, g.player, a.nation) || !visible(g, a))) continue;
+    for (const r of g.ops.rings ?? []) {
+      if (r.armyId !== a.id || r.prisoners || r.target !== a.at) continue;
+      if (a.supply) r.reopenedAt = g.hour;
+      else r.closedAt = g.hour;
+    }
     const message = a.supply ? ' regained supply at ' : ' encircled at ';
     const detail = !a.supply && own ? ' Rations for ' + a.reserveDays + ' days.' : '';
     report(g, a.name + message + a.at + '.' + detail, own || a.captor === g.player);
@@ -163,7 +194,7 @@ export function travelHours(g: Game, a: Army, end: Province, mode: Mode, start =
   const transit = a.trait === 'Master Coordinator' || a.trait === 'Strategic Logistics' ? 1.2 : 1;
   if (maritime(mode)) return Math.ceil(((8 - start.sites.port * 1.7) * 24 + d / 28) / transit);
   if (mode === 'Rail') return Math.ceil((10 + d / 18) / transit);
-  let speed = mode === 'Motorized' ? 68 : mode === 'Forced' ? 31.9 : 22;
+  let speed = mode === 'Motorized' ? 68 : mode === 'Breakout' ? 44 : mode === 'Forced' ? 31.9 : 22;
   if (end.terrain === 'plains' && a.trait === 'Panzer Spearhead') speed *= 1.25;
   if (a.trait === 'Mobile Vanguard' || (mode === 'Motorized' && a.trait === 'Relentless Pursuit'))
     speed *= 1.27;
@@ -195,6 +226,12 @@ export function checkRoute(
   if (!end || destination === a.at) return 'Select a different province.';
   if (a.assembling > 0) return 'This formation is still reassembling.';
   if (a.order && maritime(a.order.mode)) return 'Embarkation is already under way.';
+  if (mode === 'Breakout') {
+    if (a.supply || trace(g, a).supply || a.fighting || a.order)
+      return 'Breakout requires an isolated command at rest.';
+    if (!atWar(g, a.nation, end.owner) || !reopensSupply(g, a, end))
+      return 'Choose a hostile sector that reopens supply.';
+  }
   if (!friendly(g, a.nation, end.owner) && !atWar(g, a.nation, end.owner))
     return 'Declare war or secure staging rights first.';
   let path: string[];
@@ -252,6 +289,7 @@ export function assign(g: Game, a: Army, destination: string, mode: Mode, via = 
   const c = g.countries[a.nation];
   if (maritime(mode)) c.stock.oil -= 24;
   if (mode === 'Rail') c.stock.coal -= 20;
+  if (mode === 'Breakout') a.equipment = Math.floor(a.equipment / 2);
   a.order = {
     mode,
     path,
@@ -268,7 +306,7 @@ export function dailyCondition(g: Game, a: Army) {
     p = g.land[a.at];
   const rest = (!a.order || a.order.schedule?.waiting) && !a.fighting;
   if (a.supply > 0) a.pocket = 0;
-  else a.pocket++;
+  else consumeRations(g, a);
   if (a.assembling > 0) a.assembling--;
   if (a.training > 0 && c.stock.steel >= 1 && a.supply >= 40) {
     a.training--;
@@ -281,7 +319,7 @@ export function dailyCondition(g: Game, a: Army) {
     !['Winter Forest', 'Deep Operations'].includes(a.trait) &&
     !p.sites.depot;
   const steep = a.order && height[g.land[a.order.path[0]].terrain] > height[p.terrain];
-  let strain = rest ? -12 : a.order?.mode === 'Forced' ? 16 : 4;
+  let strain = rest ? -12 : a.order?.mode === 'Breakout' ? 12 : a.order?.mode === 'Forced' ? 16 : 4;
   if (!rest && (a.fighting || steep)) strain *= 2;
   if (a.hunger >= 50 && !rest) strain *= 2;
   if (a.trait === 'Methodical Preparation' || a.trait === 'Relentless Assault') strain *= 0.75;

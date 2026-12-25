@@ -101,6 +101,45 @@ button.issue:hover {
   background: #f6d99f;
   color: #111;
 }
+.watch,
+.escape {
+  margin-top: 12px;
+  padding: 10px 13px;
+  background: #101c26;
+  border-left: 2px solid var(--gold);
+}
+.watch .heading button {
+  padding: 5px;
+  border: 0;
+}
+.guards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.guards button,
+.escape button {
+  display: block;
+  text-align: left;
+  font-size: 13px;
+}
+.guards small,
+.escape small {
+  display: block;
+  font-weight: 400;
+}
+.escape button {
+  width: 100%;
+  margin-top: 7px;
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+}
+.escape button span {
+  margin-right: auto;
+  color: var(--cream);
+}
 .breakout {
   margin: 9px 9px 0 0;
 }

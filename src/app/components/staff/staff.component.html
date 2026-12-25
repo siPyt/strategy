@@ -303,9 +303,7 @@
                       @if (a.chain.length > 1) {
                         {{ distanceText(supplyDistance(g, a)) }} ·
                       }
-                      {{
-                        a.chain.join(' → ') || 'Rations for ' + (a.reserveDays - a.pocket) + ' days'
-                      }}
+                      {{ a.chain.join(' → ') || 'Rations for ' + rationTime(g, a) }}
                     </p>
                   </div>
                   <b [class.red]="a.supply < 40" [class.good]="a.supply >= 80">{{ a.supply }}%</b>

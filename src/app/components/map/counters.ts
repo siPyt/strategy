@@ -196,7 +196,7 @@ export function drawCounter(
   ctx.textAlign = 'center';
   ctx.lineJoin = 'round';
   ctx.lineCap = 'square';
-  if (a.pocket > 0) {
+  if (!a.supply) {
     ctx.beginPath();
     ctx.ellipse(0, 0, w * 0.8, h * 0.94, 0, 0, Math.PI * 2);
     ctx.strokeStyle = '#261a15';
@@ -297,10 +297,10 @@ export function drawCounter(
     ctx.fillStyle = selected ? '#f4cf83' : '#fff5df';
     ctx.fillText(title, 0, h / 2 + 16);
   }
-  if (friendly && (a.dug || a.pocket || congestion(g, a))) {
+  if (friendly && (a.dug || !a.supply || congestion(g, a))) {
     ctx.font = 'bold 14px Georgia';
     ctx.fillStyle = '#3e231c';
-    ctx.fillText(a.pocket ? '!' : a.dug ? '▼' : '≋', 0, -h / 2 - 10);
+    ctx.fillText(!a.supply ? '!' : a.dug ? '▼' : '≋', 0, -h / 2 - 10);
   }
   if (friendly && a.order?.schedule?.waiting) {
     const s = a.order.schedule;

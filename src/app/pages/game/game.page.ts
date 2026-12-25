@@ -45,6 +45,7 @@ import {
   assign,
   maritime,
   refreshSupply,
+  rationTime,
   hoursLeft,
   congestion,
 } from '../../services/logistics.service';
@@ -252,7 +253,7 @@ export class GamePage implements OnInit, OnDestroy {
     }
     if (army && breakout) {
       this.chooseArmy(army, false);
-      this.propose(key, 'March');
+      this.propose(key, breakout);
       return;
     }
     if (group) {
@@ -583,7 +584,7 @@ export class GamePage implements OnInit, OnDestroy {
   get status() {
     const a = this.army;
     if (!a) return '';
-    if (a.pocket) return 'Encircled · ' + (a.reserveDays - a.pocket) + ' days of rations';
+    if (!a.supply) return 'Encircled · ' + rationTime(this.g, a) + ' of rations';
     if (a.assembling) return 'Refitting · ' + a.assembling + 'd remaining';
     if (a.fighting) return 'In combat at ' + (a.order?.progress === 1 ? a.order.path[0] : a.at);
     if (a.order?.schedule?.waiting) return reserveStatus(a.order, this.g.hour);
