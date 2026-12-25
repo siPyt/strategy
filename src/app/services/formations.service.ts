@@ -137,6 +137,8 @@ export function detach(g: Game, a: Army, code: string): Army | string {
   parent.children.splice(index, 1);
   const child: Army = {
     ...a,
+    front: undefined,
+    post: undefined,
     id: a.id + '/' + code,
     name: unit.name,
     commander: unit.level + ' staff',
@@ -173,6 +175,8 @@ export function reunite(g: Game, child: Army): Army | string {
     return 'Halt both formations in supply at ' + parent.at + '.';
   const slot = organization(parent).find((s) => s.unit.code === link.slot)!.unit;
   slot.children.splice(link.index, 0, child.formation);
+  if (child.formation.level === 'Corps')
+    slot.children.sort((a, b) => roman.indexOf(a.code) - roman.indexOf(b.code));
   for (const k of ['morale', 'experience', 'equipment', 'fatigue', 'hunger'] as const)
     parent[k] =
       (parent[k] * parent.troops + child[k] * child.troops) / (parent.troops + child.troops);

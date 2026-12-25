@@ -87,13 +87,16 @@
         [group]="operationGroup"
         [ring]="ring"
         [operation]="grand?.op"
+        [line]="lineView"
+        [choosingLine]="!!pickingFront"
+        [inspecting]="tab === 'Command' && panel"
         (unitPicked)="focusSubunit($event)"
         (zoomChange)="zoomChanged($event)"
         (surveyChange)="setSurvey($event)"
         [hour]="g.hour"
         [revision]="revision"
         [panel]="panel"
-        [targeting]="!!banner || !!plan"
+        [targeting]="!!banner || !!plan || !!lineView"
         [highlight]="
           ring || grand ? '' : tab === 'Industry' || tab === 'Province' ? location : target
         "
@@ -148,7 +151,7 @@
             <ico name="X" />
           </button>
         </div>
-      } @else if (army && !banner && !plan) {
+      } @else if (army && !banner && !plan && !lineView) {
         <div class="levels sheet" aria-label="Map detail">
           @for (l of levels; track l; let i = $index) {
             <button
@@ -182,7 +185,8 @@
               <button
                 [class.on]="
                   tab === t[0] ||
-                  (t[0] === 'Army' && (tab === 'Roster' || tab === 'Orders' || tab === 'Command'))
+                  (t[0] === 'Army' &&
+                    (tab === 'Roster' || tab === 'Orders' || tab === 'Command' || tab === 'Front'))
                 "
                 (click)="switchTab(t[0])"
               >
@@ -264,14 +268,40 @@
                         </button>
                       } @else {
                         <span>{{ routeStatus }}</span><span>{{
-                          a.fighting ? 'Engaged' : nextHours + ' h to sector'
+                          a.fighting
+                            ? 'Engaged'
+                            : a.order.resting
+                              ? 'Rest to 35% fatigue'
+                              : nextHours + ' h to sector'
                         }}</span>
                       }
                     </div>
                   }
-                  <button class="primary" (click)="switchTab('Orders')">
-                    <ico name="MoveRight" />Move / Attack<ico name="ChevronRight" />
-                  </button>
+                  @if (a.rout; as retreat) {
+                    <button class="withdrawal" (click)="findArmy(a.id)">
+                      <ico name="Route" /><span
+                        >Retreated at {{ retreat.morale }}% morale
+                        <sub>{{ retreat.path.join(' → ') }}</sub></span
+                      ><ico name="ChevronRight" />
+                    </button>
+                  } @else {
+                    <button class="primary" (click)="switchTab('Orders')">
+                      <ico name="MoveRight" />Move / Attack<ico name="ChevronRight" />
+                    </button>
+                  }
+                  @if (frontHQ; as hq) {
+                    <button class="hold-front" (click)="openFront()">
+                      <ico name="Shield" />{{
+                        hq.front ? 'Review front' : a.attachment ? 'Parent command' : 'Hold Front'
+                      }}
+                      @if (hq.front) {
+                        <span
+                          >{{ hq.front.length }}
+                          {{ hq.front.length === 1 ? 'sector' : 'sectors' }}</span
+                        >
+                      }
+                    </button>
+                  }
                   <div class="grid">
                     <button (click)="stop(true)"><ico name="Shovel" />Dig in</button>
                     <button (click)="resupply()" title="20 steel · 7 days">
@@ -285,6 +315,137 @@
             } @else {
               <div class="inner content">
                 @switch (tab) {
+                  @case ('Front') {
+                    @if (army; as a) {
+                      <button class="back" (click)="switchTab('Army')">
+                        <ico name="ArrowLeft" />{{ a.name }}
+                      </button>
+                      <h2>Hold Front</h2>
+                      @if (a.front; as line) {
+                        <small>Assigned sectors · {{ line.length }}</small>
+                        @for (key of line; track key) {
+                          <button class="entry" (click)="map?.focus(key)">
+                            <ico name="MapPin" /><span
+                              >{{ key }}
+                              <sub
+                                [class.danger]="
+                                  !guards(key).length || g.land[key].owner !== g.player
+                                "
+                              >
+                                {{
+                                  g.land[key].owner !== g.player
+                                    ? 'Lost'
+                                    : guards(key).length
+                                      ? 'Guards · ' + guards(key).length
+                                      : 'Unguarded'
+                                }}
+                              </sub>
+                            </span>
+                          </button>
+                        }
+                        <small>Field commands · {{ lineUnits.length }}</small>
+                        @for (unit of lineUnits; track unit.id) {
+                          <button class="entry" (click)="chooseArmy(unit)">
+                            <span
+                              >{{ unit.name }} · {{ count(unit.troops) }}
+                              <sub
+                                >{{ unit.at }}
+                                {{ unit.order ? '→ ' + unit.order.path.at(-1) : '' }} ·
+                                {{
+                                  unit.fighting
+                                    ? 'In combat'
+                                    : !unit.post
+                                      ? 'Independent'
+                                      : unit.order?.resting
+                                        ? 'Resting'
+                                        : unit.order
+                                          ? 'Deploying'
+                                          : 'Holding'
+                                }}</sub
+                              >
+                            </span>
+                          </button>
+                        }
+                        <p>
+                          Select a command to give separate orders. Moving it can leave a gap.
+                          Standing down halts deployment and leaves the corps separate.
+                        </p>
+                        <button (click)="releaseFront(false)">Stand down</button>
+                      } @else if (!frontier.length) {
+                        <p>No land frontier with a country at war. Use Dig in for local defense.</p>
+                      } @else {
+                        <p>
+                          Choose two ends of a continuous friendly frontier. Corps march from
+                          {{ a.at }} and dig in on arrival.
+                        </p>
+                        <label
+                          >First sector
+                          <select
+                            aria-label="First sector"
+                            (change)="selectFirst($any($event.target).value)"
+                          >
+                            @for (p of frontier; track p.name) {
+                              <option [value]="p.name" [selected]="p.name === firstPost">
+                                {{ p.name }}
+                              </option>
+                            }
+                          </select>
+                        </label>
+                        <label
+                          >Last sector
+                          <select
+                            aria-label="Last sector"
+                            (change)="selectLast($any($event.target).value)"
+                          >
+                            @for (k of ends; track k) {
+                              <option [value]="k" [selected]="k === lastPost">{{ k }}</option>
+                            }
+                          </select>
+                        </label>
+                        <button (click)="pickLine()"><ico name="MapPin" />Pick ends on map</button>
+                        @if (deployment; as plan) {
+                          <small
+                            >Deployment · {{ plan.posts.length }}
+                            {{ plan.posts.length === 1 ? 'sector' : 'sectors' }}</small
+                          >
+                          @for (post of plan.posts; track post.key) {
+                            <div class="front-post">
+                              <div class="row">
+                                <b>{{ post.key }}</b>{{ quantity(post.troops) }}
+                              </div>
+                              <sub
+                                >{{ post.corps.join(' · ') }} ·
+                                {{
+                                  post.route.length
+                                    ? 'March via ' + post.route.join(' → ')
+                                    : 'Dig in now'
+                                }}</sub
+                              >
+                            </div>
+                          }
+                          <button class="primary" (click)="issueFront()">
+                            <ico name="Shield" />Deploy front
+                          </button>
+                        } @else {
+                          <p class="risk">{{ frontError }}</p>
+                          @if (a.order && !a.fighting) {
+                            <button (click)="stop(); openFront()">Halt before deploying</button>
+                          }
+                        }
+                      }
+                      @if (lineUnits.length > 1) {
+                        <button (click)="releaseFront(true)">Regroup at {{ a.at }}</button>
+                        <p>
+                          Corps march back to the parent and rejoin on arrival. Keep headquarters in
+                          place.
+                        </p>
+                      }
+                      <p>
+                        Solid lines mark defended ground. Dashes indicate a thin screen or an open
+                        flank. Red rings show isolation.
+                      </p>
+                    }
+                  }
                   @case ('Army') {
                     <p>No active army. Raise reserves in Industry.</p>
                   }
@@ -537,7 +698,7 @@
                       <button class="entry" (click)="chooseArmy(a)">
                         <span
                           >{{ a.name }} · {{ count(a.troops)
-                          }}<sub>{{ a.at }} · {{ a.commander }}</sub
+                          }}<sub>{{ a.at }} · {{ a.post ? 'Hold ' + a.post : a.commander }}</sub
                           ><sub>{{ a.training ? a.training + 'd training' : a.trait }}</sub></span
                         >
                       </button>
@@ -766,7 +927,10 @@
         </button>
       }
       @if (banner) {
-        <button class="banner sheet" (click)="resetTarget(); panel = true">
+        <button
+          class="banner sheet"
+          (click)="pickingFront ? cancelPick() : resetTarget(); panel = true"
+        >
           {{ banner }} <ico name="X" />
         </button>
       }
@@ -957,6 +1121,11 @@
                   <article [class.danger]="e.urgent">
                     <small>{{ dateAt(e.hour) }} · {{ timeAt(e.hour) }}</small
                     >{{ e.message }}
+                    @if (e.armyId) {
+                      <button class="withdrawal" (click)="findArmy(e.armyId)">
+                        <ico name="MapPin" />Find army
+                      </button>
+                    }
                   </article>
                 }
               }
@@ -1034,7 +1203,17 @@
         (navigate)="fromManual($event)"
       />
     }
-    @if (notice) {
+    @if (notice && retreatNotice) {
+      <div class="toast sheet withdrawal" role="status">
+        <button (click)="findArmy(retreatNotice.id)">
+          <span
+            >{{ notice }}
+            <sub>{{ retreatNotice.rout ? 'Show retreat' : 'Find army' }} →</sub>
+          </span>
+        </button>
+        <button aria-label="Dismiss retreat" (click)="notice = ''"><ico name="X" /></button>
+      </div>
+    } @else if (notice) {
       <button class="toast sheet" role="status" (click)="notice = ''">
         {{ notice }}<ico name="X" />
       </button>

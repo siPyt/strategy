@@ -1,39 +1,150 @@
 import { Army, Game, Point, km, Layer, wolf } from '../../models/game.types';
 import { visible } from '../../services/recon.service';
-import { congestion } from '../../services/logistics.service';
+import { congestion, rationTime, recoveryHours } from '../../services/logistics.service';
 import { Box, overlaps } from './cartography';
-import { position, centerline, remainingLeg } from '../../services/geography.service';
+import {
+  position,
+  centerline,
+  remainingLeg,
+  remainingLine,
+} from '../../services/geography.service';
 import type { Marker } from './subcommands';
+import { alignment, FrontMap } from './front-lines';
 
 export interface Token extends Box {
   army: Army;
   selected: boolean;
+  angle: number;
+  anchor?: ReturnType<typeof alignment>;
+  members?: Army[];
+  risk?: string;
 }
-export function counters(g: Game, screen: (p: Point) => Point, zoom: number, selected?: Army) {
+
+// Consolidate only consecutive, stationary positions under the same commander.
+// Separate battles and isolated formations must remain individually selectable.
+export function commands(g: Game, selected?: Army, strategic = false) {
+  const left = new Set(
+    g.armies
+      .filter((a) => visible(g, a))
+      .sort((a, b) => Number(b === selected) - Number(a === selected)),
+  );
+  const groups: Army[][] = [];
+  for (const a of left) {
+    const group = [a];
+    left.delete(a);
+    if (strategic && a.nation === g.player && a.supply && !a.fighting && !a.order && !a.rout) {
+      for (const unit of group)
+        for (const b of left) {
+          if (
+            !b.supply ||
+            b.rout ||
+            b.fighting ||
+            b.order ||
+            (a.attachment?.parent ?? a.id) !== (b.attachment?.parent ?? b.id)
+          )
+            continue;
+          if (b.at !== unit.at && !g.land[unit.at].links.includes(b.at)) continue;
+          group.push(b);
+          left.delete(b);
+        }
+    }
+    groups.push(group);
+  }
+  return groups;
+}
+
+export function hit(t: Token, p: Point) {
+  const dx = p.x - t.x,
+    dy = p.y - t.y,
+    c = Math.cos(t.angle),
+    s = Math.sin(t.angle);
+  return Math.abs(dx * c + dy * s) <= t.w / 2 + 4 && Math.abs(dy * c - dx * s) <= t.h / 2 + 4;
+}
+
+export function counters(
+  g: Game,
+  screen: (p: Point) => Point,
+  zoom: number,
+  selected?: Army,
+  front?: FrontMap,
+  planning = false,
+) {
   const list: Token[] = [];
-  for (const a of g.armies
-    .filter((a) => visible(g, a))
-    .sort((a, b) => Number(b === selected) - Number(a === selected))) {
+  const groups = commands(g, selected, zoom < 1.95 && !planning);
+  const placed = new Map<string, number>();
+  for (const group of groups) {
+    const a = group[0];
     const p = g.land[a.at];
     const pos = screen(a.nation === g.player && a.order ? position(g, a) : p),
       important = a === selected;
     const small = zoom < 1.95;
-    const w = small ? 38 : zoom >= 4 ? 77 : important ? 65 : 51,
-      h = small ? 23 : zoom >= 4 ? 58 : important ? 36 : 29;
-    const item: Token = { ...pos, w, h, army: a, selected: important };
+    const compact = zoom >= 4 && !important && (!!a.post || !!a.attachment);
+    const w =
+        group.length > 1 ? 64 : small ? 38 : compact ? 54 : zoom >= 4 ? 77 : important ? 65 : 51,
+      h = small ? 23 : compact ? 32 : zoom >= 4 ? 58 : important ? 36 : 29;
+    const item: Token = {
+      ...pos,
+      w,
+      h,
+      army: a,
+      selected: important,
+      angle: 0,
+      risk: important && !planning ? front?.risks[0] : undefined,
+    };
+    if (group.length > 1) {
+      item.members = group;
+      item.x = group.reduce((n, b) => n + screen(g.land[b.at]).x, 0) / group.length;
+      item.y = group.reduce((n, b) => n + screen(g.land[b.at]).y, 0) / group.length;
+    }
+    const faces = front?.faces.get(a.at);
+    if (
+      !small &&
+      !a.rout &&
+      faces?.length &&
+      (a.fighting || a.nation !== g.player || !a.order) &&
+      !planning
+    ) {
+      const index = placed.get(a.at) ?? 0;
+      placed.set(a.at, index + 1);
+      const face = faces[0].contact ? faces[0] : faces[index % faces.length];
+      const anchor = alignment(face, screen);
+      const { normal, at, tilt } = anchor;
+      const offset = (Math.abs(normal.x) * w) / 2 + (Math.abs(normal.y) * h) / 2 + 7;
+      const x = at.x + normal.x * offset,
+        y = at.y + normal.y * offset;
+      const edge = km({ x, y }, pos);
+      // At very high zoom, keep the detailed command tree near its geographic focus.
+      if (edge < 155 || (!important && zoom < 8)) {
+        item.anchor = anchor;
+        item.angle = tilt;
+        item.x = x;
+        item.y = y;
+      }
+    }
+    const origin = { x: item.x, y: item.y };
     // Separate crowded counters without relocating their province.
     for (let i = 0; i < 90; i++) {
       if (
         !list.some(
           (t) =>
-            overlaps({ ...item, w: w + 5, h: h + 5 }, t) ||
+            overlaps({ ...item, w: w + 8, h: h + (item.angle || t.angle ? 24 : 7) }, t) ||
             (t.selected && overlaps(item, { x: t.x, y: t.y + t.h / 2 + 17, w: 130, h: 26 })),
         )
       )
         break;
-      const d = 12 + Math.floor(i / 9) * 11;
-      item.x = pos.x + Math.cos(i * 2.4) * d;
-      item.y = pos.y + Math.sin(i * 2.4) * d;
+      if (item.anchor) {
+        const { normal: n } = item.anchor;
+        const rank = (i + 1) % 7;
+        const lateral = [0, 1, -1, 2, -2, 3, -3][rank] * Math.min(40, Math.max(25, w * 0.51));
+        const depth = Math.floor((i + 1) / 7) * (h + 12);
+        if (Math.abs(lateral) > item.anchor.width / 2 + 55) continue;
+        item.x = origin.x + n.x * depth + n.y * lateral;
+        item.y = origin.y + n.y * depth - n.x * lateral;
+      } else {
+        const d = 14 + Math.floor(i / 8) * 16;
+        item.x = origin.x + Math.cos(i * 2.4) * d;
+        item.y = origin.y + Math.sin(i * 2.4) * d;
+      }
     }
     list.push(item);
   }
@@ -87,6 +198,26 @@ export function drawLeg(
     }
   }
   ctx.restore();
+}
+
+// Replay the withdrawal on the map without issuing orders or moving the
+// simulation clock. Keep the actual landing point if counters are stacked.
+export function drawRetreat(
+  ctx: CanvasRenderingContext2D,
+  g: Game,
+  token: Token,
+  screen: (p: Point) => Point,
+  progress: number,
+) {
+  const path = token.army.rout!.path;
+  const line: Point[] = [];
+  for (let i = 1; i < path.length; i++) {
+    const points = centerline(g.land[path[i - 1]], g.land[path[i]]).map(screen);
+    if (i === path.length - 1) points[points.length - 1] = { x: token.x, y: token.y };
+    line.push(...points);
+    drawLeg(ctx, points, '#ad5216', token.selected ? 4 : 3, true);
+  }
+  if (progress < 1) Object.assign(token, remainingLine(line, progress)[0]);
 }
 
 export function vectors(
@@ -188,7 +319,7 @@ export function drawCounter(
         : root.level === 'Division'
           ? 1
           : 0;
-  const mini = w < 45,
+  const mini = w < 45 || !!t.members,
     big = w > 70;
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));
@@ -196,19 +327,8 @@ export function drawCounter(
   ctx.textAlign = 'center';
   ctx.lineJoin = 'round';
   ctx.lineCap = 'square';
-  if (!a.supply) {
-    ctx.beginPath();
-    ctx.ellipse(0, 0, w * 0.8, h * 0.94, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = '#261a15';
-    ctx.lineWidth = 6;
-    ctx.stroke();
-    ctx.setLineDash([9, 5]);
-    ctx.lineDashOffset = -performance.now() / 65;
-    ctx.strokeStyle = '#fc453b';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
+  ctx.save();
+  ctx.rotate(t.angle);
   if (selected) {
     ctx.shadowColor = '#ffe581';
     ctx.shadowBlur = 12;
@@ -229,7 +349,7 @@ export function drawCounter(
   ctx.lineWidth = 1.1;
   ctx.strokeStyle = selected ? '#ffd878' : '#f3ebd6';
   ctx.strokeRect(-w / 2 + 1.5, -h / 2 + 1.5, w - 3, h - 3);
-  const iconWidth = w * 0.42,
+  const iconWidth = t.members ? 22 : w * 0.42,
     iconHeight = iconWidth * 0.6;
   const left = -w / 2 + 5,
     mid = big ? -12 : mini ? -1 : -2;
@@ -249,13 +369,17 @@ export function drawCounter(
   ctx.fillStyle = '#fff8e7';
   ctx.font = '700 ' + (mini ? 13 : big ? 21 : 18) + 'px "Barlow Condensed"';
   ctx.fillText(
-    branch
-      ? 'HQ'
-      : !friendly
-        ? String(Math.max(1, Math.ceil(a.troops / 13500)))
-        : divisions
-          ? String(divisions)
-          : 'III',
+    t.members
+      ? '×' + t.members.length
+      : friendly && a.attachment && root.level === 'Corps'
+        ? root.code
+        : branch
+          ? 'HQ'
+          : !friendly
+            ? String(Math.max(1, Math.ceil(a.troops / 13500)))
+            : divisions
+              ? String(divisions)
+              : 'III',
     w * 0.255,
     mid + 1,
   );
@@ -276,28 +400,59 @@ export function drawCounter(
       ctx.fillRect(left, big ? 2 + i * 4 : h / 2 - 7, ((w - 10) * v) / 100, 2.5);
     }
   }
+  if (t.anchor) {
+    const n = t.anchor.normal,
+      dx = n.x * Math.cos(t.angle) + n.y * Math.sin(t.angle),
+      dy = n.y * Math.cos(t.angle) - n.x * Math.sin(t.angle);
+    ctx.fillStyle = a.fighting ? '#ff683d' : '#f6d397';
+    if (Math.abs(dx) > Math.abs(dy)) ctx.fillRect(-Math.sign(dx) * (w / 2 + 3) - 1.5, -h / 2, 3, h);
+    else ctx.fillRect(-w / 2, -Math.sign(dy) * (h / 2 + 3) - 1.5, w, 3);
+  }
+  ctx.restore();
   if (
-    (selected || a.fighting || (big && friendly) || tracked) &&
-    !(branch && ctx.canvas.clientWidth <= 720)
+    (selected || a.rout || a.fighting || !a.supply || (big && friendly) || tracked) &&
+    !(branch && ctx.canvas.clientWidth <= 720 && a.supply && !t.risk)
   ) {
     ctx.font = '600 13px "IBM Plex Sans"';
-    const title = a.fighting
-      ? 'In combat'
-      : tracked
-        ? a.name
-        : big
-          ? (branch ? command.name + ' · ' : a.training ? 'Green · ' : 'Regular · ') +
-            (strength < 10000
-              ? strength.toLocaleString('en-US')
-              : Math.round(strength / 1000) + 'k')
-          : a.name;
+    const title = !a.supply
+      ? 'CUT OFF' + (friendly ? ' · ' + rationTime(g, a) : '')
+      : a.rout
+        ? (selected && ctx.canvas.clientWidth > 720 ? a.at + ' · ' : '') +
+          'Regrouping · ' +
+          recoveryHours(g, a) +
+          'h'
+        : t.members
+          ? t.members.length +
+            ' commands · ' +
+            Math.round(t.members.reduce((s, b) => s + b.troops, 0) / 1000) +
+            'k'
+          : a.fighting
+            ? 'In combat'
+            : t.risk
+              ? 'Last route · ' + t.risk
+              : tracked
+                ? a.name
+                : big
+                  ? (branch ? command.name + ' · ' : a.training ? 'Green · ' : 'Regular · ') +
+                    (strength < 10000
+                      ? strength.toLocaleString('en-US')
+                      : Math.round(strength / 1000) + 'k')
+                  : a.name;
     const size = ctx.measureText(title).width + 16;
-    ctx.fillStyle = a.fighting ? '#882a1b' : '#17212bed';
-    ctx.fillRect(-size / 2, h / 2 + 6, size, 22);
+    const offset = (Math.abs(Math.sin(t.angle)) * w) / 2;
+    ctx.fillStyle =
+      a.rout && a.supply
+        ? '#833f17'
+        : a.fighting || !a.supply
+          ? '#882a1b'
+          : t.risk
+            ? '#744015'
+            : '#17212bed';
+    ctx.fillRect(-size / 2, h / 2 + 6 + offset, size, 22);
     ctx.fillStyle = selected ? '#f4cf83' : '#fff5df';
-    ctx.fillText(title, 0, h / 2 + 16);
+    ctx.fillText(title, 0, h / 2 + 16 + offset);
   }
-  if (friendly && (a.dug || !a.supply || congestion(g, a))) {
+  if (friendly && (a.dug || !a.supply || (big && congestion(g, a)))) {
     ctx.font = 'bold 14px Georgia';
     ctx.fillStyle = '#3e231c';
     ctx.fillText(!a.supply ? '!' : a.dug ? '▼' : '≋', 0, -h / 2 - 10);

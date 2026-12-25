@@ -52,6 +52,7 @@ import {
   assign,
   maritime,
   refreshSupply,
+  recoveryHours,
   rationTime,
   hoursLeft,
   congestion,
@@ -102,9 +103,28 @@ import type { GrandOperation } from '../../models/game.types';
 import { Estimate, estimate } from '../../services/estimate.service';
 import { resolveObjectives } from '../../services/operations.service';
 import { recordContacts } from '../../services/recon.service';
+import {
+  FrontPlan,
+  corpsCount,
+  frontier,
+  frontUnits,
+  headquarters,
+  holdFront,
+  regroup,
+  standDown,
+  stretches,
+} from '../../services/front.service';
 
 type Tab =
-  'Army' | 'Industry' | 'Diplomacy' | 'Air ops' | 'Province' | 'Orders' | 'Roster' | 'Command';
+  | 'Army'
+  | 'Industry'
+  | 'Diplomacy'
+  | 'Air ops'
+  | 'Province'
+  | 'Orders'
+  | 'Roster'
+  | 'Command'
+  | 'Front';
 type Dialog =
   | 'Campaign'
   | 'Choose nation'
@@ -163,6 +183,103 @@ export class GamePage implements OnInit, OnDestroy {
   }
   readonly reserveStatus = reserveStatus;
   readonly emptyPath: string[] = [];
+  frontier: Province[] = [];
+  ends: string[] = [];
+  firstPost = '';
+  lastPost = '';
+  pickingFront?: 'first' | 'last';
+  deployment?: FrontPlan;
+  frontError = '';
+  get frontHQ() {
+    return this.army && headquarters(this.g, this.army);
+  }
+  get lineUnits() {
+    const hq = this.frontHQ;
+    return hq ? frontUnits(this.g, hq) : [];
+  }
+  get drafting() {
+    return this.tab === 'Front' && !!this.panel && !this.frontHQ?.front;
+  }
+  get lineView() {
+    if (this.tab !== 'Front' || !(this.panel || this.pickingFront)) return undefined;
+    if (this.pickingFront === 'first') return this.frontier.map((p) => p.name);
+    if (this.pickingFront === 'last') return this.ends;
+    return this.frontHQ?.front ?? this.deployment?.line;
+  }
+  guards(key: string) {
+    return this.armies.filter(
+      (a) => a.at === key && (!a.order || a.order.schedule?.waiting || a.fighting),
+    );
+  }
+  openFront() {
+    const a = this.frontHQ;
+    if (!a) return;
+    this.speed = 0;
+    this.chooseArmy(a, false);
+    this.switchTab('Front');
+    this.frontError = '';
+    this.deployment = undefined;
+    this.frontier = frontier(this.g, a);
+    if (a.front)
+      this.map?.fit(
+        a.front.map((k) => this.g.land[k]),
+        false,
+        9,
+      );
+    else this.selectFirst(this.frontier[0]?.name ?? '');
+  }
+  selectFirst(key: string) {
+    this.firstPost = key;
+    this.ends = [...stretches(this.frontier, key, corpsCount(this.army!)).keys()];
+    this.selectLast(this.ends.at(-1) ?? '');
+  }
+  selectLast(key: string) {
+    this.lastPost = key;
+    const plan = holdFront(this.g, this.army!, this.firstPost, key);
+    this.deployment = typeof plan === 'string' ? undefined : plan;
+    this.frontError = typeof plan === 'string' ? plan : '';
+    if (this.deployment)
+      this.map?.fit(
+        this.deployment.line.map((k) => this.g.land[k]),
+        false,
+        9,
+      );
+  }
+  pickLine() {
+    this.speed = 0;
+    this.pickingFront = 'first';
+    this.panel = false;
+    this.map?.fit(this.frontier, true);
+  }
+  cancelPick() {
+    this.pickingFront = undefined;
+    this.panel = true;
+    this.selectLast(this.lastPost);
+  }
+  issueFront() {
+    const result = holdFront(
+      this.g,
+      this.army!,
+      this.firstPost,
+      this.lastPost,
+      true,
+      this.deployment?.line,
+    );
+    if (typeof result === 'string') return this.toast(result);
+    this.deployment = undefined;
+    this.refresh();
+    this.notice = '';
+    document.querySelector('.panel .scroll')?.scrollTo(0, 0);
+  }
+  releaseFront(recall: boolean) {
+    const a = this.army!;
+    if (recall) {
+      const error = regroup(this.g, a);
+      if (error) return this.toast(error);
+    } else standDown(this.g, a);
+    this.chooseArmy(a);
+    this.refresh();
+  }
   desk?: Desk;
   plan?: Estimate;
   pauseOnContact = true;
@@ -345,6 +462,8 @@ export class GamePage implements OnInit, OnDestroy {
       this.dialog ||
       this.desk ||
       this.plan ||
+      this.drafting ||
+      this.pickingFront ||
       !this.g ||
       this.surveying
     )
@@ -365,13 +484,34 @@ export class GamePage implements OnInit, OnDestroy {
         break;
       }
       const running = this.runningPhase;
-      if (
+      const phaseEnded =
         running &&
         (running.op.phase !== running.phase ||
           running.op.state === 'Review' ||
           running.op.state === 'Awaiting orders' ||
-          !this.g.ops.operations?.includes(running.op))
-      ) {
+          !this.g.ops.operations?.includes(running.op));
+      const routed =
+        this.g.log[0]?.hour > start && this.g.log.find((e) => e.hour > start && e.armyId);
+      if (routed) {
+        const unit = this.armies.find((a) => a.id === routed.armyId);
+        if (unit?.rout) {
+          for (const a of this.armies) if (a.rout?.hour === this.g.hour) this.map?.replayRetreat(a);
+          if (this.army?.rout?.hour === this.g.hour && this.tab === 'Army')
+            this.location = this.army.at;
+          const pause = this.pauseOnContact || phaseEnded;
+          if (pause) this.speed = 0;
+          this.toast(
+            (pause ? 'Clock paused · ' : '') +
+              routed.message +
+              ' Regrouping for ' +
+              recoveryHours(this.g, unit) +
+              'h.',
+            unit,
+          );
+          if (pause) break;
+        }
+      }
+      if (phaseEnded) {
         this.speed = 0;
         this.toast(
           running.op.name +
@@ -391,6 +531,7 @@ export class GamePage implements OnInit, OnDestroy {
     if (!this.army || !this.g.armies.includes(this.army)) {
       this.army = this.armies[0];
       this.code = 'HQ';
+      if (this.tab === 'Front') this.tab = 'Army';
       this.resetTarget();
     }
     if (
@@ -532,6 +673,7 @@ export class GamePage implements OnInit, OnDestroy {
   previous = 1;
   speeds = [0, 1, 2, 5];
   notice = '';
+  retreatNotice?: Army;
   failure = '';
   hasSave = false;
   private timer = 0;
@@ -641,25 +783,33 @@ export class GamePage implements OnInit, OnDestroy {
     const a = this.army;
     if (!a) return '';
     if (!a.supply) return 'Encircled · ' + rationTime(this.g, a) + ' of rations';
-    if (a.assembling) return 'Refitting · ' + a.assembling + 'd remaining';
+    if (a.rout) return 'Regrouping · Move in ' + recoveryHours(this.g, a) + 'h';
+    if (a.assembling) return 'Refitting · Move in ' + recoveryHours(this.g, a) + 'h';
     if (a.fighting) return 'In combat at ' + (a.order?.progress === 1 ? a.order.path[0] : a.at);
     if (a.order?.schedule?.waiting) return reserveStatus(a.order, this.g.hour);
+    if (a.order?.resting) return 'Resting en route to ' + a.order.path.at(-1);
+    if (a.order?.deployment) return a.order.deployment + ' · March to ' + a.order.path.at(-1);
+    if (a.post === a.at) return 'Dug in · Hold Front at ' + a.at;
     if (a.order) return a.order.mode + ' to ' + a.order.path.at(-1);
     return a.dug ? 'Dug in at ' + a.at : 'Holding at ' + a.at;
   }
   get banner() {
+    if (this.pickingFront) return 'Hold Front · Select ' + this.pickingFront + ' sector';
     if (this.mode) return this.mode + ' · Select destination';
     if (this.airTarget) return this.mission + ' · Select target';
     return '';
   }
   async ngOnInit() {
     try {
-      const [res, detail] = await Promise.all([
+      const [res, detail, fronts] = await Promise.all([
         fetch('assets/theater.json'),
         fetch('assets/atlas-detail.json'),
+        fetch('assets/frontiers.json'),
       ]);
-      if (!res.ok || !detail.ok) throw new Error();
+      if (!res.ok || !detail.ok || !fronts.ok) throw new Error();
       this.atlas = await res.json();
+      const boundaries = await fronts.json();
+      for (const [name, p] of Object.entries(this.atlas.provinces)) p.boundaries = boundaries[name];
       attachGeography(this.atlas, await detail.json());
       this.hasSave = !!loadCampaign(this.atlas);
       const weekly = loadCampaign(this.atlas, 'weekly');
@@ -708,15 +858,39 @@ export class GamePage implements OnInit, OnDestroy {
     this.revision++;
   }
   speedTo(n: number) {
-    if (this.dialog || this.desk || this.plan || this.surveying) return;
+    if (
+      this.dialog ||
+      this.desk ||
+      this.plan ||
+      this.surveying ||
+      this.drafting ||
+      this.pickingFront
+    )
+      return;
     this.runningPhase = undefined;
     this.speed = n;
     if (n) this.previous = n;
   }
-  toast(message: string) {
+  findArmy(id: string) {
+    const unit = this.armies.find((a) => a.id === id);
+    if (!unit) return this.toast('This formation is no longer a separate field command.');
+    this.speed = 0;
+    this.dialog = undefined;
+    this.desk = undefined;
+    this.notice = '';
+    if (this.surveying) this.map?.closeSurvey();
+    this.chooseArmy(unit, false);
+    if (unit.rout) {
+      this.panel = !this.isMobile;
+      this.map?.replayRetreat(unit, this.panel ? 'panel' : 'overview');
+      this.tab = 'Army';
+    } else this.map?.focusArmy(unit, true);
+  }
+  toast(message: string, retreat?: Army) {
     this.notice = message;
+    this.retreatNotice = retreat;
     clearTimeout(this.dismiss);
-    this.dismiss = window.setTimeout(() => (this.notice = ''), 3600);
+    this.dismiss = window.setTimeout(() => (this.notice = ''), retreat ? 12000 : 3600);
   }
   refresh(message?: string) {
     this.revision++;
@@ -753,11 +927,25 @@ export class GamePage implements OnInit, OnDestroy {
     this.dialog = undefined;
   }
   togglePanel() {
+    if (this.tab === 'Front') {
+      const line = this.lineView;
+      this.switchTab('Army');
+      this.panel = false;
+      if (line?.length)
+        this.map?.fit(
+          line.map((k) => this.g.land[k]),
+          true,
+          7,
+        );
+      this.tab = 'Army';
+      return;
+    }
     this.panel = !this.panel;
     this.resetTarget();
     if (this.panel && this.isMobile && this.army) this.map?.focusArmy(this.army, true);
   }
   resetTarget() {
+    this.pickingFront = undefined;
     this.operationGroup = '';
     this.grand = undefined;
     this.ring = undefined;
@@ -789,6 +977,25 @@ export class GamePage implements OnInit, OnDestroy {
   }
   pick({ province: p, army, quick }: { province: Province; army?: Army; quick: boolean }) {
     if (this.dialog) return;
+    if (this.pickingFront) {
+      if (this.pickingFront === 'first') {
+        if (!this.frontier.includes(p))
+          return this.toast('Choose a highlighted friendly frontier sector.');
+        this.selectFirst(p.name);
+        this.pickingFront = 'last';
+        this.map?.fit(
+          this.ends.map((k) => this.g.land[k]),
+          true,
+        );
+      } else {
+        if (!this.ends.includes(p.name))
+          return this.toast('Choose a highlighted sector within reach.');
+        this.pickingFront = undefined;
+        this.panel = true;
+        this.selectLast(p.name);
+      }
+      return;
+    }
     if (this.grand) {
       this.showDesk('Plans');
       return;
@@ -857,6 +1064,7 @@ export class GamePage implements OnInit, OnDestroy {
     if (!a) return;
     if (a.order && maritime(a.order.mode)) return this.toast('Embarkation is already under way.');
     a.order = undefined;
+    if (!dig || a.post !== a.at) a.post = undefined;
     a.dug = dig ? Math.max(1, a.dug) : 0;
     report(this.g, a.name + (dig ? ' is entrenching at ' : ' halted at ') + a.at + '.');
     this.refresh();
@@ -955,6 +1163,8 @@ export class GamePage implements OnInit, OnDestroy {
       if (this.desk) this.desk = undefined;
       else if (this.plan) this.switchTab('Orders');
       else if (this.dialog) this.close();
+      else if (this.pickingFront) this.cancelPick();
+      else if (this.tab === 'Front') this.switchTab('Army');
       else if (this.surveying) this.map?.closeSurvey();
       else if (this.operationGroup || this.ring || this.grand) this.leaveOverview();
       else if (this.mode || this.airTarget) {

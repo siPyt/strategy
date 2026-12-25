@@ -1,3 +1,12 @@
+# 2026.12.24-00009 · 24 December 2026
+
+Added Hold Front orders, corps deployment and recall, living front lines,
+pocket outlines, supply warnings and fading capture arrows. Recorded retreat
+paths, morale at the break and recovery time. Added map replays and links
+from the War log. Updated the field manual and map compiler. Followed the
+shared global, Angular and TypeScript guides with the Expert Prompt Engineer,
+JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.24-00008 · 24 December 2026
 
 Added five linked lessons, a generated how-to document and projected supply

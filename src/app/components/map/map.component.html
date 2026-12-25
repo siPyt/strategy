@@ -69,7 +69,9 @@
     ><ico [name]="layersOpen ? 'ChevronDown' : 'ChevronUp'" />
   </button>
   @if (layer === 'Recon' && !layersOpen) {
-    <div class="legend sheet"><span>Outside observation</span><span>Air patrol</span></div>
+    <div class="legend sheet">
+      <span>Outside observation</span><span>Air patrol</span><span>Red dashes · Thin defense</span>
+    </div>
   }
   <div class="mini sheet">
     <canvas

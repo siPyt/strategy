@@ -76,6 +76,24 @@ supplied formation outside combat, select the subordinate unit and choose **Deta
 independent orders**. Halt both forces in supply in the same sector to rejoin.
 Survivors return to the parent with their losses, fatigue and equipment condition.
 
+## Holding a front
+
+Select a supplied army at rest and choose **Army → Hold Front**. Choose the
+first and last sectors from the lists or **Pick ends on map**. With Germany's
+opening orders off, try Army Group South from Breslau to Gleiwitz via Oppeln.
+Review the troop counts and routes, then choose **Deploy front**. Headquarters
+retains troops at the first post. Detached corps march to the other posts, rest
+when exhausted and dig in on arrival. **Review front** shows uncovered sectors.
+**Stand down** leaves the corps separate. **Regroup** brings them back to
+headquarters with their remaining troops. Keep headquarters in place during recall.
+
+On the political map the line follows current control. A dashed stretch means
+defenders fill less than 65% of the estimated frontage. This is a map estimate
+and has no effect on combat. Recon marks observed weak enemy sectors in red.
+Select a formation to see a vulnerable supply road in gold. A red perimeter
+and a ration countdown mark isolation. Planned movements use dashed arrows.
+Broad arrows mark your completed land captures and fade over seven game days.
+
 ## Reading the scale of the theater
 
 Open **Scale** below the zoom controls. **Army span** groups your field troops
@@ -177,6 +195,16 @@ sides and the change in effective combat power. Expand each command to inspect
 casualties and readiness. Samples are kept at six-hour intervals and at the latest
 hour of contact.
 
+If morale drops below 15%, the army can rout. Surviving troops automatically
+retreat one or two friendly sectors from their position toward supply. An
+attacker first withdraws from the objective to its approach sector. The game
+resolves this immediately. **Show retreat** replays the withdrawal on the map
+without advancing time. Open **War log → Find army** to locate the survivors.
+While they regroup, **Army** shows the route, morale at the break and hours
+until movement resumes. The battle report retains the route after recovery.
+Older saves can link an unambiguous army name to its current position, but
+only new retreats have a recorded path.
+
 Terrain and visibility limit frontage. Under clear skies, up to 180,000 troops per
 side can fight on a single plains approach, compared with 65,000 in mountains.
 Additional approaches open room for more troops. An approach needs at least 2,500
@@ -230,7 +258,7 @@ countries, rivers, lakes and [shaded relief](https://www.naturalearthdata.com/do
 The processed map is checked in. To rebuild it, put ne_10m_admin_0_countries.zip,
 ne_10m_rivers_lake_centerlines.zip, ne_10m_lakes.zip and SR_HR.tif in .cache/map.
 Add ne_10m_rivers_europe.zip and ne_10m_populated_places_simple.zip. Run
-`python tools/theater.py` followed by `python tools/terrain.py` from the project root
+`python tools/theater.py`, `python tools/frontiers.py` and `python tools/terrain.py` in order from the project root
 with NumPy, SciPy, Shapely 2.1+, pyshp and Rasterio installed.
 
 The terrain compiler caches [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)

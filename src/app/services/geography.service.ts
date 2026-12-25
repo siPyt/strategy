@@ -138,9 +138,12 @@ export function remainingLeg(g: Game, a: Army): Point[] {
     o = a.order;
   if (!o) return [p];
   const dest = g.land[o.path[0]];
-  const line = centerline(p, dest);
+  return remainingLine(centerline(p, dest), Math.min(a.fighting ? 0.9 : 1, o.progress));
+}
+
+export function remainingLine(line: Point[], progress: number): Point[] {
   const length = line.slice(1).reduce((s, p, i) => s + km(line[i], p), 0);
-  let left = length * Math.min(a.fighting ? 0.9 : 1, o.progress);
+  let left = length * progress;
   for (let i = 1; i < line.length; i++) {
     const from = line[i - 1],
       to = line[i],
@@ -152,7 +155,7 @@ export function remainingLeg(g: Game, a: Army): Point[] {
       ];
     left -= d;
   }
-  return [dest];
+  return [line[line.length - 1]];
 }
 
 export function position(g: Game, a: Army) {

@@ -56,6 +56,7 @@ export function peace(g: Game, a: Country, b: Country) {
         army.assembling = 3;
       }
       if (army.order?.path.some((k) => g.land[k].owner === d.id)) army.order = undefined;
+      if (!army.order && army.post !== army.at) army.post = undefined;
     }
   }
   report(g, a.name + ' and ' + b.name + ' sign an armistice.', true);

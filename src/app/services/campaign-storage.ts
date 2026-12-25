@@ -47,6 +47,14 @@ export function loadCampaign(atlas: Atlas, slot: Slot = 'manual'): Game | undefi
       });
     }
     g.armies = g.armies.map((a) => ({ ...serviceRecord(), ...a }));
+    // Older reports saved only a name and destination. Link the surviving
+    // command when unambiguous, without guessing the path or break morale.
+    for (const entry of g.log) {
+      if (entry.armyId || !entry.message.includes(' routed to ')) continue;
+      const [name, destination] = entry.message.split(' routed to ');
+      const matches = g.armies.filter((a) => a.nation === g.player && a.name === name);
+      if (matches.length === 1 && g.land[destination.slice(0, -1)]) entry.armyId = matches[0].id;
+    }
     g.armies.forEach((a, i) => (a.formation ??= organize(a.name, a.strength, a.armor, i)));
     for (const c of Object.values(g.countries))
       c.invasions ??= c.id === 'DE' && c.wars.includes('PL') ? ['PL'] : [];

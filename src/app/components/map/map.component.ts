@@ -12,8 +12,18 @@ import {
 } from '@angular/core';
 import { Army, Atlas, Game, Layer, Point, Province, km } from '../../models/game.types';
 import { Icon } from '../icon.component';
-import { Box, Cartography, lettering } from './cartography';
-import { Token, counters, drawCounter, drawLeg, vectors, annotations } from './counters';
+import { Box, Cartography, lettering, overlaps } from './cartography';
+import {
+  Token,
+  counters,
+  drawCounter,
+  drawLeg,
+  drawRetreat,
+  vectors,
+  annotations,
+  hit,
+} from './counters';
+import { readFront, FrontMap, drawFront, drawHistory, drawLastRoad } from './front-lines';
 import { Terrain } from './terrain';
 import { drawTree, subcommands, Marker, branch } from './subcommands';
 import { detailZoom, levels, zoomLevel } from '../../services/formations.service';
@@ -100,6 +110,11 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() group = '';
   @Input() ring?: RingView;
   @Input() operation?: GrandOperation;
+  @Input() line?: string[];
+  @Input() choosingLine = false;
+  @Input() inspecting = false;
+  private front?: FrontMap;
+  private readonly reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   readonly levels = levels;
   get echelon() {
@@ -124,6 +139,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private frame = 0;
   private animation = 0;
   private tokens: Token[] = [];
+  private replays = new Map<Army, number>();
   private touches = new Map<number, Point>();
   private moved = false;
   private anchor = { x: 0, y: 0 };
@@ -182,10 +198,16 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     document.fonts.ready.then(() => this.refresh());
     queueMicrotask(() => this.resize());
     this.animation = window.setInterval(() => {
-      if (this.g.armies.some((a) => !a.supply)) this.render();
+      if (
+        !this.reduceMotion.matches &&
+        !this.survey &&
+        this.g.armies.some((a) => (!a.supply || a.fighting) && visible(this.g, a))
+      )
+        this.render();
     }, 120);
   }
   ngOnChanges() {
+    this.front = undefined;
     if (
       this.hover?.a &&
       (this.g !== this.initGame ||
@@ -195,6 +217,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     )
       this.hover = undefined;
     if (this.initGame !== this.g) {
+      this.replays.clear();
       this.survey = undefined;
       this.previous = undefined;
       this.blocks = [];
@@ -239,7 +262,20 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   focusArmy(a: Army, panel = this.panel) {
     this.centerOn(position(this.g, a), panel);
   }
-  fit(points: Point[], overview = false) {
+  replayRetreat(a: Army, focus?: 'overview' | 'panel') {
+    if (!a.rout || a.nation !== this.g.player) return;
+    if (focus) {
+      this.layer = 'Political';
+      this.fit(
+        a.rout.path.map((k) => this.g.land[k]),
+        focus === 'overview',
+        7,
+      );
+    }
+    if (!this.reduceMotion.matches) this.replays.set(a, performance.now());
+    this.render();
+  }
+  fit(points: Point[], overview = false, ceiling = 16) {
     const xs = points.map((p) => p.x),
       ys = points.map((p) => p.y);
     const x = Math.min(...xs),
@@ -251,6 +287,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.zoom = Math.max(
       1,
       Math.min(
+        ceiling,
         overview ? 14 : 16,
         (this.width - (desktop ? (overview ? 350 : 550) : 155)) / ((w + 25) * factor),
         (this.h * (overview ? 0.61 : desktop ? 0.66 : 0.31)) / ((h + 25) * factor),
@@ -286,7 +323,13 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     };
     this.render();
   }
-  zoomBy(amount: number, anchor: Point = { x: this.width / 2, y: this.h / 2 }) {
+  zoomBy(
+    amount: number,
+    anchor: Point = {
+      x: this.width / 2 + (this.panel && this.width > 720 && !this.survey ? 138 : 0),
+      y: this.h / 2 - (this.panel && this.width <= 720 && !this.survey ? this.h * 0.285 - 20 : 0),
+    },
+  ) {
     const before = this.world(anchor);
     this.zoom = Math.min(40, Math.max(this.survey ? 0.15 : 1, this.zoom * amount));
     if (!this.survey) this.zoomChange.emit(this.zoom);
@@ -352,6 +395,21 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       return;
     }
     ctx.setTransform(s * d, 0, 0, s * d, origin.x * d, origin.y * d);
+    const front = (this.front ??= readFront(this.g, this.army));
+    if (this.line) {
+      for (const key of this.line) {
+        const path = this.geo.paths[key];
+        ctx.fillStyle = '#efbc4647';
+        ctx.fill(path, 'evenodd');
+        ctx.lineWidth = 3 / s;
+        ctx.strokeStyle = '#80511b';
+        ctx.stroke(path);
+        ctx.lineWidth = 1.6 / s;
+        ctx.strokeStyle = '#ffe69c';
+        ctx.stroke(path);
+      }
+    }
+    drawFront(ctx, this.g, front, s, !this.reduceMotion.matches, this.layer === 'Recon');
     if (this.highlight && this.geo.paths[this.highlight]) {
       const path = this.geo.paths[this.highlight];
       ctx.fillStyle = '#fff1a345';
@@ -394,10 +452,18 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       ctx.restore();
     }
     ctx.setTransform(d, 0, 0, d, 0, 0);
-    const list = counters(this.g, this.screen, this.zoom, this.army);
+    const planning = !!(
+      this.ring ||
+      this.operation ||
+      this.group ||
+      this.line ||
+      this.preview.length
+    );
+    if (!planning && this.layer === 'Political') drawHistory(ctx, this.g, this.screen);
+    const list = counters(this.g, this.screen, this.zoom, this.army, front, planning && !this.line);
     this.tokens = list;
     this.markers =
-      this.targeting || this.group || this.ring || this.operation
+      this.targeting || this.group || this.ring || this.operation || !this.inspecting
         ? []
         : subcommands(
             list,
@@ -408,9 +474,11 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
               : 126,
           );
     const occupied: Box[] = [
-      ...list.map((t) => ({ ...t, h: t.h + (t.selected ? 50 : 6), w: t.w + 6 })),
+      ...list.map((t) => ({ ...t, h: t.h + (t.selected ? 60 : 12), w: t.w + 10 })),
       ...this.markers.map((m) => ({ ...m, h: m.h + 30 })),
     ];
+    if (this.line)
+      for (const k of this.line) occupied.push({ ...this.screen(this.g.land[k]), w: 130, h: 64 });
     if (this.ring) {
       for (const key of this.ring.objectives)
         occupied.push({ ...this.screen(this.g.land[key]), w: 136, h: 48 });
@@ -444,12 +512,66 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     const focused = this.group
       ? list.filter((t) => t.army.order?.schedule?.group === this.group)
       : list;
-    if (!this.ring && !this.operation)
+    if (!this.ring && !this.operation && (!this.line || this.army?.front))
       vectors(ctx, this.g, focused, this.layer, this.screen, this.preview);
+    if (!planning && this.army && (this.layer === 'Political' || this.layer === 'Supply'))
+      drawLastRoad(ctx, this.g, this.army, front, this.screen);
     annotations(ctx, this.g, this.screen, this.layer, this.zoom);
+    if ((!planning || this.army?.front) && this.zoom >= 4) {
+      ctx.save();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = '#1b3245c4';
+      ctx.setLineDash([5, 4]);
+      for (const t of list) {
+        if (!t.army.attachment || t.army.nation !== this.g.player) continue;
+        const parent = list.find((b) => b.army.id === t.army.attachment?.parent);
+        if (!parent || (!parent.selected && !t.selected) || t.army.order) continue;
+        ctx.beginPath();
+        ctx.moveTo(parent.x, parent.y);
+        ctx.lineTo(t.x, t.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (!this.choosingLine) {
+      ctx.save();
+      for (const token of list) {
+        const edge = token.anchor?.at;
+        if (!edge || km(token, edge) < Math.max(token.w, token.h) * 0.85) continue;
+        ctx.beginPath();
+        ctx.moveTo(token.x, token.y);
+        ctx.lineTo(edge.x, edge.y);
+        ctx.strokeStyle = '#f7e8c5cf';
+        ctx.lineWidth = 3.4;
+        ctx.stroke();
+        ctx.strokeStyle = '#393632';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    for (const [unit, start] of this.replays)
+      if (!unit.rout || performance.now() - start >= 2100 || this.reduceMotion.matches)
+        this.replays.delete(unit);
+    if (!planning && !this.inspecting) {
+      for (const t of list) {
+        if (t.army.nation !== this.g.player || !t.army.rout) continue;
+        const time = this.replays.get(t.army);
+        if (time !== undefined || this.layer === 'Political')
+          drawRetreat(
+            ctx,
+            this.g,
+            t,
+            this.screen,
+            time === undefined ? 1 : (performance.now() - time) / 2100,
+          );
+      }
+      if (this.replays.size) this.render();
+    }
     drawTree(ctx, this.markers, list);
     for (const token of [...list].reverse()) {
       ctx.save();
+      if (this.choosingLine) ctx.globalAlpha = 0.32;
       if (this.group && !focused.includes(token) && token.army.nation === this.g.player)
         ctx.globalAlpha = 0.53;
       drawCounter(
@@ -460,6 +582,44 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
         this.markers,
         !!this.group && focused.includes(token),
       );
+      ctx.restore();
+    }
+    if (this.line) {
+      ctx.save();
+      ctx.font = '600 12px "IBM Plex Sans"';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const placed: Box[] = [];
+      for (const [i, k] of this.line.entries()) {
+        const point = this.screen(this.g.land[k]);
+        const label = (this.choosingLine ? '' : i + 1 + ' · ') + k;
+        const box = { ...point, w: ctx.measureText(label).width + 14, h: 24 };
+        const base = point.y - (this.choosingLine ? 0 : 49);
+        for (let n = 0; n < 12; n++) {
+          box.y = base + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 27;
+          if (box.y < 16 || (this.panel && this.width <= 720 && box.y > this.h * 0.43 - 16))
+            continue;
+          if (
+            !placed.some((b) => overlaps(b, box)) &&
+            (this.choosingLine || !list.some((b) => overlaps(b, box)))
+          )
+            break;
+        }
+        placed.push(box);
+        ctx.strokeStyle = '#6e481a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(point.x, point.y);
+        ctx.lineTo(box.x, box.y);
+        ctx.stroke();
+        ctx.fillStyle = '#18232f';
+        ctx.fillRect(box.x - box.w / 2, box.y - 12, box.w, 24);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = ctx.fillStyle = '#ffda87';
+        ctx.strokeRect(box.x - box.w / 2, box.y - 12, box.w, 24);
+        ctx.fillText(label, box.x, box.y);
+      }
+      this.postLabels = placed;
       ctx.restore();
     }
     if (this.operation) {
@@ -534,7 +694,15 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     const rect = this.canvas.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
+  private postLabels: Box[] = [];
   private find(pos: Point) {
+    if (this.choosingLine && this.line) {
+      const i = this.postLabels.findIndex(
+        (b) => Math.abs(pos.x - b.x) < b.w / 2 && Math.abs(pos.y - b.y) < 14,
+      );
+      if (i >= 0 && this.line[i])
+        return { p: this.g.land[this.line[i]], a: undefined, marker: undefined };
+    }
     if (this.survey?.mode === 'Army span') {
       const block = this.blocks.find(
         (b) => Math.abs(b.x - pos.x) <= b.w / 2 && Math.abs(b.y - pos.y) <= b.h / 2,
@@ -548,9 +716,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       (m) => Math.abs(m.x - pos.x) <= m.w / 2 + 4 && Math.abs(m.y - pos.y) <= m.h / 2 + 6,
     );
     if (marker) return { p: this.g.land[marker.army.at], a: marker.army, marker };
-    const token = this.tokens.find(
-      (t) => Math.abs(t.x - pos.x) <= t.w / 2 + 4 && Math.abs(t.y - pos.y) <= t.h / 2 + 4,
-    );
+    const token = !this.choosingLine && this.tokens.find((t) => hit(t, pos));
     if (token) return { p: this.g.land[token.army.at], a: token.army, marker: undefined };
     const world = this.world(pos),
       ctx = this.canvas.getContext('2d')!;
@@ -623,6 +789,16 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (found?.marker && e.type !== 'contextmenu') {
       this.unitPicked.emit(found.marker.unit.code);
       this.hover = undefined;
+      return;
+    }
+    if (
+      found?.a &&
+      !this.targeting &&
+      e.type !== 'contextmenu' &&
+      this.tokens.some((t) => t.army === found.a && t.members)
+    ) {
+      this.pick.emit({ province: found.p, army: found.a, quick: false });
+      this.detail('Corps', found.a);
       return;
     }
     if (found)

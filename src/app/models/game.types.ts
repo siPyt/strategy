@@ -18,6 +18,7 @@ export type Stance = 'Cautious' | 'Balanced' | 'Assault';
 export type Kit = 'shells' | 'trucks' | 'bridges' | 'parts';
 export interface Battle {
   place: string;
+  retreats?: string[];
   cause?: string;
   factors?: string[];
   start: number;
@@ -101,6 +102,7 @@ export interface GrandOperation {
   })[];
 }
 export interface Operations {
+  advances?: { from: string; to: string; hour: number }[];
   operations?: GrandOperation[];
   rings?: Encirclement[];
   stores: Record<Kit, number>;
@@ -163,6 +165,8 @@ export interface Attachment {
   index: number;
 }
 export interface Sector extends Point {
+  // Oriented polylines. The empty neighbor denotes a coast or map boundary.
+  boundaries?: Boundary[];
   elevation?: number;
   roads?: Record<string, Corridor>;
   crossings: Record<string, string>;
@@ -173,6 +177,7 @@ export interface Sector extends Point {
   core: string;
   coast: boolean;
 }
+export type Boundary = [neighbor: string, points: number[]];
 export interface Atlas {
   detail?: Geography;
   provinces: Record<string, Sector>;
@@ -235,6 +240,8 @@ export interface Schedule {
   enemy?: string;
 }
 export interface Order {
+  deployment?: 'Hold' | 'Regroup';
+  resting?: boolean;
   relief?: string;
   schedule?: Schedule;
   mode: Mode;
@@ -244,6 +251,9 @@ export interface Order {
   duration: number;
 }
 export interface Army {
+  rout?: { path: string[]; morale: number; hour: number };
+  front?: string[];
+  post?: string;
   formation: Formation;
   attachment?: Attachment;
   intent?: string;
@@ -281,6 +291,7 @@ export interface Army {
   captor?: string;
 }
 export interface Dispatch {
+  armyId?: string;
   hour: number;
   message: string;
   urgent: boolean;
@@ -311,8 +322,8 @@ export const allied = (g: Game, a: string, b: string) =>
   a === b || (g.countries[a].side !== 'Neutral' && g.countries[a].side === g.countries[b].side);
 export const friendly = (g: Game, a: string, b: string) =>
   allied(g, a, b) || g.countries[a].access.includes(b);
-export function report(g: Game, message: string, urgent = false) {
-  g.log.unshift({ hour: g.hour, message, urgent });
+export function report(g: Game, message: string, urgent = false, armyId?: string) {
+  g.log.unshift({ hour: g.hour, message, urgent, armyId });
   g.log.length = Math.min(100, g.log.length);
 }
 export function chance(g: Game) {

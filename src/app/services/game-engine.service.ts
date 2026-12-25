@@ -20,6 +20,7 @@ import {
   dailyCondition,
   maritime,
   refreshSupply,
+  trace,
   travelHours,
   progressPerHour,
   dailyFuel,
@@ -37,6 +38,7 @@ import { resolveObjectives } from './operations.service';
 import { fight, closeReports } from './battle.service';
 import { releaseOrders } from './orders.service';
 import { advanceOperations } from './grand-operations.service';
+import { deploymentArrived, recordAdvance, standDown, trailHours } from './front.service';
 export { power } from './battle.service';
 
 export function campaign(
@@ -91,6 +93,7 @@ export function surrender(g: Game, a: Army, victor?: string) {
   c.pows += a.troops;
   c.cadre = clamp(c.cadre - 75 * share);
   c.support = clamp(c.support - 72 * share);
+  if (a.front) standDown(g, a);
   if (!a.attachment && !c.captured.includes(a.commander)) c.captured.push(a.commander);
   g.armies.splice(g.armies.indexOf(a), 1);
   for (const b of armyOf(g, c.id)) b.morale = clamp(b.morale - share * 30);
@@ -127,7 +130,7 @@ export function surrender(g: Game, a: Army, victor?: string) {
     report(g, 'Cabinet crisis in ' + c.name + ' after catastrophic field losses.', true);
 }
 
-function retreat(g: Game, a: Army, victor?: string) {
+function retreat(g: Game, a: Army, victor?: string, battle?: Province) {
   const start = g.land[a.at],
     c = g.countries[a.nation];
   const base = g.land[supplyBase(g, c)];
@@ -147,12 +150,32 @@ function retreat(g: Game, a: Army, victor?: string) {
     surrender(g, a, victor);
     return;
   }
-  a.at = exits(g.land[first]).find((k) => k !== start.name) ?? first;
+  const second = exits(g.land[first]).find((k) => k !== start.name);
+  // Attackers fight at the objective while still based in the approach sector.
+  // Record both before discarding the order and resetting morale.
+  if (c.id === g.player) {
+    const path = [start.name, first];
+    if (battle && battle !== start) path.unshift(battle.name);
+    if (second) path.push(second);
+    const morale = Math.floor(a.morale);
+    a.rout = { path, morale, hour: g.hour };
+    const message =
+      a.name + ' broke at ' + morale + '% morale and retreated. ' + path.join(' → ') + '.';
+    report(g, message, true, a.id);
+    const entry =
+      battle &&
+      g.ops.battles.find(
+        (b) => b.place === battle.name && b.last === g.hour && b.forces.some((f) => f.id === a.id),
+      );
+    if (entry) (entry.retreats ??= []).push(message);
+  }
+  a.at = second ?? first;
   a.order = undefined;
+  Object.assign(a, trace(g, a));
+  a.post = undefined;
   a.morale = a.trait === 'Ordered Withdrawal' ? 47 : 32;
   a.assembling = 2;
   a.dug = 0;
-  if (c.id === g.player) report(g, a.name + ' routed to ' + a.at + '.', true);
 }
 
 function advance(g: Game, a: Army) {
@@ -165,6 +188,7 @@ function advance(g: Game, a: Army) {
   const blockedRail = order.mode === 'Rail' && (origin.damage > 20 || end.damage > 20);
   if (
     blockedRail ||
+    (order.deployment && (!friendlyEnd || !friendly(g, c.id, g.land[order.path.at(-1)!].owner))) ||
     (!!order.relief && !friendly(g, c.id, g.land[order.path.at(-1)!].owner)) ||
     (a.nation !== g.player &&
       (!authorized(g, c, end) || !authorized(g, c, g.land[order.path.at(-1)!]))) ||
@@ -175,8 +199,15 @@ function advance(g: Game, a: Army) {
         order.mode === 'Evacuate'))
   ) {
     a.order = undefined;
+    a.post = undefined;
     if (c.id === g.player) report(g, a.name + ' halted. Route to ' + end.name + ' closed.', true);
     return;
+  }
+  // The commander can rest a long deployment without cancelling the route.
+  // Check ownership first, even while a column is recovering.
+  if (order.deployment) {
+    order.resting = a.fatigue >= 65 || (!!order.resting && a.fatigue > 35);
+    if (order.resting) return;
   }
   order.elapsed++;
   if (order.mode === 'Motorized') {
@@ -211,6 +242,7 @@ function arrive(g: Game, a: Army, end: Province) {
   const order = a.order!,
     c = g.countries[a.nation];
   if (atWar(g, a.nation, end.owner)) {
+    if (!maritime(order.mode)) recordAdvance(g, a, end.name);
     const former = g.countries[end.owner],
       capital = former.capital === end.name;
     end.owner = a.nation;
@@ -234,6 +266,7 @@ function arrive(g: Game, a: Army, end: Province) {
     if (order.mode === 'Evacuate') a.equipment = Math.round(a.equipment * 0.12);
     a.order = undefined;
     if (a.nation === g.player) report(g, a.name + ' reached ' + end.name + '.');
+    if (order.deployment) deploymentArrived(g, a, order.deployment);
   }
 }
 
@@ -288,7 +321,7 @@ function resolveMovement(g: Game) {
       );
     for (const a of broken) {
       const enemy = (attackers.includes(a) ? defenders : attackers)[0];
-      retreat(g, a, enemy.nation);
+      retreat(g, a, enemy.nation, p);
       if (enemy.trait === 'Relentless Pursuit') a.morale = clamp(a.morale - 12);
     }
   }
@@ -358,6 +391,8 @@ export function tick(g: Game, hours = 1) {
   for (let i = 0; i < hours && !g.outcome; i++) {
     const prev = dateCode(g);
     g.hour++;
+    const trails = g.ops.advances;
+    while (trails?.length && trails[0].hour + trailHours <= g.hour) trails.shift();
     if (dateCode(g) !== prev) {
       const entry = tech.find(([date]) => date === dateCode(g));
       if (entry) report(g, entry[1] + '.');
@@ -387,7 +422,13 @@ export function tick(g: Game, hours = 1) {
     for (const a of [...g.armies]) {
       dailyCondition(g, a);
       if (!a.supply && a.morale < 15) surrender(g, a);
-      else if (a.morale < 15) retreat(g, a);
+      else if (a.morale < 15)
+        retreat(
+          g,
+          a,
+          undefined,
+          a.fighting ? g.land[a.order?.progress === 1 ? a.order.path[0] : a.at] : undefined,
+        );
     }
     if (g.pace === 'Long' && g.hour % (14 * 24) === 0) fieldReplacements(g);
     for (const c of Object.values(g.countries)) {

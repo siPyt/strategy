@@ -101,6 +101,17 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 > Detaching divides existing troops. A detached force cannot split again until it rejoins. Survivors bring their losses, fatigue and equipment condition back.
 
+### Hold Front and deploy corps
+
+1. Select a supplied parent army outside combat. Halt its current march, then open Army → Hold Front. Choose the first and last sectors from the lists or use Pick ends on map. Both ends must be on the same continuous frontier you control against a country at war.
+2. Try Army Group South from Breslau to Gleiwitz. Check the proposed distribution through Oppeln. Each sector needs at least one corps. Choose Deploy front to divide the troops and start real marches. The first group stays under the original headquarters. Each group digs in when it reaches its post.
+3. Open Review front to see the guards in each sector. Choose a command to issue independent orders. A sector can be unguarded while troops are on the way. If the route falls, the march stops. The commander will not automatically recapture a lost post.
+4. Stand down stops deployment and leaves the corps separate. Regroup orders eligible units back to the parent and rejoins them on arrival. Halt independent orders first and keep the parent in place and supplied.
+5. On the political map a dashed front marks a thin or empty defense on your side. Recon shows red dashes for observed thin enemy positions. A screen is thin below 65% of local battle frontage. This warning estimates coverage. Combat still uses actual troops and approaches.
+6. Zoom out to group adjacent stationary forces sharing headquarters. Zoom in to see separate commands. Dashed arrows show planned movement. Broad arrows record your captures for seven days. Gold marks the selected formation’s vulnerable supply road and red encloses a pocket when its final connection fails.
+
+> Deploying and regrouping corps rest at 65% fatigue until they recover to 35%. A connected port can keep an army supplied even after its last road closes. An airlift buys time inside a pocket.
+
 ## Campaign
 
 ### Campaign rules at a glance
@@ -248,8 +259,10 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 1. Halt in a supplied sector outside combat. Check the morale, supply, fatigue and equipment bars under the commander.
 2. Keep supply at 40% or above and grain in stock. Hunger can cause casualties. Briefing may offer Emergency rations for 30 grain.
 3. Rest before another advance. Fatigue above 75% cuts combat power by 40%. Mud, blizzards, climbing and forced marches can prolong operations.
+4. Below 15% morale an army can break and retreat automatically. Survivors fall back one or two friendly sectors from their position toward supply. Attackers first pull back from the objective to their approach sector.
+5. Choose Show retreat in the alert or War log → Find army. The orange arrows replay the withdrawal. Army shows the morale when the force broke, its route and the hours until it can move again. The clock counts down at the normal campaign speed. Battles keeps the retreat in the field report.
 
-> A force below 15% morale may rout. Trapped or unsupplied formations may surrender instead. Losing large formations can sharply reduce national support.
+> Forces with no escape, no supply or too few survivors can surrender instead. Losing large formations can sharply reduce national support.
 
 ## Industry
 

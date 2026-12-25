@@ -140,7 +140,7 @@ export class Cartography {
         ctx.fillStyle = layer === 'Terrain' ? terrainColor[p.terrain] : g.countries[p.owner].color;
         ctx.fill(path, 'evenodd');
       }
-      if (!mini) {
+      if (!mini && (scale >= 0.52 || layer === 'Terrain')) {
         pen('#5448323d', 0.75);
         ctx.stroke(path);
       }
@@ -177,7 +177,7 @@ export class Cartography {
     if (!mini) {
       for (const p of Object.values(g.land))
         if (p.owner !== p.core) {
-          pen('#743d2a', 1.8);
+          pen('#743d2a55', 0.9);
           ctx.stroke(this.paths[p.name]);
         }
       ctx.save();

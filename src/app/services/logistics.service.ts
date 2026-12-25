@@ -43,11 +43,13 @@ export function route(
 
 export const congestion = (g: Game, a: Army, from = a.at, next = a.order?.path[0]) =>
   !!next &&
+  !a.order?.resting &&
   g.armies.some(
     (b) =>
       a !== b &&
       b.nation === a.nation &&
       b.at === from &&
+      !b.order?.resting &&
       !b.order?.schedule?.waiting &&
       b.order?.path[0] === next,
   );
@@ -213,6 +215,9 @@ export function travelHours(g: Game, a: Army, end: Province, mode: Mode, start =
   return Math.max(6, Math.round((d / speed) * 24));
 }
 
+// Assembly counts down on the daily condition tick at 06:00.
+export const recoveryHours = (g: Game, a: Army) => Math.max(0, a.assembling * 24 - (g.hour % 24));
+
 export function checkRoute(
   g: Game,
   a: Army,
@@ -224,6 +229,8 @@ export function checkRoute(
     c = g.countries[a.nation],
     p = g.land[a.at];
   if (!end || destination === a.at) return 'Select a different province.';
+  if (a.rout)
+    return 'Regrouping at ' + a.at + '. Movement available in ' + recoveryHours(g, a) + 'h.';
   if (a.assembling > 0) return 'This formation is still reassembling.';
   if (a.order && maritime(a.order.mode)) return 'Embarkation is already under way.';
   if (mode === 'Breakout') {
@@ -290,6 +297,7 @@ export function assign(g: Game, a: Army, destination: string, mode: Mode, via = 
   if (maritime(mode)) c.stock.oil -= 24;
   if (mode === 'Rail') c.stock.coal -= 20;
   if (mode === 'Breakout') a.equipment = Math.floor(a.equipment / 2);
+  a.post = undefined;
   a.order = {
     mode,
     path,
@@ -304,10 +312,11 @@ export function assign(g: Game, a: Army, destination: string, mode: Mode, via = 
 export function dailyCondition(g: Game, a: Army) {
   const c = g.countries[a.nation],
     p = g.land[a.at];
-  const rest = (!a.order || a.order.schedule?.waiting) && !a.fighting;
+  const rest = (!a.order || a.order.schedule?.waiting || a.order.resting) && !a.fighting;
   if (a.supply > 0) a.pocket = 0;
   else consumeRations(g, a);
   if (a.assembling > 0) a.assembling--;
+  if (!a.assembling) a.rout = undefined;
   if (a.training > 0 && c.stock.steel >= 1 && a.supply >= 40) {
     a.training--;
     c.stock.steel--;

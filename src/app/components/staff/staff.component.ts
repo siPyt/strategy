@@ -166,6 +166,7 @@ export class StaffComponent {
     for (const a of this.forces)
       if (a.order && !maritime(a.order.mode) && !a.fighting) {
         a.order = undefined;
+        a.post = undefined;
         count++;
       }
     report(this.g, count + ' unengaged formations ordered to hold position.');

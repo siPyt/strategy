@@ -170,6 +170,9 @@
                 @if (b.cause) {
                   <p class="cause">{{ b.cause }}</p>
                 }
+                @for (retreat of b.retreats; track $index) {
+                  <p class="red">{{ retreat }}</p>
+                }
                 <p>
                   {{ b.conditions }} · {{ b.fronts }} attack
                   {{ b.fronts > 1 ? 'directions' : 'direction' }}

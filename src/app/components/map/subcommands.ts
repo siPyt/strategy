@@ -47,16 +47,29 @@ export function subcommands(
   const w = 72 - 6 * tier,
     h = 39 - 4 * tier;
   const result: Marker[] = [];
+  const edge = zoomLevel(zoom) === 'Corps' ? hq.anchor : undefined;
+  const columns = edge ? Math.min(3, Math.max(1, Math.floor(edge.width / 160))) : 0;
   for (const [i, sub] of units.entries()) {
     const theta = (i / units.length) * 2 * Math.PI - Math.PI * 0.58;
     const size = Math.min(radiusLimit, units.length > 4 ? 126 : 106);
     let x = 0,
       y = 0;
     for (let step = 0; step < 46; step++) {
-      const angle = theta + (step % 7) * 0.22;
-      const radius = size + Math.floor(step / 7) * 25;
-      x = hq.x + Math.cos(angle) * radius;
-      y = hq.y + Math.sin(angle) * radius * 0.82;
+      if (edge && step < 16) {
+        // Fill slots along the line first, then use another rank on our side.
+        const slot = i + step;
+        const n = edge.normal;
+        const along = (slot % 2 === 0 ? 1 : -1) * ((Math.floor(slot / 2) % columns) + 1) * 86;
+        const back = Math.floor(slot / (2 * columns)) * 78;
+        x = hq.x + n.y * along + n.x * back;
+        y = hq.y - n.x * along + n.y * back;
+        if (Math.abs(x - hq.x) > size * 1.55 || Math.abs(y - hq.y) > size * 1.22) continue;
+      } else {
+        const angle = theta + (step % 7) * 0.22;
+        const radius = size + Math.floor((step - (edge ? 16 : 0)) / 7) * 25;
+        x = hq.x + Math.cos(angle) * radius;
+        y = hq.y + Math.sin(angle) * radius * 0.82;
+      }
       if (![...tokens, ...result].some((t) => overlaps({ x, y, w: w + 16, h: h + 45 }, t))) break;
     }
     const short =
