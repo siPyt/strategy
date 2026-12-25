@@ -10,6 +10,7 @@ import { IonApp } from '@ionic/angular/standalone';
 import { MapComponent } from '../../components/map/map.component';
 import { Icon } from '../../components/icon.component';
 import { ManualComponent } from '../../components/manual/manual.component';
+import { BeforeYouBeginComponent } from '../../components/manual/intro.component';
 import { BattlegroundsComponent } from '../../components/battlegrounds/battlegrounds.component';
 import type { Destination } from '../../components/manual/topics';
 import {
@@ -177,13 +178,45 @@ const fmtNumber = new Intl.NumberFormat('en-US');
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'battle-game',
-  imports: [IonApp, MapComponent, Icon, StaffComponent, ManualComponent, BattlegroundsComponent],
+  imports: [
+    IonApp,
+    MapComponent,
+    Icon,
+    StaffComponent,
+    ManualComponent,
+    BeforeYouBeginComponent,
+    BattlegroundsComponent,
+  ],
   templateUrl: './game.page.html',
   styleUrl: './game.page.scss',
 })
 export class GamePage implements OnInit, OnDestroy {
   readonly desks = desks;
   manual?: string;
+  intro = false;
+  introSkipped =
+    typeof localStorage !== 'undefined' &&
+    localStorage.getItem('battleground.intro.skip.v1') === '1';
+  watchIntro() {
+    this.speed = 0;
+    this.manual = undefined;
+    this.dialog = undefined;
+    this.desk = undefined;
+    this.intro = true;
+  }
+  skipIntro() {
+    this.intro = false;
+    this.introSkipped = true;
+    try {
+      localStorage.setItem('battleground.intro.skip.v1', '1');
+    } catch {
+      // Ignore private browsing storage limits.
+    }
+  }
+  openManualFromIntro(topicId: string) {
+    this.intro = false;
+    this.manual = topicId;
+  }
   // The Battleground Series overlay. An empty string opens the first campaign.
   series?: string;
   openSeries(id = '') {
@@ -520,6 +553,7 @@ export class GamePage implements OnInit, OnDestroy {
   advanceTime(n: number) {
     if (
       this.manual !== undefined ||
+      this.intro ||
       this.dialog ||
       this.desk ||
       this.plan ||
@@ -1544,7 +1578,7 @@ export class GamePage implements OnInit, OnDestroy {
     this.refresh(error);
   }
   @HostListener('window:keydown', ['$event']) keys(e: KeyboardEvent) {
-    if (this.manual !== undefined || this.series !== undefined) return;
+    if (this.manual !== undefined || this.series !== undefined || this.intro) return;
     if (this.g && (e.key === '?' || e.key === 'F1') && !(e.target instanceof HTMLInputElement)) {
       e.preventDefault();
       this.manual = this.lesson;

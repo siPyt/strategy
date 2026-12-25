@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { searchManual } from '../src/app/components/manual/search';
-import { allDemoSpecs, demoForTopic } from '../src/app/components/manual/demos';
+import { allDemoSpecs, demoForTopic, introChapters } from '../src/app/components/manual/demos';
 import { topics } from '../src/app/components/manual/topics';
 import { fieldManual } from '../tools/field-manual';
 import { renderDemoSvg } from '../tools/demo-svgs';
@@ -76,6 +76,11 @@ describe('Field manual', () => {
       }
     }
     expect(demoForTopic('nonexistent-topic')).toBeUndefined();
+    expect(introChapters).toHaveLength(7);
+    for (const ch of introChapters) {
+      expect(demoForTopic(ch.topicId), ch.id).toBeDefined();
+      expect(ch.takeaways.length).toBeGreaterThanOrEqual(3);
+    }
   });
   it('checks the current country without modifying it and matches the actual recruitment rules', () => {
     const g = campaign(atlas, 'FI'),

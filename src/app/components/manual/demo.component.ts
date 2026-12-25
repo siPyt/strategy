@@ -4,9 +4,11 @@ import {
   ChangeDetectorRef,
   Component,
   ElementRef,
+  EventEmitter,
   Input,
   OnChanges,
   OnDestroy,
+  Output,
   ViewChild,
   inject,
 } from '@angular/core';
@@ -23,7 +25,12 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp01(t);
   imports: [Icon],
   template: `
     @if (demo; as d) {
-      <section #root class="demo-player" aria-label="Animated tactical demonstration">
+      <section
+        #root
+        class="demo-player"
+        [class.tall]="tall"
+        aria-label="Animated tactical demonstration"
+      >
         <div class="demo-top">
           <span class="badge">
             <i class="live-dot" [class.paused]="!playing"></i>
@@ -197,6 +204,9 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp01(t);
       width: 100%;
       height: 232px;
     }
+    .tall canvas {
+      height: 272px;
+    }
     .caption {
       padding: 7px 12px;
       background: #0d1823f2;
@@ -300,6 +310,9 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp01(t);
 })
 export class ManualDemoComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input({ required: true }) topicId!: string;
+  @Input() tall = false;
+  @Input() loop = true;
+  @Output() ended = new EventEmitter<void>();
   @ViewChild('stage') stage?: ElementRef<HTMLCanvasElement>;
   @ViewChild('root') root?: ElementRef<HTMLElement>;
   private cdr = inject(ChangeDetectorRef);
@@ -376,6 +389,15 @@ export class ManualDemoComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
   }
 
+  stop() {
+    this.playing = false;
+    cancelAnimationFrame(this.raf);
+    this.scene = 0;
+    this.progress = 0;
+    this.draw();
+    this.cdr.detectChanges();
+  }
+
   replay() {
     this.scene = 0;
     this.progress = 0;
@@ -423,6 +445,14 @@ export class ManualDemoComponent implements AfterViewInit, OnChanges, OnDestroy 
       this.lastTick = now;
       this.progress += dt / this.demo.durationMs;
       if (this.progress >= 1) {
+        if (!this.loop && this.scene + 1 >= this.demo.scenes.length) {
+          this.progress = 1;
+          this.playing = false;
+          this.draw();
+          this.cdr.detectChanges();
+          this.ended.emit();
+          return;
+        }
         this.progress = 0;
         this.scene = (this.scene + 1) % this.demo.scenes.length;
       }

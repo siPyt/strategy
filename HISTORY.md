@@ -1,3 +1,15 @@
+# 2026.12.25-00017 · 25 December 2026
+
+Added the selectable, skippable and stoppable "Before you begin" condensed
+7-chapter animated video overview (`intro.component.ts`, `demos.ts`), covering
+every Field Manual system (time & victory, land/sea movement & attack previews,
+flanking & combined arms, supply & encirclements, carriers/wolfpacks & straits,
+industry & air missions, and diplomacy & Grand Operations), accessible from the
+opening command panel card, footer, Campaign/Choose Nation menus and Field
+Manual header. Followed the shared global, Angular and TypeScript guides with
+the Expert Prompt Engineer, JavaScript Game Developer and UI/UX Designer
+personas.
+
 # 2026.12.25-00016 · 25 December 2026
 
 Improved hands-on campaign playability: added 24× speed and +1d clock controls,

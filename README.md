@@ -128,6 +128,13 @@ battle, so a German victory in Poland barely moves Japan.
 
 ## Field manual and starting armies
 
+Select **Before you begin** (in the command panel welcome bar, bottom footer,
+Campaign menu or Field manual header) to watch a **condensed 7-chapter animated
+video overview** covering time controls, land & sea orders, flanking & combined
+arms, supply & encirclements, carriers & wolfpacks, industry & air missions,
+and diplomacy—with selectable chapters, **Pause / Play**, **Stop** whenever you
+want, and **Skip** if you already know the rules.
+
 Follow the [first campaign walkthrough](HOW_TO_PLAY.md#first-campaign) or
 search the [complete field manual](HOW_TO_PLAY.md). Run `npm run manual`
 after changing the in-game instructions or starting forces. The test suite

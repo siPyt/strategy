@@ -12,6 +12,14 @@
         <small>How to play</small>
         <h2 id="manual-title">Field manual</h2>
       </div>
+      <button
+        type="button"
+        class="intro-launch"
+        aria-label="Open Before you begin video"
+        (click)="openIntro.emit()"
+      >
+        <ico name="Play" /><span>Before you begin</span>
+      </button>
       <button aria-label="Close field manual" (click)="dismiss.emit()"><ico name="X" /></button>
     </header>
     <div class="tools">

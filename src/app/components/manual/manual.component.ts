@@ -29,6 +29,7 @@ export class ManualComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() initial = '';
   @Output() dismiss = new EventEmitter<void>();
   @Output() bookmark = new EventEmitter<string>();
+  @Output() openIntro = new EventEmitter<void>();
   readonly lessons = lessons;
   get lesson() {
     return this.selected ? lessons.indexOf(this.selected) : -1;

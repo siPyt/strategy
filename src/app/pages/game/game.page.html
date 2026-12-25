@@ -36,7 +36,7 @@
         <strong>{{ dateAt(g.hour) }}</strong><small
           >{{ timeAt(g.hour) }} ·
           {{
-            speed && !dialog && !desk && !plan && manual === undefined
+            speed && !dialog && !desk && !plan && manual === undefined && !intro
               ? speed === 24
                 ? '24×'
                 : 'Running'
@@ -221,6 +221,22 @@
                 </button>
               </div>
               <div class="inner">
+                @if (g.hour === 0 && !introSkipped) {
+                  <div class="intro-card" role="region" aria-label="Before you begin briefing">
+                    <button type="button" class="intro-watch" (click)="watchIntro()">
+                      <ico name="Play" />
+                      <span><b>Before you begin</b> · 60s video</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="intro-skip"
+                      aria-label="Skip before you begin prompt"
+                      (click)="skipIntro()"
+                    >
+                      Skip
+                    </button>
+                  </div>
+                }
                 <div class="totals">
                   <span
                     ><b>{{ quantity(a.troops) }}</b> Troops</span
@@ -1356,6 +1372,14 @@
         ><ico name="ChevronUp" />
       </button>
       <button
+        class="help intro-foot-btn"
+        aria-label="Before you begin"
+        title="Before you begin · condensed video overview"
+        (click)="watchIntro()"
+      >
+        <ico name="Play" />Before you begin
+      </button>
+      <button
         class="help"
         aria-label="Battleground Series"
         title="Battleground Series · illustrated campaigns (B)"
@@ -1475,6 +1499,9 @@
             @switch (dialog) {
               @case ('Campaign') {
                 <button class="primary" (click)="close()">Return to map</button>
+                <button (click)="watchIntro()">
+                  <ico name="Play" />Before you begin · Video overview
+                </button>
                 <button (click)="manual = lesson">
                   <ico name="BookOpen" />Field manual · How to play
                 </button>
@@ -1524,6 +1551,9 @@
                 } @else if (rules.difficulty === 'Hard') {
                   <p class="risk">Germany starts with orders to invade Poland.</p>
                 }
+                <button (click)="watchIntro()">
+                  <ico name="Play" />Before you begin · Video overview
+                </button>
                 <button class="primary" (click)="startNew()">Start campaign</button>
               }
               @case ('War log') {
@@ -1610,7 +1640,15 @@
         [initial]="manual"
         (dismiss)="manual = undefined"
         (bookmark)="lesson = $event"
+        (openIntro)="watchIntro()"
         (navigate)="fromManual($event)"
+      />
+    }
+    @if (intro) {
+      <before-you-begin
+        (close)="intro = false"
+        (skip)="skipIntro()"
+        (openTopic)="openManualFromIntro($event)"
       />
     }
     @if (series !== undefined) {

@@ -590,3 +590,106 @@ export function demoForTopic(id: string): DemoSpec | undefined {
 export function allDemoSpecs(): DemoSpec[] {
   return Object.values(catalog);
 }
+
+export interface IntroChapter {
+  id: string;
+  short: string;
+  title: string;
+  topicId: string;
+  summary: string;
+  takeaways: string[];
+}
+
+export const introChapters: IntroChapter[] = [
+  {
+    id: 'goal',
+    short: '1 · Goal & Clock',
+    title: '1 · Pause freely, control time & win the war',
+    topicId: 'rules',
+    summary:
+      'The campaign starts paused on 1 September 1939. Take all the time you want to inspect the map and issue orders before unpausing.',
+    takeaways: [
+      'Space pauses/resumes; 1×, 2×, 5×, 24× set speed; +1h and +1d step hour or day.',
+      'Urgent battle alerts pause the clock automatically (click Resume right in the alert).',
+      'Capture enemy capitals and reduce war support to ≤15% (or eliminate their armies) to win.',
+    ],
+  },
+  {
+    id: 'move',
+    short: '2 · Move & Preview',
+    title: '2 · Move armies on land or sea & preview every attack',
+    topicId: 'move',
+    summary:
+      'Select any friendly counter, click Move / Attack, and click a destination sector on the map to see arrival time, supply and combat odds before committing.',
+    takeaways: [
+      'March walks (22 km/d); Motorized drives fast (68 km/d, uses fuel); Rail redeploys over friendly tracks.',
+      'Clicking across water between two open ports automatically previews naval Transport (24 fuel).',
+      'Right-clicking a nearby land sector issues a quick order immediately.',
+    ],
+  },
+  {
+    id: 'combat',
+    short: '3 · Win Battles',
+    title: '3 · Flank from 2 directions & stack combined arms',
+    topicId: 'how-to-fight',
+    summary:
+      'Single roads cap how many troops can fire at once (Frontage). Winning tough battles comes from attacking from two sectors and stacking support.',
+    takeaways: [
+      'Click Coordinate flank on the preview to attack from a 2nd sector (+35% power, +35% frontage, 1.5× morale shock).',
+      'Use one-click tactical buttons: Artillery shells (+25%), Pontoon bridges, Air bombing/cover (+15%) & Shore gunfire (+22%).',
+      'Switch to Assault +20% to break defenders—or click Halt before 15% morale so your army stops safely instead of routing!',
+    ],
+  },
+  {
+    id: 'supply',
+    short: '4 · Supply & Pockets',
+    title: '4 · Guard supply lines, Hold Front & encircle enemies',
+    topicId: 'encirclement',
+    summary:
+      'Every army traces supply over friendly roads, rails or sea convoys back to your capital. Cut an enemy’s roads and they starve and surrender.',
+    takeaways: [
+      'Use Army → Hold Front to spread corps along a border and Dig in (+30% defense at level 5).',
+      'Open Supply → Encirclement planner and click Show ring to pinch off enemy supply bottlenecks.',
+      'Isolated armies at 0% supply fight at −65% power and surrender once pocket rations hit 0 days.',
+    ],
+  },
+  {
+    id: 'navy',
+    short: '5 · Navy & Straits',
+    title: '5 · Command carriers, battleships, U-boats & world straits',
+    topicId: 'navy',
+    summary:
+      'Open Navy (or click any ⚓ fleet badge) to rule the Atlantic, Mediterranean and Pacific across a seam-wrapped world map.',
+    takeaways: [
+      'Carrier Strike hits fleets/ports beyond gun range; Bombard (+22%) & Patrol escort amphibious landings.',
+      'U-boat Raiding cuts enemy convoy supply (−35%) until hunted by ASW Destroyer Patrols.',
+      'Capture the 7 diamond straits (Gibraltar, Suez, Panama, Singapore…) to seal sea lanes to enemies, and build warships in Shipyards.',
+    ],
+  },
+  {
+    id: 'industry',
+    short: '6 · Industry & Air',
+    title: '6 · Build bases, raise new armies & fly air missions',
+    topicId: 'raise',
+    summary:
+      'Turn industrial capacity (IC), steel, fuel and manpower into new corps, forward airbases/depots, support equipment and air superiority.',
+    takeaways: [
+      'Industry → Raise reserves forms a new 50k Corps at your capital; Reinforce restores battered armies.',
+      'Production manufactures Artillery shells, Pontoon trains, Motor pools & Field workshops.',
+      'Air ops flies Recon (lifts fog of war for 72h), Bombing (Lv. II+ airbase), Air cover (+15%) and pocket Airlifts.',
+    ],
+  },
+  {
+    id: 'diplomacy',
+    short: '7 · Diplomacy & Plans',
+    title: '7 · Declare war, synchronize Grand Operations & run drills',
+    topicId: 'grand',
+    summary:
+      'Playing a neutral power like the United States? Use Diplomacy (or click any foreign sector) to enter the war, coordinate multi-army plans, or study historical battles.',
+    takeaways: [
+      'Click any neutral sector (or Diplomacy) to Declare war, gain Allies, Trade or request Staging rights.',
+      'Open Plans → Field orders or Grand operations to synchronize multi-army timed attacks and phase lines.',
+      'Press B (Battlegrounds) for 16 illustrated WWII campaigns with playable drills, or F1 (How to play) anytime!',
+    ],
+  },
+];
