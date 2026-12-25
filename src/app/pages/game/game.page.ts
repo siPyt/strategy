@@ -64,6 +64,7 @@ import {
 } from '../../services/campaign-rules';
 import {
   assign,
+  checkRoute,
   maritime,
   refreshSupply,
   recoveryHours,
@@ -582,6 +583,7 @@ export class GamePage implements OnInit, OnDestroy {
       }
       if (this.pauseOnContact && this.g.log.some((e) => e.hour > start && e.urgent)) {
         this.speed = 0;
+        this.pausedByAlert = true;
         this.toast('Clock paused · ' + this.g.log.find((e) => e.hour > start && e.urgent)!.message);
         break;
       }
@@ -722,6 +724,8 @@ export class GamePage implements OnInit, OnDestroy {
   readonly stances: Stance[] = ['Cautious', 'Balanced', 'Assault'];
   readonly posture = posture;
   readonly observation = observation;
+  readonly atWar = atWar;
+  readonly friendly = friendly;
   get level() {
     return zoomLevel(this.zoom);
   }
@@ -839,7 +843,8 @@ export class GamePage implements OnInit, OnDestroy {
   revision = 0;
   speed = 0;
   previous = 1;
-  speeds = [0, 1, 2, 5];
+  speeds = [0, 1, 2, 5, 24];
+  pausedByAlert = false;
   notice = '';
   retreatNotice?: Army;
   failure = '';
@@ -907,8 +912,79 @@ export class GamePage implements OnInit, OnDestroy {
   get countries() {
     return Object.values(this.g.countries);
   }
+  get diplomacyCountries() {
+    return Object.values(this.g.countries)
+      .filter((c) => c.id !== this.g.player)
+      .sort((a, b) => {
+        const aw = atWar(this.g, this.g.player, a.id) ? 0 : 1;
+        const bw = atWar(this.g, this.g.player, b.id) ? 0 : 1;
+        return aw - bw || a.name.localeCompare(b.name);
+      });
+  }
   get armies() {
     return armyOf(this.g, this.g.player);
+  }
+  get idleArmies() {
+    return this.armies.filter((a) => !a.order && !a.fighting && !a.assembling && !a.post);
+  }
+  armyStatus(a: Army): string {
+    const sup = !a.supply ? ' · ⚠ Cut off' : a.supply < 40 ? ' · Low supply' : '';
+    if (a.fighting) return '⚔ In combat' + sup;
+    if (a.rout) return 'Regrouping after retreat' + sup;
+    if (a.assembling) return `Reassembling (${a.assembling}d)` + sup;
+    if (a.order?.schedule?.waiting) return `Scheduled → ${a.order.path.at(-1)}` + sup;
+    if (a.order) return `${a.order.mode} → ${a.order.path.at(-1)}` + sup;
+    if (a.post) return `Holding front (${a.dug ? 'Dug in ' + a.dug : 'Post'})` + sup;
+    if (a.dug) return `Dug in Lv. ${a.dug}` + sup;
+    return 'Idle · Ready for orders' + sup;
+  }
+  nextIdle() {
+    const idle = this.idleArmies;
+    if (!idle.length) return this.toast('All field armies currently have orders or posts.');
+    const idx = this.army ? idle.indexOf(this.army) : -1;
+    this.chooseArmy(idle[(idx + 1) % idle.length]);
+  }
+  smartMode(a: Army, destination: string, preferred?: Mode): Mode {
+    if (preferred && typeof checkRoute(this.g, a, destination, preferred) !== 'string')
+      return preferred;
+    const primary: Mode =
+      a.armor && this.nation.stock.oil >= 5 && a.equipment >= 25 ? 'Motorized' : 'March';
+    if (typeof checkRoute(this.g, a, destination, primary) !== 'string') return primary;
+    if (primary === 'Motorized' && typeof checkRoute(this.g, a, destination, 'March') !== 'string')
+      return 'March';
+    if (typeof checkRoute(this.g, a, destination, 'Transport') !== 'string') return 'Transport';
+    return preferred ?? primary;
+  }
+  get provinceReconBase(): string | undefined {
+    const p = this.place;
+    if (!p || observation(this.g, p) || this.nation.airReady > this.g.hour) return undefined;
+    if (this.nation.stock.oil < 12 || this.nation.wing < 10) return undefined;
+    return Object.values(this.g.land)
+      .filter(
+        (b) =>
+          b.owner === this.g.player &&
+          b.damage < 75 &&
+          !['Fog', 'Storm', 'Blizzard'].includes(b.weather) &&
+          (b.sites.airbase > 0 || b.name === this.nation.capital) &&
+          km(b, p) <= radius(this.g, b, 'Recon'),
+      )
+      .sort((a, b) => km(a, p) - km(b, p))[0]?.name;
+  }
+  reconProvince() {
+    const base = this.provinceReconBase;
+    if (!base) return;
+    const err = sortie(this.g, base, this.location, 'Recon');
+    this.refresh(err);
+  }
+  declareOnProvinceOwner() {
+    if (!this.place || this.place.owner === this.g.player) return;
+    this.foreign = this.place.owner;
+    this.show('Confirm war');
+  }
+  requestProvinceStaging() {
+    if (!this.place || this.place.owner === this.g.player) return;
+    this.foreign = this.place.owner;
+    this.relations('Staging');
   }
   get industry() {
     return available(this.g, this.nation);
@@ -1077,7 +1153,7 @@ export class GamePage implements OnInit, OnDestroy {
     this.notice = '';
     this.revision++;
   }
-  speedTo(n: number) {
+  speedTo(n: number, fromUi = false) {
     if (
       this.dialog ||
       this.desk ||
@@ -1085,11 +1161,31 @@ export class GamePage implements OnInit, OnDestroy {
       this.surveying ||
       this.drafting ||
       this.pickingFront
-    )
+    ) {
+      if (fromUi && n > 0) {
+        if (this.plan) this.toast('Issue or cancel the route preview first to advance time.');
+        else if (this.desk) this.toast('Close Headquarters first to advance time.');
+        else if (this.dialog) this.toast('Close the open menu first to advance time.');
+      }
       return;
+    }
     this.runningPhase = undefined;
+    this.pausedByAlert = false;
     this.speed = n;
     if (n) this.previous = n;
+  }
+  stepClock(hours: number) {
+    if (this.plan) return this.toast('Issue or cancel the route preview first to advance time.');
+    if (this.desk) return this.toast('Close Headquarters first to advance time.');
+    if (this.dialog) return this.toast('Close the open menu first to advance time.');
+    this.pausedByAlert = false;
+    this.speed = 0;
+    this.advanceTime(hours);
+  }
+  resumeAfterAlert() {
+    this.notice = '';
+    this.pausedByAlert = false;
+    this.speedTo(this.previous || 1, true);
   }
   findArmy(id: string) {
     const unit = this.armies.find((a) => a.id === id);
@@ -1291,9 +1387,21 @@ export class GamePage implements OnInit, OnDestroy {
       this.panel = true;
       return;
     }
-    if ((this.mode || this.plan || quick) && this.army) {
-      if (quick) this.order(p.name, this.army.armor ? 'Motorized' : 'March');
-      else this.propose(p.name, this.mode ?? this.plan!.mode);
+    if ((this.tab === 'Orders' || this.mode || this.plan || quick) && this.army) {
+      if (
+        !quick &&
+        !this.mode &&
+        !this.plan &&
+        army?.nation === this.g.player &&
+        army !== this.army
+      ) {
+        this.chooseArmy(army, false);
+        return;
+      }
+      if (p.name === this.army.at && !quick) return;
+      const chosen = this.smartMode(this.army, p.name, this.mode ?? this.plan?.mode);
+      if (quick && !maritime(chosen)) this.order(p.name, chosen);
+      else this.propose(p.name, chosen);
       return;
     }
     if (this.tab === 'Navy' && this.panel) {
@@ -1485,6 +1593,7 @@ export class GamePage implements OnInit, OnDestroy {
       if (!e.repeat) this.speedTo(this.speed ? 0 : this.previous);
     }
     if (['1', '2', '5'].includes(e.key)) this.speedTo(+e.key);
+    if (e.key === '4') this.speedTo(24);
     if (e.key === '+' || e.key === '=') this.map?.zoomBy(1.25);
     if (e.key === '-') this.map?.zoomBy(0.8);
     if (e.key === 'ArrowRight') this.map?.pan(65, 0);

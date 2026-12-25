@@ -115,6 +115,8 @@ export function deployment(
   const total = strength(units);
   const capacity = frontage(p, fronts);
   const fraction = Math.min(1, capacity / Math.max(1, total));
+  const depthBonus =
+    total > capacity ? 1 + 0.22 * Math.min(1, (total - capacity) / Math.max(1, capacity)) : 1;
   let allocated = 0,
     seen = 0;
   const line = units.map((a) => {
@@ -126,7 +128,7 @@ export function deployment(
       committed,
       attacking,
       initial: a.troops,
-      power: (power(g, a, p, attacking, fronts) * committed) / Math.max(1, a.troops),
+      power: (power(g, a, p, attacking, fronts) * committed * depthBonus) / Math.max(1, a.troops),
     };
   });
   return { line, committed: allocated, power: line.reduce((s, x) => s + x.power, 0) };
@@ -321,6 +323,16 @@ export function fight(g: Game, p: Province, attackers: Army[], defenders: Army[]
     a.morale = clamp(
       a.morale - (0.26 + 0.55 * stress) * pressure * (!attacking && fronts > 1 ? 1.5 : 1),
     );
+    if (
+      !attacking &&
+      a.dug > 0 &&
+      g.hour % 12 === 0 &&
+      (ratio >= 1.15 ||
+        attackers.some((u) => u.supportUntil > g.hour) ||
+        attackers.some((u) => shoreSupport(g, u.nation, p).bombard))
+    ) {
+      a.dug = Math.max(0, a.dug - 1);
+    }
     if (a.morale < 15 || a.troops < Math.min(1000, a.strength * 0.1)) broken.push(a);
   }
   const record = encounter(g, p, lines, fronts);

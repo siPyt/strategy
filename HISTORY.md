@@ -1,3 +1,15 @@
+# 2026.12.25-00016 · 25 December 2026
+
+Improved hands-on campaign playability: added 24× speed and +1d clock controls,
+one-click Resume inside pause alerts, direct map destination clicking from Move
+/ Attack, automatic amphibious Transport selection across sea lanes, Next idle
+army cycling and live roster statuses, one-click neutral war declaration,
+staging and air recon from the Province panel, sorted active wars in Diplomacy,
+reserve echelon rotation behind narrow frontages, and gradual field entrenchment
+erosion under sustained bombardment. Followed the shared global, Angular and
+TypeScript guides with the Expert Prompt Engineer, JavaScript Game Developer
+and UI/UX Designer personas.
+
 # 2026.12.25-00015 · 25 December 2026
 
 Embedded auto-playing video walkthroughs across all 101 Field Manual topics

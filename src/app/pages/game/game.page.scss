@@ -782,8 +782,40 @@ article small {
     height: 44px;
   }
 }
+.toast-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+}
+.toast-bar > button:first-child {
+  text-align: left;
+}
+.resume-pill {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: #e0bf7e linear-gradient(#ecd299, #d5ad6c);
+  color: #162028;
+  font-weight: 600;
+  font-size: 12px;
+  gap: 4px;
+}
+.resume-pill:hover {
+  background: #f5d696 linear-gradient(#f9e0aa, #e0bb79);
+  color: #111a22;
+}
+.resume-pill ico {
+  width: 13px;
+  height: 13px;
+}
 @media (max-width: 365px) {
   .brand {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  .step-day {
     display: none;
   }
 }

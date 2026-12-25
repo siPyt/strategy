@@ -49,7 +49,7 @@
           <button
             [class.active]="speed === n"
             [attr.aria-label]="n ? n + 'x speed' : 'Pause'"
-            (click)="speedTo(n)"
+            (click)="speedTo(n, true)"
           >
             <ico [name]="n === 0 ? 'Pause' : n === 1 ? 'Play' : 'FastForward'" />{{
               n ? n + '×' : ''
@@ -61,9 +61,17 @@
         class="step"
         title="Advance one hour (.)"
         aria-label="Advance one hour"
-        (click)="speed = 0; advanceTime(1)"
+        (click)="stepClock(1)"
       >
         +1h
+      </button>
+      <button
+        class="step step-day"
+        title="Advance one day (Shift+.)"
+        aria-label="Advance one day"
+        (click)="stepClock(24)"
+      >
+        +1d
       </button>
       <button
         class="menu"
@@ -395,6 +403,11 @@
                     <button (click)="stop()"><ico name="CircleStop" />Halt</button>
                     <button (click)="cycle(1)"><ico name="ChevronRight" />Next army</button>
                   </div>
+                  @if (idleArmies.length > 1) {
+                    <button (click)="nextIdle()">
+                      <ico name="Compass" />Next idle army ({{ idleArmies.length }} ready)
+                    </button>
+                  }
                 </div>
               </div>
             } @else {
@@ -851,9 +864,11 @@
                     @for (a of armies; track a.id) {
                       <button class="entry" (click)="chooseArmy(a)">
                         <span
-                          >{{ a.name }} · {{ count(a.troops)
-                          }}<sub>{{ a.at }} · {{ a.post ? 'Hold ' + a.post : a.commander }}</sub
-                          ><sub>{{ a.training ? a.training + 'd training' : a.trait }}</sub></span
+                          >{{ a.name }} · {{ count(a.troops) }}
+                          <sub>{{ a.at }} · {{ armyStatus(a) }}</sub>
+                          <sub>{{
+                            a.training ? a.training + 'd training' : a.commander + ' · ' + a.trait
+                          }}</sub></span
                         >
                       </button>
                     }
@@ -893,7 +908,7 @@
                       </p>
                     }
                     @if (army && location !== army.at) {
-                      @if (isWar && place.owner === foreign) {
+                      @if (atWar(g, g.player, place.owner)) {
                         <div class="row">
                           Single-road frontage <b>{{ quantity(placeFrontage) }} troops</b>
                         </div>
@@ -903,16 +918,37 @@
                             observation(g, place) ? quantity(placeDefenders) : 'Unobserved (Recon)'
                           }}</b>
                         </div>
-                      }
-                      <button
-                        class="primary"
-                        (click)="propose(location, army.armor ? 'Motorized' : 'March')"
-                      >
-                        {{ isWar && place.owner === foreign ? 'Attack' : 'Move to' }} {{ location }}
-                      </button>
-                      @if (isWar && place.owner === foreign) {
+                        @if (provinceReconBase; as airBase) {
+                          <button (click)="reconProvince()">
+                            <ico name="Binoculars" />Fly Air Recon from {{ airBase }}
+                          </button>
+                        }
+                        <button
+                          class="primary"
+                          (click)="propose(location, smartMode(army, location))"
+                        >
+                          Attack {{ location }}
+                        </button>
                         <button (click)="coordinateFlank(location)">
                           <ico name="Compass" />Coordinate multi-army attack (+35% flank)
+                        </button>
+                      } @else if (friendly(g, g.player, place.owner)) {
+                        <button
+                          class="primary"
+                          (click)="propose(location, smartMode(army, location))"
+                        >
+                          Move to {{ location }}
+                        </button>
+                      } @else {
+                        <p class="risk">
+                          At peace with {{ g.countries[place.owner].name }}. Declare war or secure
+                          staging rights to enter.
+                        </p>
+                        <button class="danger" (click)="declareOnProvinceOwner()">
+                          <ico name="Swords" />Declare war on {{ g.countries[place.owner].name }}
+                        </button>
+                        <button (click)="requestProvinceStaging()">
+                          <ico name="Handshake" />Request staging rights
                         </button>
                       }
                       <p>Selected force · {{ army.name }}</p>
@@ -1156,10 +1192,10 @@
                       [value]="foreign"
                       (change)="foreign = $any($event.target).value"
                     >
-                      @for (c of countries; track c.id) {
-                        @if (c.id !== g.player) {
-                          <option [value]="c.id">{{ c.name }}</option>
-                        }
+                      @for (c of diplomacyCountries; track c.id) {
+                        <option [value]="c.id">
+                          {{ c.name }}{{ atWar(g, g.player, c.id) ? ' · At war' : '' }}
+                        </option>
                       }
                     </select>
                     <p>{{ other.leader }} · {{ other.side }}</p>
@@ -1596,9 +1632,17 @@
         <button aria-label="Dismiss retreat" (click)="notice = ''"><ico name="X" /></button>
       </div>
     } @else if (notice) {
-      <button class="toast sheet" role="status" (click)="notice = ''">
-        {{ notice }}<ico name="X" />
-      </button>
+      <div class="toast sheet toast-bar" role="status">
+        <button (click)="notice = ''; pausedByAlert = false">{{ notice }}</button>
+        @if (pausedByAlert && !speed) {
+          <button class="resume-pill" (click)="resumeAfterAlert()">
+            <ico name="Play" />Resume {{ previous }}×
+          </button>
+        }
+        <button aria-label="Dismiss alert" (click)="notice = ''; pausedByAlert = false">
+          <ico name="X" />
+        </button>
+      </div>
     }
   } @else {
     <h2>{{ failure || 'Preparing the world theater…' }}</h2>
