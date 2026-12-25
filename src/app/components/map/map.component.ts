@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { Army, Atlas, Game, Layer, Point, Province, km } from '../../models/game.types';
 import { Icon } from '../icon.component';
-import { Cartography, lettering } from './cartography';
+import { Box, Cartography, lettering } from './cartography';
 import { Token, counters, drawCounter, drawLeg, vectors, annotations } from './counters';
 import { Terrain } from './terrain';
 import { drawTree, subcommands, Marker, branch } from './subcommands';
@@ -403,16 +403,19 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
               ? Math.max(70, Math.min(105, (this.h * 0.43 - 116) / 1.65))
               : 126,
           );
-    const occupied = [
+    const occupied: Box[] = [
       ...list.map((t) => ({ ...t, h: t.h + (t.selected ? 50 : 6), w: t.w + 6 })),
       ...this.markers.map((m) => ({ ...m, h: m.h + 30 })),
     ];
-    if(this.ring) {
-      for(const key of this.ring.objectives)occupied.push({...this.screen(this.g.land[key]),w:136,h:48});
-      for(const path of this.ring.paths) {
-        for(let i=1;i<path.length;i++){
-          const points=centerline(this.g.land[path[i-1]],this.g.land[path[i]]).map(this.screen);
-          drawLeg(ctx,points,'#274e68',4,true);
+    if (this.ring) {
+      for (const key of this.ring.objectives)
+        occupied.push({ ...this.screen(this.g.land[key]), w: 136, h: 48 });
+      for (const path of this.ring.paths) {
+        for (let i = 1; i < path.length; i++) {
+          const points = centerline(this.g.land[path[i - 1]], this.g.land[path[i]]).map(
+            this.screen,
+          );
+          drawLeg(ctx, points, '#274e68', 4, true);
         }
       }
     }
