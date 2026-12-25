@@ -1,0 +1,157 @@
+<section aria-label="Encirclement planner">
+  <div class="heading">
+    <h3><ico name="Compass" /> Encirclement planner</h3>
+    @if (ring) {
+      <button (click)="map()"><ico name="LocateFixed" />Show ring</button>
+    }
+  </div>
+  @if (ring && unit) {
+    <div class="summary">
+      <select aria-label="Encirclement target" (change)="select($any($event.target).value)">
+        @if (isolated.length) {
+          <optgroup label="Your isolated commands">
+            @for (a of isolated; track a.id) {
+              <option [value]="a.id" [selected]="a === unit">{{ a.name }} · {{ a.at }}</option>
+            }
+          </optgroup>
+        }
+        @if (enemies.length) {
+          <optgroup label="Observed enemy commands">
+            @for (a of enemies; track a.id) {
+              <option [value]="a.id" [selected]="a === unit">{{ a.name }} · {{ a.at }}</option>
+            }
+          </optgroup>
+        }
+      </select>
+      <div>
+        <strong>{{ ring.status }}</strong> · {{ count(unit.troops) }} troops · Base at
+        {{ ring.base }}
+      </div>
+    </div>
+    @if (ring.own) {
+      <p class="warning">
+        Rations for {{ unit.reserveDays - unit.pocket }} days · {{ count(unit.morale) }}% morale.
+        Airlift can buy up to three days.
+      </p>
+      @if (ring.objectives.length) {
+        <p>
+          Taking any one of these sectors can reopen supply. Preview a breakout or send relief from
+          outside through Plans.
+        </p>
+        @for (key of ring.objectives; track key) {
+          <button class="breakout" (click)="breakout(key)">
+            Preview breakout to {{ key }} <ico name="ChevronRight" />
+          </button>
+        }
+      } @else {
+        <p>
+          No single neighboring capture restores supply. Try an evacuation, reopen a port or advance
+          a relief force from the supply base.
+        </p>
+      }
+    } @else if (ring.status === 'Isolated') {
+      <p>
+        The pocket at {{ ring.target }} has no open supply route. Hold the perimeter against relief.
+        A force can surrender from low morale or exhausted rations.
+      </p>
+    } @else if (ring.status === 'At base') {
+      <p>
+        This army is at its supply base. It can draw stores locally. Choose a command farther
+        forward to isolate it.
+      </p>
+    } @else if (ring.status === 'Direct link') {
+      <p>
+        No ring can cut this link while the target and base remain intact. Check for a direct road,
+        convoy or protected territory.
+      </p>
+    } @else {
+      <p>
+        Capture and hold
+        {{ rows.length === 1 ? 'this sector' : 'all ' + rows.length + ' sectors' }} to cut supply to
+        {{ ring.target }}. The estimate assumes fueled convoys and current borders.
+      </p>
+      @for (row of rows; track row.target; let i = $index) {
+        <div class="row">
+          <div class="objective">
+            <span>{{ i + 1 }}</span
+            ><b>{{ row.target }}</b>
+            @if (g.land[row.target].sites.port) {
+              <small>Port</small>
+            }
+          </div>
+          @if (row.choices.length) {
+            <select
+              [attr.aria-label]="'Command for ' + row.target"
+              (change)="choose(row, $any($event.target).value)"
+            >
+              <option value="" [selected]="!row.id">Leave unassigned</option>
+              @for (c of row.choices; track c.army.id) {
+                <option [value]="c.army.id" [selected]="row.id === c.army.id">
+                  {{ c.army.name }} · {{ c.army.at }}
+                </option>
+              }
+            </select>
+            @if (row.id) {
+              <select
+                [attr.aria-label]="'Movement to ' + row.target"
+                (change)="row.mode = $any($event.target).value; preview()"
+              >
+                @for (mode of ['March', 'Motorized', 'Forced']; track mode) {
+                  <option [value]="mode" [selected]="mode === row.mode">{{ mode }}</option>
+                }
+              </select>
+            }
+          } @else if (!row.committed.length) {
+            <p class="blocked">
+              {{
+                row.frontier
+                  ? 'No idle column can reach this sector.'
+                  : 'Advance the front first. No friendly approach.'
+              }}
+            </p>
+          }
+          @if (column(row.target); as col) {
+            <small
+              >Depart {{ date(col.depart) }} · {{ col.route.hours }} h via {{ col.approach }} ·
+              {{
+                col.route.observed ? count(col.route.enemy) + ' defenders' : 'Strength unknown'
+              }}</small
+            >
+          }
+          @for (a of row.committed; track a.id) {
+            <small class="assigned">{{ a.name }} already ordered here</small>
+          }
+        </div>
+      }
+      @if (result; as r) {
+        <div class="actions">
+          <div>
+            <small>Planned contact · {{ count(r.fuel) }} fuel</small
+            ><strong>{{ date(r.arrival) }}</strong>
+          </div>
+          <button class="issue" (click)="preview(true)">
+            Issue {{ r.plans.length }} timed {{ r.plans.length === 1 ? 'order' : 'orders' }}
+          </button>
+        </div>
+        @if (r.warnings.length) {
+          <p class="warning">{{ r.warnings.join(' ') }}</p>
+        }
+        <p>
+          Departures account for travel time. Battles, congestion and weather can delay the linkup.
+          Review or recall each wing in Plans.
+        </p>
+      }
+      @if (issued) {
+        <p role="status" class="assigned">{{ issued }}</p>
+      }
+      @if (error) {
+        <p role="alert" class="warning">{{ error }}</p>
+      }
+    }
+  } @else {
+    <p>
+      No enemy army in sight or friendly army cut off. Use Air ops → Recon to locate hostile
+      formations.
+    </p>
+  }
+</section>

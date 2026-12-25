@@ -12,15 +12,16 @@ import {
 import { Army, Atlas, Game, Layer, Point, Province, km } from '../../models/game.types';
 import { Icon } from '../icon.component';
 import { Cartography, lettering } from './cartography';
-import { Token, counters, drawCounter, vectors, annotations } from './counters';
+import { Token, counters, drawCounter, drawLeg, vectors, annotations } from './counters';
 import { Terrain } from './terrain';
 import { drawTree, subcommands, Marker, branch } from './subcommands';
 import { detailZoom, levels, zoomLevel } from '../../services/formations.service';
-import { miles, position } from '../../services/geography.service';
+import { miles, position, centerline } from '../../services/geography.service';
 import { Theater, View } from './theater';
 import { Block, drawTheater } from './draw-theater';
 import { visible, observation } from '../../services/recon.service';
 import { Echelon } from '../../models/game.types';
+import type { RingView } from '../staff/encirclement.component';
 
 @Component({
   selector: 'battle-map',
@@ -94,6 +95,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() code = 'HQ';
   @Input() preview: string[] = [];
   @Input() group = '';
+  @Input() ring?: RingView;
 
   readonly levels = levels;
   get echelon() {
@@ -368,11 +370,30 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
         ctx.setLineDash([]);
       }
     }
+    if (this.ring) {
+      ctx.save();
+      for (const key of [...this.ring.inside, ...this.ring.objectives]) {
+        const path = this.geo.paths[key];
+        if (!path) continue;
+        const objective = this.ring.objectives.includes(key);
+        ctx.fillStyle = objective ? '#ffbc2e69' : '#bf322d70';
+        ctx.fill(path, 'evenodd');
+        ctx.strokeStyle = '#30251ade';
+        ctx.lineWidth = 4 / s;
+        ctx.stroke(path);
+        ctx.strokeStyle = objective ? '#ffe3a1' : '#f68876';
+        ctx.lineWidth = 2.4 / s;
+        ctx.setLineDash(objective ? [8 / s, 4 / s] : []);
+        ctx.stroke(path);
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
     ctx.setTransform(d, 0, 0, d, 0, 0);
     const list = counters(this.g, this.screen, this.zoom, this.army);
     this.tokens = list;
     this.markers =
-      this.targeting || this.group
+      this.targeting || this.group || this.ring
         ? []
         : subcommands(
             list,
@@ -386,12 +407,21 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       ...list.map((t) => ({ ...t, h: t.h + (t.selected ? 50 : 6), w: t.w + 6 })),
       ...this.markers.map((m) => ({ ...m, h: m.h + 30 })),
     ];
+    if(this.ring) {
+      for(const key of this.ring.objectives)occupied.push({...this.screen(this.g.land[key]),w:136,h:48});
+      for(const path of this.ring.paths) {
+        for(let i=1;i<path.length;i++){
+          const points=centerline(this.g.land[path[i-1]],this.g.land[path[i]]).map(this.screen);
+          drawLeg(ctx,points,'#274e68',4,true);
+        }
+      }
+    }
     lettering(ctx, this.g, this.screen, this.zoom, occupied);
     if (this.zoom >= 4) this.terrain?.names(ctx, this.screen, this.zoom, occupied);
     const focused = this.group
       ? list.filter((t) => t.army.order?.schedule?.group === this.group)
       : list;
-    vectors(ctx, this.g, focused, this.layer, this.screen, this.preview);
+    if (!this.ring) vectors(ctx, this.g, focused, this.layer, this.screen, this.preview);
     annotations(ctx, this.g, this.screen, this.layer, this.zoom);
     drawTree(ctx, this.markers, list);
     for (const token of [...list].reverse()) {
@@ -406,6 +436,25 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
         this.markers,
         !!this.group && focused.includes(token),
       );
+      ctx.restore();
+    }
+    if (this.ring) {
+      ctx.save();
+      ctx.font = '600 12px "IBM Plex Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const [i, key] of this.ring.objectives.entries()) {
+        const { x, y } = this.screen(this.g.land[key]);
+        const label = i + 1 + ' · ' + key;
+        const width = ctx.measureText(label).width + 16;
+        const top = y - (list.some((t) => t.army.at === key) ? 48 : 12);
+        ctx.fillStyle = '#18232f';
+        ctx.fillRect(x - width / 2, top, width, 24);
+        ctx.lineWidth = 1.5;
+        ctx.fillStyle = ctx.strokeStyle = '#f7d188';
+        ctx.strokeRect(x - width / 2, top, width, 24);
+        ctx.fillText(label, x, top + 12);
+      }
       ctx.restore();
     }
   }

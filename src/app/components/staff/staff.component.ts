@@ -24,6 +24,8 @@ import { maritime } from '../../services/logistics.service';
 import { distanceText, supplyDistance } from '../../services/geography.service';
 import { Icon } from '../icon.component';
 import { PlansComponent } from './plans.component';
+import { EncirclementComponent } from './encirclement.component';
+import type { RingView } from './encirclement.component';
 
 export type Desk = 'Briefing' | 'Plans' | 'Battles' | 'Supply' | 'Production' | 'Intelligence';
 export const desks: [Desk, string][] = [
@@ -39,11 +41,13 @@ export interface Locate {
   layer: Layer;
   army?: Army;
   group?: string;
+  ring?: RingView;
+  breakout?: boolean;
 }
 
 @Component({
   selector: 'battle-staff',
-  imports: [Icon, PlansComponent],
+  imports: [Icon, PlansComponent, EncirclementComponent],
   templateUrl: './staff.component.html',
   styleUrl: './staff.component.scss',
 })
@@ -51,6 +55,7 @@ export class StaffComponent {
   @Input({ required: true }) g!: Game;
   @Input({ required: true }) active!: Desk;
   @Input() selectedArmy?: Army;
+  @Input() ringFocus?:RingView;
   @Output() dismiss = new EventEmitter<void>();
   @Output() locate = new EventEmitter<Locate>();
   @Output() changed = new EventEmitter<string>();

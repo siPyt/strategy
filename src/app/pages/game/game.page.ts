@@ -88,6 +88,7 @@ import {
   supplyDistance,
 } from '../../services/geography.service';
 import { StaffComponent, Desk, desks, Locate } from '../../components/staff/staff.component';
+import type { RingView } from '../../components/staff/encirclement.component';
 import { Estimate, estimate } from '../../services/estimate.service';
 import { resolveObjectives } from '../../services/operations.service';
 import { recordContacts } from '../../services/recon.service';
@@ -154,6 +155,8 @@ export class GamePage implements OnInit, OnDestroy {
   plan?: Estimate;
   pauseOnContact = true;
   operationGroup = '';
+  ring?: RingView;
+  ringFocus?: RingView;
   surveying = false;
   setSurvey(open: boolean) {
     this.surveying = open;
@@ -168,6 +171,7 @@ export class GamePage implements OnInit, OnDestroy {
       : [];
   }
   leaveOverview() {
+    this.ring = undefined;
     this.operationGroup = '';
     this.target = '';
     this.map?.home();
@@ -226,14 +230,31 @@ export class GamePage implements OnInit, OnDestroy {
     this.dialog = undefined;
   }
   onStaffChange(message: string) {
-    if (this.desk === 'Plans') this.speed = 0;
+    if (this.desk === 'Plans' || this.desk === 'Supply') this.speed = 0;
     this.refresh(message);
   }
-  locate({ key, layer, army, group }: Locate) {
+  locate({ key, layer, army, group, ring, breakout }: Locate) {
     this.desk = undefined;
     this.resetTarget();
     if (!this.map) return;
     this.map.layer = layer;
+    if (ring) {
+      this.ring = ring;
+      this.ringFocus = ring;
+      this.speed = 0;
+      this.panel = false;
+      this.notice = '';
+      this.map.fit(
+        [...ring.inside, ...ring.objectives].map((k) => this.g.land[k]),
+        true,
+      );
+      return;
+    }
+    if (army && breakout) {
+      this.chooseArmy(army, false);
+      this.propose(key, 'March');
+      return;
+    }
     if (group) {
       const units = this.armies.filter((a) => a.order?.schedule?.group === group);
       if (!units.length) return;
@@ -289,6 +310,8 @@ export class GamePage implements OnInit, OnDestroy {
       this.surveying
     )
       return;
+    if (this.ring) this.resetTarget();
+    this.ringFocus=undefined;
     for (let i = 0; i < n; i++) {
       const start = this.g.hour;
       tick(this.g);
@@ -602,6 +625,7 @@ export class GamePage implements OnInit, OnDestroy {
     );
   }
   begin(g: Game) {
+    this.ringFocus=undefined;
     this.surveying = false;
     this.desk = undefined;
     recordContacts(g);
@@ -675,6 +699,7 @@ export class GamePage implements OnInit, OnDestroy {
   }
   resetTarget() {
     this.operationGroup = '';
+    this.ring = undefined;
     this.plan = undefined;
     this.mode = undefined;
     this.airTarget = false;
@@ -703,6 +728,10 @@ export class GamePage implements OnInit, OnDestroy {
   }
   pick({ province: p, army, quick }: { province: Province; army?: Army; quick: boolean }) {
     if (this.dialog) return;
+    if (this.ring) {
+      this.showDesk('Supply');
+      return;
+    }
     if (this.airTarget) {
       this.target = p.name;
       this.airTarget = false;
@@ -862,7 +891,7 @@ export class GamePage implements OnInit, OnDestroy {
       else if (this.plan) this.switchTab('Orders');
       else if (this.dialog) this.close();
       else if (this.surveying) this.map?.closeSurvey();
-      else if (this.operationGroup) this.leaveOverview();
+      else if (this.operationGroup || this.ring) this.leaveOverview();
       else if (this.mode || this.airTarget) {
         this.resetTarget();
         this.panel = true;

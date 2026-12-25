@@ -40,7 +40,7 @@ export function counters(g: Game, screen: (p: Point) => Point, zoom: number, sel
   return list;
 }
 
-function drawLeg(
+export function drawLeg(
   ctx: CanvasRenderingContext2D,
   line: Point[],
   color: string,

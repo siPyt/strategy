@@ -1,0 +1,144 @@
+section {
+  border: 1px solid #e4c18145;
+  border-radius: 5px;
+  padding: 14px 18px;
+  background: linear-gradient(115deg, #101a24c0, #17232f80);
+  font-size: 13px;
+}
+.heading,
+h3,
+.actions,
+.objective {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.heading,
+.actions {
+  justify-content: space-between;
+}
+h3 {
+  font-size: 23px;
+  font-weight: 600;
+}
+h3 ico,
+.objective span {
+  color: var(--gold);
+}
+small,
+p {
+  color: #bbc9d4;
+  font-size: 12px;
+  line-height: 1.5;
+}
+p {
+  margin-top: 8px;
+}
+.warning {
+  color: #efb384;
+}
+.assigned {
+  color: #95d5b5;
+}
+button {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--gold);
+  font-weight: 600;
+}
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 15px;
+  margin-top: 10px;
+}
+.summary div {
+  color: #c4cfd8;
+}
+strong {
+  color: var(--cream);
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr) 112px;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.objective span {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid #e4c18166;
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: 11px;
+}
+.row > small {
+  grid-column: 2/-1;
+}
+.blocked {
+  grid-column: 2/-1;
+  margin: 0;
+}
+.actions {
+  margin-top: 12px;
+}
+.actions strong {
+  display: block;
+  font-size: 16px;
+}
+button.issue {
+  background: var(--gold);
+  color: var(--ink);
+  padding: 11px 17px;
+}
+button.issue:hover {
+  background: #f6d99f;
+  color: #111;
+}
+.breakout {
+  margin: 9px 9px 0 0;
+}
+@media (max-width: 700px) {
+  section {
+    padding: 10px;
+  }
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr) 100px;
+    gap: 6px;
+  }
+  .row > small,
+  .objective,
+  .blocked {
+    grid-column: 1/-1;
+  }
+  h3 {
+    font-size: 20px;
+  }
+  h3 ico,
+  .heading button ico {
+    display: none;
+  }
+  .heading button {
+    white-space: nowrap;
+    padding: 8px;
+  }
+  .actions {
+    flex-wrap: wrap;
+  }
+  .actions strong {
+    font-size: 14px;
+  }
+  .actions button {
+    width: 100%;
+  }
+}

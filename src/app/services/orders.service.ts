@@ -230,6 +230,44 @@ export interface Wing {
   mode: ColumnMode;
 }
 
+// Match as many objectives as possible, then minimize the last arrival.
+// Reassign the fastest column when another objective needs it more.
+export function matchWings(options:(Wing & {hours:number})[]):Wing[]{
+  const targets=[...new Set(options.map(o=>o.target))];
+  const choices=targets.map(target=>options.filter(o=>o.target===target).sort((a,b)=>a.hours-b.hours));
+  function match(limit:number) {
+    const assigned=new Map<string,number>();
+    const wings=new Map<number,Wing>();
+    function give(index:number,seen:Set<string>):boolean{
+      for(const choice of choices[index]){
+        if(choice.hours>limit)break;
+        if(seen.has(choice.id))continue;
+        seen.add(choice.id);
+        const prev=assigned.get(choice.id);
+        if(prev===undefined||give(prev,seen)){
+          assigned.set(choice.id,index);
+          wings.set(index,choice);
+          return true;
+        }
+      }
+      return false;
+    }
+    for(let i=0;i<targets.length;i++)give(i,new Set());
+    return [...wings.values()];
+  }
+  const hours=[...new Set(options.map(o=>o.hours))].sort((a,b)=>a-b);
+  let best=match(Infinity),lo=0,hi=hours.length-1;
+  while(lo<hi){
+    const mid=Math.floor((lo+hi)/2);
+    const result=match(hours[mid]);
+    if(result.length===best.length){
+      best=result;
+      hi=mid;
+    }else lo=mid+1;
+  }
+  return best;
+}
+
 // Use normal operations so each objective retains its own recall, contact
 // and route checks. No wing receives orders until every wing is validated.
 export function pincer(g: Game, enemyId: string, wings: Wing[], issue = false) {

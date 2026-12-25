@@ -81,6 +81,7 @@
         [code]="code"
         [preview]="plan?.path ?? emptyPath"
         [group]="operationGroup"
+        [ring]="ring"
         (unitPicked)="focusSubunit($event)"
         (zoomChange)="zoomChanged($event)"
         (surveyChange)="setSurvey($event)"
@@ -88,11 +89,26 @@
         [revision]="revision"
         [panel]="panel"
         [targeting]="!!banner || !!plan"
-        [highlight]="tab === 'Industry' || tab === 'Province' ? location : target"
+        [highlight]="ring ? '' : tab === 'Industry' || tab === 'Province' ? location : target"
         [circle]="tab === 'Air ops' && base ? { at: base, range: range } : undefined"
         (pick)="pick($event)"
       />
-      @if (operationGroup) {
+      @if (ring) {
+        <div class="overview sheet">
+          <button (click)="showDesk('Supply')">
+            <ico name="Compass" /><span
+              >{{ ring.target }} · {{ ring.own ? 'Relief' : 'Encirclement'
+              }}<em
+                >Red pocket · Gold {{ ring.own ? 'relief routes' : 'objectives' }} · Back to
+                planner</em
+              ></span
+            >
+          </button>
+          <button aria-label="Exit encirclement map" (click)="leaveOverview()">
+            <ico name="X" />
+          </button>
+        </div>
+      } @else if (operationGroup) {
         <div class="overview sheet">
           <button (click)="showDesk('Plans')">
             <ico name="Compass" /><span
@@ -710,7 +726,7 @@
             }
           </div>
         </section>
-      } @else if (!banner && !operationGroup) {
+      } @else if (!banner && !operationGroup && !ring) {
         <button class="open sheet" (click)="togglePanel()">
           <ico name="Swords" />{{ army?.name || nation.name }}<ico name="ChevronDown" />
         </button>
@@ -737,6 +753,7 @@
       <battle-staff
         [g]="g"
         [selectedArmy]="army"
+        [ringFocus]="ringFocus"
         [active]="deskName"
         (switch)="desk = $event"
         (dismiss)="desk = undefined"

@@ -276,6 +276,20 @@ const guides: Topic[] = [
     note: 'Forces arriving in the same hour join a single exchange. Crossing a river normally reduces attack power by 22%. A pontoon train cancels that penalty.',
   },
   {
+    id:'encirclement',
+    section:'Supply',
+    title:'Plan an encirclement',
+    open:'Supply',
+    keywords:'encircle surround trap pincer attack pocket close ring cut enemy supply lines flank double envelopment isolation surrender timed orders',
+    steps:[
+      'Open Supply and choose an observed enemy army in the Encirclement planner. If none appear, locate hostile armies with Recon. Show ring marks the projected pocket in red and numbers the sectors to take in gold.',
+      'Try Germany on Easy with opening orders off. Select the Kraków Army at Katowice. Take Częstochowa and Kraków to close both routes while the army remains there.',
+      'Choose a different idle command for each objective. Check the departure times, fuel and observed defenders. Issue timed orders to coordinate contact. Plans lets you review or recall each wing.',
+      'Capture and hold every listed sector. If you cannot reach one yet, advance the front and check the planner again. Defend the ring against breakouts and relief until the surrounded force surrenders.',
+    ],
+    note:'The planner finds a minimum set of sectors to take at current borders. It assumes the enemy has fuel. A working convoy can bypass a land blockade. A direct link to the base, a change of base, or a moving enemy can defeat the plan.',
+  },
+  {
     id: 'supply',
     section: 'Supply',
     title: 'Restore supply and break an encirclement',
@@ -283,9 +297,9 @@ const guides: Topic[] = [
     keywords:
       'supply supplies logistics supply lines cut off pocket encircled surrounded surrender isolated rescue missing rations attrition convoy depot starving',
     steps: [
-      'Open Supply. Select a command to trace the route from its sector to the national supply base. Check nearby enemy sectors, damaged links and port access.',
-      'Restore a friendly corridor or a working convoy with fuel. Depots improve a connected route. An isolated depot cannot supply an army alone.',
-      'If cut off, check the remaining rations. Airlift can buy time. Withdraw toward friendly sectors or evacuate from an open port.',
+      'Open Supply. Look under Supply routes for the path to your national base and remaining rations. Select a cut-off command in the Encirclement planner.',
+      'Preview a breakout to a listed sector, or send an outside force there through Plans. Taking any one listed sector can restore supply. If none qualify, advance in stages or reopen a convoy with fuel.',
+      'Air ops → Airlift costs 12 fuel and can restore up to three days of rations. It also reduces hunger by 35. Evacuate from an open port if no relief can arrive in time.',
     ],
     note: 'At zero supply an army consumes its pocket reserves. It can surrender when rations run out or morale falls below 15%. Low supply also cuts combat strength and can stop training.',
   },

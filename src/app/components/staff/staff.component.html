@@ -284,6 +284,12 @@
           }
         }
         @case ('Supply') {
+          <battle-encirclement
+            [g]="g"
+            [focus]="ringFocus"
+            (locate)="locate.emit($event)"
+            (changed)="changed.emit($event)"
+          />
           <div class="cols">
             <div>
               <h3>Supply routes</h3>

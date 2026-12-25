@@ -22,7 +22,7 @@ const forms: Record<string, string> = {
   troops: 'troop',
   soldiers: 'soldier',
   supplies: 'supply',
-  encircled: 'encircle',
+  surrounded: 'encircled',
   encirclements: 'encirclement',
 };
 
