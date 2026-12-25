@@ -1,10 +1,72 @@
-# Battleground · Europe 1939
+# Battleground · World War 1939
 
 Run `npm ci` and `npm start` with Node 26. Open http://127.0.0.1:4200.
 The game starts paused on 1 September 1939, with **Medium** difficulty and
 **Long** pacing. Open **Campaign** in the top right to change either setting
 while playing, or choose a nation to start again. Your troops wait for orders.
 Germany's five opening marches into Poland are optional when you play Germany.
+
+The campaign covers the whole world: 52 nations, 580 sectors, 1,192 road and
+rail corridors and 298 harbors on one map that wraps around the globe. Japan,
+China, Manchukuo, Australia, New Zealand, Canada, the whole United States with
+Alaska, Hawaii and the Philippines, Latin America, Africa, the Middle East and
+the colonial empires of 1939 are all playable or contestable.
+
+## The Battleground Series
+
+Select **Battlegrounds** at the bottom of the screen or press **B**. Fifteen
+illustrated campaigns, from Fall Weiss in 1939 to August Storm in 1945, play
+out phase by phase on the game's own map with animated attacks, landings, air
+strikes, supply lines, encirclements and retreats. Each one ends with lessons
+for your own campaign and a **Start drill** button that begins a new campaign
+as that battle's nation with the battlefield framed.
+
+| # | Campaign | Theater | Strategy it teaches |
+| --- | --- | --- | --- |
+| 1 | Fall Weiss · Poland 1939 | Europe | Converging thrusts, bypassing a salient, guarding the flank |
+| 2 | Khalkhin Gol 1939 | Asia | Building supply first, pin and envelop |
+| 3 | The Winter War 1939–40 | Europe | Forest and winter defense, cutting road-bound columns |
+| 4 | Weserübung · Norway 1940 | Europe | Seizing ports, simultaneous landings |
+| 5 | Fall Gelb · France 1940 | Europe | The feint, the Ardennes, evacuation |
+| 6 | The Desert War 1940–42 | Africa | Supply range, fortress harbors, sea lanes |
+| 7 | Barbarossa 1941 | Eastern Front | Encirclement, space, mud and rail reserves |
+| 8 | Pearl Harbor and the Southern Operation | Pacific | Simultaneity, straits, resources |
+| 9 | Midway 1942 | Pacific | Intelligence, concentration, distance |
+| 10 | Guadalcanal 1942–43 | Pacific | Island supply contests and attrition |
+| 11 | Stalingrad 1942–43 | Eastern Front | Weak coalition flanks, airlift limits, breakout timing |
+| 12 | Overlord 1944 | Europe | Deception, harbors, breakout |
+| 13 | Bagration 1944 | Eastern Front | Deep operations on multiple axes |
+| 14 | Island Hopping 1943–45 | Pacific | Bypassing strongpoints, air base range |
+| 15 | August Storm 1945 | Asia | Converging fronts against an overextended defense |
+
+## World map, sea lanes and straits
+
+Zoom out with **−** to see the globe. The map is a Mercator projection centred
+on 39°E and wraps east–west at 141°W, the Alaska–Yukon frontier, so the
+Atlantic, Europe, Asia and the Pacific stay continuous. Keep dragging east past
+Hawaii and you arrive in the Americas. All gameplay distances are geodesic.
+
+Convoys sail a one-degree ocean grid. Seven narrows are commanded by a sector:
+
+| Strait | Commanding sector | Closing it |
+| --- | --- | --- |
+| Strait of Gibraltar | Gibraltar | London to Alexandria grows from about 6,000 km to 22,800 km |
+| Suez Canal | Suez | Bombay to London grows from 12,400 km to 20,700 km |
+| Panama Canal | Panama | New York to San Francisco grows from 10,300 km to 25,600 km |
+| Turkish Straits | Istanbul | Seals the Black Sea |
+| Danish Straits | Copenhagen | Seals the Baltic |
+| Singapore Strait | Singapore | Forces the long way round Sumatra |
+| Bab-el-Mandeb | Aden | Closes the Red Sea from the south |
+
+A strait is closed to you while a country at war with you holds its sector.
+Diamonds on the map show who holds each one; a red ring means it is closed to
+you. Sea supply costs 12 for a short crossing plus one per 1,000 km beyond
+2,000 km, up to 30.
+
+Japan, Manchukuo and China begin at war with each other but outside the two
+coalitions. Japan holds 15 Chinese sectors. The dominions are at war with
+Germany. Victories shift neutral alignment, weighted by distance from the
+battle, so a German victory in Poland barely moves Japan.
 
 ## Field manual and starting armies
 
@@ -15,7 +77,7 @@ compares the portable guide with the text and rosters used in the game.
 
 Open **How to play** or press **F1** or **?**. Search for an order, a rule,
 a commander or a country. **Choose nation** shows the troops in the field and
-reserves separately for all 28 countries. Finland starts with 144,000 under
+reserves separately for all 52 countries. Finland starts with 144,000 under
 Mannerheim at Helsinki and another 410,000 in reserve. Intelligence and map
 counters depend on observation once the campaign starts.
 
@@ -106,8 +168,7 @@ the day slider to compare foot travel at 22 km/day with a motor column at
 68 km/day. **Measure** lets you select any two sector centers. The ruler ignores
 borders and delays, issues no orders and reports direct distance when there
 is no connected road. For real operational forecasts use **Move / Attack**.
-Distances are approximate. Ocean crossings use the American ports' geographic
-positions instead of the compressed staging inset.
+Distances are approximate and measured on the globe.
 
 ## Planning an operation
 
@@ -218,7 +279,7 @@ small scouting party from granting an entire army a flanking advantage.
 - Every six hours during combat, computer commanders compare the estimated time
   until the defenders break with relief travel times. They can send available
   reserves, protect a road to the capital or keep their existing positions.
-- The planner compares travel time across a network of 536 corridors. Roads follow
+- The planner compares travel time across a network of 1,192 corridors. Roads follow
   modeled approaches through the relief. A route preview forecasts a copy of the
   column hour by hour with current weather, traffic and supply conditions. It tracks
   fatigue, scheduled rest delays and expiring support. Combat, future changes in
@@ -245,11 +306,11 @@ older revision will reuse its old files. Use Node 26.x in Vercel project setting
 See the [deployment fix and verification notes](DEPLOYMENT.md).
 
 The Angular standalone app uses Ionic and an HTML canvas. All simulation data stays on device.
-The 231 operational sectors, September borders, initial alliances, formation names
-and strengths are gameplay approximations. Corps and divisions are generated from
-army strength. Movement and combat resolve by sector. Smaller units can receive
-independent orders on that same network. The US operates from a staging inset.
-Convoys and industry are abstracted. Native mobile projects are not included.
+The 580 operational sectors, September borders, colonial possessions, initial alliances,
+formation names and strengths are gameplay approximations. Smaller American and Arabian
+states are grouped with a neighbor. Corps and divisions are generated from army strength.
+Movement and combat resolve by sector. Smaller units can receive independent orders on that
+same network. Convoys and industry are abstracted. Native mobile projects are not included.
 
 ## Assets
 
@@ -262,8 +323,10 @@ Add ne_10m_rivers_europe.zip and ne_10m_populated_places_simple.zip. Run
 with NumPy, SciPy, Shapely 2.1+, pyshp and Rasterio installed.
 
 The terrain compiler caches [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
-and produces 91 local elevation sheets and an atlas with river detail, settlements and
-road profiles. Elevations use modern data. The road and rail network is modeled,
+and produces 138 fine elevation sheets for Europe and the Mediterranean, 312 coarse sheets for
+the rest of the world and an atlas with river detail, settlements and road profiles. The world
+compiler also writes the sea-lane grid and strait tags into the theater. Elevations use modern
+data. The road and rail network is modeled,
 and woodland and wetland symbols illustrate sector terrain. See the
 [map credits](src/assets/terrain-credits.txt) for the contributing surveys.
 

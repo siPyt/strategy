@@ -12,7 +12,7 @@ for (const width of [1366, 390]) {
       await click('Campaign menu');
       await click('Save campaign');
       await page.evaluate(() => {
-        const key = 'battleground.europe.campaign.v1';
+        const key = 'battleground.world.campaign.v2';
         const state = JSON.parse(localStorage.getItem(key)!);
         const unit = state.armies.find((a: { name: string }) => a.name === '10th Army');
         unit.morale = 15;

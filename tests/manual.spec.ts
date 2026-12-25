@@ -24,7 +24,7 @@ for (const width of [1366, 390]) {
       await expect(manual).toContainText('No matching topics');
       await button('Clear search').click();
       await manual.getByLabel('Filter by topic').selectOption('Countries');
-      await expect(manual.getByRole('status')).toContainText('28 topics');
+      await expect(manual.getByRole('status')).toContainText('52 topics');
       await search.fill('Mannerheim');
       await search.press('Enter');
       await expect(manual.locator('article')).toContainText('144,000');

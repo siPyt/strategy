@@ -149,8 +149,10 @@ def write_sheet(file, x0, y0, size, pixels):
         out.write(encoded, 1)
 
 
+wanted = ({f'{i}_{j}.png' for i, j in fine_sheets} | {f'c{i}_{j}.png' for i, j in coarse_sheets})
 for old in tiles.glob('*.png'):
-    old.unlink()
+    if old.name not in wanted:
+        old.unlink()
 for i, j in fine_sheets:
     write_sheet(tiles / f'{i}_{j}.png', i * FINE, j * FINE, FINE, 800)
 for i, j in coarse_sheets:

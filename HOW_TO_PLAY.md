@@ -370,7 +370,7 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 3. Region names mark colonies such as British India, French Indochina and the Dutch East Indies while their home power holds them. Zoom in for sector names and terrain.
 4. All 52 nations of 1939 are on the map. Choose nation lists every country, its commanders and its troops in the field and in reserve.
 
-> The world has 580 sectors and 1,293 road and rail corridors. Distances, travel times and air ranges always use true ground distance, not the size drawn on the map.
+> The world has 580 sectors and 1,253 road and rail corridors. Distances, travel times and air ranges always use true ground distance, not the size drawn on the map.
 
 ### Sail the sea lanes and command the straits
 
@@ -394,7 +394,7 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 ### Defend an empire across the oceans
 
 1. Colonies are home sectors of their power. British India, Egypt and Malaya are British. Algeria, Syria and Indochina are French. The Dutch East Indies, the Belgian Congo, Libya and Italian East Africa belong to their empires.
-2. An overseas army traces supply by convoy to a home harbor connected by land to the capital. Open Supply to see the route and how a long voyage reduces supply.
+2. An overseas army traces supply by convoy to a home harbor connected by land to the capital. Railways across your own homeland cost little supply; occupied and foreign sectors cost the full price of an exposed line. Open Supply to see the route.
 3. Canada, Australia, New Zealand and South Africa are separate Allied nations. They are at war with Germany from the start, as they were within ten days of the invasion of Poland.
 4. In Long campaigns a country whose capital falls moves its supply base to its best remaining home sector. An empire can fight on from an overseas base.
 

@@ -371,7 +371,7 @@ IT Addis-Ababa 38.75 9.03 mountain grain
 IT Harar 42.12 8.31 mountain grain
 IT Mogadishu 44.84 3.05 plains grain port
 IT Rhodes 28.0 36.25 hills grain port isle
-ES Tetouan -5.37 35.27 mountain grain port
+ES Tetouan -4.6 35.05 mountain grain port
 ES Canaries -15.43 28.1 mountain grain port isle
 ES Rio-de-Oro -14.8 24.3 plains grain port
 PT Azores -25.67 37.74 hills grain port isle

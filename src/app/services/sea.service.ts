@@ -57,7 +57,7 @@ export function registerSea(def?: SeaGrid) {
     net = undefined;
     return;
   }
-  harborIndex = new Map(Object.values(def.harbors).map((cell, i) => [cell, i]));
+  harborIndex = new Map([...new Set(Object.values(def.harbors))].map((cell, i) => [cell, i]));
   const size = def.cols * def.rows;
   const strait = new Int8Array(size).fill(-1);
   def.straits.forEach((s, i) => s.cells.forEach((c) => (strait[c] = i)));

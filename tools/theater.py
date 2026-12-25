@@ -1,4 +1,4 @@
-﻿"""Compile Natural Earth GIS datasets into a world map, a sector adjacency graph and sea lanes.
+"""Compile Natural Earth GIS datasets into a world map, a sector adjacency graph and sea lanes.
 
 The world uses a Mercator projection centred on 39°E. The map seam runs down
 141°W, the Alaska–Yukon frontier, so the Atlantic, Europe, Asia and the whole
@@ -49,13 +49,18 @@ def wrap_lon(lon):
 
 
 def wrap(geom):
-    """Move everything west of the seam to the far eastern edge of the map."""
+    """Move everything west of the seam to the far eastern edge of the map.
+
+    Border coordinates a hair west of the seam are survey noise, not land, so
+    pieces that never reach 0.3 degrees past it are dropped.
+    """
     if geom.is_empty:
         return geom
     west, east = geom.intersection(WEST), geom.intersection(EAST)
-    if west.is_empty:
+    pieces = [p for p in parts(west) if p.bounds[0] < SEAM - 0.3]
+    if not pieces:
         return east
-    return unary_union([east, translate(west, 360)])
+    return unary_union([east, translate(unary_union(pieces), 360)])
 
 
 ORIGINS = {
@@ -150,8 +155,8 @@ transfer('BG','RO',[(27.34,44.7),(27.7,43.72),(28.6,43.32),(29.7,44.7)])
 transfer('SU','FI',[(26,59.8),(30.11,60.15),(31.59,61.02),(32.87,62.1),(30.99,64.08),(30.04,65.38),(30.63,67.94),(32.01,70.02),(26,70)])
 # Asia and Africa in 1939: Manchukuo, Tibet, Karafuto, the Kurils, Spanish
 # Morocco, the Aden Protectorate and the Italian Dodecanese.
-transfer('CN','MC',[(117.4,40.15),(119.8,39.9),(121,38.5),(125,39.5),(131,42.4),(135.5,48.5),(127,53.6),(120,53.4),(115.5,48),(115.5,44.5),(116.4,42)])
-transfer('CN','TB',[(78.4,32.5),(79.5,35.6),(86,36.1),(90,35.8),(94,35.6),(98.5,32.5),(99,29),(97.5,28.2),(92,27.0),(88,27.5),(85,28.2),(81,30.1)])
+transfer('CN','MC',[(117.4,40.15),(119.8,39.9),(121,38.5),(125,39.5),(136.5,42.0),(136.5,54.5),(119.0,54.5),(115.5,50.5),(115.5,44.5),(116.4,42)])
+transfer('CN','TB',[(78.0,33.5),(79.5,35.6),(86,36.1),(90,35.8),(94,35.6),(98.5,32.5),(99,29),(98.0,27.5),(92,26.5),(85,26.5),(78.0,30.0)])
 transfer('SU','JP',[(141,45.8),(145,45.8),(145,50),(141,50)])
 transfer('SU','JP',[(145,43),(150,43),(157.5,50.5),(156.8,51.5),(155.5,51)])
 transfer('FR','ES',[(-6.4,35.95),(-6.0,34.95),(-4.5,34.9),(-2.0,35.0),(-1.9,35.4),(-5.3,36.1)])
@@ -181,31 +186,51 @@ for row in Path('tools/provinces.txt').read_text(encoding='utf8').splitlines():
             disk = disk.difference(unary_union(others))
         states[code] = states[code].union(disk)
 
-zones = {}
+zones = {n: Polygon() for n in anchors}
 for code, state in states.items():
     names = [n for n, p in anchors.items() if p['core'] == code]
     if not names:
         print('No sectors for', code)
         continue
-    centers = MultiPoint([(anchors[n]['x'], anchors[n]['y']) for n in names])
-    cells = sh.voronoi_polygons(centers, extend_to=AREA, ordered=True).geoms if len(names) > 1 else [AREA]
-    for name, cell in zip(names, cells):
-        zones[name] = state.intersection(cell)
+    # Partition each landmass by the sector cities that actually lie on it so
+    # distant colonies and peninsulas across water never steal slivers.
+    for cluster in parts(state.buffer(3)):
+        piece = state.intersection(cluster)
+        if piece.is_empty:
+            continue
+        local = [n for n in names if piece.distance(Point(anchors[n]['x'], anchors[n]['y'])) < 15]
+        if not local:
+            local = [min(names, key=lambda n: piece.distance(Point(anchors[n]['x'], anchors[n]['y'])))]
+        if len(local) == 1:
+            zones[local[0]] = zones[local[0]].union(piece)
+        else:
+            centers = MultiPoint([(anchors[n]['x'], anchors[n]['y']) for n in local])
+            for name, cell in zip(local, sh.voronoi_polygons(centers, extend_to=AREA, ordered=True).geoms):
+                zones[name] = zones[name].union(piece.intersection(cell))
+    for name in names:
         if not zones[name].contains(Point(anchors[name]['x'], anchors[name]['y'])):
             print('Off-center', name, round(zones[name].distance(Point(anchors[name]['x'], anchors[name]['y']))))
         anchors[name]['path'] = path(zones[name])
         if not anchors[name]['path']:
             print('Empty sector', name)
 
+# Only a sector's anchor-connected landmass can carry overland corridors;
+# unseeded islands and enclaves still paint politically without teleporting.
+bodies = {}
+for name, geom in zones.items():
+    pt = Point(anchors[name]['x'], anchors[name]['y'])
+    clusters = list(parts(geom.buffer(3)))
+    bodies[name] = geom.intersection(min(clusters, key=lambda c: c.distance(pt))) if clusters else geom
+
 names = list(zones)
-tree = STRtree([zones[n] for n in names])
+tree = STRtree([bodies[n] for n in names])
 for i, a in enumerate(names):
-    g = zones[a]
+    g = bodies[a]
     for j in tree.query(g.buffer(1.25)):
         b = names[j]
         if j <= i or anchors[a]['core'] is None:
             continue
-        h = zones[b]
+        h = bodies[b]
         if g.distance(h) < 1.2 and g.intersection(h.buffer(1.25)).area > 6:
             anchors[a]['links'].append(b)
             anchors[b]['links'].append(a)
@@ -219,6 +244,22 @@ for a, b in [('Copenhagen','Aarhus'),('Istanbul','Bursa'),('Istanbul','Ankara'),
     for u, v in [(a, b), (b, a)]:
         if v not in anchors[u]['links']:
             anchors[u]['links'].append(v)
+
+# Straits that the coastline simplification or a far-flung island joins by
+# land. Crossing them needs a convoy.
+for a, b in [('Pusan','Fukuoka'),('Sapporo','Karafuto'),('Sapporo','Kurils'),('Kurils','Kamchatka'),
+             ('Kurils','Sakhalin'),('Ceylon','Madras'),('Port-Moresby','Townsville'),('Palembang','Batavia'),
+             ('Palembang','Pontianak'),('Kupang','Celebes'),('Celebes','Balikpapan'),('Celebes','Ambon'),
+             ('Kupang','Ambon'),('Ambon','Hollandia'),('Lae','Rabaul'),('Guadalcanal','Fiji'),
+             ('Havana','Santo-Domingo'),('Miami','Santo-Domingo'),('Miami','Havana'),('Trinidad','Caracas'),
+             ('Trinidad','Georgetown'),('Crete','Rhodes'),('Crete','Athens'),('Belfast','Edinburgh'),
+             ('Belfast','Inverness'),('Reykjavík','Greenland'),('Port-Blair','Rangoon'),('Port-Blair','Kota-Bharu'),
+             ('Canaries','Marrakesh'),('Canaries','Rio-de-Oro'),('Azores','Faro'),('Dutch-Harbor','Attu'),
+             ('Hainan','Guangzhou'),('Hainan','Nanning'),('Wellington','Christchurch'),('Gibraltar','Tetouan'),
+             ('Tetouan','Seville'),('Tetouan','Malaga')]:
+    for u, v in [(a, b), (b, a)]:
+        if u in anchors and v in anchors[u]['links']:
+            anchors[u]['links'].remove(v)
 
 for name, p in anchors.items():
     if not p['links'] and not p['coast']:

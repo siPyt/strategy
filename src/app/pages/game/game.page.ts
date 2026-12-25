@@ -1,4 +1,4 @@
-﻿import {
+import {
   ChangeDetectionStrategy,
   Component,
   HostListener,
@@ -164,7 +164,14 @@ export class GamePage implements OnInit, OnDestroy {
     this.choice = nation;
     this.begin(campaign(this.atlas, nation, { ...this.rules }));
     const places = focus.map((k) => this.g.land[k]).filter((p) => !!p);
-    setTimeout(() => this.map?.fit(places, true, 6), 80);
+    // Select the command nearest the battlefield and frame both.
+    const center = places[Math.floor(places.length / 2)];
+    const nearest = center
+      ? [...this.armies].sort((a, b) => km(this.g.land[a.at], center) - km(this.g.land[b.at], center))[0]
+      : undefined;
+    if (nearest) this.chooseArmy(nearest, false);
+    const frame = nearest ? [...places, this.g.land[nearest.at]] : places;
+    setTimeout(() => this.map?.fit(frame, true, 6), 80);
     this.toast('Drill · ' + this.nation.name + '. Follow the steps from the Battleground Series.');
   }
   lesson = '';

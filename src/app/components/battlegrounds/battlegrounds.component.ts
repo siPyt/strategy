@@ -268,7 +268,7 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const taken: Box[] = [];
-      lettering(ctx, this.scene, screen, scale / Math.min(w / 7150, h / 4500), taken);
+      lettering(ctx, this.scene, screen, this.zoomAt(w, h, scale), taken);
     }
     const ctx = canvas.getContext('2d')!;
     ctx.resetTransform();
@@ -283,7 +283,11 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
       const t = Math.max(0, Math.min(1, (elapsed - i * 180) / (PHASE_MS - 500)));
       this.arrow(ctx, a, i, screen, t, 1, placed, true);
     });
-    this.tags(ctx, screen, placed);
+    this.tags(ctx, screen, placed, this.zoomAt(w, h, scale));
+  }
+  // The equivalent campaign-map zoom, which decides which place names the base map shows.
+  private zoomAt(w: number, h: number, scale: number) {
+    return scale / Math.min(w / 7150, h / 4500);
   }
 
   private arrow(
@@ -386,8 +390,13 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
     ctx.restore();
   }
 
-  // Name the sectors in play during this phase.
-  private tags(ctx: CanvasRenderingContext2D, screen: (p: Point) => Point, placed: Box[]) {
+  // Mark the sectors in play during this phase. Close up, the base map already names them.
+  private tags(
+    ctx: CanvasRenderingContext2D,
+    screen: (p: Point) => Point,
+    placed: Box[],
+    zoom: number,
+  ) {
     const g = this.scene!;
     const names = new Set<string>();
     for (const a of this.current.arrows) names.add(a.from).add(a.to);
@@ -411,6 +420,7 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
       ctx.strokeStyle = '#fff3d2';
       ctx.lineWidth = 1.6;
       ctx.stroke();
+      if (zoom >= 4) continue;
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#f6edcfd9';
       ctx.strokeText(text, box.x, box.y);

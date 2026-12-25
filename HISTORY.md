@@ -1,3 +1,15 @@
+# 2026.12.25-00010 · 25 December 2026
+
+Expanded the campaign to the whole world on a seam-wrapped Mercator map with
+52 nations, 580 sectors, 1,192 corridors, 1939 colonial empires,
+Japanese-occupied China and the Commonwealth dominions. Added a world ocean
+grid for convoys with seven straits that close to the enemies of whoever holds
+them, geodesic distances, cheap interior rail supply and distance-weighted
+diplomatic momentum. Added the Battleground Series of fifteen illustrated
+campaigns with lessons and drills, and World war topics in the field manual.
+Followed the shared global, Angular and TypeScript guides with the Expert
+Prompt Engineer, JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.24-00009 · 24 December 2026
 
 Added Hold Front orders, corps deployment and recall, living front lines,

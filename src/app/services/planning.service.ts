@@ -176,7 +176,7 @@ export function plan(g: Game, c: Country) {
   const front = sectors.filter(
     (p) => atWar(g, c.id, p.owner) && p.links.some((k) => friendly(g, c.id, g.land[k].owner)),
   );
-  const underAttack = home.filter((p) => p.owner === c.id && threat(p) > 0);
+  const underAttack = sectors.filter((p) => p.owner === c.id && threat(p) > 0);
   const reliefTargets = new Map<string, Army>();
   if (g.difficulty !== 'Easy')
     for (const trapped of units.filter((a) => !a.supply)) {
@@ -283,7 +283,7 @@ export function plan(g: Game, c: Country) {
         available + committed < defending * (homeDefense ? 0.85 : 1.18)
       )
         return -Infinity;
-      if (!homeDefense && a.supply < 70) return -Infinity;
+      if (!homeDefense && a.supply < 55) return -Infinity;
       if (threat(p) > available * 1.5 && !p.links.includes(q.name)) return -Infinity;
       const river = p.crossings[q.name] ? 45 : 0;
       return (
@@ -317,7 +317,7 @@ export function plan(g: Game, c: Country) {
       if (chosen.q.core !== c.id) c.nextOffensive = g.hour + 14 * 24;
       continue;
     }
-    if (p.core === c.id && threat(p) > 0) {
+    if (p.owner === c.id && threat(p) > 0) {
       hold(a, 'Screen the frontier');
       continue;
     }

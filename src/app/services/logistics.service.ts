@@ -143,11 +143,15 @@ export function trace(g: Game, a: Army) {
   let cost = 0;
   for (const key of [a.at, ...chain]) {
     const p = g.land[key];
+    // A country's own railways carry supply across its homeland cheaply, so
+    // a continental power is not starved by distance alone. Occupied and
+    // foreign ground costs the full price of an exposed line.
+    const interior = p.core === a.nation && p.owner === a.nation;
     cost +=
-      Math.max(0, 6 - 5 * p.sites.depot) +
+      (interior ? Math.max(0, 1 - p.sites.depot) : Math.max(0, 6 - 5 * p.sites.depot)) +
       p.damage / 10 +
-      (p.weather === 'Mud' ? 13 : 0) +
-      (p.terrain === 'mountain' ? 5 : 0);
+      (p.weather === 'Mud' ? (interior ? 6 : 13) : 0) +
+      (p.terrain === 'mountain' ? (interior ? 2 : 5) : 0);
     if (p.sites.depot) cost -= p.sites.depot * 5;
   }
   if (a.trait === 'Strategic Logistics' || a.trait === 'Supreme Quartermaster') cost *= 0.77;

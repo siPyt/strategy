@@ -1,4 +1,4 @@
-﻿import { Army, Game, Kit, clamp, report, armyOf } from '../models/game.types';
+import { Army, Game, Kit, clamp, report, armyOf } from '../models/game.types';
 
 export const equipment: Record<
   Kit,

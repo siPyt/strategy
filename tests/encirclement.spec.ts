@@ -14,7 +14,7 @@ for (const width of [1366, 390]) {
       const button = (name: string) => page.getByRole('button', { name, exact: true });
       await page.setViewportSize({ width, height: 810 });
       await page.addInitScript(
-        (save) => localStorage.setItem('battleground.europe.campaign.v1', save),
+        (save) => localStorage.setItem('battleground.world.campaign.v2', save),
         JSON.stringify(g),
       );
       await page.goto('/');
@@ -33,7 +33,7 @@ for (const width of [1366, 390]) {
       await button('Campaign menu').click();
       await button('Save campaign').click();
       const units = await page.evaluate(
-        () => JSON.parse(localStorage.getItem('battleground.europe.campaign.v1')!).armies,
+        () => JSON.parse(localStorage.getItem('battleground.world.campaign.v2')!).armies,
       );
       expect(units.find((a: { id: string }) => a.id === trapped.id)).toMatchObject({
         equipment: Math.floor(trapped.equipment / 2),
