@@ -47,7 +47,13 @@ import {
   wolf,
 } from '../../models/game.types';
 import { campaign, tick } from '../../services/game-engine.service';
-import { attackShare } from '../../services/battle.service';
+import { attackShare, frontage } from '../../services/battle.service';
+import {
+  TacticalAdvice,
+  applyTacticalSupport,
+  assessActiveBattle,
+  assessAttack,
+} from '../../services/combat-advisor.service';
 import { startingForces } from '../../services/game-data.service';
 import {
   defaults,
@@ -334,6 +340,7 @@ export class GamePage implements OnInit, OnDestroy {
   ring?: RingView;
   grand?: GrandView;
   grandFocus?: GrandView;
+  planFocus = '';
   runningPhase?: { op: GrandOperation; phase: number };
   ringFocus?: RingView;
   surveying = false;
@@ -404,8 +411,9 @@ export class GamePage implements OnInit, OnDestroy {
     const path = [this.army.at, ...this.plan.path];
     this.map.fit(centerline(this.g.land[path[i]], this.g.land[path[i + 1]]));
   }
-  showDesk(d: Desk) {
+  showDesk(d: Desk, targetFocus = '') {
     this.resetTarget();
+    this.planFocus = targetFocus;
     this.desk = d;
     this.dialog = undefined;
   }
@@ -935,22 +943,46 @@ export class GamePage implements OnInit, OnDestroy {
       { name: 'Equipment', icon: 'Wrench', value: a.equipment, color: '#b3bbc1' },
     ];
   }
+  get attackAdvice(): TacticalAdvice | undefined {
+    return this.army && this.plan ? assessAttack(this.g, this.army, this.plan) : undefined;
+  }
   get activeCombat() {
-    const a = this.army;
-    if (!a?.fighting) return undefined;
-    const place = a.order?.progress === 1 ? a.order.path[0] : a.at;
-    const battle = this.g.ops.battles.find(
-      (b) => b.place === place && b.result === 'Engaged' && b.forces.some((f) => f.id === a.id),
-    );
-    if (!battle) return undefined;
-    const foes = battle.forces.filter((f) => f.present && f.attacking !== battle.attacking);
-    const enemy =
-      foes.length > 1
-        ? `${foes[0].name} +${foes.length - 1}`
-        : (foes[0]?.name ?? this.g.countries[this.g.land[place].owner].name);
-    const enemyTroops = foes.reduce((sum, f) => sum + Math.max(0, f.initial - f.losses), 0);
-    const share = battle.attacking ? attackShare(battle) : 100 - attackShare(battle);
-    return { place, enemy, enemyTroops, share, conditions: battle.conditions };
+    return this.army ? assessActiveBattle(this.g, this.army) : undefined;
+  }
+  get placeFrontage() {
+    return this.place ? frontage(this.place, 1) : 0;
+  }
+  get placeDefenders() {
+    return this.g.armies
+      .filter(
+        (a) =>
+          a.at === this.location && atWar(this.g, this.g.player, a.nation) && visible(this.g, a),
+      )
+      .reduce((sum, a) => sum + a.troops, 0);
+  }
+  supportPreview(
+    action:
+      | { kind: 'shells' | 'bridges' | 'trucks' }
+      | { kind: 'recon' | 'bomb' | 'cover'; base: string; target: string }
+      | { kind: 'bombard'; fleet: Fleet; target: string },
+  ) {
+    if (!this.army) return;
+    const error = applyTacticalSupport(this.g, this.army, action);
+    this.refresh(error);
+    if (!error && this.plan) {
+      this.propose(this.plan.target, this.plan.mode, this.plan.via);
+    }
+  }
+  coordinateFlank(target: string) {
+    this.speed = 0;
+    this.showDesk('Plans', target);
+  }
+  sendFlanker(flanker: Army, target: string) {
+    const mode = flanker.armor && this.nation.stock.oil > 15 ? 'Motorized' : 'March';
+    const error = assign(this.g, flanker, target, mode);
+    if (error) return this.toast(error);
+    report(this.g, `${flanker.name} advancing on ${target} to open a second front.`);
+    this.refresh();
   }
   get status() {
     const a = this.army;
@@ -1011,6 +1043,7 @@ export class GamePage implements OnInit, OnDestroy {
   }
   begin(g: Game) {
     this.grandFocus = undefined;
+    this.planFocus = '';
     this.runningPhase = undefined;
     this.ringFocus = undefined;
     this.surveying = false;
@@ -1169,14 +1202,27 @@ export class GamePage implements OnInit, OnDestroy {
     province: p,
     army,
     fleet,
+    battle,
     quick,
   }: {
     province: Province;
     army?: Army;
     fleet?: Fleet;
+    battle?: string;
     quick: boolean;
   }) {
     if (this.dialog) return;
+    if (
+      battle &&
+      !this.pickingFront &&
+      !this.airTarget &&
+      !this.navalTarget &&
+      !this.mode &&
+      !quick
+    ) {
+      this.showDesk('Battles');
+      return;
+    }
     if (this.pickingFront) {
       if (this.pickingFront === 'first') {
         if (!this.frontier.includes(p))

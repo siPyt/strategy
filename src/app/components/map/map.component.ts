@@ -15,9 +15,12 @@ import { WORLD, project, unitsPerKm, unwrapLine, wrapX } from '../../models/worl
 import { Icon } from '../icon.component';
 import { Box, Cartography, lettering, overlaps } from './cartography';
 import {
+  BattleToken,
   FleetToken,
   Token,
+  battleMarkers,
   counters,
+  drawBattleMarker,
   drawCounter,
   drawFleet,
   drawFleetTracks,
@@ -54,6 +57,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     province: Province;
     army?: Army;
     fleet?: Fleet;
+    battle?: string;
     quick: boolean;
   }>();
   @Output() unitPicked = new EventEmitter<string>();
@@ -151,6 +155,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private animation = 0;
   private tokens: Token[] = [];
   private fleetTokens: FleetToken[] = [];
+  private battleTokens: BattleToken[] = [];
   private replays = new Map<Army, number>();
   private touches = new Map<number, Point>();
   private moved = false;
@@ -416,6 +421,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     ctx.drawImage(this.base, 0, 0);
     this.tokens = [];
     this.fleetTokens = [];
+    this.battleTokens = [];
     this.markers = [];
     this.postLabels = [];
     const front = (this.front ??= readFront(this.g, this.army));
@@ -635,6 +641,11 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       ctx.restore();
     }
     for (const ft of fleets) drawFleet(ctx, ft, this.g);
+    if (!planning && !this.inspecting && !this.choosingLine) {
+      const clashes = battleMarkers(this.g, this.screen, [...occupied, ...fleets]);
+      this.battleTokens.push(...clashes);
+      for (const clash of clashes) drawBattleMarker(ctx, clash);
+    }
     if (this.line) {
       ctx.save();
       ctx.font = '600 12px "IBM Plex Sans"';
@@ -765,6 +776,20 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
         return { p: this.g.land[a.at], a, marker: undefined };
       }
     }
+    const clash =
+      !this.choosingLine &&
+      !this.inspecting &&
+      !this.targeting &&
+      this.battleTokens.find(
+        (t) => Math.abs(pos.x - t.x) <= t.w / 2 + 2 && Math.abs(pos.y - t.y) <= t.h / 2 + 2,
+      );
+    if (clash)
+      return {
+        p: this.g.land[clash.battle.place],
+        a: undefined,
+        battle: clash.battle.place,
+        marker: undefined,
+      };
     const marker = this.markers.find(
       (m) => Math.abs(m.x - pos.x) <= m.w / 2 + 4 && Math.abs(m.y - pos.y) <= m.h / 2 + 6,
     );
@@ -868,6 +893,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
         province: found.p,
         army: found.a,
         fleet: found.f,
+        battle: found.battle,
         quick: e.type === 'contextmenu',
       });
     this.hover = undefined;

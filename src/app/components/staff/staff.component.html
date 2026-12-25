@@ -43,6 +43,7 @@
             <battle-plans
               [g]="g"
               [selected]="selectedArmy"
+              [targetFocus]="planFocus"
               (locate)="locate.emit($event)"
               (changed)="changed.emit($event); body.scrollTop = 0"
             />

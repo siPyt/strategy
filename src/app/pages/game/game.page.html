@@ -285,13 +285,83 @@
                     </div>
                   }
                   @if (activeCombat; as c) {
-                    <button class="withdrawal" (click)="showDesk('Battles')">
-                      <ico name="Swords" /><span
-                        >{{ c.enemy }} · {{ count(c.enemyTroops) }} troops at {{ c.place }}
-                        <sub>Our combat share {{ c.share }}% · {{ c.conditions }}</sub></span
-                      ><ico name="ChevronRight" />
-                    </button>
+                    <div class="tactical-card combat-live">
+                      <button class="withdrawal" (click)="showDesk('Battles')">
+                        <ico name="Swords" /><span
+                          >{{ c.enemy }} · {{ count(c.enemyTroops) }} troops ({{ c.enemyMorale }}%
+                          morale)
+                          <sub
+                            >Our share {{ c.share }}% · {{ c.fronts }}
+                            {{ c.fronts === 1 ? 'front' : 'fronts (+35% flank)' }} ·
+                            {{ c.conditions }}</sub
+                          ></span
+                        ><ico name="ChevronRight" />
+                      </button>
+                      <div class="tug-bar" aria-label="Combat balance">
+                        <em [style.width.%]="c.share"></em>
+                      </div>
+                      @for (tip of c.tips; track tip) {
+                        <p class="tip">{{ tip }}</p>
+                      }
+                      <div class="remedies">
+                        @if (c.flanker; as fl) {
+                          <button (click)="sendFlanker(fl, c.place)">
+                            <ico name="Swords" />Send {{ fl.name }} to flank (+35%)
+                          </button>
+                        }
+                        @if (c.canShells) {
+                          <button (click)="supportPreview({ kind: 'shells' })">
+                            <ico name="Target" />Artillery barrage (+25%)
+                          </button>
+                        }
+                        @if (c.canBridges) {
+                          <button (click)="supportPreview({ kind: 'bridges' })">
+                            <ico name="Route" />Deploy Pontoon train
+                          </button>
+                        }
+                        @if (c.bombBase; as air) {
+                          <button
+                            (click)="supportPreview({ kind: 'bomb', base: air, target: c.place })"
+                          >
+                            <ico name="Plane" />Bomb defenders ({{ air }})
+                          </button>
+                        }
+                        @if (c.coverBase; as air) {
+                          <button
+                            (click)="supportPreview({ kind: 'cover', base: air, target: c.place })"
+                          >
+                            <ico name="Plane" />Fighter cover (+15%)
+                          </button>
+                        }
+                        @if (c.bombardFleet; as fl) {
+                          <button
+                            (click)="
+                              supportPreview({ kind: 'bombard', fleet: fl, target: c.place })
+                            "
+                          >
+                            <ico name="Anchor" />Shore bombardment (+22%)
+                          </button>
+                        }
+                      </div>
+                    </div>
                   }
+                  <div class="stances quick-stance" aria-label="Combat stance">
+                    @for (s of stances; track s) {
+                      <button
+                        [class.on]="s === a.stance"
+                        [title]="
+                          s === 'Assault'
+                            ? '+20% attack, −12% defense'
+                            : s === 'Cautious'
+                              ? '+12% defense, −18% attack'
+                              : 'Balanced attack and defense'
+                        "
+                        (click)="a.stance = s; revision = revision + 1"
+                      >
+                        {{ s }}{{ s === 'Assault' ? ' +20%' : '' }}
+                      </button>
+                    }
+                  </div>
                   @if (a.rout; as retreat) {
                     <button class="withdrawal" (click)="findArmy(a.id)">
                       <ico name="Route" /><span
@@ -612,6 +682,75 @@
                           </div>
                         }
                       }
+                      @if (attackAdvice; as adv) {
+                        <div class="tactical-card" [attr.data-verdict]="adv.verdict">
+                          <div class="row">
+                            <b class="verdict">{{ adv.verdict }}</b>
+                            <button class="how-link" (click)="manual = 'how-to-fight'">
+                              <ico name="CircleHelp" />How to fight
+                            </button>
+                          </div>
+                          <p class="headline">{{ adv.headline }}</p>
+                          @for (reason of adv.reasons; track reason) {
+                            <p class="tip">• {{ reason }}</p>
+                          }
+                          <div class="remedies">
+                            @if (adv.reconBase; as air) {
+                              <button
+                                (click)="
+                                  supportPreview({ kind: 'recon', base: air, target: route.target })
+                                "
+                              >
+                                <ico name="Binoculars" />Fly Air Recon from {{ air }}
+                              </button>
+                            }
+                            @if (adv.flankers.length) {
+                              <button (click)="coordinateFlank(route.target)">
+                                <ico name="Compass" />Coordinate flank with
+                                {{ adv.flankers[0].name }} (+35%)
+                              </button>
+                            }
+                            @if (adv.canShells) {
+                              <button (click)="supportPreview({ kind: 'shells' })">
+                                <ico name="Target" />Artillery shells (+25%) ·
+                                {{ g.ops.stores.shells }} left
+                              </button>
+                            }
+                            @if (adv.canBridges) {
+                              <button (click)="supportPreview({ kind: 'bridges' })">
+                                <ico name="Route" />Pontoon train (cancel {{ adv.river }} penalty)
+                              </button>
+                            }
+                            @if (adv.canTrucks) {
+                              <button (click)="supportPreview({ kind: 'trucks' })">
+                                <ico name="Truck" />Motor pool (+20 supply & speed)
+                              </button>
+                            }
+                            @if (adv.bombBase; as air) {
+                              <button
+                                (click)="
+                                  supportPreview({ kind: 'bomb', base: air, target: route.target })
+                                "
+                              >
+                                <ico name="Plane" />Bomb defenders from {{ air }}
+                              </button>
+                            }
+                            @if (adv.bombardFleet; as fl) {
+                              <button
+                                (click)="
+                                  supportPreview({
+                                    kind: 'bombard',
+                                    fleet: fl,
+                                    target: route.target,
+                                  })
+                                "
+                              >
+                                <ico name="Anchor" />Shore bombardment · {{ fl.name }} (+22%)
+                              </button>
+                            }
+                          </div>
+                        </div>
+                      }
                       @if (route.mode === 'Breakout') {
                         <p class="danger">
                           Issuing this order immediately abandons half the equipment, even if you
@@ -754,12 +893,28 @@
                       </p>
                     }
                     @if (army && location !== army.at) {
+                      @if (isWar && place.owner === foreign) {
+                        <div class="row">
+                          Single-road frontage <b>{{ quantity(placeFrontage) }} troops</b>
+                        </div>
+                        <div class="row">
+                          Spotted defenders
+                          <b>{{
+                            observation(g, place) ? quantity(placeDefenders) : 'Unobserved (Recon)'
+                          }}</b>
+                        </div>
+                      }
                       <button
                         class="primary"
                         (click)="propose(location, army.armor ? 'Motorized' : 'March')"
                       >
                         {{ isWar && place.owner === foreign ? 'Attack' : 'Move to' }} {{ location }}
                       </button>
+                      @if (isWar && place.owner === foreign) {
+                        <button (click)="coordinateFlank(location)">
+                          <ico name="Compass" />Coordinate multi-army attack (+35% flank)
+                        </button>
+                      }
                       <p>Selected force · {{ army.name }}</p>
                     }
                     @if (place.owner === g.player) {
@@ -1150,6 +1305,7 @@
         [selectedArmy]="army"
         [ringFocus]="ringFocus"
         [grandFocus]="grandFocus"
+        [planFocus]="planFocus"
         [active]="deskName"
         (switch)="desk = $event"
         (dismiss)="desk = undefined"

@@ -1,5 +1,6 @@
 import {
   Army,
+  Battle,
   Fleet,
   Game,
   Point,
@@ -9,6 +10,7 @@ import {
   Layer,
   wolf,
 } from '../../models/game.types';
+import { attackShare } from '../../services/battle.service';
 import { visible } from '../../services/recon.service';
 import { shipSpecs, visibleFleet } from '../../services/navy.service';
 import { seaLine } from '../../services/sea.service';
@@ -643,5 +645,59 @@ export function drawFleet(ctx: CanvasRenderingContext2D, t: FleetToken, g: Game)
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(`${badge} ${lead}·${f.ships.length}`, 0, 0.5, t.w - 6);
+  ctx.restore();
+}
+
+export interface BattleToken extends Box {
+  battle: Battle;
+  share: number;
+}
+
+export function battleMarkers(
+  g: Game,
+  screen: (p: Point) => Point,
+  occupied: Box[],
+): BattleToken[] {
+  const out: BattleToken[] = [];
+  for (const b of g.ops.battles) {
+    if (b.result !== 'Engaged') continue;
+    const p = g.land[b.place];
+    if (!p) continue;
+    const origin = screen(p);
+    const share = b.attacking ? attackShare(b) : 100 - attackShare(b);
+    const item: BattleToken = { x: origin.x, y: origin.y - 34, w: 92, h: 25, battle: b, share };
+    for (let i = 0; i < 18; i++) {
+      if (![...occupied, ...out].some((box) => overlaps({ ...item, w: 98, h: 30 }, box))) break;
+      item.y = origin.y - 34 - Math.ceil((i + 1) / 2) * 18 * (i % 2 ? -1 : 1);
+    }
+    out.push(item);
+  }
+  return out;
+}
+
+export function drawBattleMarker(ctx: CanvasRenderingContext2D, t: BattleToken) {
+  const b = t.battle;
+  ctx.save();
+  ctx.translate(Math.round(t.x), Math.round(t.y));
+  ctx.beginPath();
+  ctx.roundRect(-t.w / 2, -t.h / 2, t.w, t.h, 4);
+  ctx.fillStyle = '#241515eb';
+  ctx.fill();
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = '#ff9c6e';
+  ctx.stroke();
+
+  const label = `⚔ ${b.place}${b.fronts > 1 ? ' · ' + b.fronts + 'F' : ''}`;
+  ctx.fillStyle = '#fff3dc';
+  ctx.font = '600 10.5px "IBM Plex Sans"';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, 0, -3.5, t.w - 10);
+
+  const barW = t.w - 12;
+  ctx.fillStyle = '#a83228';
+  ctx.fillRect(-barW / 2, 5, barW, 4);
+  ctx.fillStyle = '#7ecb89';
+  ctx.fillRect(-barW / 2, 5, (barW * t.share) / 100, 4);
   ctx.restore();
 }

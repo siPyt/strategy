@@ -1,3 +1,13 @@
+# 2026.12.25-00013 · 25 December 2026
+
+Added the Tactical Combat Advisor (`combat-advisor.service.ts`), one-click
+combined-arms buttons (Air Recon, Bombing, Fighter Cover, Artillery Barrage,
+Pontoon Train, Motor Pool, Shore Bombardment and synchronized 2-army flanking),
+quick stance toggles on the Army card, live battlefield tug-of-war markers on
+the world map, and the How to Fight & Win combat academy in the field manual.
+Followed the shared global, Angular and TypeScript guides with the Expert
+Prompt Engineer, JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.25-00012 · 25 December 2026
 
 Fixed phantom non-combat morale collapse and backward retreats during long

@@ -75,6 +75,28 @@ Battleships (`BB`), Cruisers (`CA`), Destroyers (`DD`) and Submarines (`SS`)—i
 George V* and *HMS Illustrious*. Upgrading a port to level II or III shortens
 construction time and accelerates repairs.
 
+## How to fight and win battles
+
+1. **Preview with Move / Attack**: Read the **Tactical Assessment** card (`Favorable`,
+   `Even`, `Risky` or `Unknown`). If enemy strength is `Unknown`, use the one-click
+   **Fly Air Recon** button before marching blind.
+2. **Flank from two sectors instead of crowding one road**: Single-road **Frontage**
+   caps how many troops can fire at once (`180k` plains, `130k` hills, `105k` forest,
+   `65k` mountains). Use **Coordinate flank** (or **Send to flank** mid-battle) so a
+   second army attacks from another neighboring sector—unlocking **+35% flanking
+   firepower**, **+35% wider frontage** and **1.5× enemy morale loss**.
+3. **Stack Combined Arms in one click**: Right from the attack preview or active
+   battle card, trigger **Artillery shells (+25%)**, **Pontoon train** (cancels `−22%`
+   river crossings), **Bomb defenders** (Lv. II+ airbase), **Fighter cover (+15%)**
+   and **Shore bombardment (+22% coastal power + escorted 85% amphibious landings)**.
+4. **Control Stance & Halt early if outnumbered**: Toggle **Assault +20%** directly on
+   the **Army** card to finish a breakthrough, or **Dig in + Cautious (+12% defense)**
+   to hold a line. Watch the green/red **battle tug-of-war bar** on the map and Army
+   card—click **Halt** before `15%` morale to break off cleanly instead of routing.
+5. **Encircle fortresses**: Bypass entrenched mountain/fort defenders using **Supply →
+   Encirclement planner** or starve overseas ports with **Navy → Raiding** wolfpacks.
+   Isolated armies lose `65%` combat power and surrender when rations run out.
+
 ## World map, sea lanes and straits
 
 Zoom out with **−** to see the globe. The map is a Mercator projection centred

@@ -354,6 +354,37 @@ const guides: Topic[] = [
     note: 'Deploying and regrouping corps rest at 65% fatigue until they recover to 35%. A connected port can keep an army supplied even after its last road closes. An airlift buys time inside a pocket.',
   },
   {
+    id: 'how-to-fight',
+    section: 'Combat',
+    title: 'How to fight and win battles · 5 golden rules',
+    open: 'Army',
+    keywords:
+      'how to fight win battles tactics tutorial why am i losing attack guide combat tips coaching advisor odds win war strategy',
+    steps: [
+      'Preview before attacking: select an army and click Move / Attack (rather than blind right-click) to read the Tactical Assessment card (Favorable, Even, Risky or Unknown). If the sector is Unknown, click Fly Air Recon right on the card first.',
+      'Attack from two directions, never one crowded road: Frontage limits a single approach to 180k troops on plains, 130k in hills, 105k in forest and 65k in mountains. Click Coordinate flank on the preview (or Send to flank mid-battle) to bring a second army from another neighboring sector for +35% flanking firepower, +35% wider frontage and 1.5× defender morale loss.',
+      'Stack combined arms in one click: use the tactical buttons on the preview or live battle card to fire Artillery shells (+25% power for 3 days), lay a Pontoon train (cancels −22% river penalties), Bomb defenders from a level II airbase, or order Battleship/Cruiser Shore bombardment (+22% coastal power and 85% escorted amphibious landings).',
+      'Use quick stances and break off bad fights early: switch to Assault +20% on the Army card to break wavering defenders, or Dig in + Cautious (+12% defense) to hold. Watch the green/red tug-of-war bar—if enemy reserves tip the odds against you, click Halt before 15% morale to stop in place instead of routing two sectors back.',
+      'Encircle tough bastions instead of charging head-on: if an enemy is dug into mountains or forts, bypass them through neighboring sectors with Supply → Encirclement planner (or starve overseas garrisons with Navy → Raiding U-boats). Cut-off armies drop to 35% combat power and surrender when rations run out.',
+    ],
+    note: 'Click any ⚔ battle badge on the map or the battle bar in the Army panel to open the full Battles breakdown.',
+  },
+  {
+    id: 'combined-arms',
+    section: 'Combat',
+    title: 'Combine artillery, air strikes and naval gunfire',
+    open: 'Production',
+    keywords:
+      'combined arms modifiers bonuses multipliers artillery barrage air support shore bombardment amphibious landing multipliers numbers',
+    steps: [
+      'Flanking (+35% attack, +35% frontage, 1.5× morale pressure): attack the same sector simultaneously from two or more different neighboring sectors (each wing needs at least 2,500 troops and 5% of total attacking strength).',
+      'Artillery & Pontoons: order batches in Industry → Equipment production. Deploy Artillery shells (+25% firepower for 3d), Pontoon trains (cancel −22% river crossing for 10d), Motor pools (+20 supply & +20% speed for 7d) or Field workshops (+15% equipment).',
+      'Air Power: Recon reveals defenders for 72h; Bombing (Lv. II+ airbase) damages forts/depots, cuts defender troops and drops morale; Air cover grants +15% power in clear skies for 72h.',
+      'Naval Gunfire & Escort: a friendly Fleet on Patrol or Bombard offshore raises amphibious Transport attack power from 58% to 85%, and Bombard adds another +22% gunfire bonus on any coastal sector.',
+    ],
+    note: 'Armor gains +37% power while your country has fuel (and drops to 62% if fuel hits zero, or 72% in mud).',
+  },
+  {
     id: 'defend',
     section: 'Combat',
     title: 'Dig in and set a combat stance',

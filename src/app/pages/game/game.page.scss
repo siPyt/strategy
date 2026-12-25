@@ -1024,6 +1024,100 @@ article small {
   font-size: 10px;
   letter-spacing: 0.4px;
 }
+.quick-stance {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.quick-stance button {
+  padding: 6px 4px;
+  font-size: 11.5px;
+}
+.quick-stance .on {
+  border-color: var(--gold);
+  background: #e5be7926;
+  color: var(--gold);
+}
+.tactical-card {
+  background: #0c1722c4;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: 4px;
+  padding: 9px 10px;
+  display: grid;
+  gap: 6px;
+}
+.tactical-card[data-verdict='Favorable'],
+.tactical-card[data-verdict='Unopposed'] {
+  border-left-color: #79ca88;
+}
+.tactical-card[data-verdict='Risky'] {
+  border-left-color: #e06d5a;
+}
+.tactical-card[data-verdict='Unknown'] {
+  border-left-color: #7ab6de;
+}
+.tactical-card .verdict {
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  font-size: 11.5px;
+  color: var(--gold);
+}
+.tactical-card[data-verdict='Favorable'] .verdict,
+.tactical-card[data-verdict='Unopposed'] .verdict {
+  color: #8ad697;
+}
+.tactical-card[data-verdict='Risky'] .verdict {
+  color: #f28a78;
+}
+.tactical-card .headline {
+  margin: 0;
+  font-weight: 600;
+  font-size: 12.5px;
+  color: #f3ecdc;
+}
+.tactical-card .tip {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #c5d1db;
+}
+.tactical-card .how-link {
+  padding: 3px 7px;
+  font-size: 11px;
+  color: var(--gold);
+  gap: 4px;
+}
+.remedies {
+  display: grid;
+  gap: 5px;
+}
+.remedies button {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 7px;
+  padding: 7px 9px;
+  font-size: 12px;
+  background: #1a2c3cb5;
+  border: 1px solid #8eb8d640;
+}
+.remedies ico {
+  width: 15px;
+  height: 15px;
+  color: var(--gold);
+  flex: none;
+}
+.tug-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: #a83228;
+  overflow: hidden;
+}
+.tug-bar em {
+  display: block;
+  height: 100%;
+  background: #7ecb89;
+}
 @media (min-width: 385px) and (max-width: 720px) {
   header .step {
     display: flex;

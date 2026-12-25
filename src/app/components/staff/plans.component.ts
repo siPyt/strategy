@@ -9,6 +9,8 @@ import {
   reserveStatus,
   cancelDirective,
 } from '../../services/orders.service';
+import { findFlankers } from '../../services/combat-advisor.service';
+import { checkRoute } from '../../services/logistics.service';
 import { Icon } from '../icon.component';
 import { distanceText } from '../../services/geography.service';
 import type { Locate } from './staff.component';
@@ -22,6 +24,7 @@ import type { Locate } from './staff.component';
 export class PlansComponent implements OnInit {
   @Input({ required: true }) g!: Game;
   @Input() selected?: Army;
+  @Input() targetFocus = '';
   @Output() changed = new EventEmitter<string>();
   @Output() locate = new EventEmitter<Locate>();
   draft: Directive = { target: '', columns: [], preparation: 0 };
@@ -67,7 +70,31 @@ export class PlansComponent implements OnInit {
   }
   ngOnInit() {
     this.destinations = this.listDestinations();
-    if (!this.groups.length) this.create();
+    if (this.targetFocus && this.g.land[this.targetFocus]) {
+      this.createFlankPlan(this.targetFocus);
+    } else if (!this.groups.length) {
+      this.create();
+    }
+  }
+  private createFlankPlan(target: string) {
+    const ready = this.forces.filter((a) => !unavailable(a));
+    const lead = this.selected && ready.includes(this.selected) ? this.selected : ready[0];
+    this.draft = { target, preparation: 0, columns: [] };
+    this.editing = true;
+    if (lead) {
+      const mode = lead.armor ? 'Motorized' : 'March';
+      const path = checkRoute(this.g, lead, target, mode);
+      const approach = Array.isArray(path) ? (path.at(-2) ?? lead.at) : lead.at;
+      this.draft.columns.push({ id: lead.id, mode, release: 'Timed' });
+      for (const flanker of findFlankers(this.g, lead, target, approach).slice(0, 2)) {
+        this.draft.columns.push({
+          id: flanker.id,
+          mode: flanker.armor ? 'Motorized' : 'March',
+          release: 'Timed',
+        });
+      }
+    }
+    this.refresh();
   }
   create() {
     const ready = this.forces.filter((a) => !unavailable(a));

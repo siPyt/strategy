@@ -61,8 +61,10 @@ export class StaffComponent {
   @Input() selectedArmy?: Army;
   @Input() ringFocus?: RingView;
   @Input() grandFocus?: GrandView;
+  @Input() planFocus = '';
   strategic?: boolean;
   get grandOpen() {
+    if (this.planFocus) return false;
     return this.strategic ?? (!!this.grandFocus || !!this.g.ops.operations?.length);
   }
   @Output() dismiss = new EventEmitter<void>();

@@ -37,6 +37,8 @@ describe('Field manual', () => {
       ['Kidō Butai', 'navies'],
       ['Nimitz', 'start-US'],
       ['Yamamoto', 'start-JP'],
+      ['how to fight and win battles', 'how-to-fight'],
+      ['combined arms modifiers', 'combined-arms'],
     ])
       expect(searchManual(term)[0]?.id, term).toBe(id);
   });
