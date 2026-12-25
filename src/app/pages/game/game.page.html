@@ -806,7 +806,7 @@
         class="help"
         aria-label="Field manual"
         title="How to play · Field manual (F1 or ?)"
-        (click)="manual = ''"
+        (click)="manual = lesson"
       >
         <ico name="CircleHelp" />How to play
       </button>
@@ -914,7 +914,7 @@
             @switch (dialog) {
               @case ('Campaign') {
                 <button class="primary" (click)="close()">Return to map</button>
-                <button (click)="manual = ''">
+                <button (click)="manual = lesson">
                   <ico name="BookOpen" />Field manual · How to play
                 </button>
                 <button (click)="show('Choose nation')"><ico name="Flag" />Choose nation</button>
@@ -1030,6 +1030,7 @@
         [g]="g"
         [initial]="manual"
         (dismiss)="manual = undefined"
+        (bookmark)="lesson = $event"
         (navigate)="fromManual($event)"
       />
     }

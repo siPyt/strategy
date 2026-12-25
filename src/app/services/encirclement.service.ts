@@ -1,6 +1,6 @@
 import { Army, Game, Province, atWar, friendly } from '../models/game.types';
 import { supplyBase } from './campaign-rules';
-import { convoyPort, homePort, route, reopensSupply } from './logistics.service';
+import { convoyPort, homePort, route, reopensSupply, trace } from './logistics.service';
 import { visible } from './recon.service';
 
 export interface Ring {
@@ -15,6 +15,44 @@ export interface Ring {
 
 export function observedEnemies(g: Game) {
   return g.armies.filter((a) => atWar(g, g.player, a.nation) && visible(g, a));
+}
+
+export interface SupplyRisk {
+  key: string;
+  troops: number;
+  commands: string[];
+  frontier: boolean;
+}
+
+// Every single-sector cut must lie on the current route. Test its loss in
+// isolation and let the actual supply algorithm try every alternate road and port.
+export function supplyRisks(g: Game, units: Army[]) {
+  const opponent = g.countries[g.player].wars.find((id) => !friendly(g, g.player, id));
+  if (!opponent) return [];
+  const risks = new Map<string, SupplyRisk>();
+  const routes = new Map<string, string[]>();
+  for (const unit of units) {
+    if (unit.nation !== g.player) continue;
+    let keys = routes.get(unit.at);
+    if (!keys) {
+      const chain = trace(g, unit).chain;
+      keys = [...new Set(chain.slice(1, -1))].filter((k) => {
+        const land = { ...g.land, [k]: { ...g.land[k], owner: opponent } };
+        return !trace({ ...g, land }, unit).supply;
+      });
+      routes.set(unit.at, keys);
+    }
+    for (const key of keys) {
+      const frontier = g.land[key].links.some((k) => atWar(g, g.player, g.land[k].owner));
+      if (!risks.has(key)) risks.set(key, { key, troops: 0, commands: [], frontier });
+      const risk = risks.get(key)!;
+      risk.troops += unit.troops;
+      risk.commands.push(unit.name);
+    }
+  }
+  return [...risks.values()].sort(
+    (a, b) => Number(b.frontier) - Number(a.frontier) || b.troops - a.troops,
+  );
 }
 
 // Test actual ownership and supply rules on a copy, including a possible change of base.

@@ -253,6 +253,20 @@ li p {
     color: var(--gold);
   }
 }
+.lesson {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0;
+  color: var(--gold);
+  font-size: 13px;
+}
+.lesson button {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  gap: 4px;
+}
 .jump {
   padding: 11px 17px;
   border-radius: 4px;

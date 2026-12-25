@@ -134,6 +134,16 @@
               {{ date(p.ready) }} → {{ date(p.contact) }} · {{ distance(p.distance) }} total ·
               Lowest supply {{ p.supply }}%
             </p>
+            @if (p.risks.length) {
+              <details>
+                <summary class="warning">
+                  Loss of {{ p.risks[0].key }} could isolate {{ count(p.risks[0].troops) }} troops
+                </summary>
+                @for (r of p.risks; track r.key) {
+                  <p>{{ r.key }} · {{ count(r.troops) }} troops · {{ r.commands.join(' · ') }}</p>
+                }
+              </details>
+            }
           </div>
         </div>
       }

@@ -6,6 +6,7 @@ import {
   analyzeRing,
   observedEnemies,
   reliefSectors,
+  supplyRisks,
 } from '../src/app/services/encirclement.service';
 import { assign, refreshSupply, trace, rationHours } from '../src/app/services/logistics.service';
 import { estimate } from '../src/app/services/estimate.service';
@@ -25,6 +26,24 @@ function setup(player = 'DE') {
   return { g, defender, wings, south, tenth };
 }
 describe('Encirclement and relief', () => {
+  it('counts exposed formations only when losing a single sector removes every alternative', () => {
+    const { g, defender } = setup('PL');
+    const other = armyOf(g, 'PL')[0];
+    other.at = defender.at;
+    const units = [other, defender];
+    expect(supplyRisks(g, units)).toEqual([]);
+    g.land.Kraków.owner = 'DE';
+    const before = JSON.stringify(g);
+    expect(supplyRisks(g, units)).toMatchObject([
+      { key: 'Częstochowa', troops: 315000, frontier: true },
+    ]);
+    expect(JSON.stringify(g)).toBe(before);
+    const game = setup().g;
+    const north = armyOf(game, 'DE')[1];
+    expect(supplyRisks(game, [north]).map((r) => r.key)).toContain('Königsberg');
+    game.land.Gdynia.owner = 'DE';
+    expect(supplyRisks(game, [north]).map((r) => r.key)).not.toContain('Königsberg');
+  });
   it('pairs columns to minimize the latest arrival, even when both prefer the same approach', () => {
     const {
       wings: [left, right],

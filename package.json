@@ -9,6 +9,7 @@
     "start": "ng serve --host 127.0.0.1",
     "build": "ng build",
     "test": "vitest run --coverage",
+    "manual": "vitest run tests/manual.test.ts -t HOW_TO_PLAY --update",
     "test:browser": "playwright test",
     "format": "prettier --write src/app src/main.ts src/styles.scss tests"
   },

@@ -1,0 +1,599 @@
+# How to play Battleground · Europe 1939
+
+Start with **First campaign** for a guided two-army advance. Press **F1** or **?** in the game, or select **How to play**. The in-game guide pauses the clock and can check your current resources. Here, use Ctrl+F or Cmd+F to search for a command, rule or place.
+
+## Contents
+
+- [First campaign](#first-campaign)
+- [Armies](#armies)
+- [Campaign](#campaign)
+- [Orders](#orders)
+- [Combat](#combat)
+- [Supply](#supply)
+- [Industry](#industry)
+- [Diplomacy](#diplomacy)
+- [Air ops](#air-ops)
+- [Map](#map)
+- [Countries](#countries)
+
+## First campaign
+
+### 1 · Start here for your first campaign
+
+1. Save any campaign you want to keep. Open Campaign → Choose nation. Pick Germany for this exercise so the army names match. Choose Easy and Long.
+2. Leave Start with five invasion orders into Poland unchecked. Select Start campaign. Keep the clock paused while you give orders.
+3. Open Briefing to see your objectives. In this exercise you will move two armies past Katowice and learn when to stop for supplies.
+
+> Check the clock. It should read 1 September 1939, 06:00, paused. Easy opponents defend and reinforce. They cannot attack first or retake ground. The campaign has no deadline.
+
+### 2 · Find your two armies
+
+1. Open Army → Field armies. Select Army Group South, based at Breslau with 420,000 troops. Find the 10th Army at Gleiwitz with 250,000.
+2. Zoom in on a friendly counter to see its smaller commands. Return to army level for this exercise. You can move both armies without detaching any units.
+3. Try Scale → Army span. Return to the map and open Supply to find the route home for each command. Look for any sector that would cut off a whole army if lost.
+
+> You have 670,000 soldiers in these two commands. Those troops are already in the field. If you want a separate reserve force, search “raise armies” for the cost and training time.
+
+### 3 · Draw two lines of advance
+
+1. Open Plans → Grand operations. Name the operation Southern Front. Set Start in to 7 days and Regroup to 3 days. Check Wait for my orders after each regroup.
+2. For Axis 1 choose Army Group South, March, waypoint Częstochowa, final objective Łódź.
+3. Select Add axis. For Axis 2 choose 10th Army, Motorized, waypoint Kraków, final objective Radom.
+4. Select Preview axes. Follow each arrow to the numbered phase objectives. Use the heading to return to the plan.
+
+> Check for 670,000 troops and two phases before issuing. If a command is missing, check for standing orders, combat, refitting or isolation. You can reopen this lesson with F1 and close it with Escape without leaving the plan.
+
+### 4 · Wait for the slower army
+
+1. Select Issue grand operation. The first seven days are for assembly. Use Run to phase end to advance at 24×. The clock may stop early for urgent reports. Read War log or Battles before continuing.
+2. Once both armies arrive, open Plans. Look for Regrouping. If one army arrives first, it waits on its objective. A delayed battle can change the arrival date.
+3. Open Supply before taking the next step. Look for the Kraków Army at Katowice under Encirclement planner. If it stayed there and you hold both approaches, it should now be isolated.
+
+> Do not release the next phase yet. Holding the captured sectors can be more valuable than moving both armies forward immediately.
+
+### 5 · Hold the line or continue
+
+1. Select the isolated army to see which sectors could reopen its supply. Check for a stationary guard at each. Send fresh troops to the captured sectors using Field orders if you intend to leave.
+2. Allow three days for regrouping. In Plans, Awaiting orders means the armies will hold until you give permission. Use that time to check morale, fatigue, fuel and supply. Save your progress.
+3. Select Release next phase when ready, then Run to phase end. Check Łódź and Radom. If the operation enters Review, read the reason and resolve it before selecting Retry phase.
+
+> For the next campaign, try Medium. An attack on Polish territory now permits a Polish counterattack. Leave a reserve behind your advancing armies and watch for a relief attack.
+
+## Armies
+
+### Raise a new army
+
+1. Open Industry in the army panel. On a phone, tap the army name on the map to open the panel first.
+2. Select Raise reserves. You spend 50,000 reservists and 90 steel. You must hold your capital and have 15 free IC (industrial capacity).
+3. Your new Reserve Corps appears in the capital immediately. The game selects it for you. Find it again under Army → Field armies.
+
+> New troops start with 55% equipment and 60% morale. They can move immediately, but fight at 65% power during training. Search “training” for ways to shorten it.
+
+### Reinforce a damaged army
+
+1. Select the damaged army. Halt it outside combat and wait until reassembly finishes. Check that supply is at least 40%.
+2. Keep 20 steel and 10 free IC available. Choose Reinforce to refit for seven days.
+3. The formation gains up to 30,000 soldiers from reserves and 12 equipment points, capped at full strength.
+
+> In Long campaigns, resting forces with at least 60% supply and no hunger also draw replacements every 14 days. Each gets up to 2% of strength or 5,000 troops, whichever is lower. Each started thousand costs one steel. The last 20 steel are protected.
+
+### Train recruits and use officer schools
+
+1. Open Army → Field armies to see remaining training days. At full officer cadre a new corps needs 180 days. Losing cadre lengthens future training.
+2. Keep the unit at 40% supply or higher and provide one steel per training day per corps. Training pauses when either is missing.
+3. While troops are training, open Briefing → Cabinet decisions → Officer schools. Expand schools spends 45 steel to cut 60 days from all current training.
+
+> Officer schools is a one-time decision. Commit instructors instead gives your forces 8 morale at the cost of 12 cadre.
+
+### Find armies and see who commands them
+
+1. All 28 playable countries start with troops in the field. Search this manual for a country, commander or city to see its opening forces.
+2. Open Army → Field armies to see your current roster. Pick a command to center it. Next army cycles through your forces.
+3. Tap a commander’s name to see stance, experience, losses, stores and subordinate units. Manpower in the national report is the unused reserve.
+
+> A foreign counter can disappear outside observation. The starting roster is a scenario reference. For current sightings, open Intelligence.
+
+### Detach a division or regiment and rejoin
+
+1. Halt a supplied army outside combat and wait for refitting to finish. Choose Corps, Division or Regiment above the map and select a subordinate rectangle.
+2. Choose Detach for independent orders. The unit needs 600 troops or more. Leave at least 5,000 in the army and a sibling in the parent formation.
+3. To rejoin, halt both forces in the same sector, in supply and outside combat. Open the detached commander and choose Rejoin parent formation.
+
+> Detaching divides existing troops. A detached force cannot split again until it rejoins. Survivors bring their losses, fatigue and equipment condition back.
+
+## Campaign
+
+### Campaign rules at a glance
+
+1. Open Campaign → Choose nation and select your country. Starting a new campaign replaces unsaved progress. The opening date is 1 September 1939.
+2. Open Briefing to see your objectives and opponents. You command your own armies. Allies make their own decisions.
+3. Give orders while paused. Movement, contact and fighting resolve hourly. Weather, industry and army condition update daily.
+4. You can enter friendly territory or attack an enemy at war. Keep a supply route open and defend your capital.
+
+> New games start on Medium with Long pacing. Search “difficulty” for who can attack first or “victory” for the surrender conditions.
+
+### Who can attack first?
+
+1. Easy commanders defend, reinforce and withdraw. They never attack, even to recover lost ground.
+2. On Medium, only the country you attack can counterattack you. Defenders can also reclaim home sectors you occupy. A march counts when it reaches hostile ground. A destructive air or missile strike counts at launch, even if intercepted.
+3. On Hard, existing enemies can attack first by land or sea. A computer-controlled Germany opens with orders to invade Poland.
+4. Open Campaign to change difficulty during play. Diplomacy shows each government’s plan and the first strike you made against it.
+
+> On Medium, a declaration, canceled march or reconnaissance flight alone does not trigger retaliation. A signed armistice clears the first strike.
+
+### Win the campaign or prevent surrender
+
+1. Capture the opposing capital. The country must also lose all field armies or fall to 15% war support or less.
+2. In Long mode the capital must stay occupied for 90 continuous days. Liberation resets the clock. A rear supply base can keep surviving forces supplied.
+3. Check the National report for your own support and Diplomacy for the enemy’s. Capitulation is checked daily. Defeating your final enemy as the victor opens the victory screen.
+
+> The campaign has no calendar deadline. Select Continue sandbox after victory to keep playing. Completing a staff objective alone does not end the war.
+
+### Control time, pauses and shortcuts
+
+1. Press Space to pause or resume. Use 1, 2 or 5 to set speed. Press period for one hour or Shift + period for up to one day.
+2. The clock stops for headquarters, dialogs and route previews. Close them before advancing. Campaign → Pause on urgent reports controls automatic stops.
+3. Use + and − to zoom, arrow keys to pan and R for Scale. Open this guide with ? or F1. Escape closes it.
+
+> Long pacing reduces hourly combat exposure to one third of Standard. After opening orders, each computer country can send a new offensive column every 14 days. Home defense and territorial recovery do not need that delay.
+
+### Save, load or change countries
+
+1. Open Campaign in the top right. Save campaign writes your current game to the manual slot in this browser.
+2. Use Load campaign for your manual save. Load autosave restores the separate rolling checkpoint made every seven game days.
+3. To start over, select Choose nation, pick a country, difficulty and pace, then Start campaign. Playing Germany lets you opt into five opening orders against Poland.
+
+> Save before starting another campaign. Clearing site data can erase both saves. A new game will replace the weekly checkpoint after seven game days.
+
+## Orders
+
+### Move an army or attack a sector
+
+1. Select a friendly rectangle, then Move / Attack. Pick a mode and tap a sector, or use Choose a destination.
+2. Check the route, arrival date, fuel, supply and warnings. Route via adds a friendly waypoint. Tap a leg to inspect its terrain.
+3. Choose the Issue button for the selected mode, then resume time. Right-clicking a destination on the map issues an immediate order without a preview.
+
+> Only the final sector may be hostile. For neutral ground, negotiate staging rights or declare war. A force still reassembling must wait.
+
+### Plan a grand strategic maneuver
+
+1. Open Plans → Grand operations. Choose a start delay and how many days to regroup after each phase. Both can run from zero to ninety days. Add one axis per army, with an optional waypoint and a final objective deep beyond the front.
+2. Try Germany on Easy. Send Army Group South through Częstochowa to Łódź. Add the 10th Army through Kraków to Radom. Choose a week to prepare and three days to regroup. Preview axes shows each required halt on the map.
+3. Issue the operation. The staff synchronizes arrivals and waits for every army before regrouping. Commands that finish early hold their final position. Choose Wait for my orders to hold indefinitely after regrouping, then use Release next phase when ready.
+4. Run to phase end advances at 24×. Pause at any time. If orders change, a command is lost, or supply or access fails, review the operation. Resolve the problem and retry the phase, or cancel and plan a new route.
+
+> Plans use current borders and observed defenders. The estimated finish excludes combat and future weather. Field orders can replace an army’s assigned march and interrupt the grand operation. Saving keeps your orders and phase progress.
+
+### Coordinate several armies and reserves
+
+1. Open Plans → Field orders, then New plan if needed. Choose an objective and up to ninety days of preparation. Select idle, supplied commands and assign each a movement mode.
+2. Timed arrival schedules departures toward a shared arrival. On contact sends a reserve when your troops engage there. After capture waits for friendly control.
+3. Review approaches, projected fatigue and fuel. Choose Issue operation, then Show routes. Blue columns are waiting and red columns are moving.
+
+> Waiting forces keep their entrenchment and use no motor fuel. Reserve orders expire 7 days after planned arrival on offense or 30 days on defense. Weather and traffic can separate arrivals.
+
+### Halt, recall or cancel orders
+
+1. Select an army and choose Halt to cancel its land order. Choose Dig in to stop and begin entrenching instead.
+2. In Briefing, use Halt all unengaged land orders to stop idle or marching commands outside battle.
+3. For a single operation open Plans and choose Recall unengaged. Commands in combat retain their orders.
+
+> Once a sea crossing starts you cannot halt embarkation. Inspect the route before issuing Transport or Evacuate.
+
+### Choose march, motorized, forced or rail
+
+1. March covers a base 22 km per day. Forced raises this to 31.9 km but increases fatigue and reduces combat power while moving.
+2. Motorized starts at 68 km per day. It needs 5 fuel and 25% equipment to start. Vehicles consume fuel hourly and switch to foot travel when fuel runs out.
+3. Rail needs 20 coal and a free, friendly rail route. Avoid marshes and damage above 20%. A force in transit has no combat power and reassembles for three days on arrival.
+
+> Shared approaches and fatigue above 75% each halve movement speed. Below 80% supply a moving column pauses every fourth hour.
+
+### Transport troops by sea or evacuate
+
+1. Move to a port. Check the destination also has a port and both are open. Storms, active raids or damage of 80% or more close ports.
+2. Open Move / Attack and select Transport to cross to a friendly or hostile port. Evacuate returns to a port you own.
+3. Reserve 24 fuel per voyage. Confirm the order only when ready. You cannot cancel embarkation.
+
+> Evacuation leaves only 12% of equipment. An amphibious attacker fights at 58% of its usual power. Storms or raids can delay the crossing.
+
+## Combat
+
+### Dig in and set a combat stance
+
+1. Select the force and choose Dig in. Entrenchment builds while resting, up to level 5. Each level adds 6% to the defensive modifier. Moving removes it.
+2. Tap the commander’s name to choose a formation stance. Cautious adds 12% defense and reduces attack by 18%. It also reduces casualties.
+3. Assault adds 20% attack and reduces defense by 12%, with heavier losses and fatigue. Balanced applies neither adjustment.
+
+> A fort adds 17% per level to the defensive modifier. Place reserves near vulnerable crossings and protect routes to the capital.
+
+### Read a battle and plan a flank
+
+1. Open Battles and choose an engagement. Review its cause, approaches, committed forces and power history. Expand each command to see losses and readiness.
+2. Under clear skies one approach fits 180,000 troops per side on plains or 65,000 in mountains. Fog and blizzards cut frontage by 20%. Excess troops stay behind the line.
+3. Coordinate attacks from different neighboring sectors. Each approach needs at least 2,500 troops and 5% of attacking strength to count. Two qualifying approaches give a 35% attack bonus.
+
+> Forces arriving in the same hour join a single exchange. Crossing a river normally reduces attack power by 22%. A pontoon train cancels that penalty.
+
+## Supply
+
+### Plan an encirclement
+
+1. Open Supply and choose an observed enemy army in the Encirclement planner. If none appear, locate hostile armies with Recon. Show ring marks the projected pocket in red and numbers the sectors to take in gold.
+2. Try Germany on Easy with opening orders off. Select the Kraków Army at Katowice. Take Częstochowa and Kraków to close both routes while the army remains there.
+3. Choose a different idle command for each objective. Check the departure times, fuel and observed defenders. Issue timed orders to coordinate contact. Plans lets you review or recall each wing.
+4. Capture and hold every listed sector. If you cannot reach one yet, advance the front and check again. Supply tracks up to twelve operations. Select a sector under the planner to check the guard there. Removing a tracker leaves its orders in place.
+5. After the ring closes, select the isolated enemy again to identify sectors where one loss could reopen supply. Guard those sectors until the enemy breaks. Use Recon if contact is lost.
+
+> The planner finds a minimum set of sectors to take at current borders. It assumes the enemy has fuel. A working convoy can bypass a land blockade. A direct link to the base, a change of base, or a moving enemy can defeat the plan.
+
+### Protect your supply routes
+
+1. Open Supply and expand Supply risks when it appears beneath the planner. Each entry gives the troops that would lose all supply if that sector fell. A command may depend on several sectors, so avoid adding the totals.
+2. Select a sector to inspect it. Look for a frontier with no stationary guard. Move a reserve there, dig in or open an alternative road or convoy.
+3. Check the warnings under each phase in Grand operations. These estimates use the positions your armies would occupy after capturing that phase’s objectives.
+
+> The test removes one intermediate sector at a time and checks every alternate route. It excludes the army’s own position and its supply base. Multiple simultaneous losses may still cut a route.
+
+### Restore supply and break an encirclement
+
+1. Open Supply. Look under Supply routes for the path to your national base and remaining rations. Select a cut-off command in the Encirclement planner.
+2. Compare the time left after marching, breaking out or sending outside relief. Taking any listed sector can restore supply. Leave time to fight. If no single sector works, advance in stages or reopen a convoy with fuel.
+3. Choose Preview to review the route before issuing orders. An emergency breakout doubles base marching speed but permanently abandons half your equipment on issue. A regular march preserves the equipment. Halt first if already moving.
+4. Air ops → Airlift costs 12 fuel and can restore up to three days of rations. It also reduces hunger by 35. Evacuate from an open port if no relief can arrive in time.
+
+> At zero supply an army consumes its pocket reserves. It can surrender when rations run out or morale falls below 15%. Low supply also cuts combat strength and can stop training.
+
+### Recover morale and reduce fatigue
+
+1. Halt in a supplied sector outside combat. Check the morale, supply, fatigue and equipment bars under the commander.
+2. Keep supply at 40% or above and grain in stock. Hunger can cause casualties. Briefing may offer Emergency rations for 30 grain.
+3. Rest before another advance. Fatigue above 75% cuts combat power by 40%. Mud, blizzards, climbing and forced marches can prolong operations.
+
+> A force below 15% morale may rout. Trapped or unsupplied formations may surrender instead. Losing large formations can sharply reduce national support.
+
+## Industry
+
+### Free up industrial capacity (IC)
+
+1. Open Production to compare total capacity with free IC. Each construction project uses 12 IC and each equipment batch uses 8.
+2. Wait for construction or production to finish, or cancel a batch to release its line and recover part of the steel.
+3. Check Briefing → Factory shifts. Overtime trades 8 support for 24 IC. It requires at least 9 support and can be chosen only once.
+
+> Losing home territory reduces capacity. Below 35% war support the industry multiplier drops to 55%. Raising a new corps needs 15 free IC. Reinforcement needs 10.
+
+### Manage steel, fuel, grain and manpower
+
+1. Open National report for stocks and daily changes. Map layers → Resources shows what each sector produces. Damage reduces output.
+2. Coal and free industrial capacity support steelmaking. Build a synthetic refinery to convert coal into fuel. Trade can bring in a partner’s surplus.
+3. Manpower is finite. Recruiting, replacing losses and construction draw from reserves. Engineers return when their project finishes. Prisoners return to reserves after the last war ends in an armistice.
+
+> If steel is low, check active training and combat. For fuel shortages, halt motorized marches and review sortie costs.
+
+### Build forts, depots, ports and airbases
+
+1. Open Industry. Under Engineering select a province you control. Each sector can run one construction project at a time.
+2. Choose an installation to start construction. Keep 12 free IC, 500 reservists and the displayed steel cost available. Ports need a coast.
+3. Check days remaining in Industry. Upgrades cost more steel and time. Level III unlocks in January 1941.
+
+> Choose a depot for throughput, a fort for defense or a radar site for interception. Losing a sector cancels work there.
+
+### Produce and deploy support equipment
+
+1. Open Production and order a batch with the displayed steel and 8 free IC. When it finishes, the equipment enters field stores.
+2. Select a supplied formation and tap the commander’s name. Pick an item under Support stores to use it.
+3. Shells add 25% power for three days. A motor pool costs 18 fuel and improves supply and speed for seven days. Pontoons offset river penalties for ten days.
+
+> A field workshop immediately restores up to 15 equipment points. Manufacturing a batch alone does not equip an army.
+
+## Diplomacy
+
+### Declare war or negotiate peace
+
+1. Open Diplomacy and select another active country. Review its military plan, coalition, alignment and support.
+2. Choose Declare war and confirm to start a conflict. Attacked neutrals mobilize and join the opposing coalition. Breaking a pact costs 15 support.
+3. To end a war, select the opponent and choose Seek armistice. At least one government must have 45% support or less.
+
+> An armistice creates a pact and clears that conflict’s retaliation record. Other wars can continue.
+
+### Gain allies, trade and staging rights
+
+1. Open Diplomacy and select a country at peace with you. Influence costs 2 support. Lend-lease sends 35 fuel and 35 steel. Envoys need five days before either action can be repeated there.
+2. To invite a neutral into your coalition, reach 55 alignment toward your side and 50% readiness. A neutral player can select a coalition member to join its side.
+3. Use Staging rights for access. A pact or favorable alignment can help. Trade exchanges surplus resources. An embargo ends trade.
+
+> Joining a coalition can bring you into its wars. On Medium, coalition membership alone does not authorize a counterattack.
+
+## Air ops
+
+### Launch air cover, airlifts and bombing
+
+1. Open Air ops, choose a mission and select a friendly launch site. Bombing needs a level II or III airbase. Check range and weather at both ends.
+2. Select a target. Airlift and Air cover require your troops there. Bombing requires hostile territory. Choose Launch when ready.
+3. An aircraft mission needs 12 fuel and at least 10% wing strength. Crews recover for 24 hours. Fog, storms and blizzards prevent takeoff.
+
+> Airlift reduces isolation by up to three days and hunger by 35 points. Air cover lasts 72 hours and gives a combat bonus in clear weather.
+
+### Find enemy armies with reconnaissance
+
+1. Select Map layers → Recon. Friendly frontiers, field contact, scouts and high ground can reveal units. Distant armies may be hidden.
+2. In Air ops, choose Recon, a launch site and a target in range. A patrol can reveal clear sectors for 72 hours.
+3. Open Intelligence for the contact source, location and time. Select a report to center the map there.
+
+> A dated contact shows the last known position. Reports can remain for seven days without revealing hidden movement.
+
+### Unlock technology, rockets and atomic missions
+
+1. Open Campaign → Technology. Advances unlock automatically by date and country.
+2. Germany can build rocket sites in June 1944. V-1 unlocks that month and V-2 in September 1944. Each requires 8 rare metals and 12 fuel. Rocket crews recover for 48 hours.
+3. Atomic missions unlock for the US and Germany in July 1945 and the USSR in August 1949. They require 40 uranium, a level II or better airbase and a ready wing.
+
+> Missiles and atomic missions require a hostile target. On Medium an offensive launch can trigger retaliation even if intercepted.
+
+## Map
+
+### Read counters and zoom into formations
+
+1. Drag the map to pan. Pinch or scroll to zoom. The small map repositions the view. Center map returns to the opening scale.
+2. Select a friendly rectangle. A gold border marks the selected force. Crossed lines indicate infantry and an oval indicates armor. The number on an army counter counts divisions.
+3. Double-click or use the level buttons. Corps appear at 4×, divisions at 8× and regiments or support battalions at 16×.
+
+> Linked units move with their parent. To give separate orders, search “detach”. Map layers show terrain, supply, observation, resources and weather.
+
+### Measure distance and army size
+
+1. Open Scale below the zoom buttons or press R. Army span connects your two most distant commands. Each full gold square represents 1,000 troops.
+2. Choose Across Europe and drag the day slider to compare a march with a truck column. Measure lets you choose any two sector centers.
+3. Use Escape to return to your previous map view. Measure issues no orders. For operational travel times, preview the route under Move / Attack.
+
+> The ruler ignores borders, weather and delays. Roads and railways are modeled. The US coast is drawn as an inset.
+
+## Countries
+
+These are starting strengths for the scenario on 1 September 1939. Open Intelligence for sightings in your current campaign.
+
+### Belgium · Starting forces
+
+**186,000 fielded** · 530,000 reserves · Capital at Brussels
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 186,000 | Brussels | Raoul Van Overstraeten | Prepared Defense |
+
+### Bulgaria · Starting forces
+
+**151,000 fielded** · 430,000 reserves · Capital at Sofia
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 151,000 | Sofia | Nikola Mihov | Prepared Defense |
+
+### Denmark · Starting forces
+
+**59,000 fielded** · 170,000 reserves · Capital at Copenhagen
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 59,000 | Copenhagen | William Wain Prior | Prepared Defense |
+
+### Estonia · Starting forces
+
+**31,000 fielded** · 90,000 reserves · Capital at Tallinn
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 31,000 | Tallinn | Johan Laidoner | Prepared Defense |
+
+### Finland · Starting forces
+
+**144,000 fielded** · 410,000 reserves · Capital at Helsinki
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 144,000 | Helsinki | Carl Gustaf Mannerheim | Winter Forest |
+
+### France · Starting forces
+
+**885,000 fielded** · 3,500,000 reserves · Capital at Paris
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| 1st Army | 280,000 | Metz | Maurice Gamelin | Static Fortification |
+| Armored Reserve | 130,000 | Reims | Charles de Gaulle | Armored Counter-Attack |
+| Alpine Army | 190,000 | Grenoble | Alphonse Juin | High-Ground Master |
+| 2nd Army | 285,000 | Belfort | Maxime Weygand | Ordered Withdrawal |
+
+### Germany · Starting forces
+
+**1,652,000 fielded** · 4,800,000 reserves · Capital at Berlin
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| Army Group South | 420,000 | Breslau | Gerd von Rundstedt | Senior Strategist |
+| Army Group North | 310,000 | Allenstein | Fedor von Bock | Relentless Assault |
+| XIX Panzer Corps | 145,000 | Pomerania | Heinz Guderian | Panzer Spearhead |
+| 10th Army | 250,000 | Gleiwitz | Erich von Manstein | Operational Genius |
+| 7th Panzer Division | 92,000 | Küstrin | Erwin Rommel | Mobile Vanguard |
+| Army Group C | 260,000 | Saarbrücken | Wilhelm von Leeb | Prepared Defense |
+| 1st Army | 175,000 | Ruhr | Erwin von Witzleben | Prepared Defense |
+
+### Greece · Starting forces
+
+**161,000 fielded** · 460,000 reserves · Capital at Athens
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 161,000 | Athens | Alexandros Papagos | Prepared Defense |
+
+### Hungary · Starting forces
+
+**217,000 fielded** · 620,000 reserves · Capital at Budapest
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 217,000 | Budapest | Henrik Werth | Prepared Defense |
+
+### Ireland · Starting forces
+
+**46,000 fielded** · 130,000 reserves · Capital at Dublin
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 46,000 | Dublin | Daniel McKenna | Prepared Defense |
+
+### Italy · Starting forces
+
+**700,000 fielded** · 2,400,000 reserves · Capital at Rome
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| 1st Army | 260,000 | Turin | Giovanni Messe | Mobile Warfare Specialist |
+| Eastern Army | 230,000 | Trieste | Pietro Badoglio | High-Ground Defense |
+| Central Army | 210,000 | Rome | Rodolfo Graziani | Harsh Terrain March |
+
+### Latvia · Starting forces
+
+**49,000 fielded** · 140,000 reserves · Capital at Riga
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 49,000 | Riga | Krišjānis Berķis | Prepared Defense |
+
+### Lithuania · Starting forces
+
+**56,000 fielded** · 160,000 reserves · Capital at Kaunas
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 56,000 | Kaunas | Stasys Raštikis | Prepared Defense |
+
+### Luxembourg · Starting forces
+
+**4,000 fielded** · 12,000 reserves · Capital at Luxembourg
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 4,000 | Luxembourg | Émile Speller | Prepared Defense |
+
+### Netherlands · Starting forces
+
+**147,000 fielded** · 420,000 reserves · Capital at Amsterdam
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 147,000 | Amsterdam | Henri Winkelman | Prepared Defense |
+
+### Norway · Starting forces
+
+**84,000 fielded** · 240,000 reserves · Capital at Oslo
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 84,000 | Oslo | Otto Ruge | Prepared Defense |
+
+### Poland · Starting forces
+
+**714,000 fielded** · 1,300,000 reserves · Capital at Warsaw
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| Poznań Army | 150,000 | Poznań | Tadeusz Kutrzeba | Counter-Stroke Tactician |
+| Modlin Army | 99,000 | Mława | Władysław Anders | Cavalry Screen |
+| Warsaw Army | 180,000 | Warsaw | Kazimierz Sosnkowski | Pocket Holdout |
+| Kraków Army | 165,000 | Katowice | Antoni Szylling | Prepared Defense |
+| Pomorze Army | 120,000 | Bydgoszcz | Władysław Bortnowski | Prepared Defense |
+
+### Portugal · Starting forces
+
+**137,000 fielded** · 390,000 reserves · Capital at Lisbon
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 137,000 | Lisbon | Luís Domingues | Prepared Defense |
+
+### Romania · Starting forces
+
+**312,000 fielded** · 890,000 reserves · Capital at Bucharest
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 312,000 | Bucharest | Ion Antonescu | Prepared Defense |
+
+### Slovakia · Starting forces
+
+**59,000 fielded** · 170,000 reserves · Capital at Bratislava
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 59,000 | Bratislava | Ferdinand Čatloš | Prepared Defense |
+
+### Spain · Starting forces
+
+**385,000 fielded** · 1,100,000 reserves · Capital at Madrid
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 385,000 | Madrid | Agustín Muñoz Grandes | Prepared Defense |
+
+### Sweden · Starting forces
+
+**161,000 fielded** · 460,000 reserves · Capital at Stockholm
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 161,000 | Stockholm | Olof Thörnell | Prepared Defense |
+
+### Switzerland · Starting forces
+
+**140,000 fielded** · 400,000 reserves · Capital at Bern
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| Alpine Army | 140,000 | Bern | Henri Guisan | National Redoubt |
+
+### Turkey · Starting forces
+
+**448,000 fielded** · 1,280,000 reserves · Capital at Ankara
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 448,000 | Ankara | Fevzi Çakmak | Prepared Defense |
+
+### United Kingdom · Starting forces
+
+**397,000 fielded** · 2,800,000 reserves · Capital at London
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| Expeditionary Force | 265,000 | Dunkirk | Alan Brooke | Master Coordinator |
+| Home Forces | 65,000 | London | Bernard Montgomery | Methodical Preparation |
+| Northern Command | 35,000 | Edinburgh | Harold Alexander | Steady Morale |
+| Southern Command | 32,000 | Portsmouth | Archibald Wavell | Physical Recon |
+
+### United States · Starting forces
+
+**355,000 fielded** · 8,500,000 reserves · Capital at Washington
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| First Army | 160,000 | Washington | Dwight D. Eisenhower | Supreme Quartermaster |
+| Third Army | 85,000 | Boston | George S. Patton | Relentless Pursuit |
+| Second Army | 110,000 | New-York | Omar Bradley | Soldiers’ General |
+
+### USSR · Starting forces
+
+**1,750,000 fielded** · 9,200,000 reserves · Capital at Moscow
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| Belorussian Front | 510,000 | Minsk | Georgy Zhukov | Deep Operations |
+| Ukrainian Front | 455,000 | Zhitomir | Konstantin Rokossovsky | Kessel Breaker |
+| Western Reserve | 420,000 | Moscow | Aleksandr Vasilevsky | Strategic Logistics |
+| Leningrad Front | 365,000 | Leningrad | Ivan Konev | Artillery Shock |
+
+### Yugoslavia · Starting forces
+
+**333,000 fielded** · 950,000 reserves · Capital at Belgrade
+
+| Formation | Troops | Sector | Commander | Trait |
+| --- | ---: | --- | --- | --- |
+| National Army | 333,000 | Belgrade | Dušan Simović | Prepared Defense |

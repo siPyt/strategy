@@ -122,6 +122,25 @@
             </section>
           }
           <p class="note">{{ t.note }}</p>
+          @if (lesson >= 0) {
+            <div class="lesson">
+              <button
+                aria-label="Previous lesson"
+                [disabled]="lesson === 0"
+                (click)="read(lessons[lesson - 1])"
+              >
+                <ico name="ChevronLeft" />Previous
+              </button>
+              <span>{{ lesson + 1 }} / {{ lessons.length }}</span>
+              @if (lesson + 1 < lessons.length) {
+                <button (click)="read(lessons[lesson + 1])">
+                  Next lesson <ico name="ChevronRight" />
+                </button>
+              } @else {
+                <button (click)="read(lessons[0])">Start over</button>
+              }
+            </div>
+          }
           <button class="jump" (click)="navigate.emit(t)">
             {{
               t.country

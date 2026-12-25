@@ -2,12 +2,16 @@ import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { searchManual } from '../src/app/components/manual/search';
 import { topics } from '../src/app/components/manual/topics';
+import { fieldManual } from '../tools/field-manual';
 import { Atlas } from '../src/app/models/game.types';
 import { campaign } from '../src/app/services/game-engine.service';
 import { recruit, recruitment } from '../src/app/services/economy.service';
 
 const atlas: Atlas = JSON.parse(readFileSync('src/assets/theater.json', 'utf8'));
 describe('Field manual', () => {
+  it('keeps HOW_TO_PLAY.md in sync with the game', async () => {
+    await expect(fieldManual()).toMatchFileSnapshot('../HOW_TO_PLAY.md');
+  });
   it('ranks questions, alternative names and body text', () => {
     for (const [term, id] of [
       ['How do I raise armies?', 'raise'],
@@ -22,6 +26,8 @@ describe('Field manual', () => {
       ['how do i encircle', 'encirclement'],
       ['breakout', 'supply'],
       ['grand strategic maneuvers', 'grand'],
+      ['first campaign', 'first'],
+      ['supply risks', 'risks'],
       ['Mannerheim', 'start-FI'],
       ['helsinki', 'start-FI'],
       ['Poznan', 'start-PL'],

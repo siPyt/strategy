@@ -123,6 +123,7 @@ const fmtNumber = new Intl.NumberFormat('en-US');
 export class GamePage implements OnInit, OnDestroy {
   readonly desks = desks;
   manual?: string;
+  lesson = '';
   fromManual({ open, country }: { open: Destination; country?: string }) {
     this.manual = undefined;
     this.speed = 0;
@@ -931,7 +932,7 @@ export class GamePage implements OnInit, OnDestroy {
     if (this.manual !== undefined) return;
     if (this.g && (e.key === '?' || e.key === 'F1') && !(e.target instanceof HTMLInputElement)) {
       e.preventDefault();
-      this.manual = '';
+      this.manual = this.lesson;
       return;
     }
     if (

@@ -12,6 +12,14 @@ for (const width of [1366, 390]) {
       const manual = page.getByRole('dialog', { name: 'Field manual' });
       const search = manual.getByRole('searchbox');
       await button('Field manual').click();
+      await manual.getByRole('button', { name: /Start here for your first campaign/ }).click();
+      await button('Next lesson').click();
+      await expect(manual.locator('article')).toContainText('670,000');
+      await button('Close field manual').click();
+      await button('Field manual').click();
+      await expect(manual.locator('article')).toContainText('Find your two armies');
+      await button('Next lesson').click();
+      await expect(manual.locator('article')).toContainText('Radom');
       await search.fill('nowherezzz');
       await expect(manual).toContainText('No matching topics');
       await button('Clear search').click();

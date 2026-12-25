@@ -13,7 +13,7 @@ import { Game } from '../../models/game.types';
 import { recruitment } from '../../services/economy.service';
 import { startingForces } from '../../services/game-data.service';
 import { Icon } from '../icon.component';
-import { Destination, Topic, number, sections, topics } from './topics';
+import { Destination, Topic, number, sections, topics, lessons } from './topics';
 import { searchManual } from './search';
 
 @Component({
@@ -26,6 +26,11 @@ export class ManualComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input({ required: true }) g!: Game;
   @Input() initial = '';
   @Output() dismiss = new EventEmitter<void>();
+  @Output() bookmark = new EventEmitter<string>();
+  readonly lessons = lessons;
+  get lesson() {
+    return this.selected ? lessons.indexOf(this.selected) : -1;
+  }
   @Output() navigate = new EventEmitter<{ open: Destination; country?: string }>();
   @ViewChild('modal') modal!: ElementRef<HTMLDialogElement>;
   @ViewChild('query') query!: ElementRef<HTMLInputElement>;
@@ -68,6 +73,7 @@ export class ManualComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   read(topic?: Topic) {
     if (!topic) return;
+    this.bookmark.emit(lessons.includes(topic) ? topic.id : '');
     this.selected = topic;
     this.details = true;
     this.query.nativeElement.blur();

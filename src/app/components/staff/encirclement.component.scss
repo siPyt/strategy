@@ -101,6 +101,11 @@ button.issue:hover {
   background: #f6d99f;
   color: #111;
 }
+summary {
+  color: var(--gold);
+  cursor: pointer;
+  font-weight: 600;
+}
 .watch,
 .escape {
   margin-top: 12px;

@@ -67,7 +67,9 @@ for (const width of [1366, 390]) {
       await button('Issue 2 timed orders').click();
       await expect(planner.getByRole('status')).toContainText('2 timed orders issued');
       await expect(planner.locator('.row .assigned')).toHaveCount(2);
-      await expect(page.locator('.watch')).toContainText('Scheduled');
+      await expect(page.locator('article.watch')).toContainText('Scheduled');
+      await page.getByText(/Supply risks ·/).click();
+      await expect(page.locator('details.watch')).toContainText('Army Group North');
       await button('Close headquarters').click();
       await button('Campaign menu').click();
       await button('Save campaign').click();
@@ -75,9 +77,9 @@ for (const width of [1366, 390]) {
       await button('Campaign menu').click();
       await button('Load campaign').click();
       await button('Open Supply').click();
-      await expect(page.locator('.watch')).toContainText('Katowice');
+      await expect(page.locator('article.watch')).toContainText('Katowice');
       await button('Stop tracking Katowice').click();
-      await expect(page.locator('.watch')).toHaveCount(0);
+      await expect(page.locator('article.watch')).toHaveCount(0);
       await button('Plans').click();
       await expect(page.locator('.current')).toHaveCount(2);
       await button('Recall unengaged').first().click();

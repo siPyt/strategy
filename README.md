@@ -8,6 +8,11 @@ Germany's five opening marches into Poland are optional when you play Germany.
 
 ## Field manual and starting armies
 
+Follow the [first campaign walkthrough](HOW_TO_PLAY.md#first-campaign) or
+search the [complete field manual](HOW_TO_PLAY.md). Run `npm run manual`
+after changing the in-game instructions or starting forces. The test suite
+compares the portable guide with the text and rosters used in the game.
+
 Open **How to play** or press **F1** or **?**. Search for an order, a rule,
 a commander or a country. **Choose nation** shows the troops in the field and
 reserves separately for all 28 countries. Finland starts with 144,000 under

@@ -5,6 +5,8 @@ import {
   observedEnemies,
   Ring,
   reliefSectors,
+  supplyRisks,
+  SupplyRisk,
 } from '../../services/encirclement.service';
 import { checkRoute, rationTime, rationHours } from '../../services/logistics.service';
 import { estimate } from '../../services/estimate.service';
@@ -42,6 +44,7 @@ export class EncirclementComponent implements OnInit {
   @Output() locate = new EventEmitter<Locate>();
   @Output() changed = new EventEmitter<string>();
   enemies: Army[] = [];
+  risks: SupplyRisk[] = [];
   isolated: Army[] = [];
   unit?: Army;
   ring?: Ring;
@@ -57,6 +60,7 @@ export class EncirclementComponent implements OnInit {
   date = (hour: number) => new Date(Date.UTC(1939, 8, 1, 6 + hour)).toUTCString().slice(5, 22);
 
   ngOnInit() {
+    this.risks = supplyRisks(this.g, armyOf(this.g, this.g.player));
     this.isolated = armyOf(this.g, this.g.player).filter((a) => !a.supply);
     this.enemies = observedEnemies(this.g);
     const units = [...this.isolated, ...this.enemies];

@@ -26,6 +26,77 @@ export interface Topic {
 
 export const number = (n: number) => n.toLocaleString('en-US');
 
+export const lessons: Topic[] = [
+  {
+    id: 'first',
+    section: 'First campaign',
+    title: '1 · Start here for your first campaign',
+    keywords:
+      'tutorial beginner basics first campaign getting started walkthrough learn play new player start here practice lesson',
+    open: 'Campaign',
+    steps: [
+      'Save any campaign you want to keep. Open Campaign → Choose nation. Pick Germany for this exercise so the army names match. Choose Easy and Long.',
+      'Leave Start with five invasion orders into Poland unchecked. Select Start campaign. Keep the clock paused while you give orders.',
+      'Open Briefing to see your objectives. In this exercise you will move two armies past Katowice and learn when to stop for supplies.',
+    ],
+    note: 'Check the clock. It should read 1 September 1939, 06:00, paused. Easy opponents defend and reinforce. They cannot attack first or retake ground. The campaign has no deadline.',
+  },
+  {
+    id: 'orient',
+    section: 'First campaign',
+    title: '2 · Find your two armies',
+    keywords:
+      'lesson practice locate first forces scale troops army group south army list rectangles map',
+    open: 'Army',
+    steps: [
+      'Open Army → Field armies. Select Army Group South, based at Breslau with 420,000 troops. Find the 10th Army at Gleiwitz with 250,000.',
+      'Zoom in on a friendly counter to see its smaller commands. Return to army level for this exercise. You can move both armies without detaching any units.',
+      'Try Scale → Army span. Return to the map and open Supply to find the route home for each command. Look for any sector that would cut off a whole army if lost.',
+    ],
+    note: 'You have 670,000 soldiers in these two commands. Those troops are already in the field. If you want a separate reserve force, search “raise armies” for the cost and training time.',
+  },
+  {
+    id: 'exercise',
+    section: 'First campaign',
+    title: '3 · Draw two lines of advance',
+    keywords:
+      'lesson exercise walkthrough example grand strategy first march axis waypoint operations',
+    open: 'Plans',
+    steps: [
+      'Open Plans → Grand operations. Name the operation Southern Front. Set Start in to 7 days and Regroup to 3 days. Check Wait for my orders after each regroup.',
+      'For Axis 1 choose Army Group South, March, waypoint Częstochowa, final objective Łódź.',
+      'Select Add axis. For Axis 2 choose 10th Army, Motorized, waypoint Kraków, final objective Radom.',
+      'Select Preview axes. Follow each arrow to the numbered phase objectives. Use the heading to return to the plan.',
+    ],
+    note: 'Check for 670,000 troops and two phases before issuing. If a command is missing, check for standing orders, combat, refitting or isolation. You can reopen this lesson with F1 and close it with Escape without leaving the plan.',
+  },
+  {
+    id: 'wait',
+    section: 'First campaign',
+    title: '4 · Wait for the slower army',
+    keywords: 'lesson example fast forward time clock phase manually release wait regroup hold',
+    open: 'Plans',
+    steps: [
+      'Select Issue grand operation. The first seven days are for assembly. Use Run to phase end to advance at 24×. The clock may stop early for urgent reports. Read War log or Battles before continuing.',
+      'Once both armies arrive, open Plans. Look for Regrouping. If one army arrives first, it waits on its objective. A delayed battle can change the arrival date.',
+      'Open Supply before taking the next step. Look for the Kraków Army at Katowice under Encirclement planner. If it stayed there and you hold both approaches, it should now be isolated.',
+    ],
+    note: 'Do not release the next phase yet. Holding the captured sectors can be more valuable than moving both armies forward immediately.',
+  },
+  {
+    id: 'consolidate',
+    section: 'First campaign',
+    title: '5 · Hold the line or continue',
+    keywords: 'lesson finish next stage supplies guard progress exercise wait broken route',
+    open: 'Supply',
+    steps: [
+      'Select the isolated army to see which sectors could reopen its supply. Check for a stationary guard at each. Send fresh troops to the captured sectors using Field orders if you intend to leave.',
+      'Allow three days for regrouping. In Plans, Awaiting orders means the armies will hold until you give permission. Use that time to check morale, fatigue, fuel and supply. Save your progress.',
+      'Select Release next phase when ready, then Run to phase end. Check Łódź and Radom. If the operation enters Review, read the reason and resolve it before selecting Retry phase.',
+    ],
+    note: 'For the next campaign, try Medium. An attack on Polish territory now permits a Polish counterattack. Leave a reserve behind your advancing armies and watch for a relief attack.',
+  },
+];
 const guides: Topic[] = [
   {
     id: 'raise',
@@ -307,6 +378,20 @@ const guides: Topic[] = [
     note: 'The planner finds a minimum set of sectors to take at current borders. It assumes the enemy has fuel. A working convoy can bypass a land blockade. A direct link to the base, a change of base, or a moving enemy can defeat the plan.',
   },
   {
+    id: 'risks',
+    section: 'Supply',
+    title: 'Protect your supply routes',
+    open: 'Supply',
+    keywords:
+      'supply risks vulnerable chokepoints bottlenecks guard cut off convoys flanks logistics rear isolation',
+    steps: [
+      'Open Supply and expand Supply risks when it appears beneath the planner. Each entry gives the troops that would lose all supply if that sector fell. A command may depend on several sectors, so avoid adding the totals.',
+      'Select a sector to inspect it. Look for a frontier with no stationary guard. Move a reserve there, dig in or open an alternative road or convoy.',
+      'Check the warnings under each phase in Grand operations. These estimates use the positions your armies would occupy after capturing that phase’s objectives.',
+    ],
+    note: 'The test removes one intermediate sector at a time and checks every alternate route. It excludes the army’s own position and its supply base. Multiple simultaneous losses may still cut a route.',
+  },
+  {
     id: 'supply',
     section: 'Supply',
     title: 'Restore supply and break an encirclement',
@@ -528,5 +613,5 @@ const roster: Topic[] = Object.values(startingForces)
     note: 'These are starting strengths in the 1939 scenario. Use Intelligence to check sightings during your campaign.',
   }));
 
-export const topics = [...guides, ...roster];
+export const topics = [...lessons, ...guides, ...roster];
 export const sections = Array.from(new Set(topics.map((t) => t.section)));

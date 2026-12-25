@@ -12,6 +12,7 @@ import { corridorPath } from './geography.service';
 import { trace, travelHours } from './logistics.service';
 import { commitOrders, Directive, timetable, Timetable, unavailable } from './orders.service';
 import { visible } from './recon.service';
+import { SupplyRisk, supplyRisks } from './encirclement.service';
 
 export interface GrandDraft {
   manualRelease?: boolean;
@@ -21,6 +22,7 @@ export interface GrandDraft {
   restDays: number;
 }
 export interface PhaseForecast {
+  risks: SupplyRisk[];
   ready: number;
   contact: number;
   objectives: string[];
@@ -155,6 +157,7 @@ export function forecastOperation(g: Game, d: GrandDraft) {
     const groups = stage(future, { ...op, phase: i });
     if (typeof groups === 'string') return 'Phase ' + (i + 1) + ' · ' + groups;
     const phase: PhaseForecast = {
+      risks: [],
       ready,
       contact: groups[0]?.plan.arrival ?? ready,
       objectives: [],
@@ -181,6 +184,10 @@ export function forecastOperation(g: Game, d: GrandDraft) {
       }
     }
     future.hour = phase.contact;
+    phase.risks = supplyRisks(
+      future,
+      axes.map((a) => find(future, a.id)!),
+    );
     for (const axis of axes)
       phase.supply = Math.min(phase.supply, trace(future, find(future, axis.id)!).supply);
     if (phase.supply < 40)
