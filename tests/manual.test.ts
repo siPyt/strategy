@@ -20,7 +20,7 @@ describe('Field manual', () => {
       ['encircled', 'supply'],
       ['encirclements', 'encirclement'],
       ['how do i encircle', 'encirclement'],
-      ['breakout','supply'],
+      ['breakout', 'supply'],
       ['Mannerheim', 'start-FI'],
       ['helsinki', 'start-FI'],
       ['Poznan', 'start-PL'],

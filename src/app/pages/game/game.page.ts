@@ -311,7 +311,7 @@ export class GamePage implements OnInit, OnDestroy {
     )
       return;
     if (this.ring) this.resetTarget();
-    this.ringFocus=undefined;
+    this.ringFocus = undefined;
     for (let i = 0; i < n; i++) {
       const start = this.g.hour;
       tick(this.g);
@@ -625,7 +625,7 @@ export class GamePage implements OnInit, OnDestroy {
     );
   }
   begin(g: Game) {
-    this.ringFocus=undefined;
+    this.ringFocus = undefined;
     this.surveying = false;
     this.desk = undefined;
     recordContacts(g);

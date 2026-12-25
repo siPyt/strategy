@@ -8,7 +8,7 @@ import {
   reliefSectors,
 } from '../src/app/services/encirclement.service';
 import { assign, refreshSupply, trace } from '../src/app/services/logistics.service';
-import { pincer, Wing } from '../src/app/services/orders.service';
+import { matchWings, pincer, Wing } from '../src/app/services/orders.service';
 import { plan } from '../src/app/services/planning.service';
 import { sortie } from '../src/app/services/recon.service';
 
@@ -24,6 +24,20 @@ function setup(player = 'DE') {
   return { g, defender, wings, south, tenth };
 }
 describe('Encirclement and relief', () => {
+  it('pairs columns to minimize the latest arrival, even when both prefer the same approach', () => {
+    const {
+      wings: [left, right],
+    } = setup();
+    const choices = [
+      { ...left, hours: 1 },
+      { ...left, id: right.id, hours: 8 },
+      { ...right, id: left.id, hours: 5 },
+      { ...right, hours: 40 },
+    ];
+    expect(matchWings(choices)).toEqual([choices[1], choices[2]]);
+    expect(matchWings([choices[0], choices[2]])).toEqual([choices[0]]);
+    expect(matchWings([])).toEqual([]);
+  });
   it('finds the smallest land cut, keeping the army itself and its supply base out of the objectives', () => {
     const { g, defender } = setup();
     const before = JSON.stringify(g);

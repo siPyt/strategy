@@ -14,8 +14,8 @@ interface Objective extends Wing {
 }
 
 export interface RingView extends Ring {
-  wings:Wing[];
-  paths:string[][];
+  wings: Wing[];
+  paths: string[][];
 }
 
 @Component({
@@ -26,7 +26,7 @@ export interface RingView extends Ring {
 })
 export class EncirclementComponent implements OnInit {
   @Input({ required: true }) g!: Game;
-  @Input() focus?:RingView;
+  @Input() focus?: RingView;
   @Output() locate = new EventEmitter<Locate>();
   @Output() changed = new EventEmitter<string>();
   enemies: Army[] = [];
@@ -52,14 +52,14 @@ export class EncirclementComponent implements OnInit {
         return r.objectives.length && r.objectives.every((k) => this.onFront(k));
       }) ??
       units[0];
-    if (first) this.select(first.id,this.focus);
+    if (first) this.select(first.id, this.focus);
   }
   private onFront(key: string) {
     return this.g.land[key].links.some((k) =>
       friendly(this.g, this.g.player, this.g.land[k].owner),
     );
   }
-  select(id: string,saved?:RingView) {
+  select(id: string, saved?: RingView) {
     this.issued = '';
     this.unit = [...this.isolated, ...this.enemies].find((a) => a.id === id)!;
     this.ring = analyzeRing(this.g, this.unit);
@@ -88,13 +88,26 @@ export class EncirclementComponent implements OnInit {
           frontier: this.onFront(target),
         });
       }
-      const picks=saved?.armyId===id?saved.wings:matchWings(this.rows.filter(r=>!r.committed.length)
-         .flatMap(r=>r.choices.map(c=>({target:r.target,id:c.army.id,hours:c.hours,mode:c.mode}))));
-      for(const w of picks){
-        const row=this.rows.find(r=>r.target===w.target);
-        if(row?.choices.some(c=>c.army.id===w.id)){
-          row.id=w.id;
-          row.mode=w.mode;
+      const picks =
+        saved?.armyId === id
+          ? saved.wings
+          : matchWings(
+              this.rows
+                .filter((r) => !r.committed.length)
+                .flatMap((r) =>
+                  r.choices.map((c) => ({
+                    target: r.target,
+                    id: c.army.id,
+                    hours: c.hours,
+                    mode: c.mode,
+                  })),
+                ),
+            );
+      for (const w of picks) {
+        const row = this.rows.find((r) => r.target === w.target);
+        if (row?.choices.some((c) => c.army.id === w.id)) {
+          row.id = w.id;
+          row.mode = w.mode;
         }
       }
     }
@@ -129,11 +142,19 @@ export class EncirclementComponent implements OnInit {
     return this.result?.plans.find((p) => p.columns[0].route.target === key)?.columns[0];
   }
   map() {
-    if (!this.ring)return;
-    const wings=this.rows.filter(r=>r.id).map(({target,id,mode})=>({target,id,mode}));
-    const paths=this.result?.plans.map(p=>[p.columns[0].army.at,...p.columns[0].route.path])??[];
-    for(const row of this.rows)for(const a of row.committed)paths.push([a.at,...a.order!.path]);
-    this.locate.emit({ key: this.ring.target, layer: 'Supply', ring: {...this.ring,wings,paths} });
+    if (!this.ring) return;
+    const wings = this.rows
+      .filter((r) => r.id)
+      .map(({ target, id, mode }) => ({ target, id, mode }));
+    const paths =
+      this.result?.plans.map((p) => [p.columns[0].army.at, ...p.columns[0].route.path]) ?? [];
+    for (const row of this.rows)
+      for (const a of row.committed) paths.push([a.at, ...a.order!.path]);
+    this.locate.emit({
+      key: this.ring.target,
+      layer: 'Supply',
+      ring: { ...this.ring, wings, paths },
+    });
   }
   breakout(key: string) {
     if (this.unit) this.locate.emit({ key, layer: 'Supply', army: this.unit, breakout: true });

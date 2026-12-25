@@ -276,18 +276,19 @@ const guides: Topic[] = [
     note: 'Forces arriving in the same hour join a single exchange. Crossing a river normally reduces attack power by 22%. A pontoon train cancels that penalty.',
   },
   {
-    id:'encirclement',
-    section:'Supply',
-    title:'Plan an encirclement',
-    open:'Supply',
-    keywords:'encircle surround trap pincer attack pocket close ring cut enemy supply lines flank double envelopment isolation surrender timed orders',
-    steps:[
+    id: 'encirclement',
+    section: 'Supply',
+    title: 'Plan an encirclement',
+    open: 'Supply',
+    keywords:
+      'encircle surround trap pincer attack pocket close ring cut enemy supply lines flank double envelopment isolation surrender timed orders',
+    steps: [
       'Open Supply and choose an observed enemy army in the Encirclement planner. If none appear, locate hostile armies with Recon. Show ring marks the projected pocket in red and numbers the sectors to take in gold.',
       'Try Germany on Easy with opening orders off. Select the Kraków Army at Katowice. Take Częstochowa and Kraków to close both routes while the army remains there.',
       'Choose a different idle command for each objective. Check the departure times, fuel and observed defenders. Issue timed orders to coordinate contact. Plans lets you review or recall each wing.',
       'Capture and hold every listed sector. If you cannot reach one yet, advance the front and check the planner again. Defend the ring against breakouts and relief until the surrounded force surrenders.',
     ],
-    note:'The planner finds a minimum set of sectors to take at current borders. It assumes the enemy has fuel. A working convoy can bypass a land blockade. A direct link to the base, a change of base, or a moving enemy can defeat the plan.',
+    note: 'The planner finds a minimum set of sectors to take at current borders. It assumes the enemy has fuel. A working convoy can bypass a land blockade. A direct link to the base, a change of base, or a moving enemy can defeat the plan.',
   },
   {
     id: 'supply',

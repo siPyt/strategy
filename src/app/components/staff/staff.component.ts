@@ -55,7 +55,7 @@ export class StaffComponent {
   @Input({ required: true }) g!: Game;
   @Input({ required: true }) active!: Desk;
   @Input() selectedArmy?: Army;
-  @Input() ringFocus?:RingView;
+  @Input() ringFocus?: RingView;
   @Output() dismiss = new EventEmitter<void>();
   @Output() locate = new EventEmitter<Locate>();
   @Output() changed = new EventEmitter<string>();

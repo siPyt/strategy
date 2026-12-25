@@ -73,8 +73,7 @@
       @for (row of rows; track row.target; let i = $index) {
         <div class="row">
           <div class="objective">
-            <span>{{ i + 1 }}</span
-            ><b>{{ row.target }}</b>
+            <span>{{ i + 1 }}</span><b>{{ row.target }}</b>
             @if (g.land[row.target].sites.port) {
               <small>Port</small>
             }
