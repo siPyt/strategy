@@ -961,7 +961,9 @@ export function tickNavy(g: Game) {
     }
   }
 
-  for (const c of Object.values(g.countries)) planNavy(g, c);
+  if (g.hour % 6 === 0 || g.hour === 1) {
+    for (const c of Object.values(g.countries)) planNavy(g, c);
+  }
 }
 
 function withinSea(g: Game, nation: string, a: string, b: string, limit: number) {
@@ -1164,7 +1166,33 @@ export function planNavy(g: Game, c: Country) {
           const r = seaRoute(g, c.id, f.base, p.name);
           return !!r && r.distance <= navalRadius(g, f, 'Strike');
         });
-      if (strikeTarget) orderFleet(g, f, 'Strike', strikeTarget.name);
+      if (strikeTarget) {
+        orderFleet(g, f, 'Strike', strikeTarget.name);
+        continue;
+      }
+    }
+
+    // Surface battle squadrons provide offshore gunfire & landing escort for coastal offensives.
+    if (!isSubPack(f) && fleetScore(g, f).gun >= 15 && c.stock.oil > 35) {
+      const limit = navalRadius(g, f, 'Bombard');
+      const basePort = g.land[f.base];
+      const targetNames = new Set(
+        g.armies
+          .filter((a) => a.nation === c.id && a.order?.path.length)
+          .map((a) => a.order!.path.at(-1)!),
+      );
+      if (targetNames.size) {
+        const coastalAttack = ports.find(
+          (p) =>
+            targetNames.has(p.name) &&
+            atWar(g, c.id, p.owner) &&
+            km(basePort, p) <= limit &&
+            (seaRoute(g, c.id, f.base, p.name)?.distance ?? Infinity) <= limit,
+        );
+        if (coastalAttack && (f.at !== coastalAttack.name || f.mission !== 'Bombard')) {
+          orderFleet(g, f, 'Bombard', coastalAttack.name);
+        }
+      }
     }
   }
 }

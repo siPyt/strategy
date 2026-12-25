@@ -893,7 +893,7 @@
                     <h2>{{ location }}</h2>
                     <p>
                       {{ g.countries[place.owner].name }} · {{ place.terrain }} ·
-                      {{ place.weather }}
+                      {{ climateZone(place) }} · {{ place.weather }}
                     </p>
                     <div class="row">
                       Sector elevation <b>{{ place.elevation }} m</b>
@@ -902,7 +902,10 @@
                       Observation <b>{{ observation(g, place) || 'Out of sight' }}</b>
                     </div>
                     <div class="row">
-                      {{ resources[place.resource] }} production
+                      {{ resources[place.resource] }}
+                      {{
+                        majorOilfields.has(location) ? '(strategic oilfield · 2×)' : 'production'
+                      }}
                       <b>{{ round(100 - place.damage) }}%</b>
                     </div>
                     @if (isHQ) {

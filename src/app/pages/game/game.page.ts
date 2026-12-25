@@ -78,11 +78,13 @@ import {
   build,
   buildings,
   economy,
+  majorOilfields,
   quote,
   recruit,
   reinforce,
   resources,
 } from '../../services/economy.service';
+import { climateZone } from '../../services/weather.service';
 import { negotiate } from '../../services/diplomacy.service';
 import {
   isRocket,
@@ -910,6 +912,8 @@ export class GamePage implements OnInit, OnDestroy {
     ['Evacuate', 'Shield', 'Return by sea · lose 88% equipment'],
   ];
   readonly buildings = buildings;
+  readonly majorOilfields = majorOilfields;
+  readonly climateZone = climateZone;
   readonly sites = Object.keys(buildings) as Installation[];
   readonly resources = resources;
   readonly materials = Object.keys(resources) as Resource[];

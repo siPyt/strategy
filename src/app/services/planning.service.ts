@@ -286,10 +286,19 @@ export function plan(g: Game, c: Country) {
       if (!homeDefense && a.supply < 55) return -Infinity;
       if (threat(p) > available * 1.5 && !p.links.includes(q.name)) return -Infinity;
       const river = p.crossings[q.name] ? 45 : 0;
+      const converging = units.some(
+        (b) =>
+          b !== a &&
+          b.at !== a.at &&
+          (b.order?.path.at(-1) === q.name || (b.fighting && b.order?.path[0] === q.name)),
+      )
+        ? 95
+        : 0;
       return (
         (q.name === g.countries[q.owner].capital ? 220 : 0) +
         (reliefTargets.has(q.name) ? 500 : 0) +
         (homeDefense ? 480 : 0) +
+        converging +
         (q.sites.depot ? 45 : 0) +
         (q.sites.port ? 65 : 0) +
         q.links.filter((k) => g.land[k].owner === c.id).length * 22 -

@@ -29,6 +29,9 @@ import {
   straits,
 } from '../src/app/services/sea.service';
 import { occupiedByJapan } from '../src/app/services/game-data.service';
+import { climateZone, weather } from '../src/app/services/weather.service';
+import { economy, majorOilfields } from '../src/app/services/economy.service';
+import { decisions, enact, objectives } from '../src/app/services/operations.service';
 
 const atlas: Atlas = JSON.parse(readFileSync('src/assets/theater.json', 'utf8'));
 attachGeography(atlas, JSON.parse(readFileSync('src/assets/atlas-detail.json', 'utf8')));
@@ -177,5 +180,85 @@ describe('World map, sea lanes and 1939 global campaign', () => {
     marine.fighting = true;
     marine.order = { mode: 'Transport', path: ['Tokyo'], duration: 100, elapsed: 100, progress: 1 };
     expect(visible(g, defender)).toBe(true);
+  });
+
+  it('models latitude-authentic seasons, monsoons, arid deserts, oil hubs and major-power WWII cabinets', () => {
+    const g = campaign(atlas, 'US');
+    expect(climateZone(g.land.Cairo)).toBe('arid desert');
+    expect(climateZone(g.land.Singapore)).toBe('tropical monsoon');
+    expect(climateZone(g.land.Helsinki)).toBe('subarctic');
+    expect(climateZone(g.land.Moscow)).toBe('continental');
+
+    // December–January (Northern winter, day 105..140 from 1 Sep 1939):
+    // Tropics, Hawaii, Egypt and Southern Hemisphere summer never suffer Arctic blizzards,
+    // while Russia/Finland experience real winter blizzards.
+    let russianBlizzards = 0;
+    for (let day = 105; day <= 140; day++) {
+      g.hour = day * 24;
+      weather(g);
+      for (const warm of ['Pearl-Harbor', 'Manila', 'Singapore', 'Cairo', 'Tobruk', 'Sydney']) {
+        expect(g.land[warm].weather, `${warm} day ${day}`).not.toBe('Blizzard');
+      }
+      expect(g.land.Cairo.weather).not.toBe('Mud');
+      expect(g.land.Tobruk.weather).not.toBe('Mud');
+      if (
+        ['Moscow', 'Leningrad', 'Helsinki', 'Kirov', 'Archangel'].some(
+          (k) => g.land[k]?.weather === 'Blizzard',
+        )
+      ) {
+        russianBlizzards++;
+      }
+    }
+    expect(russianBlizzards).toBeGreaterThan(5);
+
+    // July–August (Northern summer monsoon, day 305..335): Southeast Asia experiences monsoon mud/storms.
+    let monsoonWet = 0;
+    for (let day = 305; day <= 335; day++) {
+      g.hour = day * 24;
+      weather(g);
+      if (
+        ['Rangoon', 'Singapore', 'Manila', 'Bangkok'].some((k) =>
+          ['Mud', 'Storm'].includes(g.land[k].weather),
+        )
+      ) {
+        monsoonWet++;
+      }
+    }
+    expect(monsoonWet).toBeGreaterThan(5);
+
+    // Strategic WWII oilfields yield double daily crude (8/day when intact).
+    for (const hub of ['Baku', 'Ploiești', 'Palembang', 'Balikpapan', 'Abadan', 'Houston']) {
+      expect(majorOilfields.has(hub)).toBe(true);
+    }
+    const ro = campaign(atlas, 'RO');
+    economy(ro, false);
+    expect(ro.countries.RO.daily.oil).toBeGreaterThanOrEqual(8);
+
+    // Major powers each have tailored WWII theater directives and a unique national cabinet decision.
+    const nationalDecisions: [string, string][] = [
+      ['US', 'arsenal-us'],
+      ['GB', 'ultra-gb'],
+      ['DE', 'speer-de'],
+      ['JP', 'kido-jp'],
+      ['SU', 'urals-su'],
+      ['CN', 'burma-cn'],
+    ];
+    for (const [code, decisionId] of nationalDecisions) {
+      const m = campaign(atlas, code);
+      const objs = objectives(m);
+      expect(objs).toHaveLength(6);
+      for (const o of objs)
+        if (o.place) expect(m.land[o.place], `${code}:${o.place}`).toBeDefined();
+      expect(decisions(m).map((d) => d.id)).toContain(decisionId);
+      expect(enact(m, decisionId, true)).toBe('');
+      expect(enact(m, decisionId, false)).toBeTruthy();
+      expect(enact(m, 'arsenal-us', true)).toBeTruthy();
+    }
+    for (const code of ['IT', 'FR']) {
+      const m = campaign(atlas, code);
+      const objs = objectives(m);
+      expect(objs).toHaveLength(6);
+      for (const o of objs) if (o.place) expect(m.land[o.place]).toBeDefined();
+    }
   });
 });

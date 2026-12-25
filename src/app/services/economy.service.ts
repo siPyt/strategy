@@ -22,6 +22,19 @@ export const resources: Record<Resource, string> = {
   rare: 'Rare metals',
   uranium: 'Uranium',
 };
+/** Historic WWII high-yield strategic oilfields and refinery centers (2× daily crude output). */
+export const majorOilfields = new Set([
+  'Baku',
+  'Ploiești',
+  'Abadan',
+  'Palembang',
+  'Balikpapan',
+  'Maracaibo',
+  'Houston',
+  'Mosul',
+  'Grozny',
+  'Maikop',
+]);
 export const buildings: Record<Installation, [string, number, number, string]> = {
   depot: ['Supply depot', 24, 5, 'Raise local throughput and improve rail supply.'],
   fort: ['Fortifications', 38, 10, 'Strengthen defense against incoming attacks.'],
@@ -215,8 +228,15 @@ export function economy(g: Game, apply = true) {
   for (const p of Object.values(g.land)) {
     const c = g.countries[p.owner],
       delta = c.daily;
-    delta[p.resource] +=
-      (p.resource === 'uranium' ? 0.2 : p.resource === 'rare' ? 1 : 4) * (1 - p.damage / 100);
+    const baseYield =
+      p.resource === 'uranium'
+        ? 0.2
+        : p.resource === 'rare'
+          ? 1
+          : p.resource === 'oil' && majorOilfields.has(p.name)
+            ? 8
+            : 4;
+    delta[p.resource] += baseYield * (1 - p.damage / 100);
     const convert = Math.min(Math.max(0, c.stock.coal + delta.coal) / 2, p.sites.refinery);
     delta.coal -= convert * 2;
     delta.oil += convert * (dateCode(g) >= 194101 ? 4 : 2);

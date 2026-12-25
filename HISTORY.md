@@ -1,3 +1,18 @@
+# 2026.12.25-00018 · 25 December 2026
+
+Replaced legacy Europe-pixel weather thresholds with authentic global climate
+and seasonal warfare (`weather.service.ts`): high-latitude northern and
+southern winter blizzards, spring/autumn Eurasian Rasputitsa mud, Indo-Pacific
+summer monsoon mud and typhoons, and dry arid North African/Arabian desert
+skies (displayed on the Province panel). Added double-yield historic WWII
+strategic oilfields (`Baku`, `Ploiești`, `Abadan`, `Palembang`, `Balikpapan`,
+`Maracaibo`, `Houston`, `Mosul`, `Grozny`, `Maikop`), tailored major-power
+theater directives (`US`, `JP`, `GB`, `SU`, `CN`, `IT`, `FR`, `DE`), six
+nation-specific historical WWII Cabinet Decisions, AI converging 2-front
+flanking, and AI offshore shore-bombardment support on a fast 6-hour Admiralty
+cadence. Followed the shared global, Angular and TypeScript guides with the
+Expert Prompt Engineer, JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.25-00017 · 25 December 2026
 
 Added the selectable, skippable and stoppable "Before you begin" condensed
