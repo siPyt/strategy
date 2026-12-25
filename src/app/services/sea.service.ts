@@ -261,6 +261,11 @@ export function blockedPassage(g: Game, nation: string, from: string, to: string
   return seaRoute(peace, nation, from, to) ? closed.map((s) => s.name) : [];
 }
 
+/** Active world straits and the land sectors that command them. */
+export function worldStraits(): Strait[] {
+  return net?.def.straits ?? [];
+}
+
 /** The convoy track drawn on the map, continuous across the seam. */
 export function seaLine(g: Game, nation: string, from: string, to: string): Point[] {
   const a = g.land[from],

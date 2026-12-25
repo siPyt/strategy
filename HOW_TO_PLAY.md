@@ -147,7 +147,17 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 3. Give orders while paused. Movement, contact and fighting resolve hourly. Weather, industry and army condition update daily.
 4. You can enter friendly territory or attack an enemy at war. Keep a supply route open and defend your capital.
 
-> New games start on Medium with Long pacing. Search “difficulty” for who can attack first or “victory” for the surrender conditions.
+> New games start on Medium with Long pacing. Search “theater” if managing multiple fronts feels wide, “difficulty” for who can attack first, or “victory” for surrender conditions.
+
+### Manage a wide-span world war (Theater Focus & AI Staff)
+
+![Video Walkthrough · Synchronized Multi-Phase Operations](src/assets/demos/operations.svg)
+
+1. Use the Theaters bar at the top of the Army panel (or press T) to jump the camera directly between your active theaters—Western Europe, Eastern Europe, Med & Africa, Asia, Pacific and Americas. Press N (or click Next action) to cycle straight to the next encircled pocket, threatened battle or idle frontier army.
+2. Open Theater AI (or Campaign → Theater command & AI delegation) and click Focus on the one theater you want to command personally. AI Staff automatically defends borders, calls local reserves and patrols sea lanes in every other theater without pausing your clock on minor distant skirmishes.
+3. For finer control, set each theater to Manual, AI Defend or AI Advance, click Delegate to AI Staff on individual armies, toggle Admiralty AI (automatic ASW patrols, raiding & repairs) and Quartermaster AI (automatic replacements for resting armies), or use Converge attack to march up to three nearby armies onto one objective at once.
+
+> Giving any manual movement, front or halt order to a delegated army or fleet immediately returns that unit to your personal command. AI Staff never declares new wars or crosses neutral borders.
 
 ### Who can attack first?
 
@@ -200,7 +210,17 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 2. Check the route, arrival date, fuel, supply and warnings. Route via adds a friendly waypoint. Tap a leg to inspect its terrain.
 3. Choose the Issue button for the selected mode, then resume time. Right-clicking a destination on the map issues an immediate order without a preview.
 
-> Only the final sector may be hostile. For neutral ground, negotiate staging rights or declare war. A force still reassembling must wait.
+> Only the final sector may be hostile. For neutral ground, negotiate staging rights or declare war. Search “maneuvers” to coordinate multi-army pincers, encirclements and amphibious landings.
+
+### Execute WWII military maneuvers & multi-army Strike Groups
+
+![Video Walkthrough · Frontage & 2-Army Flanking](src/assets/demos/flank.svg)
+
+1. Select Military maneuvers right below Move / Attack (or press M). Your General Staff scans the live front to propose authentic WWII operations: Kesselschlacht supply-cut encirclements, 2-front pincers (+35% flank), Blitzkrieg armored spearheads (Assault +20% with pontoons, artillery & air support), joint naval-gunfire amphibious landings, strategic strait/oilfield strikes, and carrier or U-boat raids.
+2. Click Preview on map on any proposed move to see every converging land, sea and air arrow (plus red pocket rings) drawn directly on the world map, then click Execute move to issue all coordinated army, fleet and air orders in one click.
+3. To improvise your own multi-army move anywhere on the map, hold Shift and click 2–4 friendly armies (or click Add to Strike Group in the Army panel), then click any destination sector to preview all converging routes and launch a Synchronized strike so faster armor hits on the exact same hour as slower infantry.
+
+> Right-clicking a destination while a Strike Group of two or more armies is selected launches their coordinated advance immediately.
 
 ### Plan a grand strategic maneuver
 

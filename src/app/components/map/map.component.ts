@@ -35,7 +35,8 @@ import { readFront, FrontMap, drawFront, drawHistory, drawLastRoad } from './fro
 import { Terrain } from './terrain';
 import { drawTree, subcommands, Marker, branch } from './subcommands';
 import { detailZoom, levels, zoomLevel } from '../../services/formations.service';
-import { miles, position, centerline } from '../../services/geography.service';
+import { legLine, miles, position, centerline } from '../../services/geography.service';
+import type { ManeuverAxis } from '../../services/maneuvers.service';
 import { Theater, View } from './theater';
 import { Block, drawTheater } from './draw-theater';
 import { visible, observation } from '../../services/recon.service';
@@ -59,6 +60,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     fleet?: Fleet;
     battle?: string;
     quick: boolean;
+    shift?: boolean;
   }>();
   @Output() unitPicked = new EventEmitter<string>();
   @Output() zoomChange = new EventEmitter<number>();
@@ -121,6 +123,8 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
   @Input() code = 'HQ';
   @Input() preview: string[] = [];
+  @Input() maneuverAxes: ManeuverAxis[] = [];
+  @Input() strikeIds: string[] = [];
   @Input() group = '';
   @Input() ring?: RingView;
   @Input() operation?: GrandOperation;
@@ -513,7 +517,8 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.operation ||
       this.group ||
       this.line ||
-      this.preview.length
+      this.preview.length ||
+      this.maneuverAxes.length
     );
     if (!planning && this.layer === 'Political') drawHistory(ctx, this.g, this.screen);
     const list = counters(this.g, this.screen, this.zoom, this.army, front, planning && !this.line);
@@ -566,6 +571,40 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     }
     lettering(ctx, this.g, this.screen, this.zoom, occupied);
     if (this.zoom >= 4) this.terrain?.names(ctx, this.screen, this.zoom, occupied);
+    if (this.maneuverAxes.length && !this.ring) {
+      for (const axis of this.maneuverAxes) {
+        if (axis.path.length < 2) continue;
+        if (axis.kind === 'air') {
+          const a = this.g.land[axis.path[0]],
+            b = this.g.land[axis.path[1]];
+          if (!a || !b) continue;
+          const pa = this.screen(a),
+            pb = this.screen(b);
+          ctx.save();
+          ctx.strokeStyle = axis.color;
+          ctx.lineWidth = 3;
+          ctx.setLineDash([5, 6]);
+          ctx.beginPath();
+          ctx.moveTo(pa.x, pa.y);
+          ctx.lineTo(pb.x, pb.y);
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
+        for (let i = 1; i < axis.path.length; i++) {
+          const from = this.g.land[axis.path[i - 1]],
+            to = this.g.land[axis.path[i]];
+          if (!from || !to) continue;
+          drawLeg(
+            ctx,
+            legLine(this.g, this.g.player, from, to).map(this.screen),
+            axis.color,
+            4.5,
+            true,
+          );
+        }
+      }
+    }
     const focused = this.group
       ? list.filter((t) => t.army.order?.schedule?.group === this.group)
       : list;
@@ -642,7 +681,14 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       if (this.choosingLine) ctx.globalAlpha = 0.32;
       if (this.group && !focused.includes(token) && token.army.nation === this.g.player)
         ctx.globalAlpha = 0.53;
-      drawCounter(ctx, token, this.g, this.layer, markers, !!this.group && focused.includes(token));
+      drawCounter(
+        ctx,
+        token,
+        this.g,
+        this.layer,
+        markers,
+        (!!this.group && focused.includes(token)) || this.strikeIds.includes(token.army.id),
+      );
       ctx.restore();
     }
     for (const ft of fleets) drawFleet(ctx, ft, this.g);
@@ -896,6 +942,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
         fleet: found.f,
         battle: found.battle,
         quick: e.type === 'contextmenu',
+        shift: e.shiftKey,
       });
     this.hover = undefined;
   }

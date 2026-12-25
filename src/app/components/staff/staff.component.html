@@ -12,7 +12,7 @@
         <small>{{ c.name }} · General staff</small>
         <h2>Headquarters</h2>
       </div>
-      <div class="stamp">{{ date(g.hour) }}<br />Europe · {{ c.side }}</div>
+      <div class="stamp">{{ date(g.hour) }}<br />{{ theaterStamp }} · {{ c.side }}</div>
       <button aria-label="Close headquarters" (click)="dismiss.emit()"><ico name="X" /></button>
     </header>
     <nav>

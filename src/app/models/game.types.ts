@@ -49,6 +49,7 @@ export interface Fleet {
   readyAt: number;
   ships: Ship[];
   sunk: number;
+  auto?: boolean;
 }
 export interface ShipyardSlip {
   id: string;
@@ -69,6 +70,16 @@ export interface NavalAction {
   sunk: string[];
 }
 export type Stance = 'Cautious' | 'Balanced' | 'Assault';
+export const theaterIds = [
+  'west-europe',
+  'east-europe',
+  'med-africa',
+  'asia',
+  'pacific',
+  'americas',
+] as const;
+export type TheaterId = (typeof theaterIds)[number];
+export type TheaterPosture = 'manual' | 'defend' | 'advance';
 export type Kit = 'shells' | 'trucks' | 'bridges' | 'parts';
 export interface Battle {
   place: string;
@@ -161,6 +172,10 @@ export interface Operations {
   rings?: Encirclement[];
   navalActions?: NavalAction[];
   shipsSunk?: number;
+  theaterAI?: Partial<Record<TheaterId, TheaterPosture>>;
+  focusTheater?: TheaterId;
+  autoNavy?: boolean;
+  autoReinforce?: boolean;
   stores: Record<Kit, number>;
   lines: { kit: Kit; days: number }[];
   battles: Battle[];
@@ -312,6 +327,7 @@ export interface Order {
 }
 export interface Army {
   rout?: { path: string[]; morale: number; hour: number };
+  auto?: boolean;
   front?: string[];
   post?: string;
   formation: Formation;

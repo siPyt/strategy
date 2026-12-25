@@ -40,6 +40,7 @@ import { releaseOrders } from './orders.service';
 import { advanceOperations } from './grand-operations.service';
 import { deploymentArrived, recordAdvance, standDown, trailHours } from './front.service';
 import { tickNavy, transportInterdicted } from './navy.service';
+import { autoReinforcePlayer } from './theater-command.service';
 export { power } from './battle.service';
 
 export function campaign(
@@ -454,9 +455,16 @@ export function tick(g: Game, hours = 1) {
         retreat(g, a, undefined, g.land[a.order?.progress === 1 ? a.order.path[0] : a.at]);
     }
     if (g.pace === 'Long' && g.hour % (14 * 24) === 0) fieldReplacements(g);
+    if (g.ops.autoReinforce) autoReinforcePlayer(g);
     for (const c of Object.values(g.countries)) {
       status(g, c);
-      if (c.id !== g.player) plan(g, c);
+      if (
+        c.id !== g.player ||
+        g.ops.focusTheater ||
+        g.ops.theaterAI ||
+        g.armies.some((a) => a.auto && a.nation === g.player)
+      )
+        plan(g, c);
     }
     resolveObjectives(g);
   }

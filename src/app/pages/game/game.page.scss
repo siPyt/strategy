@@ -903,6 +903,112 @@ article small {
   font-size: 11.5px;
   font-weight: 600;
 }
+.theater-bar {
+  margin-bottom: 11px;
+  padding: 7px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: #0c17229e;
+  display: grid;
+  gap: 6px;
+}
+.theater-bar .row {
+  gap: 6px;
+}
+.theater-manage {
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid #e4c18166;
+  background: #152432;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 600;
+  gap: 4px;
+}
+.theater-manage ico {
+  width: 12px;
+  height: 12px;
+}
+.theater-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.theater-pills button {
+  padding: 4px 7px;
+  min-height: 26px;
+  border-radius: 4px;
+  border: 1px solid #ffffff24;
+  background: #162533;
+  color: #d6e0e8;
+  font-size: 11px;
+  font-weight: 500;
+  gap: 4px;
+}
+.theater-pills button.on {
+  border-color: var(--gold);
+  background: #e3be7826;
+  color: var(--cream);
+}
+.theater-pills button.ai {
+  border-color: #7ab6de88;
+}
+.theater-pills b {
+  color: var(--gold);
+  font-weight: 600;
+}
+.theater-pills em {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+.theater-pills .alert-dot {
+  color: #ffb0a3;
+  background: #b133304d;
+}
+.theater-pills .ai-dot {
+  color: #9ad1f5;
+  background: #244a6680;
+}
+.wide-helpers {
+  display: grid;
+  gap: 6px;
+}
+.wide-helpers button.on {
+  border-color: #8ad69799;
+  color: #b7efc1;
+  background: #24433266;
+}
+.theater-card select {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.maneuver-btn {
+  border-color: #e4c18175 !important;
+  background: linear-gradient(90deg, #e4c18121, #152534cc) !important;
+  color: var(--gold);
+  font-weight: 600 !important;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.maneuver-btn span {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--cream);
+  background: #e4c18129;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+.maneuver-card.on {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px #e4c18155;
+}
+.strike-banner {
+  margin-bottom: 10px;
+  border-left-color: var(--gold);
+}
 @media (max-width: 560px) {
   .intro-foot-btn {
     display: none;

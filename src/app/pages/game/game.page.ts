@@ -34,6 +34,8 @@ import {
   Formation,
   Mission,
   Resource,
+  TheaterId,
+  TheaterPosture,
   armyOf,
   fleetsOf,
   hulls,
@@ -111,7 +113,7 @@ import {
 } from '../../services/formations.service';
 import { branch } from '../../components/map/subcommands';
 import { equipment, kits, useStores } from '../../services/operations.service';
-import { posture } from '../../services/planning.service';
+import { plan, posture } from '../../services/planning.service';
 import { reserveStatus } from '../../services/orders.service';
 import {
   attachGeography,
@@ -146,9 +148,33 @@ import {
   fleetSummary,
   navalRadius,
   orderFleet,
+  planNavy,
   shipSpecs,
 } from '../../services/navy.service';
 import { seaRoute } from '../../services/sea.service';
+import {
+  THEATERS,
+  TheaterSummary,
+  activeTheaters,
+  armyPosture,
+  convergeTheaterAttack,
+  entrenchTheater,
+  fleetDelegated,
+  focusOnTheater,
+  primaryTheater,
+  priorityQueue,
+  sectorTheater,
+  setTheaterPosture,
+} from '../../services/theater-command.service';
+import {
+  Maneuver,
+  ManeuverAxis,
+  StrikePreview,
+  discoverManeuvers,
+  executeManeuver,
+  launchStrikeGroup,
+  previewStrikeGroup,
+} from '../../services/maneuvers.service';
 
 type Tab =
   | 'Army'
@@ -160,7 +186,9 @@ type Tab =
   | 'Orders'
   | 'Roster'
   | 'Command'
-  | 'Front';
+  | 'Front'
+  | 'Theaters'
+  | 'Maneuvers';
 type Dialog =
   | 'Campaign'
   | 'Choose nation'
@@ -268,6 +296,8 @@ export class GamePage implements OnInit, OnDestroy {
       case 'Industry':
       case 'Air ops':
       case 'Diplomacy':
+      case 'Theaters':
+      case 'Maneuvers':
         this.switchTab(open);
         document.querySelector('.panel .scroll')?.scrollTo(0, 0);
         break;
@@ -351,6 +381,7 @@ export class GamePage implements OnInit, OnDestroy {
     this.selectLast(this.lastPost);
   }
   issueFront() {
+    if (this.army) this.army.auto = false;
     const result = holdFront(
       this.g,
       this.army!,
@@ -592,10 +623,16 @@ export class GamePage implements OnInit, OnDestroy {
       if (routed) {
         const unit = this.armies.find((a) => a.id === routed.armyId);
         if (unit?.rout) {
-          for (const a of this.armies) if (a.rout?.hour === this.g.hour) this.map?.replayRetreat(a);
+          const inFocus =
+            !this.g.ops.focusTheater ||
+            sectorTheater(this.g.land[unit.at]) === this.g.ops.focusTheater;
+          if (inFocus) {
+            for (const a of this.armies)
+              if (a.rout?.hour === this.g.hour) this.map?.replayRetreat(a);
+          }
           if (this.army?.rout?.hour === this.g.hour && this.tab === 'Army')
             this.location = this.army.at;
-          const pause = this.pauseOnContact || phaseEnded;
+          const pause = (this.pauseOnContact && inFocus) || phaseEnded;
           if (pause) this.speed = 0;
           this.toast(
             (pause ? 'Clock paused · ' : '') +
@@ -617,11 +654,25 @@ export class GamePage implements OnInit, OnDestroy {
         );
         break;
       }
-      if (this.pauseOnContact && this.g.log.some((e) => e.hour > start && e.urgent)) {
-        this.speed = 0;
-        this.pausedByAlert = true;
-        this.toast('Clock paused · ' + this.g.log.find((e) => e.hour > start && e.urgent)!.message);
-        break;
+      const urgentEntry = this.g.log.find((e) => e.hour > start && e.urgent);
+      if (this.pauseOnContact && urgentEntry) {
+        const focus = this.g.ops.focusTheater;
+        const critical =
+          !focus ||
+          /capitulates|has fallen|Cabinet crisis|48 hours of rations|commissioned/i.test(
+            urgentEntry.message,
+          ) ||
+          this.theaters
+            .find((t) => t.id === focus)
+            ?.focusPoints.some((p) => urgentEntry.message.includes(p.name));
+        if (critical) {
+          this.speed = 0;
+          this.pausedByAlert = true;
+          this.toast('Clock paused · ' + urgentEntry.message);
+          break;
+        } else {
+          this.toast(urgentEntry.message);
+        }
       }
     }
     if (!this.speed) this.runningPhase = undefined;
@@ -739,11 +790,13 @@ export class GamePage implements OnInit, OnDestroy {
   }
   dispatchFleet() {
     if (!this.fleet || !this.navalPort) return;
+    this.fleet.auto = false;
     const error = orderFleet(this.g, this.fleet, this.navalMission, this.navalPort);
     this.refresh(error);
   }
   repairFleet() {
     if (!this.fleet) return;
+    this.fleet.auto = false;
     const error = orderFleet(this.g, this.fleet, 'Repair');
     this.refresh(error);
   }
@@ -860,6 +913,225 @@ export class GamePage implements OnInit, OnDestroy {
   };
   rules: CampaignRules = { ...defaults };
   openingOrders = false;
+  startFocusOnly = false;
+  theaterTargets: Partial<Record<TheaterId, string>> = {};
+  maneuverTheaterOnly = true;
+  previewedManeuver?: Maneuver;
+  strikeIds: string[] = [];
+  strikePreview?: StrikePreview;
+  readonly THEATERS = THEATERS;
+  readonly sectorTheater = sectorTheater;
+  readonly armyPosture = armyPosture;
+  readonly fleetDelegated = fleetDelegated;
+  get maneuvers(): Maneuver[] {
+    const filter = this.maneuverTheaterOnly ? this.currentTheater : undefined;
+    const scoped = discoverManeuvers(this.g, filter);
+    return scoped.length ? scoped : discoverManeuvers(this.g);
+  }
+  get activeManeuverAxes(): ManeuverAxis[] {
+    if (this.strikePreview) return this.strikePreview.axes;
+    if (this.previewedManeuver && !this.previewedManeuver.ring) return this.previewedManeuver.axes;
+    return this.emptyAxes;
+  }
+  readonly emptyAxes: ManeuverAxis[] = [];
+  get strikeArmies(): Army[] {
+    return this.strikeIds
+      .map((id) => this.armies.find((a) => a.id === id))
+      .filter((a): a is Army => !!a);
+  }
+  inStrikeGroup(a: Army): boolean {
+    return this.strikeIds.includes(a.id);
+  }
+  toggleStrikeArmy(a: Army) {
+    if (this.strikeIds.includes(a.id)) {
+      this.strikeIds = this.strikeIds.filter((id) => id !== a.id);
+    } else {
+      const seed =
+        !this.strikeIds.length && this.army && this.army.id !== a.id ? [this.army.id] : [];
+      this.strikeIds = [...new Set([...this.strikeIds, ...seed, a.id])];
+    }
+    this.strikePreview = undefined;
+    if (this.strikeIds.length >= 2) {
+      this.toast(
+        `Strike Group · ${this.strikeIds.length} armies selected. Click any sector on the map to converge!`,
+      );
+    }
+  }
+  clearStrikeGroup() {
+    this.strikeIds = [];
+    this.strikePreview = undefined;
+  }
+  proposeStrike(target: string) {
+    const res = previewStrikeGroup(this.g, this.strikeIds, target);
+    if (typeof res === 'string') return this.toast(res);
+    this.speed = 0;
+    this.switchTab('Orders');
+    this.strikePreview = res;
+    this.target = target;
+    const pts = res.axes.flatMap((ax) => ax.path.map((k) => this.g.land[k]).filter((p) => !!p));
+    if (pts.length > 1) this.map?.fit(pts, true, 4.8);
+  }
+  commitStrikeGroup(sync: boolean) {
+    if (!this.strikePreview) return;
+    const target = this.strikePreview.target;
+    const err = launchStrikeGroup(this.g, this.strikeIds, target, sync);
+    if (err) return this.toast(err);
+    this.strikePreview = undefined;
+    this.strikeIds = [];
+    this.switchTab('Army');
+    if (this.isMobile) this.panel = false;
+    this.refresh();
+  }
+  openManeuvers() {
+    this.speed = 0;
+    this.switchTab('Maneuvers');
+    const first = this.maneuvers[0];
+    if (first) this.previewManeuver(first, false);
+  }
+  previewManeuver(m: Maneuver, pan = true) {
+    this.previewedManeuver = m;
+    this.ring = m.ring;
+    this.target = m.target;
+    if (pan) {
+      const pts = [
+        ...m.axes.flatMap((ax) => ax.path.map((k) => this.g.land[k]).filter((p) => !!p)),
+        ...(m.ring ? [...m.ring.inside, ...m.ring.objectives].map((k) => this.g.land[k]) : []),
+      ].filter((p) => !!p);
+      if (pts.length > 1) this.map?.fit(pts, true, 5);
+      else if (this.g.land[m.target]) this.map?.focus(m.target);
+    }
+  }
+  runManeuver(m: Maneuver) {
+    const err = executeManeuver(this.g, m);
+    if (err) return this.toast(err);
+    this.previewedManeuver = undefined;
+    this.ring = undefined;
+    this.switchTab('Army');
+    if (this.isMobile) this.panel = false;
+    this.refresh();
+  }
+  get theaters(): TheaterSummary[] {
+    return activeTheaters(this.g);
+  }
+  get currentTheater(): TheaterId | undefined {
+    if (this.tab === 'Navy' && this.fleet && this.g.land[this.fleet.at])
+      return sectorTheater(this.g.land[this.fleet.at]);
+    return this.army ? sectorTheater(this.g.land[this.army.at]) : undefined;
+  }
+  get priorityArmies(): Army[] {
+    return priorityQueue(this.g);
+  }
+  get delegatedTheaterCount(): number {
+    return this.theaters.filter((t) => t.posture !== 'manual').length;
+  }
+  jumpToTheater(t: TheaterSummary) {
+    if (this.tab === 'Navy' && t.fleets.length) {
+      this.chooseFleet(t.fleets[0].id, false);
+    } else if (t.armies.length) {
+      this.army = t.armies[0];
+      this.code = this.army.formation.code;
+      this.location = this.army.at;
+      if (this.tab !== 'Theaters' && this.tab !== 'Roster' && this.tab !== 'Navy')
+        this.tab = 'Army';
+    }
+    if (t.focusPoints.length > 1) this.map?.fit(t.focusPoints, true, 4.4);
+    else if (t.focusPoints[0]) this.map?.focus(t.focusPoints[0].name);
+  }
+  cycleTheater() {
+    const list = this.theaters;
+    if (!list.length) return;
+    const cur = list.findIndex((t) => t.id === this.currentTheater);
+    const next = list[(cur + 1) % list.length];
+    this.jumpToTheater(next);
+    this.toast(`${next.name} · ${next.armies.length} armies, ${next.fleets.length} fleets`);
+  }
+  nextAction() {
+    const list = this.priorityArmies;
+    if (!list.length)
+      return this.toast('All manually commanded armies have active orders or AI Staff control.');
+    const cur = this.army ? list.indexOf(this.army) : -1;
+    const next = list[(cur + 1) % list.length];
+    this.chooseArmy(next);
+    const reason = !next.supply
+      ? 'Cut off · needs relief or breakout'
+      : next.fighting
+        ? `In combat · ${Math.round(next.morale)}% morale`
+        : this.g.land[next.at].links.some((k) => atWar(this.g, this.g.player, this.g.land[k].owner))
+          ? 'Ready on active frontier'
+          : 'Idle · awaiting orders';
+    this.toast(`${next.name} (${THEATERS[sectorTheater(this.g.land[next.at])].short}) · ${reason}`);
+  }
+  changeTheaterPosture(id: TheaterId, mode: TheaterPosture) {
+    setTheaterPosture(this.g, id, mode);
+    if (mode !== 'manual') {
+      plan(this.g, this.nation);
+      planNavy(this.g, this.nation);
+    }
+    this.refresh(
+      `${THEATERS[id].name} · ${mode === 'manual' ? 'Manual command' : mode === 'defend' ? 'AI Staff (Hold & Defend)' : 'AI Staff (Advance)'}.`,
+    );
+  }
+  applyTheaterFocus(id?: TheaterId) {
+    focusOnTheater(this.g, id, 'defend');
+    if (id) {
+      plan(this.g, this.nation);
+      planNavy(this.g, this.nation);
+      const summary = this.theaters.find((t) => t.id === id);
+      if (summary) this.jumpToTheater(summary);
+    }
+    this.refresh();
+  }
+  toggleArmyAI(a: Army) {
+    a.auto = !a.auto;
+    if (a.auto) plan(this.g, this.nation);
+    else a.intent = undefined;
+    this.refresh(
+      a.auto
+        ? `${a.name} delegated to AI Staff (${a.intent || 'Active'}).`
+        : `${a.name} returned to manual command.`,
+    );
+  }
+  toggleAdmiraltyAI() {
+    this.g.ops.autoNavy = !this.g.ops.autoNavy;
+    if (this.g.ops.autoNavy) planNavy(this.g, this.nation);
+    this.refresh(
+      this.g.ops.autoNavy
+        ? 'Admiralty AI enabled · fleets auto-patrol, hunt raiders and repair.'
+        : 'Admiralty AI disabled · fleets await manual missions.',
+    );
+  }
+  toggleFleetAI(f: Fleet) {
+    f.auto = !f.auto;
+    if (f.auto) planNavy(this.g, this.nation);
+    this.refresh(
+      f.auto
+        ? `${f.name} delegated to Admiralty AI.`
+        : `${f.name} returned to manual naval command.`,
+    );
+  }
+  toggleAutoReinforce() {
+    this.g.ops.autoReinforce = !this.g.ops.autoReinforce;
+    this.refresh(
+      this.g.ops.autoReinforce
+        ? 'Quartermaster AI enabled · resting armies auto-draw replacements.'
+        : 'Quartermaster AI disabled · manual reinforcements only.',
+    );
+  }
+  digInTheater(id: TheaterId) {
+    const n = entrenchTheater(this.g, id);
+    this.refresh(n ? undefined : `No idle unengaged armies in ${THEATERS[id].name}.`);
+  }
+  setTheaterTarget(id: TheaterId, target: string) {
+    this.theaterTargets[id] = target;
+  }
+  pushTheater(t: TheaterSummary) {
+    const target = this.theaterTargets[t.id] || t.hostileTargets[0]?.name;
+    if (!target) return this.toast('No adjacent enemy sector at war in this theater.');
+    const sent = convergeTheaterAttack(this.g, t.id, target, 3);
+    if (!sent) return this.toast(`No ready supplied armies in ${t.name} can reach ${target}.`);
+    this.map?.focus(target);
+    this.refresh();
+  }
   readonly occupationLeft = occupationLeft;
   readonly supplyBase = supplyBase;
   readonly retaliationWarning = retaliationWarning;
@@ -966,15 +1238,16 @@ export class GamePage implements OnInit, OnDestroy {
     return this.armies.filter((a) => !a.order && !a.fighting && !a.assembling && !a.post);
   }
   armyStatus(a: Army): string {
+    const ai = armyPosture(this.g, a) !== 'manual' ? '🤖 AI · ' : '';
     const sup = !a.supply ? ' · ⚠ Cut off' : a.supply < 40 ? ' · Low supply' : '';
-    if (a.fighting) return '⚔ In combat' + sup;
-    if (a.rout) return 'Regrouping after retreat' + sup;
-    if (a.assembling) return `Reassembling (${a.assembling}d)` + sup;
-    if (a.order?.schedule?.waiting) return `Scheduled → ${a.order.path.at(-1)}` + sup;
-    if (a.order) return `${a.order.mode} → ${a.order.path.at(-1)}` + sup;
-    if (a.post) return `Holding front (${a.dug ? 'Dug in ' + a.dug : 'Post'})` + sup;
-    if (a.dug) return `Dug in Lv. ${a.dug}` + sup;
-    return 'Idle · Ready for orders' + sup;
+    if (a.fighting) return ai + '⚔ In combat' + sup;
+    if (a.rout) return ai + 'Regrouping after retreat' + sup;
+    if (a.assembling) return ai + `Reassembling (${a.assembling}d)` + sup;
+    if (a.order?.schedule?.waiting) return ai + `Scheduled → ${a.order.path.at(-1)}` + sup;
+    if (a.order) return ai + `${a.order.mode} → ${a.order.path.at(-1)}` + sup;
+    if (a.post) return ai + `Holding front (${a.dug ? 'Dug in ' + a.dug : 'Post'})` + sup;
+    if (a.dug) return ai + `Dug in Lv. ${a.dug}` + sup;
+    return ai + 'Idle · Ready for orders' + sup;
   }
   nextIdle() {
     const idle = this.idleArmies;
@@ -1156,15 +1429,26 @@ export class GamePage implements OnInit, OnDestroy {
     clearTimeout(this.dismiss);
   }
   startNew() {
-    this.begin(
-      campaign(this.atlas, this.choice, { ...this.rules, openingOrders: this.openingOrders }),
-    );
+    const next = campaign(this.atlas, this.choice, {
+      ...this.rules,
+      openingOrders: this.openingOrders,
+    });
+    if (this.startFocusOnly) {
+      const main = primaryTheater(next, this.choice);
+      focusOnTheater(next, main, 'defend');
+      plan(next, next.countries[this.choice]);
+      planNavy(next, next.countries[this.choice]);
+    }
+    this.begin(next);
   }
   begin(g: Game) {
     this.grandFocus = undefined;
     this.planFocus = '';
     this.runningPhase = undefined;
     this.ringFocus = undefined;
+    this.previewedManeuver = undefined;
+    this.strikeIds = [];
+    this.strikePreview = undefined;
     this.surveying = false;
     this.desk = undefined;
     recordContacts(g);
@@ -1327,6 +1611,8 @@ export class GamePage implements OnInit, OnDestroy {
     this.grand = undefined;
     this.ring = undefined;
     this.plan = undefined;
+    this.previewedManeuver = undefined;
+    this.strikePreview = undefined;
     this.mode = undefined;
     this.airTarget = false;
     this.navalTarget = false;
@@ -1366,14 +1652,36 @@ export class GamePage implements OnInit, OnDestroy {
     fleet,
     battle,
     quick,
+    shift,
   }: {
     province: Province;
     army?: Army;
     fleet?: Fleet;
     battle?: string;
     quick: boolean;
+    shift?: boolean;
   }) {
     if (this.dialog) return;
+    if (shift && army?.nation === this.g.player && !quick) {
+      this.toggleStrikeArmy(army);
+      return;
+    }
+    if (this.strikeIds.length >= 2 && !this.pickingFront && !this.airTarget && !this.navalTarget) {
+      if (army?.nation === this.g.player && !quick && this.strikeIds.includes(army.id)) {
+        this.chooseArmy(army, false);
+        return;
+      }
+      if (quick) {
+        const err = launchStrikeGroup(this.g, this.strikeIds, p.name, true);
+        if (err) return this.toast(err);
+        this.strikeIds = [];
+        this.strikePreview = undefined;
+        this.refresh();
+        return;
+      }
+      this.proposeStrike(p.name);
+      return;
+    }
     if (
       battle &&
       !this.pickingFront &&
@@ -1408,7 +1716,7 @@ export class GamePage implements OnInit, OnDestroy {
       this.showDesk('Plans');
       return;
     }
-    if (this.ring) {
+    if (this.ring && !this.previewedManeuver) {
       this.showDesk('Supply');
       return;
     }
@@ -1483,6 +1791,7 @@ export class GamePage implements OnInit, OnDestroy {
   }
   order(name: string, mode: Mode, via = '') {
     if (!this.army) return;
+    this.army.auto = false;
     const error = assign(this.g, this.army, name, mode, via);
     if (error) {
       this.toast(error);
@@ -1500,6 +1809,8 @@ export class GamePage implements OnInit, OnDestroy {
     const a = this.army;
     if (!a) return;
     if (a.order && maritime(a.order.mode)) return this.toast('Embarkation is already under way.');
+    a.auto = false;
+    a.intent = undefined;
     a.order = undefined;
     if (!dig || a.post !== a.at) a.post = undefined;
     a.dug = dig ? Math.max(1, a.dug) : 0;
@@ -1612,6 +1923,18 @@ export class GamePage implements OnInit, OnDestroy {
       return;
     }
     if (this.dialog || this.desk || !this.g || this.plan) return;
+    if (e.key.toLowerCase() === 'm' && !this.banner) {
+      this.openManeuvers();
+      return;
+    }
+    if (e.key.toLowerCase() === 'n' && !this.banner) {
+      this.nextAction();
+      return;
+    }
+    if (e.key.toLowerCase() === 't' && !this.banner) {
+      this.cycleTheater();
+      return;
+    }
     if (e.key.toLowerCase() === 'b' && !this.banner) {
       this.openSeries();
       return;

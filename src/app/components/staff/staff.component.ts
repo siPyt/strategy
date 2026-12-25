@@ -19,6 +19,7 @@ import {
 } from '../../services/economy.service';
 import { posture } from '../../services/planning.service';
 import { canInvade, occupationLeft, supplyBase } from '../../services/campaign-rules';
+import { THEATERS, primaryTheater } from '../../services/theater-command.service';
 import { attackShare } from '../../services/battle.service';
 import { maritime, rationTime } from '../../services/logistics.service';
 import { distanceText, supplyDistance } from '../../services/geography.service';
@@ -96,6 +97,10 @@ export class StaffComponent {
   }
   get orders() {
     return directives[this.g.player];
+  }
+  get theaterStamp() {
+    const ft = this.g.ops.focusTheater;
+    return ft ? THEATERS[ft].short : THEATERS[primaryTheater(this.g)].short;
   }
   get plan() {
     return posture(this.g, this.c);

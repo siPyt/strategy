@@ -561,7 +561,9 @@ const topicMap: Record<string, DemoKind> = {
   resources: 'industry',
   build: 'industry',
   // Campaign & diplomacy
+  maneuvers: 'flank',
   rules: 'campaign',
+  theaters: 'operations',
   difficulty: 'campaign',
   victory: 'campaign',
   clock: 'campaign',
@@ -688,8 +690,8 @@ export const introChapters: IntroChapter[] = [
       'Playing a neutral power like the United States? Use Diplomacy (or click any foreign sector) to enter the war, coordinate multi-army plans, or study historical battles.',
     takeaways: [
       'Click any neutral sector (or Diplomacy) to Declare war, gain Allies, Trade or request Staging rights.',
-      'Open Plans → Field orders or Grand operations to synchronize multi-army timed attacks and phase lines.',
-      'Press B (Battlegrounds) for 16 illustrated WWII campaigns with playable drills, or F1 (How to play) anytime!',
+      'Too many fronts across the globe? Click Theater AI → Focus one theater so AI Staff defends & patrols the rest (press T to jump theaters, N for Next action).',
+      'Open Plans → Grand operations for multi-army phase lines, press B for 16 historical Battlegrounds, or press F1 anytime!',
     ],
   },
 ];

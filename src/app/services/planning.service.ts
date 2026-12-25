@@ -21,6 +21,7 @@ import {
 import { directions, frontage } from './battle.service';
 import { authorized, canInvade, combatRate, supplyBase } from './campaign-rules';
 import { reliefSectors } from './encirclement.service';
+import { armyPosture, sectorTheater } from './theater-command.service';
 
 export function posture(g: Game, c: Country) {
   if (!c.wars.length) return 'Neutral watch';
@@ -60,7 +61,14 @@ function hold(a: Army, intent: string) {
 // morale, reserves elsewhere and future orders are deliberately unavailable.
 export function callReserves(g: Game, p: Province, attackers: Army[], defenders: Army[]) {
   const c = g.countries[p.owner];
-  if (!c || c.id === g.player || c.defeated || !attackers.length) return;
+  if (!c || c.defeated || !attackers.length) return;
+  const isPlayer = c.id === g.player;
+  if (
+    isPlayer &&
+    (g.ops.theaterAI?.[sectorTheater(p)] ?? 'manual') === 'manual' &&
+    !armyOf(g, c.id).some((a) => a.auto)
+  )
+    return;
   const local = defenders.filter((a) => a.nation === c.id);
   if (!local.length) return;
   const units = armyOf(g, c.id);
@@ -84,6 +92,7 @@ export function callReserves(g: Game, p: Province, attackers: Army[], defenders:
     Math.max(0, morale - 15) /
     (combatRate(g) * (0.26 + 0.55 * Math.min(5, odds)) * (fronts > 1 ? 1.5 : 1));
   const candidates = units.filter((a) => {
+    if (isPlayer && armyPosture(g, a) === 'manual') return false;
     if (
       a.order ||
       a.assembling ||
@@ -154,8 +163,12 @@ export function callReserves(g: Game, p: Province, attackers: Army[], defenders:
 // Commanders only estimate opposition at friendly frontiers and in direct contact.
 // Defense and liberation never silently become authority to invade another state.
 export function plan(g: Game, c: Country) {
-  if (c.id === g.player || !c.wars.length || c.defeated) return;
+  const isPlayer = c.id === g.player;
+  if (c.defeated) return;
   const units = armyOf(g, c.id);
+  if (isPlayer) {
+    if (!units.some((a) => armyPosture(g, a) !== 'manual')) return;
+  } else if (!c.wars.length) return;
   const sectors = Object.values(g.land);
   const base = supplyBase(g, c);
   const home = sectors.filter((p) => p.core === c.id);
@@ -188,11 +201,17 @@ export function plan(g: Game, c: Country) {
       }
     }
   for (const a of units) {
+    const stance = isPlayer ? armyPosture(g, a) : 'advance';
+    if (stance === 'manual') continue;
     if (a.order || a.fighting || a.assembling) continue;
     const p = g.land[a.at];
+    if (!c.wars.length) {
+      hold(a, 'AI Staff · Garrison watch');
+      continue;
+    }
     const move = (q: Province, intent: string) => {
-      if (assign(g, a, q.name, a.armor && c.stock.oil > 30 ? 'Motorized' : 'March')) return false;
-      a.intent = intent;
+      if (assign(g, a, q.name, a.armor && c.stock.oil > 35 ? 'Motorized' : 'March')) return false;
+      a.intent = isPlayer ? 'AI Staff · ' + intent : intent;
       a.stance = 'Balanced';
       return true;
     };
@@ -268,9 +287,20 @@ export function plan(g: Game, c: Country) {
     // Long campaigns stage a new offensive column at most once a fortnight.
     // Friendly relief and liberation of home ground need no preparation.
     const ready = g.pace === 'Standard' || (c.nextOffensive ?? 0) <= g.hour;
-    const priorities = front.filter(
-      (q) => authorized(g, c, q) && (q.core === c.id || (ready && !occupied.length)),
-    );
+    const priorities =
+      stance === 'defend'
+        ? front.filter(
+            (q) =>
+              authorized(g, c, q) &&
+              (q.core === c.id || reliefTargets.has(q.name)) &&
+              (!isPlayer || km(p, q) < 1600),
+          )
+        : front.filter(
+            (q) =>
+              authorized(g, c, q) &&
+              (q.core === c.id || (ready && !occupied.length)) &&
+              (!isPlayer || km(p, q) < 2200),
+          );
     const value = (q: Province) => {
       const defending =
         (pressure.get(q.name) ?? 0) * (1 + height[q.terrain] * 0.125 + q.sites.fort * 0.17);
@@ -332,7 +362,10 @@ export function plan(g: Game, c: Country) {
     }
     const reinforce = underAttack
       .filter(
-        (q) => q !== p && !units.some((b) => b.at === q.name || b.order?.path.at(-1) === q.name),
+        (q) =>
+          q !== p &&
+          (!isPlayer || sectorTheater(q) === sectorTheater(p) || km(p, q) < 1200) &&
+          !units.some((b) => b.at === q.name || b.order?.path.at(-1) === q.name),
       )
       .sort(
         (l, r) =>
@@ -340,16 +373,28 @@ export function plan(g: Game, c: Country) {
       );
     if (reinforce.some((q) => move(q, 'Reinforce the frontier'))) continue;
     // Amphibious action needs a declared offensive, fuel and a coastal objective.
-    if (ready && p.sites.port && c.stock.oil > 50 && !occupied.length && !priorities.length) {
+    if (
+      stance === 'advance' &&
+      ready &&
+      p.sites.port &&
+      c.stock.oil > 50 &&
+      !occupied.length &&
+      !priorities.length
+    ) {
       const landing = sectors
-        .filter((q) => q.sites.port && canInvade(g, c, q.owner))
+        .filter(
+          (q) =>
+            q.sites.port &&
+            canInvade(g, c, q.owner) &&
+            (!isPlayer || sectorTheater(q) === sectorTheater(p) || km(p, q) < 2400),
+        )
         .sort((a, b) => km(p, a) - km(p, b))[0];
       if (landing && !assign(g, a, landing.name, 'Transport')) {
-        a.intent = 'Establish a beachhead';
+        a.intent = isPlayer ? 'AI Staff · Establish a beachhead' : 'Establish a beachhead';
         c.nextOffensive = g.hour + 14 * 24;
         continue;
       }
     }
-    hold(a, 'Hold in reserve');
+    hold(a, isPlayer ? 'AI Staff · Hold in reserve' : 'Hold in reserve');
   }
 }

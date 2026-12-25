@@ -93,6 +93,8 @@
         [fleet]="tab === 'Navy' ? fleet : undefined"
         [code]="code"
         [preview]="plan?.path ?? emptyPath"
+        [maneuverAxes]="activeManeuverAxes"
+        [strikeIds]="strikeIds"
         [group]="operationGroup"
         [ring]="ring"
         [operation]="grand?.op"
@@ -105,7 +107,7 @@
         [hour]="g.hour"
         [revision]="revision"
         [panel]="panel"
-        [targeting]="!!banner || !!plan || !!lineView"
+        [targeting]="!!banner || !!plan || !!lineView || !!strikePreview || strikeIds.length >= 2"
         [highlight]="
           ring || grand
             ? ''
@@ -201,7 +203,12 @@
                 [class.on]="
                   tab === t[0] ||
                   (t[0] === 'Army' &&
-                    (tab === 'Roster' || tab === 'Orders' || tab === 'Command' || tab === 'Front'))
+                    (tab === 'Roster' ||
+                      tab === 'Orders' ||
+                      tab === 'Command' ||
+                      tab === 'Front' ||
+                      tab === 'Theaters' ||
+                      tab === 'Maneuvers'))
                 "
                 (click)="switchTab(t[0])"
               >
@@ -235,6 +242,62 @@
                     >
                       Skip
                     </button>
+                  </div>
+                }
+                @if (theaters.length) {
+                  <div class="theater-bar" aria-label="Active theaters">
+                    <div class="row">
+                      <small>
+                        @if (g.ops.focusTheater; as ft) {
+                          Focus · {{ THEATERS[ft].short }}
+                        } @else {
+                          Theaters · {{ theaters.length }}
+                        }
+                      </small>
+                      <button
+                        type="button"
+                        class="theater-manage"
+                        (click)="switchTab('Theaters')"
+                        title="Focus on one theater or delegate fronts to AI Staff (T)"
+                      >
+                        <ico name="Globe" />Theater AI{{
+                          delegatedTheaterCount ? ' (' + delegatedTheaterCount + ')' : ''
+                        }}
+                      </button>
+                    </div>
+                    <div class="theater-pills">
+                      @for (t of theaters; track t.id) {
+                        <button
+                          type="button"
+                          [class.on]="t.id === currentTheater"
+                          [class.ai]="t.posture !== 'manual'"
+                          (click)="jumpToTheater(t)"
+                          [title]="t.name + ' · Click to frame theater'"
+                        >
+                          <span>{{ t.short }}</span>
+                          <b>{{ t.armies.length || t.fleets.length + '⚓' }}</b>
+                          @if (t.alertCount || t.battleCount) {
+                            <em class="alert-dot">⚔</em>
+                          } @else if (t.posture !== 'manual') {
+                            <em class="ai-dot">AI</em>
+                          }
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+                @if (strikeArmies.length >= 2) {
+                  <div class="tactical-card strike-banner" role="region" aria-label="Strike Group">
+                    <div class="row">
+                      <b class="verdict">Strike Group · {{ strikeArmies.length }} armies</b>
+                      <button type="button" class="how-link" (click)="clearStrikeGroup()">
+                        Clear
+                      </button>
+                    </div>
+                    <p class="tip">
+                      {{ strikeArmies.map((u) => u.name).join(' + ') }} — click any map sector to
+                      converge together (or Shift+Click friendly armies to add/remove).
+                    </p>
                   </div>
                 }
                 <div class="totals">
@@ -398,6 +461,17 @@
                       <ico name="MoveRight" />Move / Attack<ico name="ChevronRight" />
                     </button>
                   }
+                  <button
+                    type="button"
+                    class="maneuver-btn"
+                    (click)="openManeuvers()"
+                    title="Staff-proposed pincers, encirclements, blitzkrieg & amphibious landings (Hotkey: M)"
+                  >
+                    <ico name="Swords" />Military maneuvers
+                    @if (maneuvers.length) {
+                      <span>{{ maneuvers.length }} ready</span>
+                    }
+                  </button>
                   @if (frontHQ; as hq) {
                     <button class="hold-front" (click)="openFront()">
                       <ico name="Shield" />{{
@@ -419,11 +493,51 @@
                     <button (click)="stop()"><ico name="CircleStop" />Halt</button>
                     <button (click)="cycle(1)"><ico name="ChevronRight" />Next army</button>
                   </div>
-                  @if (idleArmies.length > 1) {
-                    <button (click)="nextIdle()">
-                      <ico name="Compass" />Next idle army ({{ idleArmies.length }} ready)
+                  <div class="wide-helpers">
+                    @if (priorityArmies.length) {
+                      <button
+                        type="button"
+                        (click)="nextAction()"
+                        title="Jump to next pocket, battle or idle frontier army (Hotkey: N)"
+                      >
+                        <ico name="Compass" />Next action ({{ priorityArmies.length }})
+                      </button>
+                    } @else if (idleArmies.length > 1) {
+                      <button type="button" (click)="nextIdle()">
+                        <ico name="Compass" />Next idle army ({{ idleArmies.length }} ready)
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      [class.on]="inStrikeGroup(a)"
+                      (click)="toggleStrikeArmy(a)"
+                      title="Group 2–4 armies into a Strike Group (or Shift+Click armies on the map) to converge on one target"
+                    >
+                      <ico name="Plus" />{{
+                        inStrikeGroup(a)
+                          ? 'In Strike Group (' + strikeIds.length + ') · Remove'
+                          : 'Add to Strike Group (Shift+Click)'
+                      }}
                     </button>
-                  }
+                    <button
+                      type="button"
+                      [class.on]="armyPosture(g, a) !== 'manual'"
+                      (click)="
+                        !a.auto && armyPosture(g, a) !== 'manual'
+                          ? switchTab('Theaters')
+                          : toggleArmyAI(a)
+                      "
+                      title="Let AI Staff manage this army's defense and advances"
+                    >
+                      <ico name="ShieldCheck" />{{
+                        a.auto
+                          ? (a.intent || 'AI Staff') + ' · Take command'
+                          : armyPosture(g, a) !== 'manual'
+                            ? 'Theater AI active · Configure'
+                            : 'Delegate to AI Staff'
+                      }}
+                    </button>
+                  </div>
                 </div>
               </div>
             } @else {
@@ -669,7 +783,48 @@
                     }
                   }
                   @case ('Orders') {
-                    @if (plan; as route) {
+                    @if (strikePreview; as sp) {
+                      <button class="back" (click)="strikePreview = undefined; switchTab('Army')">
+                        <ico name="ArrowLeft" />Back to Strike Group
+                      </button>
+                      <small>Strike Group · {{ sp.axes.length }} converging commands</small>
+                      <h2>Converge → {{ sp.target }}</h2>
+                      <div class="row">
+                        <b>{{ quantity(sp.totalTroops) }} troops</b>
+                        <span
+                          >{{ sp.fronts }}
+                          {{ sp.fronts === 1 ? 'approach' : 'fronts (+35% flank)' }}</span
+                        >
+                      </div>
+                      <div class="row">
+                        <span>Lead arrival</span>
+                        <b
+                          >{{ floor(sp.arrivalHours / 24) }}d {{ sp.arrivalHours % 24 }}h ·
+                          {{ dateAt(g.hour + sp.arrivalHours) }}</b
+                        >
+                      </div>
+                      @for (ax of sp.axes; track ax.label) {
+                        <div class="front-post">
+                          <b>{{ ax.label }}</b>
+                          <sub>{{ ax.path.join(' → ') }}</sub>
+                        </div>
+                      }
+                      @if (sp.canSync) {
+                        <button type="button" class="primary" (click)="commitStrikeGroup(true)">
+                          <ico name="Swords" />Launch synchronized strike
+                        </button>
+                        <button type="button" (click)="commitStrikeGroup(false)">
+                          <ico name="FastForward" />Launch immediate advance (unsynced)
+                        </button>
+                      } @else {
+                        <button type="button" class="primary" (click)="commitStrikeGroup(false)">
+                          <ico name="MoveRight" />Launch Strike Group
+                        </button>
+                      }
+                      <button type="button" (click)="clearStrikeGroup(); switchTab('Army')">
+                        Cancel Strike Group
+                      </button>
+                    } @else if (plan; as route) {
                       <small>Staff estimate · {{ route.mode }}</small>
                       <h2>{{ army?.at }} → {{ route.target }}</h2>
                       @if (route.mode !== 'Transport' && route.mode !== 'Evacuate') {
@@ -875,8 +1030,198 @@
                       <button (click)="switchTab('Army')">Cancel</button>
                     }
                   }
+                  @case ('Maneuvers') {
+                    <button class="back" (click)="switchTab('Army')">
+                      <ico name="ArrowLeft" />Back to army
+                    </button>
+                    <div class="row">
+                      <h2>Military maneuvers</h2>
+                      <button
+                        type="button"
+                        class="how-link"
+                        (click)="manual = 'maneuvers'"
+                        title="How military maneuvers work"
+                      >
+                        <ico name="CircleHelp" />Guide
+                      </button>
+                    </div>
+                    <p>
+                      Live WWII operational moves discovered on your current front—preview the
+                      arrows on the map, then execute in one click (or Shift+Click armies to build
+                      your own Strike Group).
+                    </p>
+                    @if (theaters.length > 1) {
+                      <div class="quick-stance">
+                        <button
+                          type="button"
+                          [class.on]="maneuverTheaterOnly"
+                          (click)="maneuverTheaterOnly = true"
+                        >
+                          {{ currentTheater ? THEATERS[currentTheater].short : 'Current theater' }}
+                        </button>
+                        <button
+                          type="button"
+                          [class.on]="!maneuverTheaterOnly"
+                          (click)="maneuverTheaterOnly = false"
+                        >
+                          All theaters
+                        </button>
+                        <button type="button" (click)="showDesk('Plans')">Grand plans</button>
+                      </div>
+                    }
+                    @if (maneuvers.length) {
+                      @for (m of maneuvers; track m.id) {
+                        <div
+                          class="tactical-card maneuver-card"
+                          [class.on]="previewedManeuver?.id === m.id"
+                        >
+                          <div class="row">
+                            <b class="verdict">{{ m.badge }}</b>
+                            <small>{{ THEATERS[m.theater].short }}</small>
+                          </div>
+                          <p class="headline">{{ m.title }}</p>
+                          <p class="tip">{{ m.why }}</p>
+                          <sub>Forces · {{ m.forces }}</sub>
+                          <div class="grid">
+                            <button type="button" (click)="previewManeuver(m)">
+                              <ico name="Eye" />Preview on map
+                            </button>
+                            <button type="button" class="primary" (click)="runManeuver(m)">
+                              <ico name="Swords" />Execute move
+                            </button>
+                          </div>
+                        </div>
+                      }
+                    } @else {
+                      <p>
+                        All ready commands in this theater currently have orders or are resting.
+                        Advance the clock or switch to All theaters.
+                      </p>
+                    }
+                  }
+                  @case ('Theaters') {
+                    <button class="back" (click)="switchTab('Army')">
+                      <ico name="ArrowLeft" />Back to army
+                    </button>
+                    <h2>Theater command</h2>
+                    <div class="tactical-card">
+                      <b class="verdict">Operational Staff & Fronts</b>
+                      <p class="tip">
+                        Jump across global theaters instantly, or optionally assign AI Staff to hold
+                        secondary theaters while you personally lead your main campaign front.
+                      </p>
+                      <div class="theater-pills">
+                        @for (t of theaters; track t.id) {
+                          <button
+                            type="button"
+                            [class.on]="g.ops.focusTheater === t.id"
+                            (click)="applyTheaterFocus(t.id)"
+                          >
+                            Focus {{ t.short }}
+                          </button>
+                        }
+                        @if (g.ops.focusTheater || delegatedTheaterCount) {
+                          <button type="button" (click)="applyTheaterFocus(undefined)">
+                            All manual
+                          </button>
+                        }
+                      </div>
+                    </div>
+                    <small>Global staff automation</small>
+                    <button type="button" [class.on]="g.ops.autoNavy" (click)="toggleAdmiraltyAI()">
+                      <ico name="Anchor" />Admiralty AI · Fleets
+                      {{ g.ops.autoNavy ? 'On' : 'Off' }}
+                    </button>
+                    <button
+                      type="button"
+                      [class.on]="g.ops.autoReinforce"
+                      (click)="toggleAutoReinforce()"
+                    >
+                      <ico name="ShieldPlus" />Quartermaster AI · Auto-reinforce
+                      {{ g.ops.autoReinforce ? 'On' : 'Off' }}
+                    </button>
+                    <small>Active theaters · {{ theaters.length }}</small>
+                    @for (t of theaters; track t.id) {
+                      <div class="fleet-card theater-card">
+                        <div class="row">
+                          <b>{{ t.name }}</b>
+                          <button type="button" (click)="jumpToTheater(t)">
+                            <ico name="LocateFixed" />Frame
+                          </button>
+                        </div>
+                        <p>
+                          {{ t.armies.length }} {{ t.armies.length === 1 ? 'army' : 'armies' }} ·
+                          {{ t.fleets.length }} {{ t.fleets.length === 1 ? 'fleet' : 'fleets' }}
+                          @if (t.battleCount) {
+                            · <b class="danger">{{ t.battleCount }} battle</b>
+                          }
+                        </p>
+                        <div class="quick-stance">
+                          <button
+                            type="button"
+                            [class.on]="t.posture === 'manual'"
+                            (click)="changeTheaterPosture(t.id, 'manual')"
+                          >
+                            Manual
+                          </button>
+                          <button
+                            type="button"
+                            [class.on]="t.posture === 'defend'"
+                            (click)="changeTheaterPosture(t.id, 'defend')"
+                          >
+                            AI Defend
+                          </button>
+                          <button
+                            type="button"
+                            [class.on]="t.posture === 'advance'"
+                            (click)="changeTheaterPosture(t.id, 'advance')"
+                          >
+                            AI Advance
+                          </button>
+                        </div>
+                        @if (t.idleCount) {
+                          <button type="button" (click)="digInTheater(t.id)">
+                            <ico name="Shovel" />Dig in idle ({{ t.idleCount }})
+                          </button>
+                        }
+                        @if (t.hostileTargets.length) {
+                          <div class="row">
+                            <select
+                              [attr.aria-label]="'Objective in ' + t.name"
+                              (change)="setTheaterTarget(t.id, $any($event.target).value)"
+                            >
+                              @for (p of t.hostileTargets; track p.name) {
+                                <option [value]="p.name">{{ p.name }} · {{ p.owner }}</option>
+                              }
+                            </select>
+                            <button type="button" class="primary" (click)="pushTheater(t)">
+                              Converge attack
+                            </button>
+                          </div>
+                        }
+                      </div>
+                    }
+                  }
                   @case ('Roster') {
-                    <h2>Field armies</h2>
+                    <div class="row">
+                      <h2>Field armies</h2>
+                      <button type="button" (click)="switchTab('Theaters')">
+                        <ico name="Globe" />Theater AI
+                      </button>
+                    </div>
+                    @if (theaters.length > 1) {
+                      <div class="theater-pills">
+                        @for (t of theaters; track t.id) {
+                          <button
+                            type="button"
+                            [class.on]="t.id === currentTheater"
+                            (click)="jumpToTheater(t)"
+                          >
+                            {{ t.short }} · {{ t.armies.length }}
+                          </button>
+                        }
+                      </div>
+                    }
                     @for (a of armies; track a.id) {
                       <button class="entry" (click)="chooseArmy(a)">
                         <span
@@ -979,7 +1324,18 @@
                     }
                   }
                   @case ('Navy') {
-                    <h2>Naval command</h2>
+                    <div class="row">
+                      <h2>Naval command</h2>
+                      <button
+                        type="button"
+                        [class.on]="g.ops.autoNavy"
+                        (click)="toggleAdmiraltyAI()"
+                        title="Let Admiralty AI auto-patrol, hunt U-boats, bombard and repair"
+                      >
+                        <ico name="ShieldCheck" />Admiralty AI ·
+                        {{ g.ops.autoNavy ? 'On' : 'Off' }}
+                      </button>
+                    </div>
                     @if (fleets.length) {
                       <small>Active fleet · {{ fleets.length }} in commission</small>
                       <select
@@ -999,7 +1355,16 @@
                             <b>{{ f.commander }}</b>
                             <span>{{ fleetHealth(f) }}% hull</span>
                           </div>
-                          <p>{{ fleetSummary(f) }} · {{ fleetFuel(f) }} fuel/sortie</p>
+                          <div class="row">
+                            <p>{{ fleetSummary(f) }} · {{ fleetFuel(f) }} fuel/sortie</p>
+                            <button
+                              type="button"
+                              [class.on]="fleetDelegated(g, f)"
+                              (click)="g.ops.autoNavy ? toggleAdmiraltyAI() : toggleFleetAI(f)"
+                            >
+                              {{ fleetDelegated(g, f) ? 'AI On' : 'AI Off' }}
+                            </button>
+                          </div>
                           <div class="row">
                             <button (click)="map?.focus(f.base)">
                               <ico name="Anchor" />Base · {{ f.base }}
@@ -1502,6 +1867,16 @@
             @switch (dialog) {
               @case ('Campaign') {
                 <button class="primary" (click)="close()">Return to map</button>
+                <button (click)="close(); switchTab('Theaters')">
+                  <ico name="Globe" />Theater command & AI delegation
+                </button>
+                <label class="opening"
+                  ><input
+                    type="checkbox"
+                    [checked]="startFocusOnly"
+                    (change)="startFocusOnly = $any($event.target).checked"
+                  />Focus on main theater · let AI Staff defend distant fronts</label
+                >
                 <button (click)="watchIntro()">
                   <ico name="Play" />Before you begin · Video overview
                 </button>
@@ -1554,6 +1929,13 @@
                 } @else if (rules.difficulty === 'Hard') {
                   <p class="risk">Germany starts with orders to invade Poland.</p>
                 }
+                <label class="opening"
+                  ><input
+                    type="checkbox"
+                    [checked]="startFocusOnly"
+                    (change)="startFocusOnly = $any($event.target).checked"
+                  />Focus on main theater · let AI Staff defend distant fronts</label
+                >
                 <button (click)="watchIntro()">
                   <ico name="Play" />Before you begin · Video overview
                 </button>

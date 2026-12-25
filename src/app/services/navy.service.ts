@@ -22,6 +22,7 @@ import { canInvade, combatRate, recordAttack } from './campaign-rules';
 import { available } from './economy.service';
 import { momentum } from './diplomacy.service';
 import { blockedPassage, seaRoute } from './sea.service';
+import { fleetDelegated } from './theater-command.service';
 
 export interface HullSpec {
   code: 'CV' | 'BB' | 'CA' | 'DD' | 'SS';
@@ -1112,8 +1113,10 @@ export function advanceShipyard(g: Game) {
 
 /** Computer Admiralty: defends home waters on all difficulties; raids and strikes when authorized. */
 export function planNavy(g: Game, c: Country) {
-  if (c.id === g.player || c.defeated || !c.wars.length) return;
-  const fleets = fleetsOf(g, c.id);
+  const isPlayer = c.id === g.player;
+  if (c.defeated || !c.wars.length) return;
+  if (isPlayer && !g.ops.autoNavy && !g.ops.theaterAI && !g.fleets?.some((f) => f.auto)) return;
+  const fleets = fleetsOf(g, c.id).filter((f) => !isPlayer || fleetDelegated(g, f));
   if (!fleets.length) return;
   const ports = Object.values(g.land).filter((p) => p.coast);
   for (const f of fleets) {
@@ -1133,7 +1136,7 @@ export function planNavy(g: Game, c: Country) {
     if (homeRaider && !isSubPack(f) && countHull(f, 'Destroyer') > 0) {
       if (!orderFleet(g, f, 'Patrol', homeRaider.at)) continue;
     }
-    if (g.difficulty === 'Easy') continue;
+    if (!isPlayer && g.difficulty === 'Easy') continue;
 
     // Submarine wolfpacks raid hostile convoy terminals when offensive action is authorized.
     if (isSubPack(f) && c.stock.oil > 25) {

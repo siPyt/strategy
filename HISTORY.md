@@ -1,3 +1,17 @@
+# 2026.12.25-00020 · 25 December 2026
+
+Added the live WWII Military Maneuvers planner (`maneuvers.service.ts`),
+`Shift+Click` multi-army Strike Groups, 1-click Theater Jump pills (`T`),
+priority `Next action` cycling (`N`), and optional Theater/Admiralty/
+Quartermaster Staff delegation (`theater-command.service.ts`) so long
+full-world campaigns stay 100% under manual grand-strategic control while
+helping players discover, preview on the map and execute coordinated pincers,
+Kesselschlacht encirclements, Blitzkrieg spearheads, joint naval-gunfire
+amphibious landings, strategic strait/oilfield strikes and carrier/wolfpack
+raids. Synchronized Field Manual video walkthroughs and `HOW_TO_PLAY.md`.
+Followed the shared global, Angular and TypeScript guides with the Expert
+Prompt Engineer, JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.25-00019 · 25 December 2026
 
 Eliminated UI and canvas overlaps across desktop, laptop (`1280×720` /

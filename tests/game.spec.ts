@@ -53,6 +53,18 @@ for (const vp of [
     await page.goto('/');
     if (vp.width === 390) await page.locator('.open').click();
     await page.getByRole('button', { name: 'Navy', exact: true }).click();
+    await expect(page.locator('.panel')).toContainText('Admiralty AI');
+    await page.getByRole('button', { name: 'Army', exact: true }).click();
+    await expect(page.locator('.theater-bar')).toBeVisible();
+    await page.locator('.maneuver-btn').click();
+    await expect(page.locator('.panel')).toContainText('Military maneuvers');
+    await expect(page.locator('.maneuver-card').first()).toBeVisible();
+    await page.getByRole('button', { name: /Back to army/ }).click();
+    await page.locator('.theater-manage').click();
+    await expect(page.locator('.panel')).toContainText('Operational Staff & Fronts');
+    await page.getByRole('button', { name: /Focus W\. Europe/ }).click();
+    await expect(page.locator('.panel')).toContainText('All manual');
+    await page.getByRole('button', { name: 'Navy', exact: true }).click();
     const overlaps = await page.evaluate(
       ({ vw, vh }) => {
         const out: string[] = [];

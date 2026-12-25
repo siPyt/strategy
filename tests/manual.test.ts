@@ -45,6 +45,10 @@ describe('Field manual', () => {
       ['how to fight', 'how-to-fight'],
       ['how to fight and win battles', 'how-to-fight'],
       ['combined arms modifiers', 'combined-arms'],
+      ['theater focus ai staff', 'theaters'],
+      ['wide span micromanagement', 'theaters'],
+      ['cool military moves', 'maneuvers'],
+      ['strike group shift click', 'maneuvers'],
     ])
       expect(searchManual(term)[0]?.id, term).toBe(id);
   });
