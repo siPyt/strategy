@@ -4,6 +4,7 @@ import { estimate, Estimate } from './estimate.service';
 import { retaliationWarning } from './campaign-rules';
 import { dailyCondition, maritime, trace, travelHours } from './logistics.service';
 import { observation, visible } from './recon.service';
+import { analyzeRing, observedEnemies } from './encirclement.service';
 
 export type ColumnMode = 'March' | 'Motorized' | 'Forced';
 export interface Assignment {
@@ -65,7 +66,7 @@ function rested(g: Game, a: Army, delay: number) {
   return { future, unit };
 }
 
-export function timetable(g: Game, d: Directive): Timetable | string {
+export function timetable(g: Game, d: Directive, rendezvous = 0): Timetable | string {
   const p = g.land[d.target];
   if (!p) return 'Choose an objective.';
   if (!d.columns.length) return 'Select at least one command.';
@@ -111,7 +112,10 @@ export function timetable(g: Game, d: Directive): Timetable | string {
     !g.ops.battles.some((b) => b.place === p.name && b.result === 'Engaged')
   )
     return 'Assign a timed column to initiate contact.';
-  const arrival = g.hour + d.preparation + Math.max(0, ...leading.map((c) => c.route.hours));
+  const arrival = Math.max(
+    rendezvous,
+    g.hour + d.preparation + Math.max(0, ...leading.map((c) => c.route.hours)),
+  );
   for (const col of leading) {
     // Re-estimate departures as rest, training and expiring motor pools change speed.
     for (let pass = 0; pass < 3; pass++) {
@@ -183,6 +187,11 @@ export function timetable(g: Game, d: Directive): Timetable | string {
 export function issueDirective(g: Game, d: Directive): string {
   const plan = timetable(g, d);
   if (typeof plan === 'string') return plan;
+  commitOrders(g, d, plan);
+  return '';
+}
+
+function commitOrders(g: Game, d: Directive, plan: Timetable) {
   const target = g.land[d.target];
   const group = g.hour + '-' + d.columns.map((c) => c.id).join(',');
   for (const { army: a, route, depart, role } of plan.columns) {
@@ -213,7 +222,68 @@ export function issueDirective(g: Game, d: Directive): string {
       plan.reserve.toLocaleString('en-US') +
       ' troops held in reserve.',
   );
-  return '';
+}
+
+export interface Wing {
+  target: string;
+  id: string;
+  mode: ColumnMode;
+}
+
+// Use normal operations so each objective retains its own recall, contact
+// and route checks. No wing receives orders until every wing is validated.
+export function pincer(g: Game, enemyId: string, wings: Wing[], issue = false) {
+  const enemy = observedEnemies(g).find((a) => a.id === enemyId);
+  if (!enemy) return 'Contact lost. Reconnoitre the sector again.';
+  const ring = analyzeRing(g, enemy);
+  if (!wings.length) return 'Choose an available command for at least one sector.';
+  if (new Set(wings.map((w) => w.id)).size !== wings.length)
+    return 'Each wing needs a different command.';
+  if (new Set(wings.map((w) => w.target)).size !== wings.length)
+    return 'Assign one wing per objective.';
+  const directives: Directive[] = [];
+  let arrival = 0;
+  for (const w of wings) {
+    if (!ring.objectives.includes(w.target))
+      return 'The supply routes have changed. Review the encirclement.';
+    const unit = armyOf(g, g.player).find((a) => a.id === w.id);
+    if (!unit || unit.order || unit.morale < 15) return 'A command is no longer available.';
+    const d: Directive = {
+      target: w.target,
+      preparation: 0,
+      columns: [{ id: w.id, mode: w.mode, release: 'Timed' }],
+    };
+    const plan = timetable(g, d);
+    if (typeof plan === 'string') return plan;
+    arrival = Math.max(arrival, plan.arrival);
+    directives.push(d);
+  }
+  const plans: Timetable[] = [];
+  const warnings = new Set<string>();
+  let fuel = 0;
+  for (const d of directives) {
+    const plan = timetable(g, d, arrival);
+    if (typeof plan === 'string') return plan;
+    plans.push(plan);
+    fuel += plan.fuel;
+    for (const message of plan.warnings) warnings.add(message);
+  }
+  if (fuel > g.countries[g.player].stock.oil)
+    warnings.add('Insufficient fuel for the full operation. Some columns may finish on foot.');
+  if (wings.length < ring.objectives.length)
+    warnings.add('Partial operation. Supply can continue through unassigned sectors.');
+  if (issue) {
+    directives.forEach((d, i) => commitOrders(g, d, plans[i]));
+    report(
+      g,
+      'Encirclement at ' +
+        enemy.at +
+        ' · ' +
+        wings.length +
+        ' timed orders issued. Review each objective in Plans.',
+    );
+  }
+  return { arrival, plans, fuel, warnings: [...warnings] };
 }
 
 export function reserveStatus(o: Order, hour: number) {

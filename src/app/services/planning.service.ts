@@ -12,6 +12,7 @@ import {
 import { assign, route, travelHours, hoursLeft, dailyFuel, congestion } from './logistics.service';
 import { directions, frontage } from './battle.service';
 import { authorized, canInvade, combatRate, supplyBase } from './campaign-rules';
+import { reliefSectors } from './encirclement.service';
 
 export function posture(g: Game, c: Country) {
   if (!c.wars.length) return 'Neutral watch';
@@ -193,6 +194,19 @@ export function plan(g: Game, c: Country) {
       ) {
         a.intent = 'Emergency evacuation';
         continue;
+      }
+      // A surrounded command may try a weak point only if the rules permit
+      // attacking the occupier and a single victory would reopen supply.
+      if (g.difficulty !== 'Easy' && a.morale >= 35 && a.fatigue < 80) {
+        const relief = reliefSectors(g, a)
+          .filter(
+            (q) =>
+              authorized(g, c, q) &&
+              p.links.includes(q.name) &&
+              (pressure.get(q.name) ?? 0) * 1.25 < strength(a),
+          )
+          .sort((l, r) => (pressure.get(l.name) ?? 0) - (pressure.get(r.name) ?? 0));
+        if (relief.length && move(relief[0], 'Break out toward ' + relief[0].name)) continue;
       }
       hold(a, 'Hold the pocket');
       continue;

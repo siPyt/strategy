@@ -10,13 +10,16 @@ import {
   km,
   wolf,
   dateCode,
+  report,
 } from '../models/game.types';
+import { visible } from './recon.service';
 import { corridorPath, directDistance, road } from './geography.service';
 import { combatRate, supplyBase } from './campaign-rules';
 
-export function openPort(p: Province, g: Game) {
-  return p.sites.port > 0 && p.raidUntil <= g.hour && p.damage < 80 && p.weather !== 'Storm';
-}
+export const convoyPort = (p: Province, g: Game) =>
+  p.sites.port > 0 && p.raidUntil <= g.hour && p.damage < 80;
+export const homePort = (p: Province, nation: string) => p.core === nation && p.owner === nation;
+export const openPort = (p: Province, g: Game) => convoyPort(p, g) && p.weather !== 'Storm';
 
 // Routes cannot cross a hostile province until it is the destination.
 export function route(
@@ -87,12 +90,11 @@ export function trace(g: Game, a: Army) {
     // A storm delays a convoy. Intact ports can ration stores until it gets
     // through. Raids, failed infrastructure and actual cutoffs still isolate.
     const ports = Object.values(g.land).filter(
-      (p) =>
-        p.sites.port && p.damage < 80 && p.raidUntil <= g.hour && friendly(g, a.nation, p.owner),
+      (p) => convoyPort(p, g) && friendly(g, a.nation, p.owner),
     );
     const priority = (p: Province) => km(start, p) + (openPort(p, g) ? 0 : 10000);
     const inbound = ports
-      .filter((p) => p.core === a.nation && p.owner === a.nation)
+      .filter((p) => homePort(p, a.nation))
       .sort((a, b) => priority(a) - priority(b));
     for (const port of ports.sort((a, b) => priority(a) - priority(b))) {
       const toPort = route(g, a.nation, a.at, port.name);
@@ -133,8 +135,25 @@ export function trace(g: Game, a: Army) {
   };
 }
 
-export function refreshSupply(g: Game) {
-  for (const a of g.armies) Object.assign(a, trace(g, a));
+export function refreshSupply(g: Game, notify = false) {
+  for (const a of g.armies) {
+    const linked = !!a.supply;
+    const previous = a.chain;
+    Object.assign(a, trace(g, a));
+    if (a.supply) {
+      a.pocket = 0;
+      a.captor = undefined;
+    } else if (linked) {
+      // Credit the force that severed the last route, even several sectors behind the front.
+      a.captor = previous.map((k) => g.land[k]?.owner).find((id) => id && atWar(g, a.nation, id));
+    }
+    if (!notify || linked === !!a.supply) continue;
+    const own = a.nation === g.player;
+    if (!own && (!atWar(g, g.player, a.nation) || !visible(g, a))) continue;
+    const message = a.supply ? ' regained supply at ' : ' encircled at ';
+    const detail = !a.supply && own ? ' Rations for ' + a.reserveDays + ' days.' : '';
+    report(g, a.name + message + a.at + '.' + detail, own || a.captor === g.player);
+  }
 }
 
 export const maritime = (m: Mode) => m === 'Transport' || m === 'Evacuate';

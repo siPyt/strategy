@@ -233,6 +233,7 @@ function arrive(g: Game, a: Army, end: Province) {
 // Finish movement before calculating combat. A column reaching an allied sector
 // this hour can join the defense. Each sector resolves a single exchange of fire.
 function resolveMovement(g: Game) {
+  let territoryChanged = false;
   const incoming = new Map<Province, Army[]>();
   const marches = g.armies.filter((a) => a.order).sort((a, b) => a.id.localeCompare(b.id));
   for (const a of marches) {
@@ -264,8 +265,10 @@ function resolveMovement(g: Game) {
       )
       .sort((a, b) => a.id.localeCompare(b.id));
     if (!defenders.length) {
-      for (const a of attackers)
+      for (const a of attackers) {
+        if (atWar(g, a.nation, p.owner)) territoryChanged = true;
         if (friendly(g, a.nation, p.owner) || atWar(g, a.nation, p.owner)) arrive(g, a, p);
+      }
       continue;
     }
     const broken = fight(g, p, attackers, defenders);
@@ -282,6 +285,7 @@ function resolveMovement(g: Game) {
       if (enemy.trait === 'Relentless Pursuit') a.morale = clamp(a.morale - 12);
     }
   }
+  return territoryChanged;
 }
 
 function trackCapital(g: Game, c: Country) {
@@ -354,17 +358,15 @@ export function tick(g: Game, hours = 1) {
     }
     releaseOrders(g);
     for (const a of g.armies) a.fighting = false;
-    resolveMovement(g);
+    const territoryChanged = resolveMovement(g);
     closeReports(g);
     recordContacts(g);
-    if (g.hour % 6 === 0) refreshSupply(g);
+    if (territoryChanged || g.hour % 6 === 0) refreshSupply(g, true);
     if (g.hour % 24 !== 0) continue;
     weather(g);
     economy(g);
     for (const a of [...g.armies]) {
       dailyCondition(g, a);
-      if (a.pocket === 1 && a.nation === g.player)
-        report(g, a.name + ' encircled at ' + a.at + '!', true);
       if (a.pocket >= a.reserveDays || (!a.supply && a.morale < 15)) surrender(g, a);
       else if (a.morale < 15) retreat(g, a);
     }

@@ -1,0 +1,145 @@
+import { readFileSync } from 'node:fs';
+import { describe, it, expect } from 'vitest';
+import { Atlas, armyOf } from '../src/app/models/game.types';
+import { campaign, tick } from '../src/app/services/game-engine.service';
+import {
+  analyzeRing,
+  observedEnemies,
+  reliefSectors,
+} from '../src/app/services/encirclement.service';
+import { assign, refreshSupply, trace } from '../src/app/services/logistics.service';
+import { pincer, Wing } from '../src/app/services/orders.service';
+import { plan } from '../src/app/services/planning.service';
+import { sortie } from '../src/app/services/recon.service';
+
+const atlas: Atlas = JSON.parse(readFileSync('src/assets/theater.json', 'utf8'));
+function setup(player = 'DE') {
+  const g = campaign(atlas, player, { difficulty: 'Easy' });
+  const defender = armyOf(g, 'PL').find((a) => a.at === 'Katowice')!;
+  const [south, , , tenth] = armyOf(g, 'DE');
+  const wings: Wing[] = [
+    { id: south.id, target: 'Częstochowa', mode: 'March' },
+    { id: tenth.id, target: 'Kraków', mode: 'Motorized' },
+  ];
+  return { g, defender, wings, south, tenth };
+}
+describe('Encirclement and relief', () => {
+  it('finds the smallest land cut, keeping the army itself and its supply base out of the objectives', () => {
+    const { g, defender } = setup();
+    const before = JSON.stringify(g);
+    const r = analyzeRing(g, defender);
+    expect(r.objectives.sort()).toEqual(['Częstochowa', 'Kraków']);
+    expect(r.inside).toEqual(['Katowice']);
+    expect(analyzeRing(g, armyOf(g, 'PL')[1]).status).toBe('Direct link');
+    expect(analyzeRing(g, armyOf(g, 'PL')[2]).status).toBe('At base');
+    expect(JSON.stringify(g)).toBe(before);
+    g.land.Kraków.owner = 'DE';
+    expect(trace(g, defender).supply).toBeGreaterThan(0);
+    expect(analyzeRing(g, defender).objectives).toEqual(['Częstochowa']);
+    g.land.Częstochowa.owner = 'DE';
+    expect(analyzeRing(g, defender).status).toBe('Isolated');
+    expect(trace(g, defender).supply).toBe(0);
+  });
+  it('accounts for a convoy, port damage and storms without disclosing enemy oil', () => {
+    const { g } = setup('PL');
+    const north = armyOf(g, 'DE')[1];
+    const port = g.land.Königsberg;
+    port.weather = 'Storm';
+    expect(analyzeRing(g, north)).toMatchObject({ status: 'Convoy', objectives: ['Königsberg'] });
+    expect(trace(g, north).supply).toBeGreaterThan(0);
+    g.countries.DE.stock.oil = 0;
+    expect(analyzeRing(g, north).status).toBe('Convoy');
+    g.countries.DE.stock.oil = 100;
+    port.raidUntil = 12;
+    expect(analyzeRing(g, north).status).toBe('Isolated');
+    port.raidUntil = 0;
+    port.damage = 80;
+    expect(trace(g, north).supply).toBe(0);
+    expect(analyzeRing(g, north).status).toBe('Isolated');
+  });
+  it('previews a synchronized operation without writes and rejects conflicting, stale or hidden targets atomically', () => {
+    const { g, defender, wings, south, tenth } = setup();
+    const before = JSON.stringify(g);
+    const draft = pincer(g, defender.id, wings);
+    expect(typeof draft).toBe('object');
+    if (typeof draft !== 'string') {
+      for (const p of draft.plans)
+        expect(p.columns[0].depart + p.columns[0].route.hours).toBe(draft.arrival);
+    }
+    expect(pincer(g, defender.id, [wings[0], { ...wings[1], id: south.id }], true)).toMatch(
+      /different/,
+    );
+    expect(pincer(g, defender.id, [wings[0], { ...wings[1], target: 'Warsaw' }], true)).toMatch(
+      /changed/,
+    );
+    expect(JSON.stringify(g)).toBe(before);
+    defender.at = 'Warsaw';
+    expect(observedEnemies(g)).not.toContain(defender);
+    expect(pincer(g, defender.id, wings, true)).toMatch(/lost/);
+    expect(south.order).toBeUndefined();
+    expect(tenth.order).toBeUndefined();
+  });
+  it('closes a real pocket during hourly movement, credits the captor and clears the clock on relief', () => {
+    const { g, defender, wings, south, tenth } = setup();
+    const issued = pincer(g, defender.id, wings, true);
+    expect(typeof issued).toBe('object');
+    expect(south.order?.schedule?.arrival).toBe(tenth.order?.schedule?.arrival);
+    expect(south.order?.schedule?.group).not.toBe(tenth.order?.schedule?.group);
+    // Finish the marches before the six-hour supply cycle.
+    for (const a of [south, tenth]) {
+      a.at = a.order!.path.at(-2) ?? a.at;
+      a.order!.path = a.order!.path.slice(-1);
+      a.order!.schedule!.waiting = false;
+      a.order!.progress = 1;
+    }
+    tick(g);
+    expect(defender.supply).toBe(0);
+    expect(defender.captor).toBe('DE');
+    expect(g.log.some((e) => e.message.includes('encircled at Katowice'))).toBe(true);
+    defender.pocket = 5;
+    g.land.Kraków.owner = 'PL';
+    refreshSupply(g, true);
+    expect(defender.pocket).toBe(0);
+    expect(defender.supply).toBeGreaterThan(0);
+    expect(defender.captor).toBeUndefined();
+    expect(g.log.some((e) => e.message.includes('regained supply at Katowice'))).toBe(true);
+  });
+  it('identifies valid breakout corridors, and an airlift buys time without opening a route', () => {
+    const { g, defender } = setup('PL');
+    g.land.Kraków.owner = g.land.Częstochowa.owner = 'DE';
+    refreshSupply(g);
+    expect(analyzeRing(g, defender).objectives.sort()).toEqual(['Częstochowa', 'Kraków']);
+    defender.pocket = 5;
+    defender.hunger = 60;
+    g.land.Radom.sites.airbase = 2;
+    expect(sortie(g, 'Radom', 'Katowice', 'Airlift')).toBe('');
+    refreshSupply(g);
+    expect(defender).toMatchObject({ pocket: 2, hunger: 25, supply: 0 });
+    expect(assign(g, defender, 'Kraków', 'March')).toBe('');
+    defender.order!.progress = 1;
+    tick(g);
+    expect(defender.pocket).toBe(0);
+    expect(defender.supply).toBeGreaterThan(0);
+  });
+  it('can complete a pincer and take prisoners through normal campaign play', () => {
+    const { g, defender, wings } = setup();
+    const operation = pincer(g, defender.id, wings, true);
+    if (typeof operation === 'string') throw new Error(operation);
+    tick(g, operation.arrival + 24 * 40);
+    expect(g.countries.PL.captured).toContain(defender.commander);
+    expect(g.ops.captured).toBeGreaterThan(0);
+  });
+  it('limits AI breakout attempts to permitted attacks', () => {
+    const { g, defender } = setup();
+    g.land.Kraków.owner = g.land.Częstochowa.owner = 'DE';
+    refreshSupply(g);
+    const c = g.countries.PL;
+    expect(reliefSectors(g, defender)).toHaveLength(2);
+    plan(g, c);
+    expect(defender.order).toBeUndefined();
+    g.difficulty = 'Medium';
+    c.firstStrike = { place: 'Kraków', method: 'Land', hour: g.hour };
+    plan(g, c);
+    expect(defender.intent).toMatch(/Break out/);
+  });
+});
