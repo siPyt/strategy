@@ -44,6 +44,8 @@ header {
 }
 .brand {
   gap: 12px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .brand img {
   width: 51px;
@@ -81,12 +83,16 @@ small,
 }
 .stocks {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
   justify-content: space-evenly;
   border-inline: 1px solid var(--line);
 }
 .stocks > span {
   gap: 10px;
   text-align: left;
+  min-width: 0;
+  white-space: nowrap;
 }
 .stocks b {
   display: block;
@@ -115,6 +121,8 @@ footer ico,
 .clock {
   text-align: center;
   text-transform: uppercase;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .clock strong {
   font: 600 21px var(--display);
@@ -126,6 +134,7 @@ footer ico,
 }
 .speed {
   gap: 4px;
+  flex-shrink: 0;
 }
 .speed button,
 .orders button,
@@ -428,6 +437,13 @@ nav ico {
   gap: 12px;
   font-size: 14px;
 }
+.content .row {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.content .row > span {
+  text-align: right;
+}
 .content > * {
   flex: none;
 }
@@ -477,10 +493,28 @@ sub {
 .toast {
   z-index: 8;
   top: auto;
-  bottom: 60px;
-  max-width: 90%;
+  bottom: 114px;
+  left: calc(50% + 50px);
+  max-width: min(560px, calc(100% - 510px));
   width: max-content;
   font-size: 14px;
+}
+@media (max-width: 980px) {
+  .toast {
+    left: calc(50% + 56px);
+    max-width: calc(100% - 470px);
+  }
+}
+@media (max-width: 720px), (max-height: 510px) {
+  .toast,
+  .toast.withdrawal {
+    top: 176px;
+    bottom: auto;
+    left: 10px;
+    transform: none;
+    width: auto;
+    max-width: calc(100% - 68px);
+  }
 }
 .withdrawal,
 .battle-link {
@@ -521,6 +555,10 @@ sub {
   padding-bottom: 15px;
   margin-bottom: 18px;
 }
+.menu {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .menu span {
   text-align: right;
   font-size: 13px;
@@ -529,9 +567,17 @@ sub {
 .menu small {
   font-size: 10px;
 }
-@media (max-width: 1190px) {
-  .menu span {
+@media (max-width: 1420px) {
+  .menu span,
+  .step-day {
     display: none;
+  }
+  header {
+    gap: 12px;
+    padding-inline: 16px;
+  }
+  .step {
+    margin-left: 0;
   }
 }
 .initial-forces {
@@ -633,13 +679,17 @@ article small {
     height: 37px;
   }
 }
-@media (max-width: 1190px) {
+@media (max-width: 1280px) {
   header {
-    gap: 12px;
+    gap: 10px;
     padding-inline: 14px;
   }
   .brand img {
     width: 40px;
+  }
+  .stocks > span:nth-child(3),
+  .stocks > span:last-child {
+    display: none;
   }
   .stocks > span {
     gap: 6px;
@@ -651,7 +701,8 @@ article small {
     font-size: 9px;
   }
   .speed button {
-    padding: 6px;
+    padding: 6px 8px;
+    min-width: 36px;
   }
   .panel {
     width: 286px;
@@ -661,9 +712,8 @@ article small {
     padding-inline: 14px;
   }
 }
-@media (max-width: 1030px) {
-  .stocks > span:nth-child(3),
-  .stocks > span:last-child {
+@media (max-width: 1060px) {
+  .stocks > span:nth-child(2) {
     display: none;
   }
   .brand h1 {
@@ -676,7 +726,7 @@ article small {
     gap: 6px;
   }
 }
-@media (max-width: 850px) {
+@media (max-width: 960px) {
   .stocks > span {
     display: none;
   }
@@ -684,7 +734,7 @@ article small {
     border: none;
   }
   .speed button {
-    min-width: 35px;
+    min-width: 34px;
   }
   .panel {
     width: 274px;
@@ -693,37 +743,43 @@ article small {
 @media (max-width: 720px), (max-height: 510px) {
   header {
     height: 60px;
-    padding: 0 10px;
-    gap: 8px;
+    padding: 0 8px;
+    gap: 6px;
     justify-content: space-between;
   }
   .brand img {
-    width: 33px;
+    width: 28px;
   }
   .brand div,
   .stocks {
     display: none;
   }
   .clock strong {
-    font-size: 16px;
+    font-size: 14px;
+    letter-spacing: 0.5px;
   }
   .clock small {
-    font-size: 9px;
+    font-size: 8.5px;
+    letter-spacing: 0.5px;
   }
   .speed {
-    gap: 3px;
-  }
-  .speed button {
-    font-size: 12px;
-    min-width: 30px;
-    padding: 4px;
     gap: 2px;
   }
+  .speed button {
+    font-size: 11px;
+    min-width: 25px;
+    height: 30px;
+    padding: 2px 4px;
+    gap: 1px;
+  }
+  .speed button:nth-child(n + 3) ico {
+    display: none;
+  }
   .speed ico {
-    width: 12px;
+    width: 11px;
   }
   .menu ico {
-    width: 19px;
+    width: 18px;
   }
   footer {
     height: 37px;
@@ -998,6 +1054,8 @@ article small {
   padding-inline: 9px;
   font-size: 13px;
   margin-left: -10px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .desks {
   display: flex;
@@ -1054,6 +1112,27 @@ article small {
   padding: 10px 11px;
   display: grid;
   gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.fleet-card .row {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fleet-card .row button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 12px;
+  justify-content: flex-start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fleet-card .row b,
+.fleet-card .row span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .naval-log p {
   margin: 0;
@@ -1194,14 +1273,6 @@ article small {
   height: 100%;
   background: #7ecb89;
 }
-@media (min-width: 385px) and (max-width: 720px) {
-  header .step {
-    display: flex;
-    padding-inline: 5px;
-    margin-left: 0;
-    font-size: 12px;
-  }
-}
 .content .risk {
   color: #f0bd88;
   font-size: 12px;
@@ -1264,6 +1335,15 @@ article small {
   }
   .panel ~ .desks {
     display: none;
+  }
+}
+@media (min-width: 385px) and (max-width: 720px) {
+  header .step:not(.step-day) {
+    display: flex;
+    height: 30px;
+    padding-inline: 5px;
+    font-size: 11px;
+    margin-left: 0;
   }
 }
 @media (max-height: 790px) {

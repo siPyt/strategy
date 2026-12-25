@@ -41,3 +41,79 @@ for (const width of [1366, 390]) {
     expect(errors).toEqual([]);
   });
 }
+
+for (const vp of [
+  { width: 1280, height: 720 },
+  { width: 390, height: 844 },
+]) {
+  test(`HUD, Navy card and map controls do not overlap at ${vp.width}x${vp.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(vp);
+    await page.goto('/');
+    if (vp.width === 390) await page.locator('.open').click();
+    await page.getByRole('button', { name: 'Navy', exact: true }).click();
+    const overlaps = await page.evaluate(
+      ({ vw, vh }) => {
+        const out: string[] = [];
+        const vis = (el: Element) => {
+          const st = getComputedStyle(el);
+          if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0)
+            return false;
+          const r = el.getBoundingClientRect();
+          return r.width > 0.5 && r.height > 0.5;
+        };
+        const groups = [
+          ['header > *'],
+          ['footer > *'],
+          [
+            'main > .panel',
+            'main > .open',
+            'main > .levels',
+            'main > .desks',
+            '.toast',
+            'battle-map .scale',
+            'battle-map .zoom > div',
+            'battle-map .zoom > button',
+            'battle-map .corner > button',
+            'battle-map .corner > .mini',
+          ],
+        ];
+        for (const group of groups) {
+          const rects: { name: string; r: DOMRect }[] = [];
+          for (const sel of group) {
+            for (const el of document.querySelectorAll(sel)) {
+              if (!vis(el)) continue;
+              const r = el.getBoundingClientRect();
+              if (r.left < -1.5 || r.right > vw + 1.5 || r.top < -1.5 || r.bottom > vh + 1.5)
+                out.push(`offscreen:${sel}`);
+              rects.push({ name: sel, r });
+            }
+          }
+          for (let i = 0; i < rects.length; i++)
+            for (let j = i + 1; j < rects.length; j++) {
+              const ox =
+                Math.min(rects[i].r.right, rects[j].r.right) -
+                Math.max(rects[i].r.left, rects[j].r.left);
+              const oy =
+                Math.min(rects[i].r.bottom, rects[j].r.bottom) -
+                Math.max(rects[i].r.top, rects[j].r.top);
+              if (ox > 1.5 && oy > 1.5) out.push(`overlap:${rects[i].name}+${rects[j].name}`);
+            }
+        }
+        const panel = document.querySelector('.panel');
+        if (panel && vis(panel)) {
+          const pr = panel.getBoundingClientRect();
+          for (const card of panel.querySelectorAll('.fleet-card')) {
+            if (!vis(card)) continue;
+            const cr = card.getBoundingClientRect();
+            if (cr.right > pr.right + 1.5 || cr.left < pr.left - 1.5) out.push('clip:fleet-card');
+          }
+        }
+        return out;
+      },
+      { vw: vp.width, vh: vp.height },
+    );
+    expect(overlaps).toEqual([]);
+  });
+}

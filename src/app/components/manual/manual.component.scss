@@ -33,10 +33,14 @@ header {
   background:
     linear-gradient(90deg, #12212e 12%, #13212ef3 29%, #14253549 86%),
     url('../../../assets/images/column.png') 80% 49% / cover;
+  > div {
+    min-width: 0;
+  }
   > ico {
     width: 33px;
     height: 33px;
     color: var(--gold);
+    flex: none;
   }
   button {
     margin-left: auto;
@@ -45,6 +49,7 @@ header {
     border: 1px solid var(--line);
     border-radius: 4px;
     background: #11202ee0;
+    flex: none;
   }
   .intro-launch {
     width: auto;
@@ -54,6 +59,7 @@ header {
     font-size: 12.5px;
     font-weight: 600;
     gap: 6px;
+    white-space: nowrap;
     ico {
       width: 14px;
       height: 14px;
@@ -343,16 +349,25 @@ a,
     max-height: 95dvh;
   }
   header {
-    padding: 10px 14px;
+    padding: 10px 12px;
     gap: 8px;
+    > ico {
+      width: 25px;
+      height: 25px;
+    }
     .intro-launch {
       padding: 0 8px;
       font-size: 11px;
       gap: 4px;
+      height: 32px;
+    }
+    button {
+      width: 32px;
+      height: 32px;
     }
   }
   h2 {
-    font-size: 25px;
+    font-size: 21px;
   }
   .tools {
     padding: 10px;

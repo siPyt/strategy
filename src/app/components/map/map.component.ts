@@ -574,12 +574,17 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (!planning && !this.inspecting) drawFleetTracks(ctx, this.g, this.screen, this.fleet);
     if (!planning && this.army && (this.layer === 'Political' || this.layer === 'Supply'))
       drawLastRoad(ctx, this.g, this.army, front, this.screen);
-    annotations(ctx, this.g, this.screen, this.layer, this.zoom);
     const fleets =
       planning || this.inspecting || this.choosingLine
         ? []
         : fleetCounters(this.g, this.screen, this.zoom, occupied, this.fleet);
     this.fleetTokens.push(...fleets);
+    const clashes =
+      planning || this.inspecting || this.choosingLine
+        ? []
+        : battleMarkers(this.g, this.screen, occupied);
+    this.battleTokens.push(...clashes);
+    annotations(ctx, this.g, this.screen, this.layer, this.zoom, occupied);
     if ((!planning || this.army?.front) && this.zoom >= 4) {
       ctx.save();
       ctx.lineWidth = 1.6;
@@ -641,11 +646,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       ctx.restore();
     }
     for (const ft of fleets) drawFleet(ctx, ft, this.g);
-    if (!planning && !this.inspecting && !this.choosingLine) {
-      const clashes = battleMarkers(this.g, this.screen, [...occupied, ...fleets]);
-      this.battleTokens.push(...clashes);
-      for (const clash of clashes) drawBattleMarker(ctx, clash);
-    }
+    for (const clash of clashes) drawBattleMarker(ctx, clash);
     if (this.line) {
       ctx.save();
       ctx.font = '600 12px "IBM Plex Sans"';

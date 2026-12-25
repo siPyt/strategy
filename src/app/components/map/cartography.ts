@@ -371,14 +371,20 @@ export function lettering(
     angle = 0,
     spacing = 0,
     sea = false,
-  ) {
+  ): boolean {
     ctx.save();
     ctx.font = font;
     ctx.letterSpacing = spacing + 'px';
     const height = parseFloat(font.match(/[0-9.]+px/)![0]);
     const w = ctx.measureText(text).width;
-    const box = { ...p, w: w + 8, h: height + 5 };
-    if (!taken.some((b) => overlaps(b, box))) {
+    const rad = Math.abs((angle * Math.PI) / 180);
+    const box = {
+      ...p,
+      w: w * Math.cos(rad) + height * Math.sin(rad) + 10,
+      h: w * Math.sin(rad) + height * Math.cos(rad) + 7,
+    };
+    const placed = !taken.some((b) => overlaps(b, box));
+    if (placed) {
       ctx.translate(p.x, p.y);
       ctx.rotate((angle * Math.PI) / 180);
       ctx.strokeStyle = sea ? '#d0e0db66' : '#f6edcf97';
@@ -389,29 +395,7 @@ export function lettering(
       taken.push(box);
     }
     ctx.restore();
-  }
-  for (const c of Object.values(g.countries)) {
-    if (c.defeated || !labels[c.id] || zoom >= 6) continue;
-    const [x, y, angle, size] = labels[c.id];
-    if ((zoom < 1.45 && size < 18) || (zoom > 4.4 && size >= 20)) continue;
-    const pos = screen({ x, y });
-    const text = c.name.toUpperCase();
-    const sz = Math.round(size * Math.min(1.22, Math.max(0.69, zoom / 2.85)));
-    label(pos, text, 'bold ' + sz + 'px Georgia', '#2e2c24df', angle, sz * 0.12);
-  }
-  for (const [title, x, y, angle, ocean] of seaLabels) {
-    if (ocean ? zoom < 3 : zoom > 0.9 && zoom < 8)
-      label(
-        screen({ x, y }),
-        ocean ? title.toUpperCase() : title,
-        'italic ' +
-          (ocean ? 17 + Math.min(6, zoom * 3) : Math.min(22, 13 + zoom * 1.6)) +
-          'px Georgia',
-        '#344f5bcd',
-        angle,
-        ocean ? 5 : 2.4,
-        true,
-      );
+    return placed;
   }
   // Straits and canals, colored by the power that commands them. A red ring
   // marks a passage closed to your convoys.
@@ -438,7 +422,7 @@ export function lettering(
         ctx.lineWidth = 2;
         ctx.stroke();
       }
-      taken.push({ ...p, w: 16, h: 16 });
+      taken.push({ ...p, w: 18, h: 18 });
       if (zoom >= 1.1)
         label(
           { x: p.x, y: p.y + 17 },
@@ -450,20 +434,6 @@ export function lettering(
           true,
         );
     }
-  }
-  for (const [title, x, y, angle, size, sector] of regionLabels) {
-    const p = g.land[sector];
-    if (!p || p.owner !== p.core || zoom < 0.55 || zoom > 4.4) continue;
-    if (zoom < 1.2 && size < 14) continue;
-    const sz = Math.round(size * Math.min(1.1, Math.max(0.72, zoom / 2.85)));
-    label(
-      screen({ x, y }),
-      title.toUpperCase(),
-      'bold ' + sz + 'px Georgia',
-      '#4a4234b8',
-      angle,
-      sz * 0.1,
-    );
   }
   const capitals = new Set(Object.values(g.countries).map((c) => c.capital));
   const major = [
@@ -529,7 +499,8 @@ export function lettering(
     const pos = screen(p);
     if (!capital && zoom < 4 && !major.includes(p.name)) return;
     if (zoom < 1.65 && !capital) return;
-    if (taken.some((b) => overlaps(b, { ...pos, w: 12, h: 12 }))) return;
+    const dotBox = { ...pos, w: capital ? 18 : 13, h: capital ? 18 : 13 };
+    if (taken.some((b) => overlaps(b, dotBox))) return;
     ctx.beginPath();
     if (capital) {
       for (let i = 0; i < 10; i++) {
@@ -546,18 +517,71 @@ export function lettering(
     ctx.stroke();
     ctx.fillStyle = '#372f24';
     ctx.fill();
-    if (zoom > 1.5)
-      label(
-        { x: pos.x, y: pos.y + (capital ? 16 : 12) },
+    taken.push(dotBox);
+    if (zoom > 1.5) {
+      const text =
         p.name.replace('-FR', '').replace(/-/g, ' ') +
-          (zoom > 7 && p.elevation ? ' · ' + p.elevation + ' m' : ''),
-        capital ? 'bold 15px Georgia' : '13px Georgia',
-        '#302c26',
-      );
+        (zoom > 7 && p.elevation ? ' · ' + p.elevation + ' m' : '');
+      const font = capital ? 'bold 15px Georgia' : '13px Georgia';
+      const dy = capital ? 16 : 13;
+      if (!label({ x: pos.x, y: pos.y + dy }, text, font, '#302c26')) {
+        label({ x: pos.x, y: pos.y - dy }, text, font, '#302c26');
+      }
+    }
   };
   for (const name of capitals) city(g.land[name]);
   for (const name of major) city(g.land[name]);
   if (zoom >= 4)
     for (const p of Object.values(g.land))
       if (!capitals.has(p.name) && !major.includes(p.name)) city(p);
+
+  for (const c of Object.values(g.countries)) {
+    if (c.defeated || !labels[c.id] || zoom >= 6) continue;
+    const [x, y, angle, size] = labels[c.id];
+    if ((zoom < 1.45 && size < 18) || (zoom > 4.4 && size >= 20)) continue;
+    const pos = screen({ x, y });
+    const text = c.name.toUpperCase();
+    const sz = Math.round(size * Math.min(1.22, Math.max(0.69, zoom / 2.85)));
+    for (const dy of [0, -18, 18, -34, 34]) {
+      if (
+        label(
+          { x: pos.x, y: pos.y + dy },
+          text,
+          'bold ' + sz + 'px Georgia',
+          '#2e2c24df',
+          angle,
+          sz * 0.12,
+        )
+      )
+        break;
+    }
+  }
+  for (const [title, x, y, angle, ocean] of seaLabels) {
+    if (ocean ? zoom < 3 : zoom > 0.9 && zoom < 8)
+      label(
+        screen({ x, y }),
+        ocean ? title.toUpperCase() : title,
+        'italic ' +
+          (ocean ? 17 + Math.min(6, zoom * 3) : Math.min(22, 13 + zoom * 1.6)) +
+          'px Georgia',
+        '#344f5bcd',
+        angle,
+        ocean ? 5 : 2.4,
+        true,
+      );
+  }
+  for (const [title, x, y, angle, size, sector] of regionLabels) {
+    const p = g.land[sector];
+    if (!p || p.owner !== p.core || zoom < 0.55 || zoom > 4.4) continue;
+    if (zoom < 1.2 && size < 14) continue;
+    const sz = Math.round(size * Math.min(1.1, Math.max(0.72, zoom / 2.85)));
+    label(
+      screen({ x, y }),
+      title.toUpperCase(),
+      'bold ' + sz + 'px Georgia',
+      '#4a4234b8',
+      angle,
+      sz * 0.1,
+    );
+  }
 }

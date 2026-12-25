@@ -172,6 +172,10 @@ import { introChapters } from './demos';
         url('../../../assets/images/column.png') 80% 48% / cover;
       border-bottom: 1px solid var(--line);
     }
+    .title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
     .title-wrap small {
       display: block;
       color: var(--gold);
@@ -349,17 +353,24 @@ import { introChapters } from './demos';
         max-height: 95dvh;
       }
       .intro-head {
-        padding: 10px 14px;
+        padding: 10px 12px;
+        gap: 8px;
       }
       .title-wrap small {
         font-size: 10px;
       }
       .title-wrap h2 {
-        font-size: 19px;
+        font-size: 17px;
       }
       .skip-top {
-        padding: 0 9px;
-        font-size: 11.5px;
+        height: 32px;
+        padding: 0 8px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .close-x {
+        width: 32px;
+        height: 32px;
       }
       .intro-body {
         padding: 10px 14px;

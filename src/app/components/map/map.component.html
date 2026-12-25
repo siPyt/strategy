@@ -195,7 +195,7 @@
     }
   </section>
 } @else {
-  <div class="scale" [style.width.px]="scaleLength * scale">
+  <div class="scale" [class.paneled]="panel" [style.width.px]="scaleLength * scale">
     <span>{{ miles(scaleLength) }} mi · {{ scaleLength }} km</span>
   </div>
 }

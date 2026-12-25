@@ -298,9 +298,11 @@ dl {
 }
 dt {
   float: left;
+  clear: left;
   color: var(--muted);
 }
 dd {
+  display: flow-root;
   text-align: right;
   margin: 0 0 9px;
 }

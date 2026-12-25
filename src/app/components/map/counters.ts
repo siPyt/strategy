@@ -143,7 +143,7 @@ export function counters(
         !list.some(
           (t) =>
             overlaps({ ...item, w: w + 8, h: h + (item.angle || t.angle ? 24 : 7) }, t) ||
-            (t.selected && overlaps(item, { x: t.x, y: t.y + t.h / 2 + 17, w: 130, h: 26 })),
+            (t.selected && overlaps(item, { x: t.x, y: t.y + t.h / 2 + 18, w: 142, h: 31 })),
         )
       )
         break;
@@ -505,6 +505,7 @@ export function annotations(
   screen: (p: Point) => Point,
   layer: Layer,
   z: number,
+  occupied: Box[] = [],
 ) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -517,15 +518,28 @@ export function annotations(
       .sort((a, b) => b.hour - a.hour)) {
       if (seen.has(c.at)) continue;
       seen.add(c.at);
-      const { x, y } = screen(g.land[c.at]);
+      const origin = screen(g.land[c.at]);
+      const box: Box = { x: origin.x, y: origin.y, w: 60, h: 30 };
+      for (const [dx, dy] of [
+        [0, 0],
+        [0, -28],
+        [0, 28],
+        [44, 0],
+        [-44, 0],
+      ]) {
+        box.x = origin.x + dx;
+        box.y = origin.y + dy;
+        if (!occupied.some((b) => overlaps(b, box))) break;
+      }
+      occupied.push({ ...box });
       ctx.save();
       ctx.fillStyle = '#18293ed6';
-      ctx.fillRect(x - 28, y - 13, 56, 26);
+      ctx.fillRect(box.x - 28, box.y - 13, 56, 26);
       ctx.strokeStyle = '#ffdf90';
       ctx.setLineDash([4, 3]);
-      ctx.strokeRect(x - 28, y - 13, 56, 26);
+      ctx.strokeRect(box.x - 28, box.y - 13, 56, 26);
       ctx.fillStyle = '#ffe6b1';
-      ctx.fillText('?  ' + (g.hour - c.hour) + 'h', x, y);
+      ctx.fillText('?  ' + (g.hour - c.hour) + 'h', box.x, box.y);
       ctx.restore();
     }
   }
@@ -537,6 +551,15 @@ export function annotations(
     rare: 'Rare',
     uranium: 'U',
   };
+  const candidates: [number, number][] = [
+    [0, -28],
+    [0, 28],
+    [46, -18],
+    [-46, -18],
+    [0, -48],
+    [46, 18],
+    [-46, 18],
+  ];
   for (const p of Object.values(g.land)) {
     const { x, y } = screen(p);
     const icons: string[] = [];
@@ -554,10 +577,23 @@ export function annotations(
     if (!icons.length) continue;
     const text = icons.join(' '),
       width = ctx.measureText(text).width + 10;
+    let chosen: Box | undefined;
+    for (const [dx, dy] of candidates) {
+      const box = { x: x + dx, y: y + dy, w: width + 6, h: 23 };
+      if (!occupied.some((b) => overlaps(b, box))) {
+        chosen = box;
+        break;
+      }
+    }
+    if (!chosen) {
+      if (layer !== 'Resources' && layer !== 'Weather' && !p.works) continue;
+      chosen = { x, y: y - 28, w: width + 6, h: 23 };
+    }
+    occupied.push(chosen);
     ctx.fillStyle = layer === 'Weather' ? '#3b5063e8' : '#423821cf';
-    ctx.fillRect(x - width / 2, y - 37, width, 19);
+    ctx.fillRect(chosen.x - width / 2, chosen.y - 9.5, width, 19);
     ctx.fillStyle = '#fff5d7';
-    ctx.fillText(text, x, y - 28);
+    ctx.fillText(text, chosen.x, chosen.y);
   }
 }
 
@@ -586,14 +622,15 @@ export function fleetCounters(
     const important = f === selected;
     const w = zoom < 1.95 ? 40 : important ? 58 : 48;
     const h = zoom < 1.95 ? 19 : important ? 24 : 21;
-    const item: FleetToken = { x: origin.x, y: origin.y + 22, w, h, fleet: f, selected: important };
-    for (let i = 0; i < 36; i++) {
-      if (![...occupied, ...out].some((b) => overlaps({ ...item, w: w + 6, h: h + 6 }, b))) break;
-      const d = 18 + Math.floor(i / 6) * 14;
-      const angle = 0.8 + i * 1.05;
+    const item: FleetToken = { x: origin.x, y: origin.y - 22, w, h, fleet: f, selected: important };
+    for (let i = 0; i < 64; i++) {
+      if (![...occupied, ...out].some((b) => overlaps({ ...item, w: w + 10, h: h + 8 }, b))) break;
+      const d = 22 + Math.floor(i / 8) * 15;
+      const angle = -Math.PI / 2 + i * 0.785;
       item.x = origin.x + Math.cos(angle) * d;
       item.y = origin.y + Math.sin(angle) * d;
     }
+    occupied.push({ x: item.x, y: item.y, w: w + 8, h: h + 6 });
     out.push(item);
   }
   return out;
@@ -665,11 +702,15 @@ export function battleMarkers(
     if (!p) continue;
     const origin = screen(p);
     const share = b.attacking ? attackShare(b) : 100 - attackShare(b);
-    const item: BattleToken = { x: origin.x, y: origin.y - 34, w: 92, h: 25, battle: b, share };
-    for (let i = 0; i < 18; i++) {
+    const item: BattleToken = { x: origin.x, y: origin.y - 36, w: 92, h: 25, battle: b, share };
+    for (let i = 0; i < 36; i++) {
       if (![...occupied, ...out].some((box) => overlaps({ ...item, w: 98, h: 30 }, box))) break;
-      item.y = origin.y - 34 - Math.ceil((i + 1) / 2) * 18 * (i % 2 ? -1 : 1);
+      const ring = 1 + Math.floor(i / 6);
+      const ang = -Math.PI / 2 + (i % 6) * (Math.PI / 3);
+      item.x = origin.x + Math.cos(ang) * ring * 52;
+      item.y = origin.y + Math.sin(ang) * ring * 30;
     }
+    occupied.push({ x: item.x, y: item.y, w: 96, h: 29 });
     out.push(item);
   }
   return out;

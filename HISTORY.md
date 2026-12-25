@@ -1,3 +1,20 @@
+# 2026.12.25-00019 · 25 December 2026
+
+Eliminated UI and canvas overlaps across desktop, laptop (`1280×720` /
+`1050×720`), tablet (`820×700`) and mobile (`390×844`) viewports: refined top
+header flex/overflow breakpoints so stockpiles, clock, speed and `+1h` step
+controls never collide or wrap onto map controls; constrained Navy `.fleet-card`
+rows inside the command panel; lifted toast notifications above the bottom
+Headquarters desks bar and into the open mobile map corridor; shifted and
+centered the map scale bar clear of the left panel and bottom desks; added true
+rotated bounding boxes and capital-first collision priority in `cartography.ts`,
+shared 2D spiral collision avoidance across army, fleet, battle and sector
+annotations in `counters.ts`, and a dedicated minimum-penalty post-arrow unit
+pill pass in `battlegrounds.component.ts`; compacted mobile modal headers and
+cleared Headquarters battle statistics rows. Followed the shared global,
+Angular and TypeScript guides with the Expert Prompt Engineer, JavaScript Game
+Developer and UI/UX Designer personas.
+
 # 2026.12.25-00018 · 25 December 2026
 
 Replaced legacy Europe-pixel weather thresholds with authentic global climate

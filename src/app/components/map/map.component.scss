@@ -31,6 +31,10 @@
 }
 .zoom {
   top: 20px;
+  pointer-events: none;
+}
+.zoom > * {
+  pointer-events: auto;
 }
 .zoom button {
   width: 40px;
@@ -114,7 +118,7 @@
 .scale {
   pointer-events: none;
   bottom: 23px;
-  left: 24px;
+  left: 36px;
   position: absolute;
   text-align: center;
   color: #1b2729;
@@ -127,8 +131,23 @@
   padding-bottom: 10px;
   span {
     position: absolute;
-    left: 0;
+    left: 50%;
+    bottom: 7px;
+    transform: translateX(-50%);
     white-space: nowrap;
+  }
+}
+.scale.paneled {
+  left: 358px;
+}
+@media (max-width: 1440px) {
+  .scale.paneled {
+    bottom: 74px;
+  }
+}
+@media (max-width: 1280px) {
+  .scale.paneled {
+    left: 316px;
   }
 }
 .zoom .ruler {
@@ -236,7 +255,7 @@
 }
 @media (max-width: 720px), (max-height: 520px) {
   .zoom .ruler {
-    margin-top: 49px;
+    margin-top: 58px;
   }
   .zoom.measuring {
     top: 65px;
@@ -320,7 +339,7 @@
     top: 12px;
   }
   .corner {
-    top: 155px;
+    top: 152px;
     bottom: auto;
     flex-direction: column-reverse;
   }

@@ -61,6 +61,7 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
   private observer?: ResizeObserver;
   private base = document.createElement('canvas');
   private baseKey = '';
+  private baseTaken: Box[] = [];
   private readonly reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   get current() {
@@ -274,25 +275,30 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
         ctx.restore();
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const taken: Box[] = [];
-      lettering(ctx, this.scene, screen, this.zoomAt(w, h, scale), taken);
+      this.baseTaken = [];
+      lettering(ctx, this.scene, screen, this.zoomAt(w, h, scale), this.baseTaken);
     }
     const ctx = canvas.getContext('2d')!;
     ctx.resetTransform();
     ctx.drawImage(this.base, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const placed: Box[] = [];
+    // Reserve base-map labels and the bottom legend overlay so unit pills and sector tags avoid them.
+    const legendH = w < 520 ? 68 : 48;
+    const legendBox: Box = { x: w / 2, y: h - legendH / 2, w: w - 12, h: legendH };
+    const placed: Box[] = [...this.baseTaken, legendBox];
+    const pendingLabels: { label: string; mid: Point; color: string; alpha: number }[] = [];
     // Earlier phases remain as faint arrows so the campaign reads as a sequence.
     this.battle.phases
       .slice(0, this.phase)
       .forEach((p) =>
-        p.arrows.forEach((a, i) => this.arrow(ctx, a, i, screen, 1, 0.26, placed, false)),
+        p.arrows.forEach((a, i) => this.arrow(ctx, a, i, screen, 1, 0.26, pendingLabels, false)),
       );
     this.current.arrows.forEach((a, i) => {
       const t = Math.max(0, Math.min(1, (elapsed - i * 180) / (PHASE_MS - 500)));
-      this.arrow(ctx, a, i, screen, t, 1, placed, true);
+      this.arrow(ctx, a, i, screen, t, 1, pendingLabels, true);
     });
     this.tags(ctx, screen, placed, this.zoomAt(w, h, scale));
+    this.drawUnitLabels(ctx, pendingLabels, placed, legendBox, w, h);
   }
   // The equivalent campaign-map zoom, which decides which place names the base map shows.
   private zoomAt(w: number, h: number, scale: number) {
@@ -306,7 +312,7 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
     screen: (p: Point) => Point,
     t: number,
     alpha: number,
-    placed: Box[],
+    pendingLabels: { label: string; mid: Point; color: string; alpha: number }[],
     labelled: boolean,
   ) {
     const g = this.scene!;
@@ -377,25 +383,97 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
     }
     ctx.restore();
     if (!labelled || !a.label || ease < 0.6) return;
+    pendingLabels.push({
+      label: a.label,
+      mid: at(0.48),
+      color,
+      alpha: Math.min(1, (ease - 0.6) / 0.3),
+    });
+  }
+
+  // Draw unit pills after all arrow shafts so subsequent arrows never slice across earlier labels.
+  private drawUnitLabels(
+    ctx: CanvasRenderingContext2D,
+    labels: { label: string; mid: Point; color: string; alpha: number }[],
+    placed: Box[],
+    legendBox: Box,
+    w: number,
+    h: number,
+  ) {
+    if (!labels.length) return;
+    const compact = w < 440;
+    const bh = compact ? 19 : 22;
+    const padX = compact ? 10 : 14;
+    const offsets: [number, number][] = [[0, 0]];
+    for (const r of [22, 42, 62, 84, 108]) {
+      for (const [ux, uy] of [
+        [0, -1],
+        [0, 1],
+        [-1, 0],
+        [1, 0],
+        [-0.85, -0.75],
+        [0.85, -0.75],
+        [-0.85, 0.75],
+        [0.85, 0.75],
+        [-1.35, -0.45],
+        [1.35, -0.45],
+        [-1.35, 0.45],
+        [1.35, 0.45],
+      ]) {
+        offsets.push([Math.round(ux * r), Math.round(uy * r)]);
+      }
+    }
+    const pillBoxes: Box[] = [];
     ctx.save();
-    ctx.font = '600 12px "IBM Plex Sans", sans-serif';
-    const mid = at(0.5);
-    const box = { x: mid.x, y: mid.y, w: ctx.measureText(a.label).width + 14, h: 22 };
-    for (let n = 0; n < 8 && placed.some((b) => overlaps(b, box)); n++)
-      box.y = mid.y + (n % 2 ? 1 : -1) * Math.ceil((n + 1) / 2) * 24;
-    placed.push(box);
-    ctx.globalAlpha = Math.min(1, (ease - 0.6) / 0.3);
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.roundRect(box.x - box.w / 2, box.y - 11, box.w, 22, 4);
-    ctx.fill();
-    ctx.strokeStyle = '#fff6df99';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.fillStyle = '#fffaf0';
+    ctx.font = compact
+      ? '600 10.5px "IBM Plex Sans", sans-serif'
+      : '600 12px "IBM Plex Sans", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(a.label, box.x, box.y + 0.5);
+    for (const item of labels) {
+      const bw = ctx.measureText(item.label).width + padX;
+      const minX = bw / 2 + 5;
+      const maxX = Math.max(minX, w - bw / 2 - 5);
+      const minY = bh / 2 + 5;
+      const maxY = Math.max(minY, h - legendBox.h - bh / 2 - 6);
+      let chosen: Box = {
+        x: Math.max(minX, Math.min(maxX, item.mid.x)),
+        y: Math.max(minY, Math.min(maxY, item.mid.y)),
+        w: bw,
+        h: bh,
+      };
+      let bestScore = Infinity;
+      for (const [ox, oy] of offsets) {
+        const candidate: Box = {
+          x: Math.max(minX, Math.min(maxX, item.mid.x + ox)),
+          y: Math.max(minY, Math.min(maxY, item.mid.y + oy)),
+          w: bw,
+          h: bh,
+        };
+        const padded: Box = { x: candidate.x, y: candidate.y, w: bw + 4, h: bh + 3 };
+        let score = Math.hypot(candidate.x - item.mid.x, candidate.y - item.mid.y) * 0.08;
+        if (overlaps(legendBox, padded)) score += 50000;
+        for (const p of pillBoxes) if (overlaps(p, padded)) score += 20000;
+        for (const b of placed) if (overlaps(b, candidate)) score += 12;
+        if (score < bestScore) {
+          bestScore = score;
+          chosen = candidate;
+          if (score < 4) break;
+        }
+      }
+      pillBoxes.push(chosen);
+      placed.push(chosen);
+      ctx.globalAlpha = item.alpha;
+      ctx.fillStyle = item.color;
+      ctx.beginPath();
+      ctx.roundRect(chosen.x - chosen.w / 2, chosen.y - bh / 2, chosen.w, bh, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#fff6df99';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#fffaf0';
+      ctx.fillText(item.label, chosen.x, chosen.y + 0.5);
+    }
     ctx.restore();
   }
 
@@ -418,10 +496,7 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
       const p = g.land[k];
       if (!p) continue;
       const s = screen(p);
-      const text = k.replace('-FR', '').replace(/-/g, ' ');
-      const box = { x: s.x, y: s.y + 15, w: ctx.measureText(text).width + 10, h: 17 };
-      if (placed.some((b) => overlaps(b, box))) box.y = s.y - 15;
-      placed.push(box);
+      placed.push({ x: s.x, y: s.y, w: 12, h: 12 });
       ctx.beginPath();
       ctx.arc(s.x, s.y, 3.6, 0, Math.PI * 2);
       ctx.fillStyle = '#231c14';
@@ -430,6 +505,18 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
       ctx.lineWidth = 1.6;
       ctx.stroke();
       if (zoom >= 4) continue;
+      const text = k.replace('-FR', '').replace(/-/g, ' ');
+      const tw = ctx.measureText(text).width + 10;
+      let box: Box | undefined;
+      for (const dy of [15, -15, 28, -28]) {
+        const candidate: Box = { x: s.x, y: s.y + dy, w: tw, h: 17 };
+        if (!placed.some((b) => overlaps(b, candidate))) {
+          box = candidate;
+          break;
+        }
+      }
+      if (!box) continue;
+      placed.push(box);
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#f6edcfd9';
       ctx.strokeText(text, box.x, box.y);
