@@ -11,7 +11,10 @@ import {
   ViewChild,
   inject,
 } from '@angular/core';
-import { Atlas, Game, Point } from '../../models/game.types';
+import { Atlas, CampaignRules, Game, Point } from '../../models/game.types';
+import { drills } from '../../models/field-drills';
+import { duration, medalFor } from '../../services/drill.service';
+import { bestTime } from '../../services/drill-storage';
 import { WORLD, near, wrapX } from '../../models/world';
 import { initialState } from '../../services/game-data.service';
 import { Icon } from '../icon.component';
@@ -38,10 +41,17 @@ const PLAY_MS = 7500;
   styleUrl: './battlegrounds.component.scss',
 })
 export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
+  @Input({ required: true }) rules!: CampaignRules;
+  @Input() practicing = false;
   @Input({ required: true }) atlas!: Atlas;
   @Input() initial = '';
   @Output() dismiss = new EventEmitter<void>();
-  @Output() drill = new EventEmitter<{ nation: string; focus: string[] }>();
+  @Output() drill = new EventEmitter<Battleground>();
+  readonly drills = drills;
+  readonly duration = duration;
+  readonly medalFor = medalFor;
+  readonly records: Record<string, number> = {};
+  completed = 0;
   @ViewChild('modal') modal!: ElementRef<HTMLDialogElement>;
   @ViewChild('stage') stage!: ElementRef<HTMLCanvasElement>;
   private changes = inject(ChangeDetectorRef);
@@ -87,6 +97,13 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
+    for (const b of this.series) {
+      const best = bestTime(b.id, this.rules);
+      if (best) {
+        this.records[b.id] = best;
+        this.completed++;
+      }
+    }
     this.modal.nativeElement.showModal();
     this.scene = initialState(this.atlas, 'DE');
     this.start = Object.fromEntries(Object.entries(this.scene.land).map(([k, p]) => [k, p.owner]));
@@ -119,6 +136,7 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
     this.phase = 0;
     this.reading = true;
     this.stop();
+    this.modal.nativeElement.querySelector('article')?.scrollTo(0, 0);
     this.restart();
   }
   go(i: number) {
@@ -148,7 +166,7 @@ export class BattlegroundsComponent implements AfterViewInit, OnDestroy {
     } else return;
   }
   startDrill() {
-    this.drill.emit({ nation: this.battle.drill.nation, focus: this.battle.drill.focus });
+    this.drill.emit(this.battle);
   }
 
   private restart() {

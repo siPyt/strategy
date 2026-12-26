@@ -1,3 +1,17 @@
+# 2026.12.25-00021 · 25 December 2026
+
+Added two live objectives and a timed medal challenge to each of the 16
+Battleground Series lessons. The briefing and map labels open order previews.
+Exercises remember best times per difficulty and pace, pause for follow-up
+orders and keep the original campaign separate from practice. Added coverage
+for real movement, supply, combat, naval orders, retry, deadlines and recovery.
+
+Kept order confirmation in reach on shorter screens, synchronized the naval
+destination selector with the planned mission and reused maneuver, theater and
+port calculations while the simulation is unchanged. Updated the field manual.
+Followed the shared global, Angular and TypeScript guides with the Expert
+Prompt Engineer, JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.25-00020 · 25 December 2026
 
 Added the live WWII Military Maneuvers planner (`maneuvers.service.ts`),

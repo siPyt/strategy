@@ -1,5 +1,8 @@
 import {
   ChangeDetectionStrategy,
+  afterNextRender,
+  inject,
+  Injector,
   Component,
   HostListener,
   OnDestroy,
@@ -12,6 +15,11 @@ import { Icon } from '../../components/icon.component';
 import { ManualComponent } from '../../components/manual/manual.component';
 import { BeforeYouBeginComponent } from '../../components/manual/intro.component';
 import { BattlegroundsComponent } from '../../components/battlegrounds/battlegrounds.component';
+import { battlegrounds } from '../../components/battlegrounds/battlegrounds';
+import { DrillComponent } from '../../components/battlegrounds/drill.component';
+import { DrillOrder } from '../../models/field-drills';
+import { Exercise, FieldDrill } from '../../services/drill.service';
+import { recordDrill, suspendCampaign, takeSuspendedCampaign } from '../../services/drill-storage';
 import type { Destination } from '../../components/manual/topics';
 import {
   Action,
@@ -216,6 +224,7 @@ const fmtNumber = new Intl.NumberFormat('en-US');
     ManualComponent,
     BeforeYouBeginComponent,
     BattlegroundsComponent,
+    DrillComponent,
   ],
   templateUrl: './game.page.html',
   styleUrl: './game.page.scss',
@@ -253,23 +262,118 @@ export class GamePage implements OnInit, OnDestroy {
     this.speed = 0;
     this.series = id;
   }
-  // A drill restarts the campaign as the battle's nation and frames the battlefield.
-  drillBattle({ nation, focus }: { nation: string; focus: string[] }) {
+  @ViewChild(DrillComponent) drillPanel?: DrillComponent;
+  private readonly injector = inject(Injector);
+  private suspended?: { game: Game; army?: Army; fleet?: Fleet; panel: boolean };
+  drill?: FieldDrill;
+  drillRecord?: string;
+  recoverable = false;
+
+  quickDrill() {
+    this.drillBattle(
+      battlegrounds.find((b) => b.drill.nation === this.g.player) ?? battlegrounds[0],
+    );
+  }
+
+  drillBattle(battle: Exercise) {
     this.series = undefined;
-    this.choice = nation;
-    this.begin(campaign(this.atlas, nation, { ...this.rules }));
-    const places = focus.map((k) => this.g.land[k]).filter((p) => !!p);
-    // Select the command nearest the battlefield and frame both.
-    const center = places[Math.floor(places.length / 2)];
-    const nearest = center
-      ? [...this.armies].sort(
-          (a, b) => km(this.g.land[a.at], center) - km(this.g.land[b.at], center),
-        )[0]
-      : undefined;
-    if (nearest) this.chooseArmy(nearest, false);
-    const frame = nearest ? [...places, this.g.land[nearest.at]] : places;
-    setTimeout(() => this.map?.fit(frame, true, 6), 80);
-    this.toast('Drill · ' + this.nation.name + '. Follow the steps from the Battleground Series.');
+    if (!this.suspended) {
+      this.suspended = { game: this.g, army: this.army, fleet: this.fleet, panel: this.panel };
+      this.recoverable = suspendCampaign(this.g);
+    }
+    const run = new FieldDrill(this.atlas, battle, this.suspended.game);
+    this.drill = run;
+    this.drillRecord = undefined;
+    this.begin(run.game);
+    const units = [...this.armies, ...this.fleets];
+    const first = run.plan.orders[0].unit;
+    const army = this.armies.find((a) => a.id === first);
+    if (army) this.chooseArmy(army, false);
+    else {
+      this.chooseFleet(first, false);
+      this.switchTab('Navy');
+    }
+    const frame = run.plan.orders.flatMap((o) => [
+      this.g.land[o.place],
+      this.g.land[units.find((u) => u.id === o.unit)!.at],
+    ]);
+    afterNextRender(
+      () => {
+        if (this.drill !== run) return;
+        this.map?.fit(frame, false, 3.85);
+        this.drillPanel?.open();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  leaveDrill() {
+    if (!this.suspended) return;
+    const { game, army, fleet, panel } = this.suspended;
+    this.drill = undefined;
+    this.suspended = undefined;
+    takeSuspendedCampaign(this.atlas);
+    this.begin(game);
+    if (army) this.chooseArmy(army, false);
+    if (fleet) this.chooseFleet(fleet.id, false);
+    this.panel = panel;
+    this.toast('Campaign restored · Clock paused.');
+  }
+
+  reviewOrder(order: DrillOrder) {
+    this.speed = 0;
+    if (this.surveying) this.map?.closeSurvey();
+    this.notice = '';
+    const { unit, place, kind } = order;
+    if ('mode' in order) {
+      const army = this.armies.find((a) => a.id === unit);
+      if (!army) return this.toast('Command unavailable. Choose another formation.');
+      this.chooseArmy(army, false);
+      if (army.at !== place && !army.order && !this.drill?.result) {
+        this.propose(place, order.mode);
+        return;
+      }
+      if (kind === 'Dig in' && army.at === place && !army.dug) {
+        this.toast('Select Dig in, then hold until entrenchment reaches level 2.');
+      }
+    } else {
+      const fleet = this.fleets.find((f) => f.id === unit);
+      if (!fleet) return this.toast('Fleet unavailable. Choose another task force.');
+      this.chooseFleet(unit, false);
+      this.switchTab('Navy');
+      if (!fleet.target && !this.drill?.result && this.canNavalMission(order.kind)) {
+        this.chooseNavalMission(order.kind);
+        if (this.navalDestinations.some((p) => p.name === place)) this.navalPort = place;
+        else {
+          this.navalPort = '';
+          this.toast('Target unavailable. Check your base, range and control of the port.');
+        }
+      } else if (fleet.target && fleet.target !== place) {
+        this.toast('Wait for arrival at ' + fleet.target + ' before changing orders.');
+      }
+    }
+    this.map?.focus(place);
+    afterNextRender(
+      () => {
+        const selector = kind === 'Dig in' ? '.dig' : '.dispatch';
+        document.querySelector('.panel ' + selector)?.scrollIntoView({ block: 'center' });
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private checkDrill() {
+    if (!this.drill || this.drill.result) return;
+    const prompt = this.drill.check();
+    if (this.drill.result) {
+      this.drillRecord = recordDrill(this.drill);
+      this.speed = 0;
+      this.drillPanel?.open();
+    } else if (prompt) {
+      this.speed = 0;
+      this.toast('Clock paused · ' + prompt);
+      return true;
+    }
   }
   lesson = '';
   fromManual({ open, country }: { open: Destination; country?: string }) {
@@ -585,6 +689,9 @@ export class GamePage implements OnInit, OnDestroy {
   }
   advanceTime(n: number) {
     if (
+      this.drillPanel?.opened ||
+      this.drill?.result ||
+      this.series !== undefined ||
       this.manual !== undefined ||
       this.intro ||
       this.dialog ||
@@ -602,7 +709,9 @@ export class GamePage implements OnInit, OnDestroy {
     for (let i = 0; i < n; i++) {
       const start = this.g.hour;
       tick(this.g);
-      if (this.g.hour !== start && !this.g.outcome && this.g.hour % 168 === 0) {
+      if (this.drill) {
+        if (this.checkDrill() || this.drill.result) break;
+      } else if (this.g.hour !== start && !this.g.outcome && this.g.hour % 168 === 0) {
         if (saveCampaign(this.g, 'weekly')) this.weekly = this.slotLabel(this.g);
         else report(this.g, 'Weekly autosave failed. Check available browser storage.', true);
       }
@@ -742,28 +851,29 @@ export class GamePage implements OnInit, OnDestroy {
     if (m === 'Bombard') return countHull(f, 'Battleship') > 0 || countHull(f, 'Cruiser') > 0;
     return true;
   }
-  get navalDestinations() {
-    const f = this.fleet;
-    if (!f) return [];
-    const limit = navalRadius(this.g, f, this.navalMission);
+  private readonly portsForMission = this.forCurrentState((f: Fleet, mission: NavalMission) => {
+    const limit = navalRadius(this.g, f, mission);
     return Object.values(this.g.land)
       .filter((p) => {
         if (!p.coast) return false;
         if (
-          this.navalMission === 'Rebase' &&
+          mission === 'Rebase' &&
           (!friendly(this.g, this.g.player, p.owner) || !fleetPort(p, this.g))
         )
           return false;
         if (
-          (this.navalMission === 'Strike' || this.navalMission === 'Bombard') &&
+          (mission === 'Strike' || mission === 'Bombard') &&
           !atWar(this.g, this.g.player, p.owner)
         )
           return false;
-        if (p.name === f.base) return this.navalMission === 'Patrol';
+        if (p.name === f.base) return mission === 'Patrol';
         const r = seaRoute(this.g, this.g.player, f.base, p.name);
         return !!r && r.distance <= limit;
       })
       .sort((a, b) => a.name.localeCompare(b.name));
+  });
+  get navalDestinations() {
+    return this.fleet ? this.portsForMission(this.fleet, this.navalMission) : [];
   }
   chooseFleet(id: string, focus = true) {
     const found = this.fleets.find((f) => f.id === id);
@@ -923,10 +1033,29 @@ export class GamePage implements OnInit, OnDestroy {
   readonly sectorTheater = sectorTheater;
   readonly armyPosture = armyPosture;
   readonly fleetDelegated = fleetDelegated;
-  get maneuvers(): Maneuver[] {
-    const filter = this.maneuverTheaterOnly ? this.currentTheater : undefined;
+  // Pointer movement and menu changes trigger Angular checks while time stands
+  // still. Reuse only the last query, invalidating on ticks and paused orders.
+  private forCurrentState<Args extends unknown[], Value>(calculate: (...args: Args) => Value) {
+    let last: { hour: number; revision: number; args: Args; value: Value } | undefined;
+    return (...args: Args) => {
+      const hour = this.g.hour;
+      if (
+        !last ||
+        last.hour !== hour ||
+        last.revision !== this.revision ||
+        args.some((arg, i) => arg !== last!.args[i])
+      ) {
+        last = { hour, revision: this.revision, args, value: calculate(...args) };
+      }
+      return last.value;
+    };
+  }
+  private readonly suggestions = this.forCurrentState((filter: TheaterId | undefined) => {
     const scoped = discoverManeuvers(this.g, filter);
-    return scoped.length ? scoped : discoverManeuvers(this.g);
+    return scoped.length || !filter ? scoped : discoverManeuvers(this.g);
+  });
+  get maneuvers(): Maneuver[] {
+    return this.suggestions(this.maneuverTheaterOnly ? this.currentTheater : undefined);
   }
   get activeManeuverAxes(): ManeuverAxis[] {
     if (this.strikePreview) return this.strikePreview.axes;
@@ -1010,8 +1139,9 @@ export class GamePage implements OnInit, OnDestroy {
     if (this.isMobile) this.panel = false;
     this.refresh();
   }
+  private readonly summaries = this.forCurrentState(() => activeTheaters(this.g));
   get theaters(): TheaterSummary[] {
-    return activeTheaters(this.g);
+    return this.summaries();
   }
   get currentTheater(): TheaterId | undefined {
     if (this.tab === 'Navy' && this.fleet && this.g.land[this.fleet.at])
@@ -1416,7 +1546,9 @@ export class GamePage implements OnInit, OnDestroy {
       this.hasSave = !!loadCampaign(this.atlas);
       const weekly = loadCampaign(this.atlas, 'weekly');
       if (weekly) this.weekly = this.slotLabel(weekly);
-      this.begin(campaign(this.atlas));
+      const restored = takeSuspendedCampaign(this.atlas);
+      this.begin(restored ?? campaign(this.atlas));
+      if (restored) this.toast('Practice ended · Campaign restored.');
       this.timer = window.setInterval(() => {
         if (this.speed && !document.hidden) this.advanceTime(this.speed);
       }, 500);
@@ -1442,6 +1574,8 @@ export class GamePage implements OnInit, OnDestroy {
     this.begin(next);
   }
   begin(g: Game) {
+    this.pausedByAlert = false;
+    this.rules = { difficulty: g.difficulty, pace: g.pace };
     this.grandFocus = undefined;
     this.planFocus = '';
     this.runningPhase = undefined;
@@ -1476,6 +1610,7 @@ export class GamePage implements OnInit, OnDestroy {
     this.revision++;
   }
   speedTo(n: number, fromUi = false) {
+    if (n && this.drill?.result) return this.drillPanel?.open();
     if (
       this.dialog ||
       this.desk ||
@@ -1497,6 +1632,7 @@ export class GamePage implements OnInit, OnDestroy {
     if (n) this.previous = n;
   }
   stepClock(hours: number) {
+    if (this.drill?.result) return this.drillPanel?.open();
     if (this.plan) return this.toast('Issue or cancel the route preview first to advance time.');
     if (this.desk) return this.toast('Close Headquarters first to advance time.');
     if (this.dialog) return this.toast('Close the open menu first to advance time.');
@@ -1536,6 +1672,7 @@ export class GamePage implements OnInit, OnDestroy {
     resolveObjectives(this.g);
     refreshSupply(this.g);
     economy(this.g, false);
+    this.checkDrill();
     this.toast(message || this.g.log[0].message);
   }
   save() {
@@ -1574,6 +1711,8 @@ export class GamePage implements OnInit, OnDestroy {
     } else this.toast('Invalid or incompatible save file.');
   }
   show(name: Dialog) {
+    if (this.drill && (name === 'Campaign' || name === 'Choose nation'))
+      return this.drillPanel?.open();
     if (this.surveying) this.map?.closeSurvey();
     this.dialog = name;
     this.openingOrders = false;
@@ -1893,7 +2032,13 @@ export class GamePage implements OnInit, OnDestroy {
     this.refresh(error);
   }
   @HostListener('window:keydown', ['$event']) keys(e: KeyboardEvent) {
-    if (this.manual !== undefined || this.series !== undefined || this.intro) return;
+    if (
+      this.manual !== undefined ||
+      this.series !== undefined ||
+      this.intro ||
+      this.drillPanel?.opened
+    )
+      return;
     if (this.g && (e.key === '?' || e.key === 'F1') && !(e.target instanceof HTMLInputElement)) {
       e.preventDefault();
       this.manual = this.lesson;

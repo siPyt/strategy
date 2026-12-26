@@ -26,6 +26,7 @@ import {
   drawFleetTracks,
   drawLeg,
   drawRetreat,
+  drillMarkers,
   fleetCounters,
   vectors,
   annotations,
@@ -41,6 +42,7 @@ import { Theater, View } from './theater';
 import { Block, drawTheater } from './draw-theater';
 import { visible, observation } from '../../services/recon.service';
 import { Echelon } from '../../models/game.types';
+import type { DrillTarget } from '../../services/drill.service';
 import type { RingView } from '../staff/encirclement.component';
 import type { GrandOperation } from '../../models/game.types';
 
@@ -63,6 +65,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     shift?: boolean;
   }>();
   @Output() unitPicked = new EventEmitter<string>();
+  @Output() targetPicked = new EventEmitter<DrillTarget>();
   @Output() zoomChange = new EventEmitter<number>();
   @Output() surveyChange = new EventEmitter<boolean>();
   readonly miles = (k: number) => Math.round(miles(k));
@@ -125,6 +128,8 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() preview: string[] = [];
   @Input() maneuverAxes: ManeuverAxis[] = [];
   @Input() strikeIds: string[] = [];
+  @Input() drillTargets?: DrillTarget[];
+  private drillLabels: ReturnType<typeof drillMarkers> = [];
   @Input() group = '';
   @Input() ring?: RingView;
   @Input() operation?: GrandOperation;
@@ -428,6 +433,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.battleTokens = [];
     this.markers = [];
     this.postLabels = [];
+    this.drillLabels = [];
     const front = (this.front ??= readFront(this.g, this.army));
     const home = this.center;
     // Draw every overlay once for each visible copy of the world.
@@ -470,6 +476,26 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       }
     }
     drawFront(ctx, this.g, front, s, !this.reduceMotion.matches, this.layer === 'Recon');
+    if (this.drillTargets && !this.ring && !this.operation) {
+      ctx.save();
+      const marked = new Set<string>();
+      for (const { order, done } of this.drillTargets) {
+        if (marked.has(order.place)) continue;
+        marked.add(order.place);
+        const secured =
+          done && this.drillTargets.every((t) => t.order.place !== order.place || t.done);
+        const path = this.geo.paths[order.place];
+        ctx.fillStyle = secured ? '#68bf9859' : '#ffca4861';
+        ctx.fill(path, 'evenodd');
+        ctx.strokeStyle = '#172735';
+        ctx.lineWidth = 3.6 / s;
+        ctx.stroke(path);
+        ctx.strokeStyle = secured ? '#a2f3c7' : '#ffdb75';
+        ctx.lineWidth = 1.9 / s;
+        ctx.stroke(path);
+      }
+      ctx.restore();
+    }
     if (this.highlight && this.geo.paths[this.highlight]) {
       const path = this.geo.paths[this.highlight];
       ctx.fillStyle = '#fff1a345';
@@ -623,6 +649,8 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
         ? []
         : battleMarkers(this.g, this.screen, occupied);
     this.battleTokens.push(...clashes);
+    if (this.drillTargets && !planning && !this.inspecting && !this.targeting)
+      this.drillLabels.push(...drillMarkers(ctx, this.g, this.drillTargets, this.screen, occupied));
     annotations(ctx, this.g, this.screen, this.layer, this.zoom, occupied);
     if ((!planning || this.army?.front) && this.zoom >= 4) {
       ctx.save();
@@ -913,7 +941,16 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
   select(e: MouseEvent) {
     e.preventDefault();
-    const found = this.find(this.locate(e));
+    const pos = this.locate(e);
+    const label = this.drillLabels.find(
+      (b) => Math.abs(b.x - pos.x) <= b.w / 2 && Math.abs(b.y - pos.y) <= b.h / 2,
+    );
+    if (label && !this.targeting && e.type !== 'contextmenu') {
+      this.hover = undefined;
+      this.targetPicked.emit(label.target);
+      return;
+    }
+    const found = this.find(pos);
     if (this.survey) {
       if (e.type === 'contextmenu' || !found) return;
       this.survey.select(found.p);

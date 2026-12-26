@@ -1,0 +1,116 @@
+@let game = run.game;
+<div class="rail" role="region" aria-label="Field drill">
+  <button class="heading" (click)="open()" aria-label="Drill briefing and results">
+    <ico name="Medal" />
+    <span
+      ><small>{{ run.result ? 'Drill report' : 'Drill · ' + duration(remaining) + ' left' }}</small>
+      <strong>{{ run.battle.title }}</strong></span
+    >
+    <ico name="ChevronDown" />
+  </button>
+  <div class="tasks">
+    @for (t of run.targets; track t) {
+      <button
+        [class.done]="t.done"
+        (click)="run.result ? open() : review.emit(t.order)"
+        [title]="goals[t.order.kind]"
+        [attr.aria-label]="t.order.kind + ' ' + t.order.place + ' · ' + status(t)"
+      >
+        <b>
+          @if (t.done) {
+            <ico name="Check" />
+          } @else {
+            {{ $index + 1 }}
+          }
+        </b>
+        <span
+          ><small>{{ status(t) }}</small
+          >{{ t.order.place }}</span
+        >
+        <ico name="ChevronRight" />
+      </button>
+    }
+  </div>
+  <button class="details" (click)="open()">
+    <ico name="BookOpen" />{{ run.result || 'Orders & medals' }}
+  </button>
+  <i [style.width.%]="(100 * remaining) / run.deadline"></i>
+</div>
+<dialog class="sheet" #modal aria-labelledby="drill-title">
+  <div class="cover" [attr.data-medal]="won ? run.result : null">
+    <button aria-label="View battlefield" (click)="modal.close()"><ico name="X" /></button>
+    <small>{{ game.countries[game.player].name }} · {{ game.difficulty }} · {{ game.pace }}</small>
+    <h2 id="drill-title">{{ run.battle.title }}</h2>
+    <div class="summary">
+      <ico [name]="won ? 'Medal' : run.result ? 'Timer' : 'Flag'" />
+      <div>
+        <strong>{{ won ? run.result + ' medal' : run.result || 'Field orders' }}</strong>
+        <p>{{ duration(game.hour) }} elapsed · {{ duration(remaining) }} left</p>
+      </div>
+    </div>
+  </div>
+  <div class="paper">
+    @if (run.result) {
+      <div class="stats" role="status">
+        <span>{{ completed }} / 2 objectives</span>
+        <span>{{ game.ops.losses.toLocaleString('en-US') }} land combat losses</span>
+        @if (record) {
+          <b>{{ record }}</b>
+        }
+      </div>
+    }
+    <p>{{ feedback }}</p>
+    <div class="orders">
+      @for (t of run.targets; track t) {
+        <button [class.done]="t.done" (click)="modal.close(); review.emit(t.order)">
+          <b>
+            @if (t.done) {
+              <ico name="Check" />
+            } @else {
+              {{ $index + 1 }}
+            }
+          </b>
+          <span
+            ><strong>{{ t.order.kind }} · {{ t.order.place }}</strong>
+            <p>
+              {{
+                t.metAt !== undefined ? 'Completed at ' + duration(t.metAt) : goals[t.order.kind]
+              }}
+            </p>
+          </span>
+          <small>{{ status(t) === t.order.kind ? 'Preview' : status(t) }}</small><ico
+            name="ChevronRight"
+          />
+        </button>
+      }
+    </div>
+    <div class="times">
+      @for (name of medals; track name) {
+        <span [class.eligible]="name === (run.result || medal)" [attr.data-medal]="name">
+          <ico name="Medal" />{{ name }} · {{ run.plan.days[$index] }}d
+        </span>
+      }
+    </div>
+    @if (!run.result) {
+      <p class="hint">
+        Select a target to preview orders. Confirm each order, then run the clock. Meet both
+        objectives at once to finish.
+      </p>
+    }
+    <div class="actions">
+      <button [class.primary]="!!run.result" (click)="modal.close(); leave.emit()">
+        <ico name="ArrowLeft" />Return to campaign
+      </button>
+      <button (click)="modal.close(); retry.emit()"><ico name="RotateCcw" />Retry drill</button>
+      <button (click)="modal.close(); browse.emit()"><ico name="List" />All drills</button>
+    </div>
+    <p class="hint">
+      Practice uses a staged September 1939 map.
+      {{
+        recoverable
+          ? 'Reloading returns you to your original campaign.'
+          : 'Tab storage unavailable. Return to your campaign before reloading.'
+      }}
+    </p>
+  </div>
+</dialog>

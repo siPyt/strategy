@@ -85,6 +85,18 @@
         <ico name="Menu" />
       </button>
     </header>
+    @if (drill; as run) {
+      <field-drill
+        [run]="run"
+        [recoverable]="recoverable"
+        [record]="drillRecord"
+        (pause)="speed = 0"
+        (review)="reviewOrder($event)"
+        (retry)="drillBattle(run.battle)"
+        (browse)="openSeries()"
+        (leave)="leaveDrill()"
+      />
+    }
     <main [class.surveying]="surveying">
       <battle-map
         [atlas]="atlas"
@@ -95,6 +107,7 @@
         [preview]="plan?.path ?? emptyPath"
         [maneuverAxes]="activeManeuverAxes"
         [strikeIds]="strikeIds"
+        [drillTargets]="drill?.targets"
         [group]="operationGroup"
         [ring]="ring"
         [operation]="grand?.op"
@@ -102,6 +115,7 @@
         [choosingLine]="!!pickingFront"
         [inspecting]="tab === 'Command' && panel"
         (unitPicked)="focusSubunit($event)"
+        (targetPicked)="reviewOrder($event.order)"
         (zoomChange)="zoomChanged($event)"
         (surveyChange)="setSurvey($event)"
         [hour]="g.hour"
@@ -228,11 +242,19 @@
                 </button>
               </div>
               <div class="inner">
-                @if (g.hour === 0 && !introSkipped) {
+                @if (!drill && g.hour === 0 && !introSkipped) {
                   <div class="intro-card" role="region" aria-label="Before you begin briefing">
-                    <button type="button" class="intro-watch" (click)="watchIntro()">
+                    <button
+                      type="button"
+                      class="intro-watch"
+                      aria-label="Before you begin · 60s video"
+                      (click)="watchIntro()"
+                    >
                       <ico name="Play" />
-                      <span><b>Before you begin</b> · 60s video</span>
+                      <span>60s overview</span>
+                    </button>
+                    <button type="button" class="quick-drill" (click)="quickDrill()">
+                      <ico name="Medal" /> Play drill
                     </button>
                     <button
                       type="button"
@@ -240,7 +262,7 @@
                       aria-label="Skip before you begin prompt"
                       (click)="skipIntro()"
                     >
-                      Skip
+                      <ico name="X" />
                     </button>
                   </div>
                 }
@@ -486,7 +508,7 @@
                     </button>
                   }
                   <div class="grid">
-                    <button (click)="stop(true)"><ico name="Shovel" />Dig in</button>
+                    <button class="dig" (click)="stop(true)"><ico name="Shovel" />Dig in</button>
                     <button (click)="resupply()" title="20 steel · 7 days">
                       <ico name="ShieldPlus" />Reinforce
                     </button>
@@ -941,12 +963,17 @@
                           cancel.
                         </p>
                       }
-                      <button class="primary" (click)="order(route.target, route.mode, route.via)">
-                        Issue {{ route.mode.toLowerCase() }} order
-                      </button>
-                      <div class="grid">
-                        <button (click)="switchTab('Orders')">Change route</button
-                        ><button (click)="switchTab('Army')">Cancel</button>
+                      <div class="confirm-order">
+                        <button
+                          class="primary"
+                          (click)="order(route.target, route.mode, route.via)"
+                        >
+                          Issue {{ route.mode.toLowerCase() }} order
+                        </button>
+                        <div class="grid">
+                          <button (click)="switchTab('Orders')">Change route</button
+                          ><button (click)="switchTab('Army')">Cancel</button>
+                        </div>
                       </div>
                       <small>Route profile</small>
                       @for (leg of route.legs; track leg.key; let i = $index) {
@@ -1416,7 +1443,9 @@
                             (change)="navalPort = $any($event.target).value; map?.focus(navalPort)"
                           >
                             @for (p of navalDestinations; track p.name) {
-                              <option [value]="p.name">{{ p.name }} · {{ p.owner }}</option>
+                              <option [value]="p.name" [selected]="p.name === navalPort">
+                                {{ p.name }} · {{ p.owner }}
+                              </option>
                             }
                           </select>
                         } @else {
@@ -1440,7 +1469,7 @@
                           <p class="risk">{{ warning }}</p>
                         }
                         <button
-                          class="primary"
+                          class="primary dispatch"
                           [disabled]="!navalPort || !navalDestinations.length"
                           (click)="dispatchFleet()"
                         >
@@ -1753,7 +1782,7 @@
         title="Battleground Series · illustrated campaigns (B)"
         (click)="openSeries()"
       >
-        <ico name="Swords" />Battlegrounds
+        <ico name="Swords" />Battlegrounds<em class="drill-count">16 drills</em>
       </button>
       <button
         class="help"
@@ -2039,6 +2068,8 @@
     @if (series !== undefined) {
       <battleground-series
         [atlas]="atlas"
+        [rules]="g"
+        [practicing]="!!drill"
         [initial]="series"
         (dismiss)="series = undefined"
         (drill)="drillBattle($event)"

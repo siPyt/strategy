@@ -17,7 +17,7 @@ const add = (items: string[], key: string) => {
 };
 const remove = (items: string[], key: string) =>
   items.splice(0, items.length, ...items.filter((i) => i !== key));
-function war(a: Country, b: Country) {
+export function war(a: Country, b: Country) {
   for (const [c, d] of [
     [a, b],
     [b, a],

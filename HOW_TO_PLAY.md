@@ -550,9 +550,12 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 1. Select Battlegrounds at the bottom of the screen or press B. Sixteen campaigns run from Fall Weiss in 1939 to August Storm in 1945, including the Battle of the Atlantic, Pearl Harbor, Midway and Island Hopping.
 2. Each campaign plays as phases on the world map. Arrows show attacks, sea crossings, air strikes, supply and retreats. Red hatching marks encircled forces and gold outlines mark held anchors.
 3. Use Play or the arrow keys to step through the phases. Each phase explains what happened and why. The last phase gives the outcome.
-4. Read Lessons for your campaign, then select Start drill. A new campaign begins as the battle’s nation and the map frames the battlefield. Follow the drill steps with the game’s own orders.
+4. Select Start drill to practise two objectives on a staged September 1939 map. Play drill on the opening Army card goes straight to an exercise.
+5. Select a numbered target in the briefing, along the top of the map or on the map itself. Review the suggested route or naval mission and confirm the order. You can also choose your own units and tactics.
+6. Start the clock. Keep a supplied force at each land objective. Dig in needs level 2. For Midway, wait for the fleet to rebase before dispatching the strike.
+7. Meet both objectives at once to earn gold, silver or bronze. Open the drill title to check deadlines, retry, browse all drills or return to your campaign. Best times are kept on this device for each difficulty and pace.
 
-> Drills start in September 1939 with your current difficulty and pacing. Later battles show the strategy to practise, not the exact historical positions. Save before starting a drill.
+> Practice uses your current rules with local changes to deployments and opponents. Your campaign waits in the current tab. Drills leave manual and weekly saves untouched.
 
 ## Naval war
 

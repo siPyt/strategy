@@ -17,9 +17,32 @@ the colonial empires of 1939 are all playable or contestable.
 Select **Battlegrounds** at the bottom of the screen or press **B**. Sixteen
 illustrated campaigns, from Fall Weiss in 1939 to August Storm in 1945, play
 out phase by phase on the game's own map with animated attacks, landings, air
-strikes, supply lines, encirclements and retreats. Each one ends with lessons
-for your own campaign and a **Start drill** button that begins a new campaign
-as that battle's nation with the battlefield framed.
+strikes, supply lines, encirclements and retreats.
+
+### Play a field drill
+
+Use **Play drill** on the opening Army card or choose **Start drill** in any
+of the 16 lessons. Each exercise stages a local front on the September 1939
+map using your current pace and difficulty. Deployments, garrisons, borders
+and opponents are adjusted to practise the maneuver.
+
+1. Select a numbered objective in the briefing or on the map. Review the
+   suggested order, then issue it or choose your own force and route.
+2. Run the clock. Holding a sector requires a supplied, stationary command.
+   Digging in requires level 2. Naval strikes and bombardments count when
+   they hit. Patrols and fleet bases must still be in position at the finish.
+3. Meet both objectives together. The clock stops at the winning hour or
+   deadline. The report shows completion times and the medal earned.
+
+For a first run, try **Fall Weiss**. Preview and issue both motorized orders
+before starting the clock. For a naval challenge, try **Midway**. The clock
+pauses after rebasing so you can dispatch the strike on Wake.
+
+Open the drill title to retry, change exercises or **Return to campaign**.
+Your campaign waits in the same tab. If tab storage is available, reloading
+during practice restores the campaign and ends the drill. Exercises never
+write to the manual or weekly save slots. The series shows the fastest wins
+on this device for the current difficulty and pace.
 
 | # | Campaign | Theater | Strategy it teaches |
 | --- | --- | --- | --- |

@@ -25,6 +25,7 @@ import {
 } from '../../services/geography.service';
 import type { Marker } from './subcommands';
 import { alignment, FrontMap } from './front-lines';
+import type { DrillTarget } from '../../services/drill.service';
 
 export interface Token extends Box {
   army: Army;
@@ -497,6 +498,62 @@ export function drawCounter(
     ctx.fillText(text, w / 2 - size / 2 + 6, -h / 2 - 4);
   }
   ctx.restore();
+}
+
+// Offshore islands may be smaller than a pixel. Give every target a readable
+// label and a hit area, sharing the same occupied space as the unit counters.
+export function drillMarkers(
+  ctx: CanvasRenderingContext2D,
+  g: Game,
+  targets: DrillTarget[],
+  screen: (p: Point) => Point,
+  occupied: Box[],
+) {
+  const labels: (Box & { target: DrillTarget })[] = [];
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 12px "IBM Plex Sans"';
+  const places = new Set(targets.map((t) => t.order.place));
+  for (const place of places) {
+    const tasks = targets.filter((t) => t.order.place === place);
+    const target = tasks.find((t) => !t.done) ?? tasks[0];
+    const origin = screen(g.land[place]);
+    const label = (target.done ? '✓' : String(targets.indexOf(target) + 1)) + '  ' + place;
+    const w = Math.ceil(ctx.measureText(label).width) + 20;
+    const box = { ...origin, w, h: 28, target };
+    for (let step = 0; step < 48; step++) {
+      const angle = Math.PI * (-0.5 + step / 4);
+      const radius = 28 + 16 * Math.floor(step / 8);
+      box.x = origin.x + Math.cos(angle) * (radius + w / 2);
+      box.y = origin.y + Math.sin(angle) * radius;
+      if (!occupied.some((b) => overlaps(b, box))) break;
+    }
+    occupied.push(box);
+    labels.push(box);
+    const color = target.done ? '#9fe3b8' : '#ffda87';
+    ctx.beginPath();
+    ctx.moveTo(origin.x, origin.y);
+    ctx.lineTo(box.x, box.y);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#162735';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(origin.x, origin.y, 4, 0, 2 * Math.PI);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(box.x - w / 2, box.y - 12, w, 24, 4);
+    ctx.fillStyle = '#152535';
+    ctx.fill();
+    ctx.strokeStyle = ctx.fillStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillText(label, box.x, box.y);
+  }
+  ctx.restore();
+  return labels;
 }
 
 export function annotations(

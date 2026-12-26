@@ -47,6 +47,8 @@ export interface Fleet {
   progress?: number;
   duration?: number;
   readyAt: number;
+  lastStrike?: string;
+  lastBombardment?: string;
   ships: Ship[];
   sunk: number;
   auto?: boolean;

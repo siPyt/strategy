@@ -19,11 +19,20 @@
     </header>
     <div class="body">
       <nav aria-label="Battles">
-        <small>Campaigns · {{ series.length }}</small>
+        <small>Drills won · {{ completed }} / {{ series.length }}</small>
         <div class="list">
           @for (b of series; track b.id; let i = $index) {
             <button [attr.aria-current]="b === battle || null" (click)="select(b)">
-              <b>{{ i + 1 }}</b>
+              @if (records[b.id]; as time) {
+                <b
+                  [attr.data-medal]="medalFor(b.id, time)"
+                  [title]="medalFor(b.id, time) + ' · ' + duration(time)"
+                >
+                  <ico name="Medal" />
+                </b>
+              } @else {
+                <b>{{ i + 1 }}</b>
+              }
               <span>
                 <em>{{ b.theater }} · {{ year(b) }}</em>
                 {{ b.title }}
@@ -84,6 +93,32 @@
         </div>
       </section>
       <article tabindex="-1">
+        @let plan = drills[battle.id];
+        <div class="exercise">
+          <small><ico name="Target" />Field drill · {{ plan.days[2] }} days</small>
+          @for (o of plan.orders; track $index) {
+            <div>
+              <b>{{ $index + 1 }}</b>{{ o.kind }} · {{ o.place }}
+            </div>
+          }
+          <button class="jump" (click)="startDrill()">
+            <ico name="Flag" />Start drill as {{ nationName(battle.drill.nation) }}
+          </button>
+          <p class="note">
+            {{ rules.difficulty }} · {{ rules.pace }} · Staged in September 1939.
+            {{
+              practicing
+                ? 'Replaces this drill. Your campaign stays paused.'
+                : 'Your campaign stays paused and both saves stay intact.'
+            }}
+          </p>
+          @if (records[battle.id]; as time) {
+            <small
+              ><ico name="Medal" />{{ medalFor(battle.id, time) }} · Best
+              {{ duration(time) }}</small
+            >
+          }
+        </div>
         <small>Phase {{ phase + 1 }} of {{ battle.phases.length }} · {{ current.date }}</small>
         <h3>{{ current.title }}</h3>
         <p class="story">{{ current.text }}</p>
@@ -96,7 +131,7 @@
             <li>{{ l }}</li>
           }
         </ul>
-        <h4><ico name="Target" />Drill it in Battleground</h4>
+        <h4><ico name="Target" />In a full campaign</h4>
         <ol>
           @for (s of battle.drill.steps; track $index) {
             <li>
@@ -104,13 +139,6 @@
             </li>
           }
         </ol>
-        <button class="jump" (click)="startDrill()">
-          <ico name="Flag" />Start drill as {{ nationName(battle.drill.nation) }}
-        </button>
-        <p class="note">
-          A drill starts a new campaign on 1 September 1939 with your current difficulty and pacing,
-          then frames the battlefield. Save first to keep your current campaign.
-        </p>
       </article>
     </div>
   </div>

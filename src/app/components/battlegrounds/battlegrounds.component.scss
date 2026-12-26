@@ -306,6 +306,39 @@ ol li {
     border: 1px solid #e6be7c55;
   }
 }
+.list button b[data-medal] {
+  background: #091723;
+  color: var(--gold);
+  &[data-medal='Silver'] {
+    color: #c1d9e8;
+  }
+  &[data-medal='Bronze'] {
+    color: #e99f70;
+  }
+}
+.exercise {
+  padding: 13px 15px;
+  border: 1px solid #dbc18752;
+  border-radius: 5px;
+  margin-bottom: 19px;
+  background: linear-gradient(110deg, #29373f, #111f2b);
+  small,
+  div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  small {
+    margin-bottom: 6px;
+  }
+  small:last-child {
+    margin: 8px 0 0;
+  }
+  b {
+    color: var(--gold);
+    font-family: var(--display);
+  }
+}
 .jump {
   width: 100%;
   margin-top: 8px;

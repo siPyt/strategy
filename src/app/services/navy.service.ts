@@ -823,6 +823,7 @@ function executeCarrierStrike(g: Game, f: Fleet) {
   }
   const air = fleetScore(g, f).air;
   if (air > 0 && atWar(g, f.nation, p.owner)) {
+    f.lastStrike = p.name;
     const hit = Math.min(35, Math.round(air * 0.35));
     p.damage = clamp(p.damage + hit);
     p.raidUntil = Math.max(p.raidUntil, g.hour + 36);
@@ -922,6 +923,7 @@ export function tickNavy(g: Game) {
     }
 
     if (f.mission === 'Bombard' && atPort && atWar(g, f.nation, atPort.owner) && c.stock.oil >= 2) {
+      f.lastBombardment = atPort.name;
       c.stock.oil -= 2;
       const gun = fleetScore(g, f).gun;
       atPort.damage = clamp(atPort.damage + Math.min(10, Math.round(gun * 0.1)));
