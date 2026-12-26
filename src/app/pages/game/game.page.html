@@ -1945,6 +1945,9 @@
                 @for (t of menu; track t[0]) {
                   <button (click)="show(t[0])"><ico [name]="t[1]" />{{ t[0] }}</button>
                 }
+                <button class="danger" (click)="signOutWarRoom()">
+                  <ico name="LogOut" />Sign out of War Room
+                </button>
               }
               @case ('Choose nation') {
                 @if (choice === 'DE') {

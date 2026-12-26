@@ -4,9 +4,11 @@ import {
   inject,
   Injector,
   Component,
+  EventEmitter,
   HostListener,
   OnDestroy,
   OnInit,
+  Output,
   ViewChild,
 } from '@angular/core';
 import { IonApp } from '@ionic/angular/standalone';
@@ -215,7 +217,7 @@ const fmtNumber = new Intl.NumberFormat('en-US');
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
-  selector: 'battle-game',
+  selector: 'battle-campaign',
   imports: [
     IonApp,
     MapComponent,
@@ -230,6 +232,12 @@ const fmtNumber = new Intl.NumberFormat('en-US');
   styleUrl: './game.page.scss',
 })
 export class GamePage implements OnInit, OnDestroy {
+  @Output() logout = new EventEmitter<void>();
+  signOutWarRoom() {
+    this.speed = 0;
+    this.dialog = undefined;
+    this.logout.emit();
+  }
   readonly desks = desks;
   manual?: string;
   intro = false;

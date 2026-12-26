@@ -1,3 +1,15 @@
+# 2026.12.26-00001 · 26 December 2026
+
+Added a WWII Supreme Headquarters War Room login gate (`login.component.ts`,
+`auth.service.ts`, `app.component.ts`) requiring authorized credentials before
+mounting the campaign simulation or map, with show/hide password toggle,
+optional device session persistence, and a **Sign out of War Room** action in
+the Campaign menu that locks the application while preserving saved campaigns.
+Added unit (`auth.test.ts`) and desktop/mobile Playwright E2E coverage
+(`login.spec.ts`). Followed the shared global, Angular and TypeScript guides
+with the Expert Prompt Engineer, JavaScript Game Developer and UI/UX Designer
+personas.
+
 # 2026.12.25-00021 · 25 December 2026
 
 Added two live objectives and a timed medal challenge to each of the 16
