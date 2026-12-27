@@ -1,4 +1,4 @@
-import { Army, Game, Mode, atWar, height } from '../models/game.types';
+import { Army, Game, Mode, CombatBreakdown, atWar, height } from '../models/game.types';
 import { retaliationWarning } from './campaign-rules';
 import {
   checkRoute,
@@ -8,6 +8,7 @@ import {
   dailyFuel,
   dailyCondition,
   progressPerHour,
+  marchRest,
   congestion,
   rationHours,
   convoyDistance,
@@ -39,6 +40,12 @@ export interface Estimate {
   hours: number;
   warnings: string[];
   fatigue: number;
+  morale: number;
+  restHours: number;
+  approachSupply: number;
+  breakdown: CombatBreakdown;
+  opposition: number;
+  defenders: { name: string; commander: string; breakdown: CombatBreakdown; power: number }[];
   enemy: number;
   strength: number;
   ratio: number;
@@ -63,6 +70,7 @@ export function estimate(
   const legs: Leg[] = [],
     warnings = new Set<string>();
   let hours = 0,
+    restHours = 0,
     distance = 0;
   // Forecast only our column. Weather, traffic, stock replenishment and enemy action
   // remain unknown. Keep training expenditure and condition changes off the live state.
@@ -96,11 +104,15 @@ export function estimate(
       duration: travelHours(future, projected, p, mode),
     });
     projected.supply = trace(future, projected).supply;
+    const started = future.hour;
     while (order.progress < 0.999999) {
       future.hour++;
-      order.elapsed++;
-      if (!sea && !rail) order.duration = travelHours(future, projected, p, mode);
-      order.progress += progressPerHour(projected, traffic);
+      if (marchRest(future, projected)) restHours++;
+      else {
+        order.elapsed++;
+        if (!sea && !rail) order.duration = travelHours(future, projected, p, mode);
+        order.progress += progressPerHour(projected, traffic);
+      }
       if (order.progress >= 0.999999) break;
       if (future.hour === a.truckUntil) projected.supply = trace(future, projected).supply;
       if (future.hour % 24 === 0) {
@@ -109,7 +121,7 @@ export function estimate(
           warnings.add('This force risks breaking before arrival. Rest or restore supply first.');
       }
     }
-    const duration = order.elapsed;
+    const duration = future.hour - started;
     const d = sea ? Math.round(convoyDistance(g, a.nation, from, p)) : profile.distance;
     if (traffic) warnings.add('Road congestion near ' + from.name + ' halves speed.');
     if (!sea && !rail && (p.weather === 'Blizzard' || p.weather === 'Mud'))
@@ -132,18 +144,32 @@ export function estimate(
     approach = from;
     from = p;
   }
-  const fuel = sea ? 24 : mode === 'Motorized' ? Math.ceil((hours / 24) * dailyFuel(a)) : 0;
+  const fuel = sea
+    ? 24
+    : mode === 'Motorized'
+      ? Math.ceil(((hours - restHours) / 24) * dailyFuel(a))
+      : 0;
   const hostile = atWar(g, a.nation, dest.owner);
   const response = retaliationWarning(g, dest);
   if (response) warnings.add(response);
   const fatigue = Math.round(projected.fatigue);
-  const strength = Math.round(deployment(future, [projected], dest, true, 1).power);
+  const morale = Math.round(projected.morale);
+  if (morale < Math.round(a.morale)) {
+    const cause =
+      projected.supply === 0 ? 'Isolation' : projected.hunger ? 'Short rations' : 'Exposure';
+    warnings.add(
+      cause + ' may cost ' + (Math.round(a.morale) - morale) + ' morale before contact.',
+    );
+  }
   const observed = !!observation(g, dest);
   const contacts = g.armies.filter(
     (b) => b.at === target && atWar(g, a.nation, b.nation) && visible(g, b),
   );
   const enemy = contacts.reduce((sum, b) => sum + b.troops, 0);
-  const opposition = deployment(future, contacts, dest, false, 1).power;
+  const assault = deployment(future, [projected], dest, true, 1, contacts);
+  const strength = Math.round(assault.power);
+  const defense = deployment(future, contacts, dest, false, 1, [projected]);
+  const opposition = defense.power;
   const projectedLand = hostile
     ? { ...g.land, [target]: { ...dest, owner: a.nation, damage: 65 } }
     : g.land;
@@ -173,6 +199,17 @@ export function estimate(
     distance,
     hours,
     fatigue,
+    morale,
+    restHours,
+    approachSupply: projected.supply,
+    breakdown: assault.line[0].breakdown,
+    opposition: Math.round(opposition),
+    defenders: defense.line.map(({ a, breakdown, power }) => ({
+      name: a.name,
+      commander: a.commander,
+      breakdown,
+      power: Math.round(power),
+    })),
     warnings: [...warnings],
     enemy,
     strength,

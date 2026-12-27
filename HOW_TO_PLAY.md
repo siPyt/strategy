@@ -8,9 +8,10 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 - [Armies](#armies)
 - [Campaign](#campaign)
 - [Orders](#orders)
-- [Combat](#combat)
-- [Supply](#supply)
 - [Industry](#industry)
+- [Combat](#combat)
+- [Navy](#navy)
+- [Supply](#supply)
 - [Diplomacy](#diplomacy)
 - [Air ops](#air-ops)
 - [Map](#map)
@@ -170,6 +171,17 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 > On Medium, a declaration, canceled march or reconnaissance flight alone does not trigger retaliation. A signed armistice clears the first strike.
 
+### War council · weekly strategy
+
+![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
+
+1. Press W or select War council. Leave time paused to review the campaign directive and threatened roads. Select a supply cut to inspect the map or open the encirclement planner to coordinate the wings.
+2. Pick an owned sector. Offensive gives +20% attack from that base and its linked sectors. Defense gives +18% defense and automatically digs in resting troops. Refit restores two equipment points daily at rest.
+3. Deploying costs 12 steel and 8 fuel. Allow three days until the next 06:00. The staff is committed for 14 days and draws daily upkeep while active. Both HQ and troops need 40% supply. Raids and heavy damage disrupt the base. Losing it costs a week to rebuild.
+4. Advance to the next weekly review. Normal urgent pauses still apply. Return with W after giving orders. The report compares actual changes in territory, battle losses, support, reserves and stores.
+
+> The Supply map outlines headquarters coverage in gold. On Medium and Hard, enemy staffs can concentrate on their own fronts and rearm field units. Their rules of engagement still apply.
+
 ### Win the campaign or prevent surrender
 
 ![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
@@ -259,7 +271,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 1. March covers a base 22 km per day. Forced raises this to 31.9 km but increases fatigue and reduces combat power while moving.
 2. Motorized starts at 68 km per day. It needs 5 fuel and 25% equipment to start. Vehicles consume fuel hourly and switch to foot travel when fuel runs out.
-3. Rail needs 20 coal and a free, friendly rail route. Avoid marshes and damage above 20%. A force in transit has no combat power and reassembles for three days on arrival.
+3. March, Motorized and Forced columns rest automatically at 65% fatigue and resume at 35%. The forecast includes these stops. Fed troops in supply keep their morale on the road. Watch for hunger, isolation and hostile action.
+4. Rail needs 20 coal and a free, friendly rail route. Avoid marshes and damage above 20%. A force in transit has no combat power and reassembles for three days on arrival.
 
 > Shared approaches and fatigue above 75% each halve movement speed. Below 80% supply a moving column pauses every fourth hour.
 
@@ -273,7 +286,70 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 > Evacuation leaves only 12% of equipment. An amphibious attacker fights at 58% of its usual power. Storms or raids can delay the crossing. Convoys follow the world sea lanes, so search “straits” before sailing past an enemy coast.
 
+## Industry
+
+### Raise forces · divisions, corps and armies
+
+![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
+
+1. Open War council → Raise forces. Select a capital or controlled home depot, then choose infantry or armor and a formation of 15,000, 50,000 or 150,000 troops.
+2. Compare steel, training days and free industrial capacity. Begin training reserves the recruits, materials and factories immediately. Several formations can train together.
+3. Protect the training site. Control, at least 60% supply, working facilities and enough factories are required. Cancel to recover recruits and unused steel. Graduates enter the field fully equipped with 90% morale.
+
+> For an emergency, Industry → Raise reserves still creates a green corps at once. War council training takes place off the front.
+
+### Free up industrial capacity (IC)
+
+![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
+
+1. Open Production to compare total capacity with free IC. Each construction project uses 12 IC and each equipment batch uses 8.
+2. Wait for construction or production to finish, or cancel a batch to release its line and recover part of the steel.
+3. Check Briefing → Factory shifts. Overtime trades 8 support for 24 IC. It requires at least 9 support and can be chosen only once.
+
+> Losing home territory reduces capacity. Below 35% war support the industry multiplier drops to 55%. Raising a new corps needs 15 free IC. Reinforcement needs 10.
+
+### Manage steel, fuel, grain and manpower
+
+![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
+
+1. Open National report for stocks and daily changes. Map layers → Resources shows what each sector produces. Damage reduces output.
+2. Coal and free industrial capacity support steelmaking. Build a synthetic refinery to convert coal into fuel. Trade can bring in a partner’s surplus.
+3. Manpower is finite. Recruiting, replacing losses and construction draw from reserves. Engineers return when their project finishes. Prisoners return to reserves after the last war ends in an armistice.
+
+> If steel is low, check active training and combat. For fuel shortages, halt motorized marches and review sortie costs.
+
+### Build forts, depots, ports and airbases
+
+![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
+
+1. Open Industry. Under Engineering select a province you control. Each sector can run one construction project at a time.
+2. Choose an installation to start construction. Keep 12 free IC, 500 reservists and the displayed steel cost available. Ports need a coast.
+3. Check days remaining in Industry. Upgrades cost more steel and time. Level III unlocks in January 1941.
+
+> Choose a depot for throughput, a fort for defense or a radar site for interception. Losing a sector cancels work there.
+
+### Produce and deploy support equipment
+
+![Video Walkthrough · Combined Arms Multipliers](src/assets/demos/combined.svg)
+
+1. Open Production and order a batch with the displayed steel and 8 free IC. When it finishes, the equipment enters field stores.
+2. Select a supplied formation and tap the commander’s name. Pick an item under Support stores to use it.
+3. Shells add 25% power for three days. A motor pool costs 18 fuel and improves supply and speed for seven days. Pontoons offset river penalties for ten days.
+
+> A field workshop immediately restores up to 15 equipment points. Manufacturing a batch alone does not equip an army.
+
 ## Combat
+
+### Generals, armament and force ratios
+
+![Video Walkthrough · Combined Arms Multipliers](src/assets/demos/combined.svg)
+
+1. Open War council → Army & equipment. Compare officers and their specialties. Exchanging two staffs ties up both armies for three daily updates at 42% power. Weapons and experience stay with the troops.
+2. Order a specialist attachment for one army at a time. Halt in at least 40% supply outside combat to receive it. Heavy artillery needs steel. Anti-tank guns counter armor. Engineers excel in rough ground and river assaults. Tanks need fuel and open ground.
+3. Use armor and infantry together. Each must make up at least 15% of the troops and 2,500 people. Eligible formations need 40% supply and 50% equipment. A mixed force gains 15% power, another 10% with a barrage or heavy guns and 10% with fighter cover in clear weather.
+4. Open Compare combat factors before an attack or expand a command in Battles. Power starts with troops in line. Each doubling beyond full frontage adds 42 percentage points from reserve rotations. Cohesion divides morale pressure. Experience adds up to 45% power.
+
+> Armor consumes fuel in battle. Half equipment condition leaves about 44% of full power before other factors. Isolated units grow weaker as they use up rations. Use Supply to check escape routes before attacking.
 
 ### How to fight and win battles · 5 golden rules
 
@@ -317,6 +393,18 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 3. Coordinate attacks from different neighboring sectors. Each approach needs at least 2,500 troops and 5% of attacking strength to count. Two qualifying approaches give a 35% attack bonus.
 
 > Forces arriving in the same hour join a single exchange. Crossing a river normally reduces attack power by 22%. A pontoon train cancels that penalty.
+
+## Navy
+
+### Carrier air groups and interception
+
+![Video Walkthrough · Carriers, Wolfpacks & Shipyards](src/assets/demos/navy.svg)
+
+1. Select a carrier fleet in Navy. Strike sends 80% of ready aircraft, Balanced 60%, Screen 35%. A quarter of each wave flies escort. The remaining ready fighters patrol over the ships.
+2. Dispatch Strike against a hostile coast. The fleet sails to within 450 km and launches offshore. Watch the aircraft fly out and return. Storms or blizzards over the target at impact recall the wave.
+3. Read the Admiralty action log. Fighters and anti-aircraft fire reduce the wave. Bombers attack the largest stationary enemy task force and its harbor. Aircraft that survive return to the decks. The fleet then withdraws.
+
+> Each carrier holds 60 aircraft. Below 30% hull it cannot launch. Aircraft replacements cost two steel each at base, up to three per port level per day. Allow 36 hours after a strike to rearm.
 
 ## Supply
 
@@ -364,48 +452,6 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 5. Choose Show retreat in the alert or War log → Find army. The orange arrows replay the withdrawal. Army shows the morale when the force broke, its route and the hours until it can move again. The clock counts down at the normal campaign speed. Battles keeps the retreat in the field report.
 
 > Forces with no escape, no supply or too few survivors can surrender instead. Losing large formations can sharply reduce national support.
-
-## Industry
-
-### Free up industrial capacity (IC)
-
-![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
-
-1. Open Production to compare total capacity with free IC. Each construction project uses 12 IC and each equipment batch uses 8.
-2. Wait for construction or production to finish, or cancel a batch to release its line and recover part of the steel.
-3. Check Briefing → Factory shifts. Overtime trades 8 support for 24 IC. It requires at least 9 support and can be chosen only once.
-
-> Losing home territory reduces capacity. Below 35% war support the industry multiplier drops to 55%. Raising a new corps needs 15 free IC. Reinforcement needs 10.
-
-### Manage steel, fuel, grain and manpower
-
-![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
-
-1. Open National report for stocks and daily changes. Map layers → Resources shows what each sector produces. Damage reduces output.
-2. Coal and free industrial capacity support steelmaking. Build a synthetic refinery to convert coal into fuel. Trade can bring in a partner’s surplus.
-3. Manpower is finite. Recruiting, replacing losses and construction draw from reserves. Engineers return when their project finishes. Prisoners return to reserves after the last war ends in an armistice.
-
-> If steel is low, check active training and combat. For fuel shortages, halt motorized marches and review sortie costs.
-
-### Build forts, depots, ports and airbases
-
-![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
-
-1. Open Industry. Under Engineering select a province you control. Each sector can run one construction project at a time.
-2. Choose an installation to start construction. Keep 12 free IC, 500 reservists and the displayed steel cost available. Ports need a coast.
-3. Check days remaining in Industry. Upgrades cost more steel and time. Level III unlocks in January 1941.
-
-> Choose a depot for throughput, a fort for defense or a radar site for interception. Losing a sector cancels work there.
-
-### Produce and deploy support equipment
-
-![Video Walkthrough · Combined Arms Multipliers](src/assets/demos/combined.svg)
-
-1. Open Production and order a batch with the displayed steel and 8 free IC. When it finishes, the equipment enters field stores.
-2. Select a supplied formation and tap the commander’s name. Pick an item under Support stores to use it.
-3. Shells add 25% power for three days. A motor pool costs 18 fuel and improves supply and speed for seven days. Pontoons offset river penalties for ten days.
-
-> A field workshop immediately restores up to 15 equipment points. Manufacturing a batch alone does not equip an army.
 
 ## Diplomacy
 

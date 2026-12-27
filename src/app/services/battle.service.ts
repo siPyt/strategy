@@ -14,69 +14,98 @@ import {
 import { combatRate } from './campaign-rules';
 import { shoreSupport } from './navy.service';
 
-export function power(g: Game, a: Army, target: Province, attack: boolean, flanks = 1) {
+import { armored, fieldPriority, leadership, weaponEffect, weaponName } from './command.service';
+import type { CombatBreakdown } from '../models/game.types';
+import { useStores } from './operations.service';
+import { sortie } from './recon.service';
+
+function combatFactors(
+  g: Game,
+  a: Army,
+  target: Province,
+  attack: boolean,
+  flanks: number,
+  reserves: number,
+  enemyArmor: number,
+): CombatBreakdown {
   const d = dateCode(g),
     c = g.countries[a.nation],
     from = g.land[a.at];
-  let result = a.troops * (0.3 + (0.7 * a.morale) / 100) * (0.25 + (0.75 * a.equipment) / 100);
-  result *= 1 + Math.min(100, a.experience) * 0.0018;
-  if (a.supportUntil > g.hour) result *= 1.25;
-  if (a.coverUntil > g.hour && target.weather === 'Clear') result *= 1.15;
-  if (a.stance === 'Cautious') result *= attack ? 0.82 : 1.12;
-  if (a.stance === 'Assault') result *= attack ? 1.2 : 0.88;
+  const condition = 0.12 + 0.88 * (clamp(a.equipment) / 100) ** 1.45;
+  let readiness = (0.23 + (0.77 * a.morale) / 100) * (1 + clamp(a.experience) * 0.0045);
+  readiness *= 1 - 0.4 * clamp((a.fatigue - 15) / 60, 1);
+  if (a.training > 0) readiness *= 0.65;
+  if (a.assembling > 0) readiness *= 0.42;
+  if (a.order?.mode === 'Rail') readiness = 0;
+  if (a.order?.mode === 'Forced' && !a.order.schedule?.waiting) readiness *= 0.8;
+  if (a.supply < 80) readiness *= a.supply < 40 ? 0.35 : 0.7;
+  if (!a.supply) readiness *= 1 - 0.5 * Math.min(1, a.pocket / a.reserveDays);
+  if (a.hunger > 50) readiness *= 0.78;
+  if (c.stock.steel < 1) readiness *= 0.75;
+
+  let weaponsEffect = weaponEffect(g, a, target, attack, enemyArmor);
   if (a.armor) {
-    result *= c.stock.oil > 0 ? 1.37 : 0.62;
+    const open = target.terrain === 'plains';
+    const restricted = ['mountain', 'marsh', 'ridge'].includes(target.terrain);
+    weaponsEffect *= c.stock.oil <= 0 ? 0.5 : open ? 1.58 : restricted ? 0.86 : 1.17;
+    if (attack && target.weather === 'Mud') weaponsEffect *= 0.65;
     if (a.nation === 'DE')
-      result *= d >= 194307 ? 1.28 : d >= 194208 ? 1.18 : d >= 194101 ? 1.1 : 1;
-    if (a.nation === 'SU' && d >= 194009) result *= 1.18;
-    if (c.side === 'Allies' && d >= 194208) result *= 1.15;
-    if (d >= 194409 && c.stock.rare > 0) result *= 1.08;
+      weaponsEffect *= d >= 194307 ? 1.28 : d >= 194208 ? 1.18 : d >= 194101 ? 1.1 : 1;
+    if (a.nation === 'SU' && d >= 194009) weaponsEffect *= 1.18;
+    if (c.side === 'Allies' && d >= 194208) weaponsEffect *= 1.15;
+    if (d >= 194409 && c.stock.rare > 0) weaponsEffect *= 1.08;
   }
-  if (a.fatigue > 75) result *= 0.6;
-  if (a.training > 0) result *= 0.65;
-  if (a.assembling > 0) result *= 0.42;
-  if (a.order?.mode === 'Rail') return 0;
-  if (a.order?.mode === 'Forced' && !a.order.schedule?.waiting) result *= 0.8;
-  if (a.supply < 80) result *= a.supply < 40 ? 0.35 : 0.7;
-  if (a.hunger > 50) result *= 0.78;
+  let support = a.supportUntil > g.hour ? 1.25 : 1;
+  if (a.coverUntil > g.hour && target.weather === 'Clear') support *= 1.15;
+  const priority = fieldPriority(g, a);
+  if (attack && priority === 'offensive') support *= 1.2;
+  if (!attack && priority === 'defense') support *= 1.18;
+  let position = 1;
+  if (a.stance === 'Cautious') position *= attack ? 0.82 : 1.12;
+  if (a.stance === 'Assault') position *= attack ? 1.2 : 0.88;
   if (attack) {
     if (from.crossings[target.name] && a.bridgeUntil <= g.hour && a.trait !== 'Sappers')
-      result *= 0.78;
-    if (a.armor && target.weather === 'Mud') result *= 0.72;
-    if (flanks >= 2) result *= 1.35;
-    if (
-      flanks >= 2 &&
-      ['Operational Genius', 'Counter-Stroke Tactician', 'Deep Operations'].includes(a.trait)
-    )
-      result *= 1.23;
-    if (
-      a.trait === 'Panzer Spearhead' ||
-      a.trait === 'Kessel Breaker' ||
-      a.trait === 'Armored Counter-Attack'
-    )
-      result *= 1.2;
-    if (a.trait === 'Relentless Assault' || a.trait === 'Mobile Warfare Specialist') result *= 1.15;
-    if (a.trait === 'Artillery Shock' || a.trait === 'Master Coordinator') result *= 1.2;
-    if (height[target.terrain] > height[from.terrain])
-      result *= a.trait === 'High-Ground Master' ? 1.03 : 0.8;
+      position *= 0.78;
+    if (flanks >= 2) position *= 1.35;
+    if (height[target.terrain] > height[from.terrain] && a.trait !== 'High-Ground Master')
+      position *= 0.8;
     const sea = shoreSupport(g, a.nation, target);
-    if (a.order?.mode === 'Transport') result *= sea.escort ? 0.85 : 0.58;
-    if (sea.bombard) result *= 1.22;
+    if (a.order?.mode === 'Transport') position *= sea.escort ? 0.85 : 0.58;
+    if (sea.bombard) support *= 1.22;
   } else {
-    result *= 1 + height[target.terrain] * 0.125 + target.sites.fort * 0.17 + a.dug * 0.06;
-    if (
-      [
-        'High-Ground Defense',
-        'Methodical Preparation',
-        'National Redoubt',
-        'Prepared Defense',
-      ].includes(a.trait)
-    )
-      result *= 1.25;
-    if (a.trait === 'Static Fortification' && target.sites.fort) result *= 1.25;
-    if (target.name === 'Rastenburg' && wolf(g)) result *= 1.5;
+    position *= 1 + height[target.terrain] * 0.125 + target.sites.fort * 0.17 + a.dug * 0.06;
+    if (target.name === 'Rastenburg' && wolf(g)) position *= 1.5;
   }
-  return result;
+  return {
+    trait: a.trait,
+    weapons: (a.armor ? 'Armor · ' : '') + weaponName(a),
+    ...leadership(g, a, target, attack, flanks),
+    condition,
+    weaponsEffect,
+    readiness,
+    position,
+    support,
+    reserves,
+    combined: 1,
+  };
+}
+
+function effectivePower(men: number, f: CombatBreakdown) {
+  return (
+    men *
+    f.leadership *
+    f.condition *
+    f.weaponsEffect *
+    f.readiness *
+    f.reserves *
+    f.position *
+    f.support *
+    f.combined
+  );
+}
+
+export function power(g: Game, a: Army, target: Province, attack: boolean, flanks = 1) {
+  return effectivePower(a.troops, combatFactors(g, a, target, attack, flanks, 1, 0));
 }
 
 // Frontage represents the troops a sector can bring into action in one hour.
@@ -111,27 +140,47 @@ export function deployment(
   p: Province,
   attacking: boolean,
   fronts: number,
+  opposition: Army[] = [],
 ) {
   const total = strength(units);
   const capacity = frontage(p, fronts);
   const fraction = Math.min(1, capacity / Math.max(1, total));
-  const depthBonus =
-    total > capacity ? 1 + 0.22 * Math.min(1, (total - capacity) / Math.max(1, capacity)) : 1;
+  // Each doubling behind a full line adds another rotation of fresh troops.
+  // Armor exposure is weighted by men so a scout detachment cannot trigger a full counter.
+  const depthBonus = 1 + 0.42 * Math.log2(Math.max(1, total / capacity));
+  const enemyArmor = strength(opposition.filter(armored)) / Math.max(1, strength(opposition));
   let allocated = 0,
     seen = 0;
+  // Coordinated armor and foot columns require substantial, supplied elements
+  // actually in contact. A token detachment cannot confer combined arms.
+  const fit = units.filter(
+    (a) => a.supply >= 40 && a.equipment >= 50 && !a.assembling && a.order?.mode !== 'Rail',
+  );
+  const tanks = fit.filter((a) => armored(a) && g.countries[a.nation].stock.oil > 0);
+  const minimum = Math.max(2500, total * 0.15);
+  const mixed = strength(tanks) >= minimum && strength(fit.filter((a) => !armored(a))) >= minimum;
+  const fires = fit.some(
+    (a) =>
+      a.supportUntil > g.hour || (a.armament === 'guns' && g.countries[a.nation].stock.steel >= 1),
+  );
+  const air = p.weather === 'Clear' && fit.some((a) => a.coverUntil > g.hour);
+  const combined = mixed ? 1.15 + (fires ? 0.1 : 0) + (air ? 0.1 : 0) : 1;
   const line = units.map((a) => {
     seen += a.troops;
     const committed = Math.round(seen * fraction) - allocated;
     allocated += committed;
+    const breakdown = combatFactors(g, a, p, attacking, fronts, depthBonus, enemyArmor);
+    if (fit.includes(a)) breakdown.combined = combined;
     return {
       a,
       committed,
       attacking,
       initial: a.troops,
-      power: (power(g, a, p, attacking, fronts) * committed * depthBonus) / Math.max(1, a.troops),
+      breakdown,
+      power: effectivePower(committed, breakdown),
     };
   });
-  return { line, committed: allocated, power: line.reduce((s, x) => s + x.power, 0) };
+  return { line, combined, committed: allocated, power: line.reduce((s, x) => s + x.power, 0) };
 }
 type Line = ReturnType<typeof deployment>['line'];
 
@@ -181,7 +230,7 @@ function encounter(g: Game, p: Province, line: Line, fronts: number) {
     force.power = 0;
     force.committed = 0;
   }
-  for (const { a, initial, attacking, committed, power } of line) {
+  for (const { a, initial, attacking, committed, power, breakdown } of line) {
     let f = record.forces.find((t) => t.id === a.id);
     if (!f) {
       f = {
@@ -207,6 +256,7 @@ function encounter(g: Game, p: Province, line: Line, fronts: number) {
     Object.assign(f, {
       present: true,
       committed,
+      breakdown,
       power: Math.round(power),
       morale: a.morale,
       equipment: a.equipment,
@@ -237,6 +287,22 @@ function encounter(g: Game, p: Province, line: Line, fronts: number) {
   record.fronts = fronts;
   record.frontage = frontage(p, fronts);
   const factors: string[] = [];
+  for (const [side, units] of [
+    ['Attacking', attack],
+    ['Defending', defenses],
+  ] as const) {
+    const combined = Math.max(...units.map((u) => u.breakdown.combined));
+    if (combined > 1)
+      factors.push(
+        side +
+          ' combined arms · +' +
+          Math.round(100 * (combined - 1)) +
+          '% for coordinated formations.',
+      );
+    const depth = units[0].breakdown.reserves;
+    if (depth > 1)
+      factors.push(side + ' reserves · +' + Math.round(100 * (depth - 1)) + '% sustained power.');
+  }
   if (fronts > 1)
     factors.push(
       'Converging attacks raise firepower by 35% and increase pressure on defender morale.',
@@ -293,35 +359,63 @@ export function attackShare(b: Battle) {
 }
 
 export function fight(g: Game, p: Province, attackers: Army[], defenders: Army[]) {
+  for (const a of attackers) {
+    if (a.nation !== g.player || !a.order) continue;
+    if (a.order.coverBaseOnContact) {
+      const base = a.order.coverBaseOnContact;
+      a.order.coverBaseOnContact = undefined;
+      if (a.coverUntil <= g.hour) {
+        const error = sortie(g, base, a.at, 'Air cover');
+        if (error) report(g, a.name + ' missed its planned fighter cover. ' + error);
+      }
+    }
+    if (!a.order.barrageOnContact) continue;
+    a.order.barrageOnContact = false;
+    if (a.supportUntil > g.hour) continue;
+    const error = useStores(g, a, 'shells');
+    if (error) report(g, a.name + ' missed its planned barrage. ' + error);
+  }
   const fronts = directions(attackers);
-  const attack = deployment(g, attackers, p, true, fronts);
-  const defense = deployment(g, defenders, p, false, fronts);
+  const attack = deployment(g, attackers, p, true, fronts, defenders);
+  const defense = deployment(g, defenders, p, false, fronts, attackers);
   const lines = [...attack.line, ...defense.line];
-  const ratio = Math.max(0.2, Math.min(5, attack.power / Math.max(1, defense.power)));
+  const ratio = attack.power / Math.max(1, defense.power);
   const broken: Army[] = [];
-  // Both sides fire using their strength at the beginning of the hour.
-  for (const { a, committed, attacking } of lines) {
+  // Both sides fire with their opening strength. Distribute incoming fire across
+  // the line, then apply each formation's resilience. No minimum return fire.
+  const wears = new Map<string, number>();
+  for (const { a, committed, attacking, power, breakdown } of lines) {
     const own = attacking ? attack : defense,
       opponent = attacking ? defense : attack;
     const risk = a.stance === 'Assault' ? 1.24 : a.stance === 'Cautious' ? 0.78 : 1;
-    const stress = attacking ? 1 / ratio : ratio;
-    const exposed =
-      combatRate(g) *
-      committed *
-      Math.min(1, (3 * opponent.committed) / Math.max(1, own.committed));
-    const pressure = exposed / Math.max(1, a.troops);
+    const incoming = opponent.power / Math.max(1, own.committed);
+    const protection = Math.max(0.08, power / Math.max(1, committed));
+    const stress = incoming / protection;
+    const exposure = combatRate(g) * committed;
+    const pressure = exposure / Math.max(1, a.troops);
     const loss = Math.min(
       a.troops,
-      Math.ceil(exposed * (0.0006 + 0.001 * stress) * (0.8 + chance(g) * 0.4) * risk),
+      Math.ceil(
+        exposure *
+          Math.min(
+            0.07,
+            ((0.00155 * incoming) / Math.sqrt(protection)) * (0.9 + chance(g) * 0.2) * risk,
+          ),
+      ),
     );
+    if (armored(a)) wears.set(a.nation, (wears.get(a.nation) ?? 0) + exposure / 300000);
     a.fighting = true;
     a.losses += loss;
     if (a.nation === g.player) g.ops.losses += loss;
     a.experience = clamp(a.experience + 0.09 * pressure);
     a.troops -= loss;
-    a.equipment = clamp(a.equipment - 0.08 * stress * pressure);
+    a.equipment = clamp(a.equipment - 0.13 * Math.min(12, stress) * pressure);
     a.morale = clamp(
-      a.morale - (0.26 + 0.55 * stress) * pressure * (!attacking && fronts > 1 ? 1.5 : 1),
+      a.morale -
+        (Math.min(30, 0.2 * Math.sqrt(stress) + 0.6 * stress) *
+          pressure *
+          (!attacking && fronts > 1 ? 1.5 : 1)) /
+          breakdown.cohesion,
     );
     if (
       !attacking &&
@@ -334,6 +428,10 @@ export function fight(g: Game, p: Province, attackers: Army[], defenders: Army[]
       a.dug = Math.max(0, a.dug - 1);
     }
     if (a.morale < 15 || a.troops < Math.min(1000, a.strength * 0.1)) broken.push(a);
+  }
+  for (const [id, fuel] of wears) {
+    const stock = g.countries[id].stock;
+    stock.oil = Math.max(0, stock.oil - fuel);
   }
   const record = encounter(g, p, lines, fronts);
   const attackBroken = attackers.every((a) => broken.includes(a));

@@ -22,6 +22,16 @@ import { canInvade, combatRate, recordAttack } from './campaign-rules';
 import { available } from './economy.service';
 import { momentum } from './diplomacy.service';
 import { blockedPassage, seaRoute } from './sea.service';
+import {
+  aboard,
+  airGroup,
+  cancelRaid,
+  flyRaid,
+  hangars,
+  intercept,
+  planRaid,
+  replaceAircraft,
+} from './carrier.service';
 import { fleetDelegated } from './theater-command.service';
 
 export interface HullSpec {
@@ -541,12 +551,13 @@ export function fleetScore(g: Game, f: Fleet) {
   for (const s of f.ships) {
     const k = s.strength / 100;
     const spec = shipSpecs[s.hull];
-    air += spec.air * k;
+    air += spec.air;
     gun += spec.gun * k;
     torpedo += spec.torpedo * k;
     asw += spec.asw * k * radar;
     aa += spec.aa * k * radar;
   }
+  if (air) air *= airGroup(f).ready / hangars(f);
   return { air, gun, torpedo, asw, aa, total: air * 1.25 + gun + torpedo * 0.9 + asw * 0.5 };
 }
 
@@ -568,11 +579,16 @@ export function visibleFleet(g: Game, f: Fleet) {
 export function orderFleet(g: Game, f: Fleet, mission: NavalMission, destination = f.base): string {
   const c = g.countries[f.nation];
   if (!c || c.defeated || !f.ships.length) return 'Fleet unavailable.';
+  if (f.raid && g.hour >= f.raid.launch)
+    return g.hour < f.readyAt
+      ? 'Carrier air groups rearming or in flight.'
+      : 'Withdrawing from launch position.';
   const base = g.land[f.base];
   if (!base || !friendly(g, f.nation, base.owner) || !fleetPort(base, g))
     return 'Home naval base is closed or lost.';
   if (mission === 'Repair') {
     const back = f.at === f.base ? 0 : (seaRoute(g, f.nation, f.at, f.base)?.distance ?? 0);
+    cancelRaid(f);
     f.mission = 'Repair';
     if (back > 50) {
       f.target = f.base;
@@ -597,6 +613,8 @@ export function orderFleet(g: Game, f: Fleet, mission: NavalMission, destination
     return 'Carrier strike requires an operational aircraft carrier.';
   if (mission === 'Strike' && g.hour < f.readyAt)
     return `Carrier air groups rearming (${f.readyAt - g.hour}h left).`;
+  if (mission === 'Strike' && !airGroup(f).bombers)
+    return 'No operational strike aircraft. Repair and replenish at a friendly port.';
   if (mission === 'Strike' && ['Storm', 'Blizzard'].includes(dest.weather))
     return 'Severe storm prevents carrier flight operations.';
   if (mission === 'Bombard' && !countHull(f, 'Battleship') && !countHull(f, 'Cruiser'))
@@ -632,13 +650,19 @@ export function orderFleet(g: Game, f: Fleet, mission: NavalMission, destination
   c.stock.oil -= mission === 'Strike' || mission === 'Bombard' ? needFuel : needFuel * 0.4;
 
   if (
+    f.nation === g.player &&
     ['Strike', 'Bombard', 'Raiding', 'Intercept'].includes(mission) &&
     atWar(g, f.nation, dest.owner)
   )
     recordAttack(g, dest, 'Naval');
 
+  cancelRaid(f);
   f.mission = mission;
-  if (leg.distance < 40) {
+  if (mission === 'Strike') {
+    f.target = dest.name;
+    f.progress = 0;
+    planRaid(g, f, leg.distance);
+  } else if (leg.distance < 40) {
     f.at = dest.name;
     f.target = undefined;
     f.progress = undefined;
@@ -704,6 +728,7 @@ function applyDamage(
     }
   }
   target.ships = target.ships.filter((s) => s.strength > 0);
+  if (target.aircraft !== undefined) target.aircraft = aboard(target);
 }
 
 /**
@@ -727,36 +752,96 @@ export function resolveNavalBattle(
   const sunk: string[] = [];
   const scale = combatRate(g) === 1 ? 1 : 0.75;
 
-  // Phase 1: Carrier air wings strike before surface ships close range.
-  if (!storm && (a.air > 0 || (!airOnly && d.air > 0))) {
-    const aStrike = Math.max(0, a.air * 1.15 - d.aa * 0.42 - d.air * 0.25) * scale;
-    const dStrike = airOnly
-      ? d.aa * 0.12 * scale
-      : Math.max(0, d.air * 1.05 - a.aa * 0.42 - a.air * 0.2) * scale;
+  const phases: string[] = [];
+  const damage = (f: Fleet) => f.ships.reduce((sum, s) => sum + s.strength, 0);
+  // Both decks launch before damage is applied. A fleet already recovering a
+  // wave can scramble its remaining fighters, but cannot launch a second wave.
+  if (!storm) {
+    const aGroup = airGroup(attacker),
+      dGroup = airGroup(defender);
+    const prepare = (fleet: Fleet, enemy: Fleet, aa: number, strike: boolean) => {
+      const group = fleet === attacker ? aGroup : dGroup;
+      const screen = enemy === attacker ? aGroup : dGroup;
+      const airborne = strike && fleet.raid?.bombers ? fleet.raid : undefined;
+      if (!airborne && (fleet.raid || fleet.readyAt > g.hour || !group.bombers)) return 0;
+      const { bombers, escorts } = airborne ?? group;
+      const patrol = enemy.raid ? screen.ready : screen.patrol;
+      const result = intercept(bombers, escorts, aa, patrol);
+      if (airborne) {
+        airborne.lost = result.lost;
+        airborne.through = result.through;
+      } else {
+        fleet.aircraft = Math.max(0, aboard(fleet) - result.lost);
+        fleet.readyAt = g.hour + 36;
+      }
+      if (result.patrolLoss) enemy.aircraft = Math.max(0, aboard(enemy) - result.patrolLoss);
+      phases.push(
+        fleet.name +
+          ' launched ' +
+          bombers +
+          ' bombers and ' +
+          escorts +
+          ' escorts. ' +
+          patrol +
+          ' fighters intercepted. ' +
+          result.through +
+          ' bombers reached the target. ' +
+          result.lost +
+          ' attackers and ' +
+          result.patrolLoss +
+          ' interceptors lost.',
+      );
+      return result.through * 1.42 * scale * (strike ? 0.7 : 1);
+    };
+    const aStrike = prepare(attacker, defender, d.aa, airOnly);
+    const dStrike = airOnly ? 0 : prepare(defender, attacker, a.aa, false);
+    const own = damage(attacker),
+      foe = damage(defender);
     applyDamage(g, defender, aStrike, true, sunk, attacker);
-    if (!airOnly && d.air > 0) applyDamage(g, attacker, dStrike, true, sunk, defender);
-  }
+    applyDamage(g, attacker, dStrike, true, sunk, defender);
+    if (aStrike || dStrike)
+      phases.push(
+        'Air strikes · ' +
+          (own - damage(attacker)) +
+          ' attacker and ' +
+          (foe - damage(defender)) +
+          ' defender hull points lost.',
+      );
+  } else phases.push('Flight operations grounded by weather.');
 
   if (!airOnly && attacker.ships.length && defender.ships.length) {
     const a2 = fleetScore(g, attacker),
       d2 = fleetScore(g, defender);
+    let own = damage(attacker),
+      foe = damage(defender);
     // Phase 2: Surface gunnery (pure submarine packs stay submerged).
     if (!isSubPack(attacker) && !isSubPack(defender)) {
       applyDamage(g, defender, a2.gun * 0.68 * scale, false, sunk, attacker);
-      applyDamage(g, attacker, d2.gun * 0.64 * scale, false, sunk, defender);
+      applyDamage(g, attacker, d2.gun * 0.68 * scale, false, sunk, defender);
     }
+    phases.push(
+      'Gunnery · ' +
+        (own - damage(attacker)) +
+        ' attacker and ' +
+        (foe - damage(defender)) +
+        ' defender hull points lost.',
+    );
+    own = damage(attacker);
+    foe = damage(defender);
     // Phase 3: Torpedoes vs ASW destroyer screens.
+    const a3 = fleetScore(g, attacker),
+      d3 = fleetScore(g, defender);
     const aScreen = Math.min(0.75, countHull(attacker, 'Destroyer') * 0.28);
     const dScreen = Math.min(0.75, countHull(defender, 'Destroyer') * 0.28);
-    const aTorp = a2.torpedo * (1 - dScreen) * 0.72 * scale;
-    const dTorp = d2.torpedo * (1 - aScreen) * 0.68 * scale;
+    const aTorp = a3.torpedo * (1 - dScreen) * 0.72 * scale;
+    const dTorp = d3.torpedo * (1 - aScreen) * 0.72 * scale;
     applyDamage(g, defender, aTorp, true, sunk, attacker);
     applyDamage(g, attacker, dTorp, true, sunk, defender);
     // ASW counter-attack directly hunts enemy submarines.
-    if (countHull(defender, 'Submarine') && a2.asw > 0) {
+    if (countHull(defender, 'Submarine') && a3.asw > 0) {
       for (const sub of defender.ships.filter((s) => s.hull === 'Submarine'))
         sub.strength = Math.round(
-          sub.strength - (a2.asw * 0.55 * scale) / countHull(defender, 'Submarine'),
+          sub.strength - (a3.asw * 0.55 * scale) / countHull(defender, 'Submarine'),
         );
       for (const dead of defender.ships.filter((s) => s.strength <= 0)) {
         sunk.push(`${dead.name} (SS)`);
@@ -765,10 +850,10 @@ export function resolveNavalBattle(
       }
       defender.ships = defender.ships.filter((s) => s.strength > 0);
     }
-    if (countHull(attacker, 'Submarine') && d2.asw > 0) {
+    if (countHull(attacker, 'Submarine') && d3.asw > 0) {
       for (const sub of attacker.ships.filter((s) => s.hull === 'Submarine'))
         sub.strength = Math.round(
-          sub.strength - (d2.asw * 0.55 * scale) / countHull(attacker, 'Submarine'),
+          sub.strength - (d3.asw * 0.55 * scale) / countHull(attacker, 'Submarine'),
         );
       for (const dead of attacker.ships.filter((s) => s.strength <= 0)) {
         sunk.push(`${dead.name} (SS)`);
@@ -777,6 +862,13 @@ export function resolveNavalBattle(
       }
       attacker.ships = attacker.ships.filter((s) => s.strength > 0);
     }
+    phases.push(
+      'Torpedoes and ASW · ' +
+        (own - damage(attacker)) +
+        ' attacker and ' +
+        (foe - damage(defender)) +
+        ' defender hull points lost.',
+    );
   }
 
   for (const f of [attacker, defender]) {
@@ -790,7 +882,9 @@ export function resolveNavalBattle(
       : `Naval battle off ${place}`;
   const summary = sunk.length
     ? `Sunk: ${sunk.join(', ')}.`
-    : `${attacker.name} and ${defender.name} exchanged damage off ${place}.`;
+    : airOnly
+      ? 'Air attack against ' + defender.name + '. No ships sunk.'
+      : `${attacker.name} and ${defender.name} exchanged damage off ${place}.`;
   const action: NavalAction = {
     hour: g.hour,
     at: place,
@@ -798,6 +892,7 @@ export function resolveNavalBattle(
     attacker: `${attacker.name} (${attacker.nation})`,
     defender: `${defender.name} (${defender.nation})`,
     summary,
+    phases,
     sunk,
   };
   recordNavalAction(g, action);
@@ -810,32 +905,53 @@ export function resolveNavalBattle(
   return action;
 }
 
-function executeCarrierStrike(g: Game, f: Fleet) {
-  const p = g.land[f.at];
-  if (!p) return;
-  f.readyAt = g.hour + 36;
-  const enemies = (g.fleets ?? []).filter(
-    (e) => e.ships.length > 0 && e.at === p.name && atWar(g, f.nation, e.nation),
-  );
-  for (const enemy of enemies) {
-    if (!f.ships.length) break;
-    resolveNavalBattle(g, f, enemy, true);
+function executeCarrierStrike(g: Game, f: Fleet, p: Province) {
+  const wave = f.raid!;
+  const enemy = g.fleets
+    .filter((e) => e.ships.length && !e.target && e.at === p.name && atWar(g, f.nation, e.nation))
+    .sort((a, b) => fleetScore(g, b).total - fleetScore(g, a).total)[0];
+  // One wave has a finite bomb load. Commit most of it to the largest task
+  // force present and divert the remainder to harbor installations.
+  const action = enemy ? resolveNavalBattle(g, f, enemy, true) : undefined;
+  if (!enemy) {
+    const patrol = Math.min(24, p.sites.airbase * 6);
+    const result = intercept(wave.bombers, wave.escorts, p.sites.radar * 22, patrol);
+    wave.lost = result.lost;
+    wave.through = result.through;
   }
-  const air = fleetScore(g, f).air;
-  if (air > 0 && atWar(g, f.nation, p.owner)) {
+  const hit = Math.min(35, Math.round((wave.through ?? 0) * (enemy ? 0.18 : 0.6)));
+  if (hit) {
     f.lastStrike = p.name;
-    const hit = Math.min(35, Math.round(air * 0.35));
     p.damage = clamp(p.damage + hit);
     p.raidUntil = Math.max(p.raidUntil, g.hour + 36);
     for (const unit of g.armies.filter((a) => a.at === p.name && atWar(g, f.nation, a.nation))) {
       unit.morale = clamp(unit.morale - hit * 0.35);
       unit.troops = Math.round(unit.troops * (1 - hit / 350));
     }
-    if (!enemies.length && (f.nation === g.player || p.owner === g.player))
-      report(g, `Carrier strike hit ${p.name} · port and airfield damaged (${hit}%).`, true);
   }
-  // After launching the carrier strike, return to base to rearm and refuel.
-  if (f.ships.length) orderFleet(g, f, 'Patrol', f.base);
+  const message = hit ? 'Harbor damage +' + hit + ' · closed for 36h.' : 'No hits on the harbor.';
+  if (action) action.phases!.push(message);
+  else {
+    recordNavalAction(g, {
+      hour: g.hour,
+      at: p.name,
+      title: 'Carrier strike on ' + p.name,
+      attacker: f.name,
+      defender: p.name,
+      sunk: [],
+      summary: message,
+      phases: [
+        wave.bombers +
+          ' bombers and ' +
+          wave.escorts +
+          ' escorts flew against shore defenses. ' +
+          wave.lost +
+          ' aircraft lost.',
+      ],
+    });
+    if (f.nation === g.player || p.owner === g.player)
+      report(g, 'Carrier strike on ' + p.name + ' · ' + message, true);
+  }
 }
 
 function onStationArrival(g: Game, f: Fleet) {
@@ -845,7 +961,9 @@ function onStationArrival(g: Game, f: Fleet) {
     return;
   }
   if (f.mission === 'Strike') {
-    executeCarrierStrike(g, f);
+    // Pre-council saves may already be sailing under a legacy strike order.
+    f.target = f.at;
+    planRaid(g, f, 0);
     return;
   }
   const enemies = (g.fleets ?? []).filter(
@@ -867,6 +985,7 @@ function relocateLostBases(g: Game) {
       .filter((p) => friendly(g, f.nation, p.owner) && fleetPort(p, g))
       .sort((a, b) => km(g.land[f.at], a) - km(g.land[f.at], b))[0];
     if (fallback) {
+      cancelRaid(f);
       f.base = fallback.name;
       f.at = fallback.name;
       f.target = undefined;
@@ -882,6 +1001,10 @@ export function tickNavy(g: Game) {
   if (!g.fleets) return;
   for (const f of g.fleets) {
     if (!f.ships.length || g.countries[f.nation]?.defeated) continue;
+    if (f.raid) {
+      flyRaid(g, f, executeCarrierStrike);
+      continue;
+    }
     if (f.target && f.duration) {
       f.progress = (f.progress ?? 0) + 1 / f.duration;
       if (f.progress >= 0.999999) {
@@ -910,6 +1033,7 @@ export function tickNavy(g: Game) {
       friendly(g, f.nation, atPort.owner) &&
       fleetPort(atPort, g)
     ) {
+      replaceAircraft(g, f, atPort);
       const rate = f.mission === 'Repair' ? 7 + atPort.sites.port * 3 : 2 + atPort.sites.port;
       let repaired = false;
       for (const s of f.ships) {
@@ -1101,6 +1225,7 @@ export function advanceShipyard(g: Game) {
       };
       g.fleets.push(fleet);
     }
+    if (slip.hull === 'Carrier') fleet.aircraft = aboard(fleet) + 60;
     fleet.ships.push({
       id: slip.id,
       name: slip.name,

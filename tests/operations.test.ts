@@ -170,8 +170,9 @@ describe('Geography and planning', () => {
     const before = JSON.stringify(g);
     const forced = estimate(g, a, 'Dresden', 'Forced') as Estimate;
     expect(JSON.stringify(g)).toBe(before);
-    expect(forced.fatigue).toBeGreaterThan(75);
-    expect(forced.warnings.join(' ')).toContain('exhaustion');
+    expect(forced.restHours).toBeGreaterThan(0);
+    expect(forced.fatigue).toBeLessThan(75);
+    expect(forced.morale).toBeGreaterThanOrEqual(a.morale);
     a.truckUntil = 2000;
     expect((estimate(g, a, 'Dresden', 'Forced') as Estimate).hours).toBeLessThan(forced.hours);
   });

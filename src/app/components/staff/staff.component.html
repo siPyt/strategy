@@ -16,6 +16,14 @@
       <button aria-label="Close headquarters" (click)="dismiss.emit()"><ico name="X" /></button>
     </header>
     <nav>
+      @if (g.ops.council) {
+        <button
+          [class.active]="active === 'Council'"
+          (click)="switch.emit('Council'); body.scrollTop = 0"
+        >
+          <ico name="Landmark" />Council
+        </button>
+      }
       @for (d of desks; track d[0]) {
         <button [class.active]="active === d[0]" (click)="switch.emit(d[0]); body.scrollTop = 0">
           <ico [name]="d[1]" />{{ d[0] }}
@@ -24,6 +32,18 @@
     </nav>
     <div class="body" #body>
       @switch (active) {
+        @case ('Council') {
+          <war-council
+            [g]="g"
+            [selected]="selectedArmy"
+            [site]="councilSite"
+            [page]="councilPage"
+            (changed)="changed.emit($event)"
+            (locate)="locate.emit($event)"
+            (switch)="switch.emit($event); body.scrollTop = 0"
+            (advance)="advance.emit()"
+          />
+        }
         @case ('Plans') {
           <div class="scope">
             <button [class.active]="!grandOpen" (click)="strategic = false">Field orders</button>
@@ -264,7 +284,12 @@
                             <dd>{{ round(f.supply) }}%</dd>
                             <dt>Equipment</dt>
                             <dd>{{ round(f.equipment) }}%</dd>
+                            <dt>Effective power</dt>
+                            <dd>{{ count(f.power) }}</dd>
                           </dl>
+                          @if (f.breakdown; as stats) {
+                            <combat-power [data]="stats" />
+                          }
                         </details>
                       }
                     </div>
@@ -385,6 +410,12 @@
             </div>
             <div>
               <h3>Active lines</h3>
+              @if (c.program || ops.mobilization?.length) {
+                <button class="entry" (click)="switch.emit('Council')">
+                  <ico name="Factory" />War council · {{ ops.mobilization?.length ?? 0 }} training ·
+                  {{ c.program?.ic ?? 0 }} IC for armament
+                </button>
+              }
               @for (l of ops.lines; track l; let i = $index) {
                 <article>
                   <div class="split">

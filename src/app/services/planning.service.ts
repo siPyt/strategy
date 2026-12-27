@@ -18,7 +18,7 @@ import {
   congestion,
   rationHours,
 } from './logistics.service';
-import { directions, frontage } from './battle.service';
+import { deployment, directions, frontage } from './battle.service';
 import { authorized, canInvade, combatRate, supplyBase } from './campaign-rules';
 import { reliefSectors } from './encirclement.service';
 import { armyPosture, sectorTheater } from './theater-command.service';
@@ -185,7 +185,14 @@ export function plan(g: Game, c: Country) {
     pressure.set(foe.at, (pressure.get(foe.at) ?? 0) + strength(foe));
   }
   const threat = (p: Province) => p.links.reduce((sum, k) => sum + (pressure.get(k) ?? 0), 0);
-  const vital = (p: Province) => (p.name === c.capital ? 6 : p.sites.port || p.sites.depot ? 2 : 1);
+  const vital = (p: Province) =>
+    p.name === c.capital
+      ? 6
+      : p.name === c.headquarters?.at
+        ? 4
+        : p.sites.port || p.sites.depot
+          ? 2
+          : 1;
   const front = sectors.filter(
     (p) => atWar(g, c.id, p.owner) && p.links.some((k) => friendly(g, c.id, g.land[k].owner)),
   );
@@ -304,13 +311,16 @@ export function plan(g: Game, c: Country) {
     const value = (q: Province) => {
       const defending =
         (pressure.get(q.name) ?? 0) * (1 + height[q.terrain] * 0.125 + q.sites.fort * 0.17);
-      const committed = units
-        .filter((b) => b.order?.path.at(-1) === q.name)
-        .reduce((s, b) => s + strength(b), 0);
+      const joining = units.filter((b) => b.order?.path.at(-1) === q.name);
+      const committed = joining.reduce((s, b) => s + strength(b), 0);
+      // Weigh known terrain, staff, fuel, weapons and supporting columns before
+      // ordering an assault. Enemy reserves outside the frontier remain unknown.
+      const columns = [a, ...joining];
+      const assault = deployment(g, columns, q, true, directions(columns));
       const homeDefense = q.core === c.id;
       if (
         committed > defending * 1.3 + 20000 ||
-        available + committed < defending * (homeDefense ? 0.85 : 1.18)
+        assault.power < defending * (homeDefense ? 0.85 : 1.18)
       )
         return -Infinity;
       if (!homeDefense && a.supply < 55) return -Infinity;
@@ -326,6 +336,8 @@ export function plan(g: Game, c: Country) {
         : 0;
       return (
         (q.name === g.countries[q.owner].capital ? 220 : 0) +
+        (q.name === g.countries[q.owner].headquarters?.at && p.links.includes(q.name) ? 95 : 0) +
+        (assault.combined > 1 ? 65 : 0) +
         (reliefTargets.has(q.name) ? 500 : 0) +
         (homeDefense ? 480 : 0) +
         converging +
@@ -335,7 +347,7 @@ export function plan(g: Game, c: Country) {
         km(p, q) * 0.65 -
         river -
         height[q.terrain] * 34 -
-        (defending / Math.max(1, available)) * 120
+        (defending / Math.max(1, assault.power)) * 120
       );
     };
     const candidates = priorities

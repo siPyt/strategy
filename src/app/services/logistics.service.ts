@@ -17,6 +17,7 @@ import { corridorPath, directDistance, road } from './geography.service';
 import { combatRate, supplyBase } from './campaign-rules';
 import { blockedPassage, seaRoute } from './sea.service';
 import { convoyRaidPenalty } from './navy.service';
+import { fieldPriority } from './command.service';
 
 export const convoyPort = (p: Province, g: Game) =>
   p.sites.port > 0 && p.raidUntil <= g.hour && p.damage < 80;
@@ -57,7 +58,12 @@ export function reachable(g: Game, nation: string, start: string) {
   return seen;
 }
 
-export const congestion = (g: Game, a: Army, from = a.at, next = a.order?.path[0]) =>
+export const congestion = (
+  g: Game,
+  a: Pick<Army, 'nation' | 'at' | 'order'>,
+  from = a.at,
+  next = a.order?.path[0],
+) =>
   !!next &&
   !a.order?.resting &&
   g.armies.some(
@@ -73,6 +79,33 @@ export const congestion = (g: Game, a: Army, from = a.at, next = a.order?.path[0
 export const dailyFuel = (a: Army) => ((a.armor ? 9 : 5) * a.troops) / 100000;
 export const movementDelay = (fatigue: number, traffic: boolean) =>
   (fatigue > 75 ? 2 : 1) * (traffic ? 2 : 1);
+
+/** Apply a single hour of a road march. A forced column trades readiness for
+ * speed and bivouacs for roughly twelve hours at a time on a supplied road. */
+export function marchRest(g: Game, a: Army) {
+  const o = a.order!;
+  if (o.progress >= 1 || !['March', 'Motorized', 'Forced'].includes(o.mode)) return false;
+  o.resting = a.fatigue >= 65 || (!!o.resting && a.fatigue > 35);
+  if (o.resting) {
+    const fed = a.supply >= 40 && g.countries[a.nation].stock.grain >= 1;
+    a.fatigue = Math.max(35, a.fatigue - (fed ? 2.5 : 1.25));
+  } else if (o.mode === 'Forced') {
+    const from = g.land[a.at];
+    const steep = height[g.land[o.path[0]].terrain] > height[from.terrain];
+    let strain = steep ? 20 : 16;
+    if (a.trait === 'Relentless Assault' || a.trait === 'Methodical Preparation') strain *= 0.75;
+    if (a.trait === 'Senior Strategist' || a.trait === 'Soldiers’ General') strain *= 0.8;
+    if (a.hunger >= 50) strain *= 2;
+    if (
+      from.weather === 'Blizzard' &&
+      !from.sites.depot &&
+      !['Winter Forest', 'Deep Operations'].includes(a.trait)
+    )
+      strain += 6;
+    a.fatigue = clamp(a.fatigue + strain / 24);
+  }
+  return o.resting;
+}
 
 export function progressPerHour(a: Army, traffic: boolean) {
   const order = a.order!;
@@ -94,7 +127,7 @@ export function hoursLeft(
 }
 
 // Trace back to the national capital. A depot shortens the exposed part but never supplies an isolated pocket.
-export function trace(g: Game, a: Army) {
+export function trace(g: Game, a: Pick<Army, 'at' | 'nation' | 'order' | 'trait' | 'truckUntil'>) {
   const home = supplyBase(g, g.countries[a.nation]),
     source = g.land[home];
   const start = g.land[a.at];
@@ -200,6 +233,22 @@ export function consumeRations(g: Game, a: Army) {
 }
 
 export function refreshSupply(g: Game, notify = false) {
+  for (const c of Object.values(g.countries)) {
+    const hq = c.headquarters;
+    if (!hq) continue;
+    if (g.land[hq.at].owner !== c.id) {
+      c.headquarters = undefined;
+      c.rebuildingUntil = g.hour + 168;
+      if (c.id === g.player || g.land[hq.at].owner === g.player)
+        report(
+          g,
+          c.name + ' lost its field headquarters at ' + hq.at + '. Seven days to rebuild.',
+          true,
+        );
+      continue;
+    }
+    hq.supply = trace(g, { nation: c.id, at: hq.at, trait: '', truckUntil: 0 }).supply;
+  }
   for (const a of g.armies) {
     const linked = !!a.supply;
     const previous = a.chain;
@@ -414,9 +463,11 @@ export function dailyCondition(g: Game, a: Army) {
   ) {
     strain = Math.max(0, Math.min(strain, (40 - a.fatigue) * 0.3));
   }
-  a.fatigue = clamp(a.fatigue + strain);
+  // These columns already accumulated strain or recovered during hourly movement.
+  const hourly = !a.fighting && (a.order?.resting || (a.order?.mode === 'Forced' && !rest));
+  if (!hourly) a.fatigue = clamp(a.fatigue + strain);
   let morale =
-    (rest || transitRest) && a.supply >= 40
+    ((rest && !a.order?.resting) || transitRest) && a.supply >= 40
       ? a.trait === 'Senior Strategist' || a.trait === 'Soldiers’ General'
         ? 6
         : 5
@@ -425,7 +476,10 @@ export function dailyCondition(g: Game, a: Army) {
         : 0;
   if (hungry) morale -= a.trait === 'Steady Morale' ? 2 : 4;
   if (a.pocket) morale -= a.trait === 'Pocket Holdout' ? 2 : 4;
-  if (a.fatigue > 75 || exposed) morale -= 5 * (a.fighting ? combatRate(g) : 1);
+  // On a fed road march fatigue costs time. Loss of cohesion comes from combat,
+  // isolation, hunger or exposure without shelter, not simply walking for days.
+  if ((a.fatigue > 75 || exposed) && (a.fighting || hungry))
+    morale -= 5 * (a.fighting ? combatRate(g) : 1);
   if (a.coverUntil > g.hour) morale += 3;
   if (
     g.armies.some(
@@ -437,5 +491,9 @@ export function dailyCondition(g: Game, a: Army) {
   a.morale = Math.max(floor, clamp(a.morale + morale));
   if (a.hunger > 70 || (exposed && !(g.pace === 'Long' && rest && a.supply >= 40)))
     a.troops = Math.floor(a.troops * (a.trait === 'Harsh Terrain March' ? 0.995 : 0.991));
-  if (rest && a.dug > 0) a.dug = Math.min(5, a.dug + 1);
+  if (rest && !a.order?.resting) {
+    const priority = fieldPriority(g, a);
+    if (a.dug > 0 || priority === 'defense') a.dug = Math.min(5, a.dug + 1);
+    if (priority === 'refit') a.equipment = clamp(a.equipment + 2);
+  }
 }

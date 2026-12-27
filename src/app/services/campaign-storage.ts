@@ -4,6 +4,8 @@ import { organize } from './formations.service';
 import { enforceRules } from './campaign-rules';
 import { registerSea } from './sea.service';
 import { initialFleets } from './navy.service';
+import { snapshot } from './council.service';
+import { armaments, priorities } from './command.service';
 
 const key = 'battleground.world.campaign.v2';
 type Slot = 'manual' | 'weekly';
@@ -41,6 +43,14 @@ export function parseCampaign(atlas: Atlas, raw: string | null): Game | undefine
     if (g.armies.some((a) => !g.land[a.at] || !g.countries[a.nation])) return;
     // The original save slot predates field stores, combat histories and unit experience.
     g.ops ??= operations();
+    g.ops.council ??= { opening: snapshot(g) };
+    if (!Array.isArray(g.ops.council.opening?.land) || !g.ops.council.opening.stock) return;
+    if (g.armies.some((a) => a.armament && !Object.hasOwn(armaments, a.armament))) return;
+    for (const c of Object.values(g.countries)) {
+      const h = c.headquarters;
+      if (h && (!g.land[h.at] || !Object.hasOwn(priorities, h.priority))) return;
+      if (c.program && !Object.hasOwn(armaments, c.program.kit)) return;
+    }
     for (const battle of g.ops.battles) {
       battle.frontage ??= 0;
       battle.history ??= [];

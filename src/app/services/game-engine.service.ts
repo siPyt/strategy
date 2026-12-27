@@ -23,6 +23,7 @@ import {
   trace,
   travelHours,
   progressPerHour,
+  marchRest,
   dailyFuel,
   congestion,
   consumeRations,
@@ -41,6 +42,7 @@ import { advanceOperations } from './grand-operations.service';
 import { deploymentArrived, recordAdvance, standDown, trailHours } from './front.service';
 import { tickNavy, transportInterdicted } from './navy.service';
 import { autoReinforcePlayer } from './theater-command.service';
+import { closeWeek, snapshot } from './council.service';
 export { power } from './battle.service';
 
 export function campaign(
@@ -79,6 +81,7 @@ export function campaign(
   }
   refreshSupply(g);
   economy(g, false);
+  g.ops.council = { opening: snapshot(g) };
   recordContacts(g);
   return g;
 }
@@ -221,12 +224,7 @@ function advance(g: Game, a: Army) {
     if (c.id === g.player) report(g, a.name + ' halted. Route to ' + end.name + ' closed.', true);
     return;
   }
-  // The commander can rest a long deployment without cancelling the route.
-  // Check ownership first, even while a column is recovering.
-  if (order.deployment) {
-    order.resting = a.fatigue >= 65 || (!!order.resting && a.fatigue > 35);
-    if (order.resting) return;
-  }
+  if (marchRest(g, a)) return;
   order.elapsed++;
   if (order.mode === 'Motorized') {
     const burn = dailyFuel(a) / 24;
@@ -467,5 +465,6 @@ export function tick(g: Game, hours = 1) {
         plan(g, c);
     }
     resolveObjectives(g);
+    closeWeek(g);
   }
 }

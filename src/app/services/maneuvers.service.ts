@@ -21,6 +21,7 @@ import { estimate } from './estimate.service';
 import { assign, checkRoute, route } from './logistics.service';
 import { countHull, fleetScore, navalRadius, orderFleet } from './navy.service';
 import { useStores } from './operations.service';
+import { armored } from './command.service';
 import {
   ColumnMode,
   Directive,
@@ -68,11 +69,12 @@ export interface Maneuver {
         type: 'directive';
         directive: Directive;
         airBase?: string;
-        airMission?: 'Bombing' | 'Air cover';
+        airMission?: 'Bombing' | 'Air cover' | 'Recon';
       }
     | {
         type: 'blitzkrieg';
         armyId: string;
+        infantryId: string;
         target: string;
         mode: Mode;
         airBase?: string;
@@ -93,6 +95,7 @@ export interface Maneuver {
 function bestAirSupport(
   g: Game,
   target: Province,
+  approach: Province,
 ): { base: string; mission: 'Bombing' | 'Air cover' | 'Recon' } | undefined {
   const c = g.countries[g.player];
   if (!c || c.airReady > g.hour || c.stock.oil < 25 || c.wing < 15) return undefined;
@@ -100,6 +103,7 @@ function bestAirSupport(
     .filter(
       (b) =>
         friendly(g, g.player, b.owner) &&
+        b.raidUntil <= g.hour &&
         b.damage < 75 &&
         !['Fog', 'Storm', 'Blizzard'].includes(b.weather) &&
         (b.sites.airbase > 0 || b.name === c.capital),
@@ -109,15 +113,13 @@ function bestAirSupport(
   const seen = !!observation(g, target);
   const desired: ('Bombing' | 'Air cover' | 'Recon')[] = !seen
     ? ['Recon', 'Air cover']
-    : unlocked(g, 'Bombing')
-      ? ['Bombing', 'Air cover']
-      : ['Air cover'];
+    : ['Air cover', 'Bombing'];
 
   for (const m of desired) {
     if (!unlocked(g, m)) continue;
     const found = bases.find((b) => {
       const r = radius(g, b, m);
-      return r > 0 && km(b, target) <= r;
+      return r > 0 && km(b, target) <= r && (m !== 'Air cover' || km(b, approach) <= r);
     });
     if (found) return { base: found.name, mission: m };
   }
@@ -262,9 +264,11 @@ export function discoverManeuvers(g: Game, theaterFilter?: TheaterId): Maneuver[
     if (typeof plan === 'string' || plan.fronts < 2) continue;
     if (plan.ratio !== undefined && plan.ratio < 0.85) continue;
 
-    const air = bestAirSupport(g, target);
-    const airNote =
-      air && air.mission !== 'Recon' ? ` + ${air.mission.toLowerCase()} from ${air.base}` : '';
+    const lead = plan.columns[0];
+    const air = bestAirSupport(g, target, g.land[lead.approach]);
+    const airNote = air
+      ? ` + ${air.mission.toLowerCase()} from ${air.base}${air.mission === 'Air cover' ? ' on contact' : ''}`
+      : '';
     const isCapital = g.countries[target.owner]?.capital === target.name;
     const oddsText = plan.ratio ? `${plan.ratio.toFixed(1)}:1 odds · ` : '';
 
@@ -303,8 +307,8 @@ export function discoverManeuvers(g: Game, theaterFilter?: TheaterId): Maneuver[
       action: {
         type: 'directive',
         directive,
-        airBase: air && air.mission !== 'Recon' ? air.base : undefined,
-        airMission: air && air.mission !== 'Recon' ? air.mission : undefined,
+        airBase: air?.base,
+        airMission: air?.mission,
       },
     });
   }
@@ -320,17 +324,44 @@ export function discoverManeuvers(g: Game, theaterFilter?: TheaterId): Maneuver[
     for (const q of targets) {
       const est = estimate(g, armor, q.name, 'Motorized');
       if (typeof est === 'string') continue;
-      if (est.ratio !== undefined && est.ratio < 0.95) continue;
+      const escort = ready
+        .filter(
+          (a) =>
+            !armored(a) &&
+            a.supply >= 40 &&
+            a.equipment >= 50 &&
+            Math.min(a.troops, armor.troops) >= (a.troops + armor.troops) * 0.15 &&
+            a.at !== armor.at,
+        )
+        .sort((a, b) => km(g.land[a.at], q) - km(g.land[b.at], q))
+        .find((a) =>
+          g.land[a.at].links.some(
+            (k) =>
+              k === q.name ||
+              (g.land[k].links.includes(q.name) && friendly(g, g.player, g.land[k].owner)),
+          ),
+        );
+      if (!escort || armor.equipment < 50 || armor.supply < 40) continue;
+      const joint = timetable(g, blitzOrders(armor.id, escort.id, q.name));
+      if (
+        typeof joint === 'string' ||
+        joint.fuel > c.stock.oil ||
+        (joint.ratio !== undefined && joint.ratio < 0.85)
+      )
+        continue;
+      const infantry = joint.columns[1];
       const hasRiver = !!origin.crossings[q.name];
       const useBridges = hasRiver && g.ops.stores.bridges > 0 && armor.bridgeUntil <= g.hour;
-      const useShells = g.ops.stores.shells > 0 && armor.supportUntil <= g.hour;
-      const air = bestAirSupport(g, q);
+      const useShells = g.ops.stores.shells > 0 && armor.supportUntil <= joint.arrival;
+      const air = bestAirSupport(g, q, origin);
       const perks = [
         'Assault (+20%)',
         '68 km/d Motorized',
         useBridges ? `Pontoon (${origin.crossings[q.name]})` : '',
-        useShells ? 'Artillery (+25%)' : '',
-        air ? `${air.mission} (${air.base})` : '',
+        useShells ? 'Barrage on contact if shells remain' : '',
+        air
+          ? `${air.mission} (${air.base})${air.mission === 'Air cover' ? ' on contact if available' : ''}`
+          : '',
       ]
         .filter(Boolean)
         .join(' + ');
@@ -340,12 +371,18 @@ export function discoverManeuvers(g: Game, theaterFilter?: TheaterId): Maneuver[
         kind: 'blitzkrieg',
         badge: 'BLITZKRIEG SPEARHEAD',
         title: `${armor.name} → ${q.name}`,
-        why: `Concentrates armored shock on ${q.terrain} ground (${est.hours}h dash) stacking ${perks}.`,
-        forces: armor.name + (air ? ` + ${air.base} Air Wing` : ''),
+        why: `Time armor and infantry to meet in ${joint.arrival - g.hour}h · ${joint.fuel} fuel for movement. Combined arms requires both columns in contact. ${perks}.`,
+        forces: armor.name + ' + ' + escort.name + (air ? ` + ${air.base} Air Wing` : ''),
         theater: sectorTheater(q),
         target: q.name,
         axes: [
           { label: armor.name, path: [armor.at, ...est.path], kind: 'land', color: '#9c3222' },
+          {
+            label: escort.name,
+            path: [escort.at, ...infantry.route.path],
+            kind: 'land',
+            color: '#234c68',
+          },
           ...(air
             ? [
                 {
@@ -358,7 +395,7 @@ export function discoverManeuvers(g: Game, theaterFilter?: TheaterId): Maneuver[
             : []),
         ],
         score:
-          86 +
+          126 +
           (q.terrain === 'plains' ? 16 : 6) +
           (useBridges ? 10 : 0) +
           (useShells ? 8 : 0) +
@@ -366,6 +403,7 @@ export function discoverManeuvers(g: Game, theaterFilter?: TheaterId): Maneuver[
         action: {
           type: 'blitzkrieg',
           armyId: armor.id,
+          infantryId: escort.id,
           target: q.name,
           mode: 'Motorized',
           airBase: air?.base,
@@ -476,10 +514,12 @@ export function discoverManeuvers(g: Game, theaterFilter?: TheaterId): Maneuver[
       ],
       score: 88 + (straitName ? 14 : 12) - est.hours * 0.05,
       action: {
-        type: 'blitzkrieg',
-        armyId: striker.id,
-        target: prize.name,
-        mode,
+        type: 'directive',
+        directive: {
+          target: prize.name,
+          preparation: 0,
+          columns: [{ id: striker.id, mode, release: 'Timed' }],
+        },
       },
     });
   }
@@ -536,6 +576,14 @@ export function discoverManeuvers(g: Game, theaterFilter?: TheaterId): Maneuver[
     .slice(0, 8);
 }
 
+function blitzOrders(armor: string, infantry: string, target: string): Directive {
+  return {
+    target,
+    preparation: 0,
+    columns: [armor, infantry].map((id) => ({ id, mode: 'Motorized', release: 'Timed' })),
+  };
+}
+
 /** Executes a chosen maneuver in one coordinated action. Returns '' on success or an error string. */
 export function executeManeuver(g: Game, m: Maneuver): string {
   const c = g.countries[g.player];
@@ -560,21 +608,39 @@ export function executeManeuver(g: Game, m: Maneuver): string {
       }
       const err = issueDirective(g, act.directive);
       if (err) return err;
-      if (act.airBase && act.airMission)
-        sortie(g, act.airBase, act.directive.target, act.airMission);
+      const lead = armyOf(g, g.player).find((a) => a.id === act.directive.columns[0].id);
+      if (act.airMission === 'Air cover' && lead?.order)
+        lead.order.coverBaseOnContact = act.airBase;
+      else if (act.airBase && act.airMission) {
+        const error = sortie(g, act.airBase, act.directive.target, act.airMission);
+        if (error) report(g, 'Air mission scrubbed. ' + error);
+      }
       return '';
     }
     case 'blitzkrieg': {
       const a = armyOf(g, g.player).find((x) => x.id === act.armyId);
-      if (!a) return 'Command is no longer available.';
-      a.auto = false;
+      const infantry = armyOf(g, g.player).find((x) => x.id === act.infantryId);
+      if (
+        !a ||
+        !infantry ||
+        a.order ||
+        infantry.order ||
+        !atWar(g, g.player, g.land[act.target].owner)
+      )
+        return 'Commands or objective changed. Review the offensive again.';
+      const directive = blitzOrders(a.id, infantry.id, act.target);
+      const err = issueDirective(g, directive);
+      if (err) return err;
+      infantry.auto = a.auto = false;
       a.stance = 'Assault';
       if (act.useBridges) useStores(g, a, 'bridges');
-      if (act.useShells) useStores(g, a, 'shells');
-      if (act.airBase && act.airMission) sortie(g, act.airBase, act.target, act.airMission);
-      const err = assign(g, a, act.target, act.mode);
-      if (err) return err;
-      report(g, `${a.name} · Blitzkrieg spearhead advancing on ${act.target}.`);
+      if (act.useShells) a.order!.barrageOnContact = true;
+      if (act.airMission === 'Air cover') a.order!.coverBaseOnContact = act.airBase;
+      else if (act.airBase && act.airMission) {
+        const error = sortie(g, act.airBase, act.target, act.airMission);
+        if (error) report(g, 'Air mission scrubbed. ' + error);
+      }
+      report(g, `${a.name} and ${infantry.name} · Coordinated breakthrough toward ${act.target}.`);
       return '';
     }
     case 'amphibious': {

@@ -168,9 +168,9 @@ export function assessAttack(g: Game, a: Army, plan: Estimate): TacticalAdvice {
           : 'Unescorted amphibious landing fights at 58% power. Station a fleet offshore first.',
       );
     }
-    if (plan.supply < 80) {
+    if (plan.approachSupply < 80) {
       reasons.push(
-        `Projected supply (${plan.supply}%) cuts combat power by ${plan.supply < 40 ? 65 : 30}%.`,
+        `Approach supply (${plan.approachSupply}%) cuts combat power by ${plan.approachSupply < 40 ? 65 : 30}%.`,
       );
     }
     if (plan.fatigue > 75) {
@@ -262,8 +262,8 @@ export function assessActiveBattle(g: Game, a: Army) {
     (u) => u.fighting && u.at === placeName && (!u.order || u.order.progress < 1),
   );
   const fronts = attackers.length ? directions(attackers) : (battle?.fronts ?? 1);
-  const atk = deployment(g, attackers, place, true, fronts);
-  const def = deployment(g, defenders, place, false, fronts);
+  const atk = deployment(g, attackers, place, true, fronts, defenders);
+  const def = deployment(g, defenders, place, false, fronts, attackers);
   const ownPower = attacking ? atk.power : def.power;
   const foePower = attacking ? def.power : atk.power;
   const share = battle

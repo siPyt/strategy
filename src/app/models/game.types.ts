@@ -36,6 +36,9 @@ export interface Ship {
   strength: number;
 }
 export interface Fleet {
+  aircraft?: number;
+  airPlan?: 'Strike' | 'Balanced' | 'Screen';
+  raid?: CarrierRaid;
   id: string;
   nation: string;
   name: string;
@@ -53,6 +56,17 @@ export interface Fleet {
   sunk: number;
   auto?: boolean;
 }
+export interface CarrierRaid {
+  launch: number;
+  impact: number;
+  recover: number;
+  returnAt: number;
+  station: number;
+  bombers: number;
+  escorts: number;
+  through?: number;
+  lost: number;
+}
 export interface ShipyardSlip {
   id: string;
   nation: string;
@@ -63,6 +77,7 @@ export interface ShipyardSlip {
   days: number;
 }
 export interface NavalAction {
+  phases?: string[];
   hour: number;
   at: string;
   title: string;
@@ -107,6 +122,7 @@ export interface BattleSample {
   fronts: number;
 }
 export interface Combatant {
+  breakdown?: CombatBreakdown;
   attacking: boolean;
   approach: string;
   committed: number;
@@ -169,6 +185,8 @@ export interface GrandOperation {
   })[];
 }
 export interface Operations {
+  mobilization?: Muster[];
+  council?: { opening: WeekSnapshot; last?: WeekReview };
   advances?: { from: string; to: string; hour: number }[];
   operations?: GrandOperation[];
   rings?: Encirclement[];
@@ -190,6 +208,55 @@ export interface Operations {
   sorties: number;
   production: number;
   decisions: Record<string, string>;
+}
+export interface Muster {
+  site: string;
+  size: number;
+  armor: boolean;
+  days: number;
+  duration: number;
+  steel: number;
+  ic: number;
+}
+export interface WeekSnapshot {
+  hour: number;
+  land: string[];
+  stock: Record<Resource, number>;
+  support: number;
+  reserve: number;
+  losses: number;
+  captured: number;
+  production: number;
+  victories: number;
+  defeats: number;
+}
+export interface WeekReview extends Omit<WeekSnapshot, 'land'> {
+  gained: string[];
+  lost: string[];
+  end: number;
+}
+export type Priority = 'offensive' | 'defense' | 'refit';
+export interface FieldHQ {
+  at: string;
+  priority: Priority;
+  ready: number;
+  lockedUntil: number;
+  supply: number;
+  shortage?: boolean;
+}
+export type Armament = 'guns' | 'antitank' | 'engineers' | 'tanks';
+export interface CombatBreakdown {
+  combined: number;
+  trait: string;
+  weapons: string;
+  leadership: number;
+  cohesion: number;
+  condition: number;
+  weaponsEffect: number;
+  readiness: number;
+  reserves: number;
+  position: number;
+  support: number;
 }
 export type Layer = 'Political' | 'Supply' | 'Terrain' | 'Resources' | 'Weather' | 'Recon';
 export type Action =
@@ -273,6 +340,9 @@ export interface Province extends Sector {
   raidUntil: number;
 }
 export interface Country {
+  headquarters?: FieldHQ;
+  rebuildingUntil?: number;
+  program?: { army: string; kit: Armament; ic: number; days: number };
   firstStrike?: { place: string; hour: number; method: 'Land' | 'Landing' | 'Naval' | Mission };
   capitalLostAt?: number;
   nextOffensive?: number;
@@ -317,6 +387,8 @@ export interface Schedule {
   enemy?: string;
 }
 export interface Order {
+  barrageOnContact?: boolean;
+  coverBaseOnContact?: string;
   deployment?: 'Hold' | 'Regroup';
   resting?: boolean;
   relief?: string;
@@ -328,6 +400,7 @@ export interface Order {
   duration: number;
 }
 export interface Army {
+  armament?: Armament;
   rout?: { path: string[]; morale: number; hour: number };
   auto?: boolean;
   front?: string[];

@@ -210,6 +210,63 @@ const guides: Topic[] = [
     note: 'In Long campaigns, resting forces with at least 60% supply and no hunger also draw replacements every 14 days. Each gets up to 2% of strength or 5,000 troops, whichever is lower. Each started thousand costs one steel. The last 20 steel are protected.',
   },
   {
+    id: 'council',
+    section: 'Campaign',
+    title: 'War council · weekly strategy',
+    open: 'Council',
+    keywords: 'war council week review advance field headquarters priority strategy weekly report',
+    steps: [
+      'Press W or select War council. Leave time paused to review the campaign directive and threatened roads. Select a supply cut to inspect the map or open the encirclement planner to coordinate the wings.',
+      'Pick an owned sector. Offensive gives +20% attack from that base and its linked sectors. Defense gives +18% defense and automatically digs in resting troops. Refit restores two equipment points daily at rest.',
+      'Deploying costs 12 steel and 8 fuel. Allow three days until the next 06:00. The staff is committed for 14 days and draws daily upkeep while active. Both HQ and troops need 40% supply. Raids and heavy damage disrupt the base. Losing it costs a week to rebuild.',
+      'Advance to the next weekly review. Normal urgent pauses still apply. Return with W after giving orders. The report compares actual changes in territory, battle losses, support, reserves and stores.',
+    ],
+    note: 'The Supply map outlines headquarters coverage in gold. On Medium and Hard, enemy staffs can concentrate on their own fronts and rearm field units. Their rules of engagement still apply.',
+  },
+  {
+    id: 'mobilization',
+    section: 'Industry',
+    title: 'Raise forces · divisions, corps and armies',
+    keywords:
+      'build army forces armored infantry recruit divisions corps training queue mobilize depot',
+    open: 'Council',
+    steps: [
+      'Open War council → Raise forces. Select a capital or controlled home depot, then choose infantry or armor and a formation of 15,000, 50,000 or 150,000 troops.',
+      'Compare steel, training days and free industrial capacity. Begin training reserves the recruits, materials and factories immediately. Several formations can train together.',
+      'Protect the training site. Control, at least 60% supply, working facilities and enough factories are required. Cancel to recover recruits and unused steel. Graduates enter the field fully equipped with 90% morale.',
+    ],
+    note: 'For an emergency, Industry → Raise reserves still creates a green corps at once. War council training takes place off the front.',
+  },
+  {
+    id: 'commanders',
+    section: 'Combat',
+    title: 'Generals, armament and force ratios',
+    keywords:
+      'commander exchange commander leadership cohesion combat factors reserve depth specialist attachment rearmament',
+    open: 'Council',
+    steps: [
+      'Open War council → Army & equipment. Compare officers and their specialties. Exchanging two staffs ties up both armies for three daily updates at 42% power. Weapons and experience stay with the troops.',
+      'Order a specialist attachment for one army at a time. Halt in at least 40% supply outside combat to receive it. Heavy artillery needs steel. Anti-tank guns counter armor. Engineers excel in rough ground and river assaults. Tanks need fuel and open ground.',
+      'Use armor and infantry together. Each must make up at least 15% of the troops and 2,500 people. Eligible formations need 40% supply and 50% equipment. A mixed force gains 15% power, another 10% with a barrage or heavy guns and 10% with fighter cover in clear weather.',
+      'Open Compare combat factors before an attack or expand a command in Battles. Power starts with troops in line. Each doubling beyond full frontage adds 42 percentage points from reserve rotations. Cohesion divides morale pressure. Experience adds up to 45% power.',
+    ],
+    note: 'Armor consumes fuel in battle. Half equipment condition leaves about 44% of full power before other factors. Isolated units grow weaker as they use up rations. Use Supply to check escape routes before attacking.',
+  },
+  {
+    id: 'flight-deck',
+    section: 'Navy',
+    title: 'Carrier air groups and interception',
+    open: 'Navy',
+    keywords:
+      'aircraft launch bombers fighters air patrol intercept deck escorts carrier raid losses recovery',
+    steps: [
+      'Select a carrier fleet in Navy. Strike sends 80% of ready aircraft, Balanced 60%, Screen 35%. A quarter of each wave flies escort. The remaining ready fighters patrol over the ships.',
+      'Dispatch Strike against a hostile coast. The fleet sails to within 450 km and launches offshore. Watch the aircraft fly out and return. Storms or blizzards over the target at impact recall the wave.',
+      'Read the Admiralty action log. Fighters and anti-aircraft fire reduce the wave. Bombers attack the largest stationary enemy task force and its harbor. Aircraft that survive return to the decks. The fleet then withdraws.',
+    ],
+    note: 'Each carrier holds 60 aircraft. Below 30% hull it cannot launch. Aircraft replacements cost two steel each at base, up to three per port level per day. Allow 36 hours after a strike to rearm.',
+  },
+  {
     id: 'training',
     section: 'Armies',
     title: 'Train recruits and use officer schools',
@@ -348,6 +405,7 @@ const guides: Topic[] = [
     steps: [
       'March covers a base 22 km per day. Forced raises this to 31.9 km but increases fatigue and reduces combat power while moving.',
       'Motorized starts at 68 km per day. It needs 5 fuel and 25% equipment to start. Vehicles consume fuel hourly and switch to foot travel when fuel runs out.',
+      'March, Motorized and Forced columns rest automatically at 65% fatigue and resume at 35%. The forecast includes these stops. Fed troops in supply keep their morale on the road. Watch for hunger, isolation and hostile action.',
       'Rail needs 20 coal and a free, friendly rail route. Avoid marshes and damage above 20%. A force in transit has no combat power and reassembles for three days on arrival.',
     ],
     note: 'Shared approaches and fatigue above 75% each halve movement speed. Below 80% supply a moving column pauses every fourth hour.',

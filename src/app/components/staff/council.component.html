@@ -1,0 +1,352 @@
+<div class="mast">
+  <div>
+    <small>Week {{ floor(g.hour / week) + 1 }} · {{ c.name }}</small>
+    <h2>War council</h2>
+  </div>
+  <button class="primary" (click)="advance.emit()" aria-label="Advance to weekly review">
+    <ico name="CalendarDays" /><span
+      >Advance to {{ date(nextCouncil(g))
+      }}<em>Weekly review · {{ nextCouncil(g) - g.hour }}h</em></span
+    >
+  </button>
+</div>
+<div class="ledger">
+  <span><ico name="Users" /> {{ count(c.reserve) }} reserves</span>
+  <span><ico name="Factory" /> {{ free }} free IC</span>
+  <span><ico name="Anvil" /> {{ floor(c.stock.steel) }} steel</span>
+  <span><ico name="Fuel" /> {{ floor(c.stock.oil) }} fuel</span>
+</div>
+<div class="tabs">
+  @for (t of tabs; track t; let i = $index) {
+    <button [class.active]="page === i" (click)="page = i; notice = ''">{{ t }}</button>
+  }
+</div>
+@if (notice) {
+  <p class="notice" role="status">{{ notice }}</p>
+}
+@switch (page) {
+  @case (0) {
+    <div class="columns">
+      <div>
+        <h3>Field headquarters</h3>
+        @if (c.headquarters; as h) {
+          <button class="link" (click)="go(h.at)">
+            <ico name="MapPin" />{{ h.at }} · {{ priorities[h.priority].name }} · {{ h.supply }}%
+            supply
+          </button>
+          <p [class.warning]="h.shortage || h.supply < 40">
+            {{
+              h.ready > g.hour
+                ? 'Deploying until ' + date(h.ready)
+                : h.shortage || h.supply < 40
+                  ? 'Support suspended'
+                  : 'Operational'
+            }}
+            · {{ priorities[h.priority].oil }} fuel and {{ priorities[h.priority].steel }} steel
+            daily
+          </p>
+          @if (h.lockedUntil > g.hour) {
+            <p>Committed until {{ date(h.lockedUntil) }} at {{ (h.lockedUntil + 6) % 24 }}h.</p>
+          } @else {
+            <button class="link" (click)="withdraw()">Withdraw staff</button>
+          }
+        } @else if ((c.rebuildingUntil ?? 0) > g.hour) {
+          <p class="warning">Rebuilding until {{ date(c.rebuildingUntil!) }}.</p>
+        } @else {
+          <p>
+            Concentrate staff and supplies at one base and its directly linked sectors. Losing the
+            base costs a week to rebuild.
+          </p>
+        }
+        @if (site) {
+          <select aria-label="Headquarters sector" (change)="site = $any($event.target).value">
+            @for (k of places; track k) {
+              <option [value]="k" [selected]="k === site">{{ k }}</option>
+            }
+          </select>
+          <button class="link" (click)="go(site)">
+            <ico name="MapPin" />{{ site }} · {{ supply }}% supply · {{ covered.length }} local
+            commands
+          </button>
+          <p>{{ covered.map((a) => a.name).join(' · ') || 'No armies in range.' }}</p>
+          <div class="options">
+            @for (k of strategies; track k) {
+              <button [class.active]="priority === k" (click)="priority = k">
+                {{ priorities[k].name }}
+              </button>
+            }
+          </div>
+          <p>
+            {{ priorities[priority].detail }} Requires 40% supply. Upkeep costs
+            {{ priorities[priority].oil }} fuel and {{ priorities[priority].steel }} steel per day.
+          </p>
+          <p>Deploy in 3 days at 06:00 · 14-day commitment · 12 steel and 8 fuel up front.</p>
+          <button class="order" [disabled]="!!blocked" (click)="deploy()">
+            Deploy headquarters
+          </button>
+          @if (blocked) {
+            <p>{{ blocked }}</p>
+          }
+        }
+      </div>
+      <div>
+        <small>Campaign directive</small>
+        <h3>{{ directive[0] }}</h3>
+        <p>{{ directive[1] }}</p>
+        <button class="link" (click)="switch.emit('Briefing')">
+          Objectives & cabinet decisions <ico name="ChevronRight" />
+        </button>
+        <h3>Supply cuts</h3>
+        @for (u of forces; track u.id) {
+          @if (!u.supply) {
+            <button class="link warning" (click)="go(u.at)">
+              {{ u.name }} isolated · {{ rationTime(g, u) }} left
+            </button>
+          }
+        }
+        @for (r of risks; track r.key) {
+          <button class="link warning" (click)="go(r.key)">
+            {{ r.key }} · {{ count(r.troops) }} at risk
+          </button>
+        }
+        @for (c of enemyHQ; track c.id) {
+          <button class="link" (click)="go(c.headquarters!.at)">
+            Observed HQ · {{ c.name }} · {{ c.headquarters!.at }}
+          </button>
+        }
+        @for (p of pockets; track p.a.id) {
+          <button class="line" (click)="go(p.a.at)">
+            <span
+              >{{ p.a.at }} · {{ count(p.a.troops) }}
+              <em>{{
+                p.a.supply
+                  ? 'Cut ' + p.objectives.join(' + ')
+                  : 'Isolated · ' + rationTime(g, p.a) + ' left'
+              }}</em></span
+            ><ico name="LocateFixed" />
+          </button>
+        } @empty {
+          <p>No short cuts identified against observed forces.</p>
+        }
+        <button class="order" (click)="switch.emit('Supply')">Plan encirclement or relief</button>
+      </div>
+    </div>
+  }
+  @case (1) {
+    @if (selected; as a) {
+      <select aria-label="Field command" (change)="choose($any($event.target).value)">
+        @for (u of forces; track u.id) {
+          @if (!u.attachment) {
+            <option [value]="u.id" [selected]="a === u">
+              {{ u.name }} · {{ u.at }} · {{ count(u.troops) }}
+            </option>
+          }
+        }
+      </select>
+      <div class="columns">
+        <div>
+          <small>Commanding officer</small>
+          <h3>{{ a.commander }}</h3>
+          @let stats = commandProfile(a.trait);
+          <p class="gold">{{ a.trait }}</p>
+          <p>{{ stats[3] }}</p>
+          <div class="ratings">
+            <span
+              >Attack <b>×{{ stats[0] }}</b></span
+            ><span
+              >Defense <b>×{{ stats[1] }}</b></span
+            ><span
+              >Cohesion <b>×{{ stats[2] }}</b></span
+            >
+          </div>
+          <p>
+            Cohesion divides morale loss in combat. The troops keep their experience and equipment
+            through a change of command.
+          </p>
+          @if (transferable(a) && relief; as b) {
+            <small>Exchange with</small>
+            <select aria-label="Exchange commander" (change)="compare($any($event.target).value)">
+              @for (u of candidates; track u.id) {
+                <option [value]="u.id" [selected]="u === b">
+                  {{ u.commander }} · {{ u.name }}
+                </option>
+              }
+            </select>
+            @let alt = commandProfile(b.trait);
+            <p class="gold">{{ b.trait }}</p>
+            <p>{{ alt[3] }}</p>
+            <div class="ratings">
+              <span
+                >Attack <b>×{{ alt[0] }}</b></span
+              ><span
+                >Defense <b>×{{ alt[1] }}</b></span
+              ><span
+                >Cohesion <b>×{{ alt[2] }}</b></span
+              >
+            </div>
+            <p>Both commands halt for three days at 42% power.</p>
+            <button class="order" (click)="exchange()">Exchange commanders</button>
+          } @else {
+            <p>
+              Transfers require two halted, supplied armies outside combat, reorganization and front
+              duties.
+            </p>
+          }
+        </div>
+        <div>
+          <small>Current armament · {{ round(a.equipment) }}% condition</small>
+          <h3>{{ weaponName(a) }}</h3>
+          @if (a.armament) {
+            <p>{{ armaments[a.armament].detail }}</p>
+          }
+          @if (c.program; as q) {
+            <p class="gold">{{ armaments[q.kit].name }} · {{ q.ic }} IC</p>
+            <p>{{ delivery }}</p>
+            <progress
+              [value]="armaments[q.kit].days - q.days"
+              [max]="armaments[q.kit].days"
+            ></progress>
+          } @else {
+            <p>
+              Build one specialist attachment. Delivery replaces existing gear when the army halts
+              in supply. Bonuses scale with equipment condition.
+            </p>
+            @for (k of kits; track k) {
+              <button class="line" [class.active]="kit === k" (click)="kit = k">
+                <span
+                  >{{ armaments[k].name }}<em>{{ armaments[k].detail }}</em></span
+                >
+                @if (kit === k) {
+                  <ico name="Check" />
+                }
+              </button>
+            }
+            <p>{{ quote.steel }} steel · {{ quote.ic }} IC · {{ quote.days }} days</p>
+            <button class="order" [disabled]="!!quote.error" (click)="order()">
+              Order {{ armaments[kit].name }}
+            </button>
+            @if (quote.error) {
+              <p>{{ quote.error }}</p>
+            }
+          }
+        </div>
+      </div>
+    } @else {
+      <p>No field army available. Raise forces at a home depot.</p>
+    }
+  }
+  @case (2) {
+    <div class="columns">
+      <div>
+        <h3>Raise a formation</h3>
+        <p>
+          Train troops at your capital or a home depot. Factories stay committed until training
+          finishes. The formation deploys with full equipment and 90% morale.
+        </p>
+        <small>Training ground</small>
+        <select aria-label="Training ground" (change)="camp = $any($event.target).value">
+          @for (p of camps; track p.name) {
+            <option [value]="p.name" [selected]="camp === p.name">{{ p.name }}</option>
+          }
+        </select>
+        <div class="options">
+          <button [class.active]="!armor" (click)="armor = false">Infantry</button
+          ><button [class.active]="armor" (click)="armor = true">Armor</button>
+        </div>
+        @for (n of sizes; track n) {
+          <button class="line" [class.active]="n === size" (click)="size = n">
+            {{ echelon(n) }}<span>{{ count(n) }} troops</span>
+          </button>
+        }
+        <p>{{ muster.steel }} steel · {{ muster.ic }} IC · {{ muster.days }} days</p>
+        @if (armor) {
+          <p>Armor consumes fuel in battle and excels on open plains. Protect it with infantry.</p>
+        }
+        <button class="order" [disabled]="!!muster.error" (click)="train()">Begin training</button>
+        @if (muster.error) {
+          <p>{{ muster.error }}</p>
+        }
+      </div>
+      <div>
+        <h3>Training queue</h3>
+        @for (q of g.ops.mobilization; track q) {
+          <article>
+            <b>{{ q.armor ? 'Armored' : 'Infantry' }} {{ echelon(q.size) }} · {{ q.site }}</b>
+            <p>{{ count(q.size) }} troops · {{ q.ic }} IC · {{ q.days }} days left</p>
+            <progress [value]="q.duration - q.days" [max]="q.duration"></progress>
+            @if (trainingDelay(g, q); as reason) {
+              <p class="warning">{{ reason }}</p>
+            }
+            <button class="link" (click)="cancel(q)">
+              Cancel · return {{ floor((q.days * q.steel) / q.duration) }} steel and reserves
+            </button>
+          </article>
+        } @empty {
+          <p>
+            No formations training. You can raise several at once if you have the factories and
+            reserves.
+          </p>
+        }
+        <p>A lost or cut-off site suspends training. Keep a supply route open at 60% or higher.</p>
+      </div>
+    </div>
+  }
+  @case (3) {
+    @let r = report;
+    <small
+      >{{ g.ops.council?.last ? 'Last review' : 'Week to date' }} · {{ date(r.hour) }} —
+      {{ date(r.end) }}</small
+    >
+    <div class="columns">
+      <div>
+        <h3>Front report</h3>
+        <button class="line" (click)="switch.emit('Battles')">
+          Battles won / lost <b>{{ r.victories }} / {{ r.defeats }}</b>
+        </button>
+        <div class="line">
+          Battle casualties <b>{{ count(r.losses) }}</b>
+        </div>
+        <div class="line">
+          Prisoners taken <b>{{ count(r.captured) }}</b>
+        </div>
+        <div class="line">
+          Reserves <b>{{ delta(r.reserve) }}</b>
+        </div>
+        <div class="line">
+          War support <b>{{ delta(r.support) }}</b>
+        </div>
+        <p>{{ r.gained.length }} sectors gained · {{ r.lost.length }} lost</p>
+        @for (k of r.gained; track k) {
+          <button class="link" (click)="go(k)">Gained · {{ k }}</button>
+        }
+        @for (k of r.lost; track k) {
+          <button class="link warning" (click)="go(k)">Lost · {{ k }}</button>
+        }
+      </div>
+      <div>
+        <h3>War economy</h3>
+        <p>
+          Change over the reporting period and current stocks. Forecast assumes today's consumption.
+        </p>
+        @for (k of materials; track k) {
+          <div class="line">
+            <span
+              >{{ resources[k] }} · {{ delta(r.stock[k])
+              }}<em [class.warning]="c.daily[k] < 0"
+                >{{ c.daily[k].toFixed(1) }} / day
+                {{
+                  c.daily[k] < 0 ? ' · ' + floor(c.stock[k] / -c.daily[k]) + ' days left' : ''
+                }}</em
+              ></span
+            ><b>{{ count(c.stock[k]) }}</b>
+          </div>
+        }
+        <p>
+          {{ r.production }} batches delivered · {{ g.ops.mobilization?.length ?? 0 }} formations
+          training
+        </p>
+        <button class="order" (click)="switch.emit('Production')">Manage production</button>
+      </div>
+    </div>
+  }
+}

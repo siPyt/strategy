@@ -179,6 +179,7 @@ export function forecastOperation(g: Game, d: GrandDraft) {
         axes.find((axis) => axis.id === a.id)!.path.push(...col.route.path);
         a.at = p.name;
         a.fatigue = col.route.fatigue;
+        a.morale = col.route.morale;
         phase.distance += col.route.distance;
         if (a.fatigue > 75) warnings.add('Exhaustion likely. Allow more days to regroup.');
       }

@@ -137,6 +137,7 @@ export function detach(g: Game, a: Army, code: string): Army | string {
   parent.children.splice(index, 1);
   const child: Army = {
     ...a,
+    armament: undefined,
     front: undefined,
     post: undefined,
     id: a.id + '/' + code,

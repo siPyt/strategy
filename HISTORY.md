@@ -1,3 +1,18 @@
+# 2026.12.27-00001 · 27 December 2026
+
+Added a weekly War council, field headquarters, commander exchanges, specialist
+equipment production and parallel training for infantry and armored formations
+from divisions through armies. Combat forecasts and reports show how leadership,
+weapons, readiness, reserves, terrain and combined arms affect the result.
+March orders plan rest. Supply previews identify forces at risk of encirclement.
+Coordinated attacks can call for artillery and fighters at contact. Carrier groups
+launch from offshore, intercept enemy waves, recover survivors and replenish at
+base. The naval log separates air strikes, gunnery, torpedoes and ASW.
+
+Updated the manual, save handling, AI planning and simulation and browser checks.
+Followed the shared global, TypeScript and Angular guides with the Expert Prompt
+Engineer, JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.26-00001 · 26 December 2026
 
 Added a WWII Supreme Headquarters War Room login gate (`login.component.ts`,

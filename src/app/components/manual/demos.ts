@@ -510,6 +510,10 @@ const catalog: Record<DemoKind, DemoSpec> = {
 };
 
 const topicMap: Record<string, DemoKind> = {
+  council: 'campaign',
+  mobilization: 'industry',
+  commanders: 'combined',
+  'flight-deck': 'navy',
   // Combat
   'how-to-fight': 'flank',
   battle: 'flank',

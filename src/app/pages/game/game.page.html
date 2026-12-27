@@ -1,7 +1,7 @@
 <ion-app>
   @if (g) {
     <header>
-      <div class="brand">
+      <div class="brand" [class.training]="drill">
         <img src="assets/images/command.svg" alt="" />
         <div>
           <h1>BATTLEGROUND</h1>
@@ -32,6 +32,19 @@
           >
         }
       </button>
+      @if (!drill) {
+        <button
+          class="council"
+          aria-label="Open War council"
+          title="War council (W)"
+          (click)="council()"
+          [disabled]="!!(drafting || pickingFront || plan || surveying)"
+        >
+          <ico name="Landmark" /><span
+            >War council<small>Week {{ floor(g.hour / week) + 1 }}</small></span
+          >
+        </button>
+      }
       <div class="clock">
         <strong>{{ dateAt(g.hour) }}</strong><small
           >{{ timeAt(g.hour) }} ·
@@ -698,6 +711,9 @@
                   }
                   @case ('Army') {
                     <p>No active army. Raise reserves in Industry.</p>
+                    @if (!drill) {
+                      <button (click)="council(2)">Raise forces</button>
+                    }
                   }
                   @case ('Command') {
                     @if (army; as a) {
@@ -717,6 +733,24 @@
                           <b>{{ quantity(node.troops) }} troops</b><span>{{ node.unit.arm }}</span>
                         </div>
                         <p>{{ a.commander }} · {{ a.trait }}</p>
+                        @let profile = commandProfile(a.trait);
+                        <p>
+                          Attack ×{{ profile[0] }} · Defense ×{{ profile[1] }} · Cohesion ×{{
+                            profile[2]
+                          }}<br />{{ profile[3] }}
+                        </p>
+                        <p>{{ weaponName(a) }} · {{ round(a.equipment) }}% condition</p>
+                        @if (fieldPriority(g, a); as directive) {
+                          <p>
+                            Field HQ · {{ priorities[directive].name }} ·
+                            {{ priorities[directive].detail }}
+                          </p>
+                        }
+                        @if (!drill) {
+                          <button (click)="council(1)">
+                            <ico name="Medal" />Change commander or equipment
+                          </button>
+                        }
                         @if (node.unit.children.length) {
                           <button
                             class="primary"
@@ -877,6 +911,18 @@
                         Projected fatigue
                         <b [class.danger]="route.fatigue > 75">{{ route.fatigue }}%</b>
                       </div>
+                      <div class="row">
+                        Morale before contact
+                        <b [class.danger]="route.morale < round(army!.morale)"
+                          >{{ round(army!.morale) }}% → {{ route.morale }}%</b
+                        >
+                      </div>
+                      @if (route.restHours) {
+                        <p>
+                          {{ route.restHours }}h of field rest included. Columns stop at 65% fatigue
+                          and resume at 35%.
+                        </p>
+                      }
                       @if (route.hostile) {
                         <div class="row">
                           Observed defenders
@@ -897,6 +943,44 @@
                             </button>
                           </div>
                           <p class="headline">{{ adv.headline }}</p>
+                          @if (route.hostile) {
+                            <div class="power-pair">
+                              <span
+                                >Our power <b>{{ count(route.strength) }}</b></span
+                              >
+                              <span
+                                >Enemy
+                                <b>{{
+                                  route.observed ? count(route.opposition) : 'Unknown'
+                                }}</b></span
+                              >
+                            </div>
+                            <p>
+                              {{ army!.commander }} · {{ route.breakdown.trait }} ·
+                              {{ route.breakdown.weapons }}
+                            </p>
+                            <details class="breakdown">
+                              <summary>Compare combat factors</summary>
+                              <combat-power [data]="route.breakdown" />
+                              @for (unit of route.defenders; track $index) {
+                                <strong
+                                  >{{ unit.name }} · {{ unit.commander }} ·
+                                  {{ count(unit.power) }}</strong
+                                >
+                                <combat-power [data]="unit.breakdown" />
+                              }
+                              <p>
+                                Power multiplies troops in line by these factors. Morale resistance
+                                divides morale loss.
+                              </p>
+                            </details>
+                            @for (unit of cutoff(route.target); track unit.id) {
+                              <p class="cut">
+                                Taking {{ route.target }} cuts off {{ unit.name }} ·
+                                {{ count(unit.troops) }} at {{ unit.at }}.
+                              </p>
+                            }
+                          }
                           @for (reason of adv.reasons; track reason) {
                             <p class="tip">• {{ reason }}</p>
                           }
@@ -1263,6 +1347,11 @@
                   }
                   @case ('Province') {
                     <h2>{{ location }}</h2>
+                    @if (!drill && place.owner === g.player) {
+                      <button (click)="council(0, location)">
+                        <ico name="Landmark" />Plan field HQ here
+                      </button>
+                    }
                     <p>
                       {{ g.countries[place.owner].name }} · {{ place.terrain }} ·
                       {{ climateZone(place) }} · {{ place.weather }}
@@ -1412,7 +1501,7 @@
                               }
                             </b>
                           </div>
-                          @if (f.readyAt > g.hour) {
+                          @if (f.readyAt > g.hour && !f.raid) {
                             <p class="risk">
                               Carrier air wings rearming · {{ f.readyAt - g.hour }}h remaining
                             </p>
@@ -1423,6 +1512,58 @@
                             </p>
                           }
                         </div>
+                        @if (hangars(f)) {
+                          @let wing = airGroup(f);
+                          <div class="deck">
+                            <small
+                              >Carrier aviation · {{ wing.planes }} / {{ hangars(f) }} aboard</small
+                            >
+                            @if (f.raid; as raid) {
+                              <strong>{{ raidPhase(g, f) }} · {{ f.target }}</strong>
+                              @if (g.hour < raid.recover) {
+                                <p>
+                                  {{
+                                    g.hour < raid.launch
+                                      ? 'Launch in ' + (raid.launch - g.hour) + 'h'
+                                      : raid.bombers + raid.escorts - raid.lost + ' airborne'
+                                  }}
+                                  ·
+                                  {{
+                                    g.hour < raid.impact
+                                      ? 'Target in ' + (raid.impact - g.hour) + 'h'
+                                      : 'Recovery in ' + (raid.recover - g.hour) + 'h'
+                                  }}
+                                </p>
+                              } @else {
+                                <p>Back on station in {{ raid.returnAt - g.hour }}h</p>
+                              }
+                              <progress
+                                [max]="raid.returnAt - raid.launch"
+                                [value]="g.hour - raid.launch"
+                              ></progress>
+                            } @else {
+                              <div class="air-plans">
+                                @for (k of airPlans; track k) {
+                                  <button
+                                    [class.on]="(f.airPlan ?? 'Balanced') === k"
+                                    [attr.aria-label]="k + ' air group'"
+                                    (click)="f.airPlan = k; revision = revision + 1"
+                                  >
+                                    {{ k }}
+                                  </button>
+                                }
+                              </div>
+                              <p>
+                                {{ wing.bombers }} bombers · {{ wing.escorts }} escorts ·
+                                {{ wing.patrol }} on air patrol
+                              </p>
+                              <p>
+                                Strike sends more bombers. Screen keeps fighters over the fleet.
+                                Replace losses at base for 2 steel each.
+                              </p>
+                            }
+                          </div>
+                        }
                         <small>Naval mission · {{ distanceText(fleetRange) }} sea range</small>
                         <div class="grid">
                           @for (m of activeNavalMissions; track m) {
@@ -1546,16 +1687,26 @@
                     }
                     @if (navalActions.length) {
                       <small>Admiralty action log</small>
-                      @for (act of navalActions; track act.hour + act.at) {
+                      @for (act of navalActions; track act) {
                         <div class="naval-log">
                           <b>{{ act.title }} · {{ dateAt(act.hour) }}</b>
                           <p>{{ act.attacker }} vs {{ act.defender }} — {{ act.summary }}</p>
+                          @for (phase of act.phases; track $index) {
+                            <p>{{ phase }}</p>
+                          }
                         </div>
                       }
                     }
                   }
                   @case ('Industry') {
                     <h2>Industry</h2>
+                    @if (!drill) {
+                      <button class="primary" (click)="council(2)">
+                        <ico name="Users" />Raise forces ·
+                        {{ g.ops.mobilization?.length ?? 0 }} training
+                      </button>
+                      <button (click)="council(1)"><ico name="Anvil" />Army rearmament</button>
+                    }
                     <button (click)="showDesk('Production')">
                       <ico name="Factory" />Equipment production
                     </button>
@@ -1756,7 +1907,10 @@
         [grandFocus]="grandFocus"
         [planFocus]="planFocus"
         [active]="deskName"
-        (switch)="desk = $event"
+        [councilPage]="councilPage"
+        [councilSite]="councilSite"
+        (advance)="advanceWeek()"
+        (switch)="switchDesk($event)"
         (dismiss)="desk = undefined"
         (locate)="locate($event)"
         (changed)="onStaffChange($event)"

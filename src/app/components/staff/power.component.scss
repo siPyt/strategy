@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 8px 0;
+  color: #c7d4de;
+}
+strong {
+  display: block;
+  color: var(--gold);
+}
+div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff0f;
+  gap: 8px;
+}
+b {
+  font-variant-numeric: tabular-nums;
+}
+.gain {
+  color: #a6d8a0;
+}
+.loss {
+  color: #f7a08f;
+}

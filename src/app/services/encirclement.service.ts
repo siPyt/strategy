@@ -17,6 +17,24 @@ export function observedEnemies(g: Game) {
   return g.armies.filter((a) => atWar(g, g.player, a.nation) && visible(g, a));
 }
 
+/** Check alternate roads, naval supply and relocating capitals before claiming a cut. */
+export function threatenedPocket(g: Game, key: string) {
+  const p = g.land[key];
+  if (!p || !atWar(g, g.player, p.owner)) return [];
+  const land = { ...g.land, [key]: { ...p, owner: g.player, damage: 65 } };
+  return observedEnemies(g).filter((a) => {
+    if (a.at === key) return false;
+    // A preview cannot use hidden fuel stocks or another country's private orders.
+    const c = g.countries[a.nation];
+    const countries = { ...g.countries, [a.nation]: { ...c, stock: { ...c.stock, oil: 1 } } };
+    const position = { nation: a.nation, at: a.at, trait: '', truckUntil: 0 };
+    return (
+      trace({ ...g, countries }, position).chain.includes(key) &&
+      !trace({ ...g, countries, land }, position).supply
+    );
+  });
+}
+
 export interface SupplyRisk {
   key: string;
   troops: number;

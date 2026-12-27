@@ -466,6 +466,16 @@ export function makeArmy(nation: string, data: Formation, serial: number): Army 
     commander,
     trait,
     armor,
+    armament:
+      trait === 'Artillery Shock' || trait === 'Relentless Assault'
+        ? 'guns'
+        : trait === 'Static Fortification' || trait === 'Counter-Stroke Tactician'
+          ? 'antitank'
+          : trait === 'Kessel Breaker' || trait === 'High-Ground Master'
+            ? 'engineers'
+            : trait === 'Panzer Spearhead' || trait === 'Deep Operations'
+              ? 'tanks'
+              : undefined,
     at,
     troops: size * 1000,
     strength: size * 1000,

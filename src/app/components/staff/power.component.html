@@ -1,0 +1,12 @@
+<strong>{{ data.trait }}</strong>
+<span>{{ data.weapons }}</span>
+@for (item of labels; track item[0]) {
+  @let value = data[item[0]];
+  <div>
+    <span>{{ item[1] }}</span
+    ><b [class.gain]="value > 1" [class.loss]="value < 1">{{ modifier(value) }}</b>
+  </div>
+}
+<div>
+  <span>Morale resistance</span><b>×{{ data.cohesion.toFixed(2) }}</b>
+</div>

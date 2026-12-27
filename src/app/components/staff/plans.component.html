@@ -157,7 +157,8 @@
               <em>{{ roles[c.role] }} · from {{ c.approach }}</em>
             }
             <em
-              >{{ distanceText(c.route.distance) }} · {{ c.route.fatigue }}% fatigue on arrival</em
+              >{{ distanceText(c.route.distance) }} · {{ c.route.fatigue }}% fatigue ·
+              {{ c.route.morale }}% morale · {{ c.route.restHours }}h rest</em
             >
           }
         </div>

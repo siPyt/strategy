@@ -8,6 +8,7 @@ import {
   report,
 } from '../models/game.types';
 
+import { cancelRaid } from './carrier.service';
 export const defaults: CampaignRules = { difficulty: 'Medium', pace: 'Long' };
 export const occupationDays = 90;
 export const combatRate = (g: Game) => (g.pace === 'Long' ? 1 / 3 : 1);
@@ -96,6 +97,7 @@ export function enforceRules(g: Game) {
       continue;
     const dest = g.land[f.target ?? f.at];
     if (dest && canInvade(g, g.countries[f.nation], dest.owner)) continue;
+    cancelRaid(f);
     f.mission = 'Patrol';
     f.at = f.base;
     f.target = undefined;

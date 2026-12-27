@@ -476,6 +476,21 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       }
     }
     drawFront(ctx, this.g, front, s, !this.reduceMotion.matches, this.layer === 'Recon');
+    const hq = this.g.countries[this.g.player].headquarters;
+    if (hq && !this.operation && !this.ring && !this.line && this.layer === 'Supply') {
+      ctx.save();
+      for (const key of [hq.at, ...this.g.land[hq.at].links]) {
+        const path = this.geo.paths[key];
+        if (!path) continue;
+        ctx.fillStyle = key === hq.at ? '#ffcd6380' : '#ffcd6326';
+        ctx.fill(path, 'evenodd');
+        ctx.lineWidth = (key === hq.at ? 3 : 1.4) / s;
+        ctx.setLineDash(key === hq.at ? [] : [6 / s, 4 / s]);
+        ctx.strokeStyle = '#674920';
+        ctx.stroke(path);
+      }
+      ctx.restore();
+    }
     if (this.drillTargets && !this.ring && !this.operation) {
       ctx.save();
       const marked = new Set<string>();

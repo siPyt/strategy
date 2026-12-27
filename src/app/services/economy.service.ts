@@ -6,13 +6,15 @@ import {
   Resource,
   Country,
   Army,
+  Muster,
   dateCode,
   report,
   clamp,
 } from '../models/game.types';
 import { stocks, makeArmy } from './game-data.service';
-import { openPort, dailyFuel } from './logistics.service';
+import { openPort, dailyFuel, trace } from './logistics.service';
 import { equipment } from './operations.service';
+import { armaments, priorities } from './command.service';
 
 export const resources: Record<Resource, string> = {
   oil: 'Fuel',
@@ -56,11 +58,13 @@ export const afterConstruction = (g: Game, c: Country) =>
   capacity(g, c) - Object.values(g.land).filter((p) => p.owner === c.id && p.works).length * 12;
 export const shipyardLoad = (g: Game, c: Country) =>
   (g.shipyard ?? []).filter((s) => s.nation === c.id).reduce((sum, s) => sum + s.ic, 0);
+const industrialBase = (g: Game, c: Country) =>
+  afterConstruction(g, c) - shipyardLoad(g, c) - (c.program?.ic ?? 0);
+export const equipmentCapacity = (g: Game, c: Country) =>
+  industrialBase(g, c) -
+  (c.id === g.player ? (g.ops.mobilization ?? []).reduce((s, q) => s + q.ic, 0) : 0);
 export const available = (g: Game, c: Country) =>
-  Math.max(
-    0,
-    afterConstruction(g, c) - shipyardLoad(g, c) - (c.id === g.player ? g.ops.lines.length * 8 : 0),
-  );
+  Math.max(0, equipmentCapacity(g, c) - (c.id === g.player ? g.ops.lines.length * 8 : 0));
 
 export function commission(g: Game, kit: Kit) {
   const c = g.countries[g.player],
@@ -85,7 +89,7 @@ export function cancelBatch(g: Game, index: number) {
 
 function manufacture(g: Game) {
   // A loss of national capacity pauses the newest batches first.
-  const slots = Math.floor(afterConstruction(g, g.countries[g.player]) / 8);
+  const slots = Math.floor(equipmentCapacity(g, g.countries[g.player]) / 8);
   g.ops.lines = g.ops.lines.filter((line, index) => {
     if (index >= slots || --line.days > 0) return true;
     const spec = equipment[line.kit];
@@ -186,6 +190,106 @@ export function recruit(g: Game) {
   return '';
 }
 
+export const sizes = [15000, 50000, 150000] as const;
+export const echelon = (n: number) => (n === 15000 ? 'Division' : n === 50000 ? 'Corps' : 'Army');
+
+export function trainingSites(g: Game) {
+  return Object.values(g.land).filter(
+    (p) =>
+      p.owner === g.player &&
+      p.core === g.player &&
+      (p.sites.depot || p.name === g.countries[g.player].capital),
+  );
+}
+
+function canMuster(g: Game, site: string) {
+  const p = g.land[site];
+  return (
+    trainingSites(g).includes(p) &&
+    p.damage < 80 &&
+    p.raidUntil <= g.hour &&
+    trace(g, { nation: g.player, at: site, trait: '', truckUntil: 0 }).supply >= 60
+  );
+}
+
+export function musterQuote(g: Game, site: string, size: number, armor: boolean) {
+  const c = g.countries[g.player];
+  const steel = Math.ceil((size / 1000) * (armor ? 4 : 2));
+  const ic = Math.ceil((size / 5000) * (armor ? 2 : 1)) + 4;
+  const days = Math.ceil(
+    (size === 15000 ? 35 : size === 50000 ? 56 : 84) * (armor ? 1.5 : 1) * (2 - c.cadre / 100),
+  );
+  const error = !sizes.some((n) => n === size)
+    ? 'Invalid formation size.'
+    : !canMuster(g, site)
+      ? 'Choose a functioning home depot or capital with at least 60% supply.'
+      : c.reserve < size || c.stock.steel < steel || available(g, c) < ic
+        ? 'Insufficient reserves, steel or free IC.'
+        : '';
+  return { error, steel, ic, days };
+}
+
+export function mobilize(g: Game, site: string, size: number, armor: boolean) {
+  const { error, steel, ic, days } = musterQuote(g, site, size, armor);
+  if (error) return error;
+  const c = g.countries[g.player];
+  c.reserve -= size;
+  c.stock.steel -= steel;
+  (g.ops.mobilization ??= []).push({ site, size, armor, days, duration: days, ic, steel });
+  report(g, echelon(size) + ' training at ' + site + ' · ' + days + ' days.');
+  return '';
+}
+
+export function cancelMuster(g: Game, q: Muster) {
+  const list = g.ops.mobilization;
+  if (!list?.includes(q)) return;
+  list.splice(list.indexOf(q), 1);
+  const c = g.countries[g.player];
+  c.reserve += q.size;
+  const refund = Math.floor((q.steel * q.days) / q.duration);
+  c.stock.steel += refund;
+  report(
+    g,
+    'Training canceled at ' + q.site + '. Reserves released and ' + refund + ' steel returned.',
+  );
+}
+
+export function trainingDelay(g: Game, q: Muster) {
+  if (!canMuster(g, q.site)) return 'Suspended · restore control and 60% supply';
+  const list = g.ops.mobilization!;
+  const cost = list.slice(0, list.indexOf(q) + 1).reduce((sum, b) => sum + b.ic, 0);
+  return cost > industrialBase(g, g.countries[g.player]) ? 'Suspended · IC shortage' : '';
+}
+
+/** Reserve the factories and recruits once. Verify the training ground again before deployment. */
+function trainFormations(g: Game) {
+  const c = g.countries[g.player];
+  g.ops.mobilization = g.ops.mobilization!.filter((q) => {
+    if (trainingDelay(g, q) || --q.days > 0) return true;
+    const n = ++c.recruits;
+    const name = (q.armor ? 'Armored ' : 'Infantry ') + echelon(q.size) + ' ' + n;
+    const unit = makeArmy(
+      c.id,
+      [
+        name,
+        'Field staff ' + n,
+        q.site,
+        q.size / 1000,
+        q.armor ? 'Mobile Warfare Specialist' : 'Prepared Defense',
+        q.armor,
+      ],
+      100 + n,
+    );
+    unit.fatigue = 0;
+    unit.morale = 90;
+    unit.equipment = 100;
+    Object.assign(unit, trace(g, unit));
+    g.armies.push(unit);
+    report(g, name + ' trained and ready at ' + q.site + '.', true, unit.id);
+    return false;
+  });
+}
+
 // Slow replacement drafts keep rested formations viable across several winters.
 // Never spend the last 20 steel or reinforce a marching or isolated force.
 export function fieldReplacements(g: Game) {
@@ -221,8 +325,62 @@ export function fieldReplacements(g: Game) {
     );
 }
 
+export function deliveryStatus(g: Game, c: Country, a: Army) {
+  if (c.program?.days && industrialBase(g, c) < 0) return 'Suspended · IC shortage';
+  if (c.program?.days) return c.program.days + ' days of production left';
+  if (a.order || a.fighting || a.assembling || a.supply < 40)
+    return 'Awaiting delivery · halt in at least 40% supply outside combat and refit';
+  return 'Delivery due at the next daily supply run';
+}
+
+function deliverWeapons(g: Game, c: Country) {
+  const order = c.program!;
+  const a = g.armies.find((u) => u.id === order.army && u.nation === c.id);
+  if (!a) {
+    c.program = undefined;
+    if (c.id === g.player) report(g, 'Armament order lost with its field command.');
+    return;
+  }
+  if (order.days > 0 && (industrialBase(g, c) < 0 || --order.days > 0)) return;
+  if (a.order || a.fighting || a.assembling || a.supply < 40) {
+    if (order.ic && c.id === g.player)
+      report(g, armaments[order.kit].name + ' ready. Halt ' + a.name + ' in supply for delivery.');
+    order.ic = 0;
+    return;
+  }
+  a.armament = order.kit;
+  c.program = undefined;
+  if (c.id === g.player) report(g, armaments[order.kit].name + ' issued to ' + a.name + '.');
+}
+
+function requisition(g: Game, c: Country, apply: boolean) {
+  const hq = c.headquarters!;
+  if (hq.ready > g.hour) return;
+  const spec = priorities[hq.priority],
+    site = g.land[hq.at];
+  const shortage =
+    hq.supply < 40 ||
+    site.raidUntil > g.hour ||
+    site.damage >= 80 ||
+    c.stock.oil + c.daily.oil < spec.oil ||
+    c.stock.steel + c.daily.steel < spec.steel;
+  if (!shortage) {
+    c.daily.steel -= spec.steel;
+    c.daily.oil -= spec.oil;
+  }
+  if (!apply) return;
+  if (c.id === g.player && hq.shortage !== shortage)
+    report(
+      g,
+      hq.at + (shortage ? ' HQ suspended. Check supply, steel and fuel.' : ' HQ operational.'),
+      shortage,
+    );
+  hq.shortage = shortage;
+}
+
 export function economy(g: Game, apply = true) {
   if (apply && g.ops.lines.length) manufacture(g);
+  if (apply && g.ops.mobilization?.length) trainFormations(g);
   const countries = Object.values(g.countries);
   for (const c of countries) c.daily = stocks();
   for (const p of Object.values(g.land)) {
@@ -284,7 +442,9 @@ export function economy(g: Game, apply = true) {
     const smelt = Math.min(Math.max(0, c.stock.coal + c.daily.coal), available(g, c) / 50);
     c.daily.steel += smelt * 0.65;
     c.daily.coal -= smelt;
+    if (c.headquarters) requisition(g, c, apply);
     if (apply) {
+      if (c.program) deliverWeapons(g, c);
       for (const k of Object.keys(c.stock) as Resource[])
         c.stock[k] = Math.max(0, c.stock[k] + c.daily[k]);
       c.wing = clamp(c.wing + (c.stock.rare >= 1 ? 1 : 0.1));

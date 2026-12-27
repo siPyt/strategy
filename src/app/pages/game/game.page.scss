@@ -118,6 +118,77 @@ footer ico,
 .location ico {
   color: var(--gold);
 }
+.council {
+  border: 1px solid #dfbb73aa;
+  color: var(--gold);
+  border-radius: 4px;
+  padding: 6px 11px;
+  font-weight: 600;
+  background: #e4c18112;
+  text-align: left;
+  font-size: 13px;
+  flex: none;
+  white-space: nowrap;
+  small {
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin-top: 2px;
+    color: var(--cream);
+  }
+}
+@media (max-width: 1480px) and (min-width: 1281px) {
+  .stocks > span:nth-child(3) {
+    display: none;
+  }
+}
+@media (max-width: 1190px) and (min-width: 961px) {
+  .brand div {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  .brand:not(.training) {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .council {
+    padding: 5px;
+    font-size: 11px;
+  }
+  .council ico {
+    display: none;
+  }
+  .council small {
+    font-size: 9px;
+  }
+}
+@media (max-width: 420px) {
+  .council {
+    padding: 5px;
+    width: 47px;
+    white-space: normal;
+    text-align: center;
+  }
+  .council small {
+    display: none;
+  }
+  header {
+    gap: 3px !important;
+    padding-inline: 4px !important;
+  }
+}
+@media (max-width: 355px) {
+  .council {
+    width: 26px;
+  }
+  .council span {
+    display: none;
+  }
+  .council ico {
+    display: block;
+  }
+}
 .clock {
   text-align: center;
   text-transform: uppercase;
@@ -1425,6 +1496,53 @@ article small {
   border-color: var(--gold);
   background: #e5be7926;
   color: var(--gold);
+}
+.deck {
+  margin-block: 10px;
+  padding: 10px;
+  background: #101b26;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  small {
+    font-size: 10px;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  progress {
+    width: 100%;
+    accent-color: var(--gold);
+    height: 7px;
+  }
+}
+.content .air-plans {
+  display: flex;
+  gap: 4px;
+  margin: 5px 0;
+}
+.content .air-plans button {
+  font-size: 12px;
+  padding: 7px 4px;
+}
+.power-pair {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  b {
+    display: block;
+    font: 600 22px var(--display);
+  }
+  span:last-child {
+    text-align: right;
+  }
+}
+.breakdown summary {
+  cursor: pointer;
+  color: var(--gold);
+  font-size: 12px;
+  padding: 5px 0;
+}
+.tactical-card .cut {
+  color: #b9dfb3;
 }
 .tactical-card {
   background: #0c1722c4;

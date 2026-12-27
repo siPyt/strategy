@@ -704,10 +704,46 @@ export function drawFleetTracks(
     const dest = f.target ?? (f.at !== f.base ? f.at : '');
     const from = f.target ? f.at : f.base;
     if (!dest || from === dest) continue;
-    const line = remainingLine(
-      seaLine(g, f.nation, from, dest).map(screen),
-      f.target ? (f.progress ?? 0) : 0,
-    );
+    const track = seaLine(g, f.nation, from, dest).map(screen);
+    const r = f.raid;
+    if (r && g.hour >= r.recover) {
+      drawLeg(ctx, remainingLine(track.reverse(), 1 - (f.progress ?? 0)), '#235575', 2.5, true);
+      continue;
+    }
+    const line = remainingLine(track, f.target ? (f.progress ?? 0) : 0);
+    if (r && g.hour >= r.launch && r.bombers) {
+      const returning = g.hour >= r.impact;
+      const start = line[0],
+        end = line[line.length - 1];
+      const progress = returning
+        ? (r.recover - g.hour) / (r.recover - r.impact)
+        : (g.hour - r.launch) / (r.impact - r.launch);
+      const x = start.x + (end.x - start.x) * progress,
+        y = start.y + (end.y - start.y) * progress;
+      drawLeg(ctx, [start, end], returning ? '#235575' : '#8b2720', 2, true);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.atan2(end.y - start.y, end.x - start.x) + (returning ? Math.PI : 0));
+      ctx.fillStyle = '#ffe2a2';
+      ctx.strokeStyle = '#192537';
+      ctx.lineWidth = 1.4;
+      const plane = new Path2D(
+        'M11 0 L7 2 L2 2 L-3 10 L-5 10 L-3 2 L-8 1 L-10 4 L-11 4 L-10 0 L-11 -4 L-10 -4 L-8 -1 L-3 -2 L-5 -10 L-3 -10 L2 -2 L7 -2 Z',
+      );
+      for (const [dx, dy] of [
+        [0, 0],
+        [-20, -15],
+        [-20, 15],
+      ]) {
+        ctx.save();
+        ctx.translate(dx, dy);
+        ctx.fill(plane);
+        ctx.stroke(plane);
+        ctx.restore();
+      }
+      ctx.restore();
+      continue;
+    }
     const color =
       f.mission === 'Raiding'
         ? '#b5561e'

@@ -11,7 +11,7 @@ import {
 import {
   available,
   capacity,
-  afterConstruction,
+  equipmentCapacity,
   commission,
   cancelBatch,
   resources,
@@ -28,9 +28,12 @@ import { PlansComponent } from './plans.component';
 import { EncirclementComponent } from './encirclement.component';
 import type { RingView } from './encirclement.component';
 import { GrandComponent, GrandView } from './grand.component';
+import { CouncilComponent } from './council.component';
+import { PowerComponent } from './power.component';
 import type { GrandOperation } from '../../models/game.types';
 
-export type Desk = 'Briefing' | 'Plans' | 'Battles' | 'Supply' | 'Production' | 'Intelligence';
+export type Desk =
+  'Council' | 'Briefing' | 'Plans' | 'Battles' | 'Supply' | 'Production' | 'Intelligence';
 export const desks: [Desk, string][] = [
   ['Briefing', 'BookOpen'],
   ['Plans', 'Compass'],
@@ -52,7 +55,14 @@ export interface Locate {
 
 @Component({
   selector: 'battle-staff',
-  imports: [Icon, PlansComponent, EncirclementComponent, GrandComponent],
+  imports: [
+    Icon,
+    PlansComponent,
+    EncirclementComponent,
+    GrandComponent,
+    CouncilComponent,
+    PowerComponent,
+  ],
   templateUrl: './staff.component.html',
   styleUrl: './staff.component.scss',
 })
@@ -60,6 +70,9 @@ export class StaffComponent {
   @Input({ required: true }) g!: Game;
   @Input({ required: true }) active!: Desk;
   @Input() selectedArmy?: Army;
+  @Input() councilPage = 0;
+  @Input() councilSite = '';
+  @Output() advance = new EventEmitter<void>();
   @Input() ringFocus?: RingView;
   @Input() grandFocus?: GrandView;
   @Input() planFocus = '';
@@ -127,7 +140,7 @@ export class StaffComponent {
     return available(this.g, this.c);
   }
   get slots() {
-    return Math.floor(afterConstruction(this.g, this.c) / 8);
+    return Math.floor(equipmentCapacity(this.g, this.c) / 8);
   }
   get total() {
     return capacity(this.g, this.c);

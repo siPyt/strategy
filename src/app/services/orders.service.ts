@@ -135,6 +135,8 @@ export function timetable(g: Game, d: Directive, rendezvous = 0): Timetable | st
     at: c.approach,
     dug: 0,
     fatigue: c.route.fatigue,
+    morale: c.route.morale,
+    supply: c.route.approachSupply,
     order: {
       path: [p.name],
       mode: c.route.mode,
@@ -145,14 +147,20 @@ export function timetable(g: Game, d: Directive, rendezvous = 0): Timetable | st
   }));
   const fronts = hostile ? directions(line) : 1;
   const future = { ...g, hour: arrival };
-  const group = deployment(future, line, p, hostile, fronts);
   const limit = frontage(p, fronts);
   const observed = !!observation(g, p);
   const defenders = g.armies.filter(
     (b) => b.at === p.name && atWar(g, g.player, b.nation) && visible(g, b),
   );
   const opposition = observed ? defenders.reduce((s, a) => s + a.troops, 0) : undefined;
-  const defense = deployment(future, defenders, p, false, fronts).power;
+  const group = deployment(future, line, p, hostile, fronts, defenders);
+  const defense = deployment(future, defenders, p, false, fronts, line).power;
+  if (group.combined > 1)
+    warnings.add(
+      'Combined arms · +' +
+        Math.round(100 * (group.combined - 1)) +
+        '% if these columns fight together.',
+    );
   const fuel = columns.reduce((s, c) => s + c.route.fuel, 0);
   if (fuel > g.countries[g.player].stock.oil)
     warnings.add('Combined fuel demand exceeds current stocks.');

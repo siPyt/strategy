@@ -6,6 +6,31 @@ The game starts paused on 1 September 1939, with **Medium** difficulty and
 while playing, or choose a nation to start again. Your troops wait for orders.
 Germany's five opening marches into Poland are optional when you play Germany.
 
+## War council
+
+Press **W** to plan while paused. **Advance to weekly review** resolves the same
+hourly simulation as the clock. Respond to urgent reports, then press W to finish
+the week. Compare stockpiles, battle casualties, prisoners and territorial changes.
+
+- **Front priorities** deploys one headquarters for at least 14 days. Choose
+  offensive support, defense or equipment repair. Protect the base and its route
+  home. The Supply map shows its area. Attack previews identify visible troops
+  that would lose their last supply route if the target fell.
+- **Army & equipment** lets you exchange generals and order long-term specialist
+  attachments. The commander's specialty, equipment condition, weapons, experience,
+  support and reserves all affect combat. Expand **Compare combat factors** before
+  marching and compare both sides in **Battles** after contact.
+- **Raise forces** trains infantry or armored divisions, corps and armies at
+  home depots. A cut supply line suspends training. **Industry → Raise reserves**
+  is still available for an immediate green corps.
+- **Military maneuvers** can schedule infantry and armor together and call for
+  artillery on contact. A substantial mix of both arms gives +15% power, up to
+  +35% with artillery and clear-weather fighter cover. Check arrival morale and
+  rest time. Marching columns bivouac at 65% fatigue and resume at 35%.
+- In **Navy** choose how many aircraft to send and how many to hold on patrol.
+  Bombers and escorts launch offshore. Follow them on the map and inspect losses
+  in the Admiralty action log. Bring depleted air groups back to port for replacements.
+
 The campaign covers the whole world: 52 nations, 580 sectors, 1,192 road and
 rail corridors and 298 harbors on one map that wraps around the globe. Japan,
 China, Manchukuo, Australia, New Zealand, Canada, the whole United States with

@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   afterNextRender,
   inject,
   Injector,
@@ -132,6 +133,16 @@ import {
   supplyDistance,
 } from '../../services/geography.service';
 import { StaffComponent, Desk, desks, Locate } from '../../components/staff/staff.component';
+import { PowerComponent } from '../../components/staff/power.component';
+import { nextCouncil, week } from '../../services/council.service';
+import {
+  weaponName,
+  commandProfile,
+  fieldPriority,
+  priorities,
+} from '../../services/command.service';
+import { airPlans, airGroup, hangars, raidPhase } from '../../services/carrier.service';
+import { threatenedPocket } from '../../services/encirclement.service';
 import type { RingView } from '../../components/staff/encirclement.component';
 import type { GrandView } from '../../components/staff/grand.component';
 import type { GrandOperation } from '../../models/game.types';
@@ -223,6 +234,7 @@ const fmtNumber = new Intl.NumberFormat('en-US');
     MapComponent,
     Icon,
     StaffComponent,
+    PowerComponent,
     ManualComponent,
     BeforeYouBeginComponent,
     BattlegroundsComponent,
@@ -239,6 +251,37 @@ export class GamePage implements OnInit, OnDestroy {
     this.logout.emit();
   }
   readonly desks = desks;
+  readonly week = week;
+  readonly airGroup = airGroup;
+  readonly airPlans = airPlans;
+  readonly hangars = hangars;
+  readonly raidPhase = raidPhase;
+  readonly weaponName = weaponName;
+  readonly commandProfile = commandProfile;
+  readonly fieldPriority = fieldPriority;
+  readonly priorities = priorities;
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  councilPage = 0;
+  councilSite = '';
+  council(page = 0, site = '') {
+    if (this.drill || this.drafting || this.pickingFront || this.plan || this.surveying) return;
+    this.speed = 0;
+    this.runningPhase = undefined;
+    this.councilPage = page;
+    this.councilSite = site;
+    this.showDesk('Council');
+  }
+  advanceWeek() {
+    if (this.drill || this.desk !== 'Council') return;
+    const end = nextCouncil(this.g);
+    this.desk = undefined;
+    // Retire the prior week's selections and intelligence before a new council opens.
+    this.changeDetector.detectChanges();
+    this.pausedByAlert = false;
+    this.speed = 0;
+    this.advanceTime(end - this.g.hour);
+    if (this.g.hour === end && !this.g.outcome && !this.pausedByAlert) this.council(3);
+  }
   manual?: string;
   intro = false;
   introSkipped =
@@ -596,10 +639,18 @@ export class GamePage implements OnInit, OnDestroy {
     this.map.fit(centerline(this.g.land[path[i]], this.g.land[path[i + 1]]));
   }
   showDesk(d: Desk, targetFocus = '') {
+    if (d === 'Council') {
+      if (this.drill) return;
+      this.speed = 0;
+    }
     this.resetTarget();
     this.planFocus = targetFocus;
     this.desk = d;
     this.dialog = undefined;
+  }
+  switchDesk(d: Desk) {
+    if (d === 'Council') this.council();
+    else this.desk = d;
   }
   onStaffChange(message: string) {
     this.grandFocus = undefined;
@@ -1476,6 +1527,7 @@ export class GamePage implements OnInit, OnDestroy {
   get attackAdvice(): TacticalAdvice | undefined {
     return this.army && this.plan ? assessAttack(this.g, this.army, this.plan) : undefined;
   }
+  readonly cutoff = this.forCurrentState((key: string) => threatenedPocket(this.g, key));
   get activeCombat() {
     return this.army ? assessActiveBattle(this.g, this.army) : undefined;
   }
@@ -2076,6 +2128,7 @@ export class GamePage implements OnInit, OnDestroy {
       return;
     }
     if (this.dialog || this.desk || !this.g || this.plan) return;
+    if (e.key.toLowerCase() === 'w' && !this.banner) return this.council();
     if (e.key.toLowerCase() === 'm' && !this.banner) {
       this.openManeuvers();
       return;
