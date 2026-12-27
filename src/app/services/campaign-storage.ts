@@ -46,22 +46,41 @@ export function parseCampaign(atlas: Atlas, raw: string | null): Game | undefine
     g.ops.council ??= { opening: snapshot(g) };
     if (!Array.isArray(g.ops.council.opening?.land) || !g.ops.council.opening.stock) return;
     if (g.armies.some((a) => a.armament && !Object.hasOwn(armaments, a.armament))) return;
-    const validOrder=(f:FieldOrder,site:string)=>{
-      if(!g.land[site] || site!==f.site)return false;
-      if(f.kind==='repair')return Number.isInteger(f.worked)&&f.worked>=0 && f.worked<24;
-      if(f.kind==='hold')return true;
-      if(!g.land[site].links.includes(f.to))return false;
-      if(f.kind==='advance')return !!g.countries[f.enemy] && [40,80].includes(f.minimum)&&typeof f.unguarded==='boolean';
-      return f.kind==='withdraw' && [25,40,55].includes(f.threshold) && (f.finish===undefined || Number.isInteger(f.finish));
+    const validOrder = (f: FieldOrder, site: string) => {
+      if (!g.land[site] || site !== f.site) return false;
+      if (f.kind === 'repair') return Number.isInteger(f.worked) && f.worked >= 0 && f.worked < 24;
+      if (f.kind === 'hold') return true;
+      if (!g.land[site].links.includes(f.to)) return false;
+      if (f.kind === 'advance')
+        return (
+          !!g.countries[f.enemy] && [40, 80].includes(f.minimum) && typeof f.unguarded === 'boolean'
+        );
+      return (
+        f.kind === 'withdraw' &&
+        [25, 40, 55].includes(f.threshold) &&
+        (f.finish === undefined || Number.isInteger(f.finish))
+      );
     };
-    for(const a of g.armies){
-      if(a.field && (a.order || !validOrder(a.field,a.at)))return;
-      if(a.order?.after && (a.order.after.kind==='withdraw' || !validOrder(a.order.after,a.order.path.at(-1)!)))return;
+    for (const a of g.armies) {
+      if (a.field && (a.order || !validOrder(a.field, a.at))) return;
+      if (
+        a.order?.after &&
+        (a.order.after.kind === 'withdraw' || !validOrder(a.order.after, a.order.path.at(-1)!))
+      )
+        return;
     }
-    const validQueue=(list?:Muster[])=>list===undefined || (Array.isArray(list) && list.every(q=>g.land[q.site] &&
-      [15000,50000,150000].includes(q.size) && typeof q.armor==='boolean' && q.days<=q.duration &&
-      [q.duration,q.days,q.steel,q.ic].every(n=>Number.isSafeInteger(n)&&n>0)));
-    if(!validQueue(g.ops.mobilization))return;
+    const validQueue = (list?: Muster[]) =>
+      list === undefined ||
+      (Array.isArray(list) &&
+        list.every(
+          (q) =>
+            g.land[q.site] &&
+            [15000, 50000, 150000].includes(q.size) &&
+            typeof q.armor === 'boolean' &&
+            q.days <= q.duration &&
+            [q.duration, q.days, q.steel, q.ic].every((n) => Number.isSafeInteger(n) && n > 0),
+        ));
+    if (!validQueue(g.ops.mobilization)) return;
     if (
       g.armies.some(
         (a) =>
@@ -70,7 +89,7 @@ export function parseCampaign(atlas: Atlas, raw: string | null): Game | undefine
     )
       return;
     for (const c of Object.values(g.countries)) {
-      if(!validQueue(c.trainingQueue))return;
+      if (!validQueue(c.trainingQueue)) return;
       const r = c.express;
       if (
         r &&

@@ -511,6 +511,8 @@ const catalog: Record<DemoKind, DemoSpec> = {
 
 const topicMap: Record<string, DemoKind> = {
   council: 'campaign',
+  'field-orders': 'operations',
+  'enemy-reserves': 'front',
   'supply-roads': 'front',
   mobilization: 'industry',
   commanders: 'combined',

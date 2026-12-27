@@ -18,7 +18,7 @@ import {
   buildings,
 } from '../../services/economy.service';
 import { posture } from '../../services/planning.service';
-import {observedLogistics} from '../../services/recon.service';
+import { observedLogistics } from '../../services/recon.service';
 import { canInvade, occupationLeft, supplyBase } from '../../services/campaign-rules';
 import { THEATERS, primaryTheater } from '../../services/theater-command.service';
 import { attackShare } from '../../services/battle.service';
@@ -68,7 +68,7 @@ export interface Locate {
   styleUrl: './staff.component.scss',
 })
 export class StaffComponent {
-  readonly observedLogistics=observedLogistics;
+  readonly observedLogistics = observedLogistics;
   @Input({ required: true }) g!: Game;
   @Input({ required: true }) active!: Desk;
   @Input() selectedArmy?: Army;

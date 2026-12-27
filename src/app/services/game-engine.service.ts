@@ -33,7 +33,7 @@ import { economy, fieldReplacements } from './economy.service';
 import { momentum, peace } from './diplomacy.service';
 import { weather } from './weather.service';
 import { plan, callReserves } from './planning.service';
-import {executeFieldOrders} from './field-orders.service';
+import { executeFieldOrders } from './field-orders.service';
 import { serviceRoad, releaseReserves } from './supply-road.service';
 import { authorized, occupationLeft, recordAttack, supplyBase } from './campaign-rules';
 import { recordContacts } from './recon.service';
@@ -138,7 +138,7 @@ export function surrender(g: Game, a: Army, victor?: string) {
 }
 
 function retreat(g: Game, a: Army, victor?: string, battle?: Province) {
-  a.field=undefined;
+  a.field = undefined;
   const start = g.land[a.at],
     c = g.countries[a.nation];
   const base = g.land[supplyBase(g, c)];
@@ -212,6 +212,7 @@ function advance(g: Game, a: Army) {
   const blockedRail = order.mode === 'Rail' && (origin.damage > 20 || end.damage > 20);
   if (
     blockedRail ||
+    (order.followThrough && end.owner !== order.followThrough) ||
     (order.deployment && (!friendlyEnd || !friendly(g, c.id, g.land[order.path.at(-1)!].owner))) ||
     (!!order.relief && !friendly(g, c.id, g.land[order.path.at(-1)!].owner)) ||
     (a.nation !== g.player &&
@@ -291,7 +292,7 @@ function arrive(g: Game, a: Army, end: Province) {
   } else {
     if (order.mode === 'Rail') a.assembling = 3;
     if (order.mode === 'Evacuate') a.equipment = Math.round(a.equipment * 0.12);
-    a.field=order.after;
+    a.field = order.after;
     a.order = undefined;
     if (a.nation === g.player) report(g, a.name + ' reached ' + end.name + '.');
     if (order.deployment) deploymentArrived(g, a, order.deployment);

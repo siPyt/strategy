@@ -1,3 +1,28 @@
+# 2026.12.27-00004 · 27 December 2026
+
+Added nine narrated movement and battle videos with 117 timed steps. The
+recordings follow orders in the game, including a corps marching to Dresden,
+detaching and rejoining a division, selecting map counters, preparing a
+multi-column attack and checking first contact at Poznań. The library supports
+chapter seeking, captions, transcripts, speed selection, step pauses, session
+bookmarks and MP4 downloads. Added player tests and updated the portable
+manual. Followed the shared global, TypeScript and Angular guides with the
+Expert Prompt Engineer, JavaScript Game Developer and UI/UX Designer personas.
+
+# 2026.12.27-00003 · 27 December 2026
+
+Armies can take a second objective, dig in or repair captured railways.
+Field orders let players split a coordinated attack, set supply requirements
+and decide whether to risk an open flank. Defenders can prepare a withdrawal
+and must hold a viable road while disengaging. The map, reports and saved
+campaigns preserve the orders and show why a command is waiting.
+
+On Medium and Hard, opponents can preserve a losing force and pay to train
+replacements. Air reconnaissance can reveal staging depots. Updated the field
+manual, opening campaign example and regression tests. Followed the shared
+global, TypeScript and Angular guides with the Expert Prompt Engineer,
+JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.27-00002 · 27 December 2026
 
 Added an express supply road and mobile reserve orders to the War council.

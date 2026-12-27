@@ -204,7 +204,7 @@ export function commitOrders(g: Game, d: Directive, plan: Timetable, operation?:
   const group = g.hour + '-' + d.columns.map((c) => c.id).join(',');
   for (const { army: a, route, depart, role } of plan.columns) {
     a.watch = undefined;
-    a.field=undefined;
+    a.field = undefined;
     a.post = undefined;
     a.order = {
       mode: route.mode,

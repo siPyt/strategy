@@ -68,6 +68,17 @@ describe('Sector battles', () => {
     expect(d.intent).toContain('Cover the road');
     expect(d.order?.path.at(-1)).toBe('Łódź');
   });
+  it('does not call for relief after the last defender has withdrawn', () => {
+    const { g, a, c, d } = collision();
+    g.armies = [a, c, d];
+    d.order = undefined;
+    d.at = 'Radom';
+    c.at = 'Warsaw';
+    c.morale = 24;
+    c.assembling = 1;
+    callReserves(g, g.land.Poznań, [a], [c]);
+    expect(d.order).toBeUndefined();
+  });
   it('leaves a capital guard and avoids dispatching reserves under player control', () => {
     const { g, a, c, d } = collision();
     d.order = undefined;

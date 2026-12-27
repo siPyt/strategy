@@ -20,21 +20,39 @@ import { countHull } from './navy.service';
 
 // Only a current air patrol identifies activity behind the line. Do not
 // expose the rest of a convoy route or the opponent's industrial ledger.
-export function observedLogistics(g:Game){
-  const reports:{site:string;detail:string}[]=[];
-  for(const c of Object.values(g.countries)){
-    if(!atWar(g,g.player,c.id)||c.defeated)continue;
-    const seen=(k:string)=>g.sightings[k]>g.hour && g.land[k]?.owner===c.id;
-    for(const q of c.trainingQueue??[]){
-      if(!seen(q.site))continue;
-      const stage=q.days>q.duration*0.66?'assembling':q.days>q.duration*0.33?'training':'final exercises';
-      reports.push({site:q.site,detail:c.name+' · '+(q.armor?'Armored':'Infantry')+' recruits · '+stage});
+export function observedLogistics(g: Game) {
+  const reports: { site: string; detail: string }[] = [];
+  for (const c of Object.values(g.countries)) {
+    if (!atWar(g, g.player, c.id) || c.defeated) continue;
+    const seen = (k: string) => g.sightings[k] > g.hour && g.land[k]?.owner === c.id;
+    for (const q of c.trainingQueue ?? []) {
+      if (!seen(q.site)) continue;
+      const stage =
+        q.days > q.duration * 0.66
+          ? 'assembling'
+          : q.days > q.duration * 0.33
+            ? 'training'
+            : 'final exercises';
+      reports.push({
+        site: q.site,
+        detail: c.name + ' · ' + (q.armor ? 'Armored' : 'Infantry') + ' recruits · ' + stage,
+      });
     }
-    if(c.express)for(const k of c.express.path)if(seen(k)){
-      reports.push({site:k,detail:c.name+(k===c.express.path.at(-1)?' · Forward supply dump':' · Military transport route')});
-    }
-    for(const a of g.armies)if(a.nation===c.id && a.field?.kind==='repair' && seen(a.at))
-      reports.push({site:a.at,detail:c.name+' · Field crews repairing the railway'});
+    if (c.express)
+      for (const k of c.express.path)
+        if (seen(k)) {
+          reports.push({
+            site: k,
+            detail:
+              c.name +
+              (k === c.express.path.at(-1)
+                ? ' · Forward supply dump'
+                : ' · Military transport route'),
+          });
+        }
+    for (const a of g.armies)
+      if (a.nation === c.id && a.field?.kind === 'repair' && seen(a.at))
+        reports.push({ site: a.at, detail: c.name + ' · Field crews repairing the railway' });
   }
   return reports;
 }

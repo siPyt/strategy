@@ -104,7 +104,7 @@ export function holdFront(
   }
   for (const post of posts.slice(1)) post.corps.reverse();
   if (issue) {
-    Object.assign(a, hq, { front: line });
+    Object.assign(a, hq, { front: line, field: undefined, watch: undefined });
     g.armies.push(...assignments.slice(1).map((s) => s.unit));
     report(g, a.name + ' · Hold Front · ' + line.join(' → ') + '. Corps dig in on arrival.');
   }

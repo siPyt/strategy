@@ -1,5 +1,6 @@
 import { topics, sections, number } from '../src/app/components/manual/topics';
 import { demoForTopic } from '../src/app/components/manual/demos';
+import { films } from '../src/app/components/manual/films';
 import { startingForces } from '../src/app/services/game-data.service';
 import { navalForces, shipSpecs } from '../src/app/services/navy.service';
 
@@ -12,7 +13,32 @@ export function fieldManual() {
     '',
     '## Contents',
     '',
+    '- [Movement and battle videos](#movement-and-battle-videos)',
     ...sections.map((s) => '- [' + s + '](#' + s.toLowerCase().replaceAll(' ', '-') + ')'),
+    '',
+    '## Movement and battle videos',
+    '',
+    'Press **F1 → Movement & battle videos**. Choose a lesson and press Play. Use **Pause after each step** to practice. Close the manual to try an order, then reopen the video library in the same tab to resume. The recordings use Germany with opening orders off.',
+    '',
+    ...films.map((film, i) => {
+      const duration =
+        Math.floor(film.seconds / 60) +
+        ':' +
+        String(Math.floor(film.seconds) % 60).padStart(2, '0');
+      return (
+        i +
+        1 +
+        '. [' +
+        film.title +
+        '](src/assets/lessons/' +
+        film.id +
+        '.mp4) · ' +
+        duration +
+        ' · ' +
+        film.chapters.length +
+        ' steps'
+      );
+    }),
     '',
   ];
   for (const section of sections) {
@@ -61,6 +87,9 @@ export function fieldManual() {
           );
         }
       } else {
+        const film = films.find((f) => f.topics.includes(t.id));
+        if (film)
+          lines.push('**Watch** [' + film.title + '](src/assets/lessons/' + film.id + '.mp4)', '');
         const demo = demoForTopic(t.id);
         if (demo) {
           lines.push(

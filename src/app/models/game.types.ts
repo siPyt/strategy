@@ -399,12 +399,21 @@ export interface Schedule {
   enemy?: string;
 }
 export type FieldOrder =
-  | {kind:'hold'; site:string}
-  | {kind:'repair'; site:string; worked:number; delay?:string}
-  | {kind:'advance'; site:string; to:string; enemy:string; minimum:40|80; unguarded:boolean; delay?:string}
-  | {kind:'withdraw'; site:string; to:string; threshold:25|40|55; finish?:number};
+  | { kind: 'hold'; site: string }
+  | { kind: 'repair'; site: string; worked: number; delay?: string }
+  | {
+      kind: 'advance';
+      site: string;
+      to: string;
+      enemy: string;
+      minimum: 40 | 80;
+      unguarded: boolean;
+      delay?: string;
+    }
+  | { kind: 'withdraw'; site: string; to: string; threshold: 25 | 40 | 55; finish?: number };
 export interface Order {
   after?: FieldOrder;
+  followThrough?: string;
   barrageOnContact?: boolean;
   coverBaseOnContact?: string;
   deployment?: 'Hold' | 'Regroup';
@@ -418,7 +427,7 @@ export interface Order {
   duration: number;
 }
 export interface Army {
-  field?:FieldOrder;
+  field?: FieldOrder;
   /** A reserve waits for confirmed contact. Field loads last for one day. */
   watch?: { sector: string; mode: 'March' | 'Motorized'; counter: boolean };
   fieldUntil?: number;

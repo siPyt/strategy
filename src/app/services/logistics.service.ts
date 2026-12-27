@@ -400,7 +400,7 @@ export function assign(g: Game, a: Army, destination: string, mode: Mode, via = 
   if (mode === 'Rail') c.stock.coal -= 20;
   if (mode === 'Breakout') a.equipment = Math.floor(a.equipment / 2);
   a.watch = undefined;
-  a.field=undefined;
+  a.field = undefined;
   a.post = undefined;
   a.order = {
     mode,

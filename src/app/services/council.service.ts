@@ -128,24 +128,37 @@ export function withdrawHQ(g: Game) {
 
 // Replace lost armies and cover newly exposed approaches. Leave enough people
 // and steel for ordinary replacements and repairs. No off-map reinforcements.
-function raiseReserves(g:Game,c:Country){
-  if(c.trainingQueue?.length || c.stock.steel<80 || c.reserve<30000 || c.support<20 || c.stock.grain<30)return;
-  const home=Object.values(g.land).filter(p=>p.core===c.id);
-  const lost=home.filter(p=>atWar(g,c.id,p.owner)).length;
-  const front=home.filter(p=>p.owner===c.id && p.links.some(k=>atWar(g,c.id,g.land[k].owner)));
-  const own=armyOf(g,c.id).filter(a=>!a.attachment);
-  if(!front.length && !lost && own.length)return;
-  const shortage=front.length+1+Math.min(3,lost)-own.length;
-  if(shortage<=0 || (!lost && !c.firstStrike && g.difficulty!=='Hard' && own.length))return;
-  const sites=trainingSites(g,c).sort((a,b)=>Number(front.includes(a))-Number(front.includes(b)) || Number(b.name===c.capital)-Number(a.name===c.capital));
-  const mobile=!own.some(armored) && c.stock.oil>=140 && !lost;
-  for(const site of sites){
-    for(const size of [150000,50000,15000]){
-      if(size>c.reserve*0.45 || (size===150000 && (lost || shortage<3)))continue;
-      const armor=mobile && size!==150000;
-      const quote=musterQuote(g,site.name,size,armor,c);
-      if(quote.error || c.stock.steel<quote.steel+45)continue;
-      mobilize(g,site.name,size,armor,c);
+function raiseReserves(g: Game, c: Country) {
+  if (
+    c.trainingQueue?.length ||
+    c.stock.steel < 80 ||
+    c.reserve < 30000 ||
+    c.support < 20 ||
+    c.stock.grain < 30
+  )
+    return;
+  const home = Object.values(g.land).filter((p) => p.core === c.id);
+  const lost = home.filter((p) => atWar(g, c.id, p.owner)).length;
+  const front = home.filter(
+    (p) => p.owner === c.id && p.links.some((k) => atWar(g, c.id, g.land[k].owner)),
+  );
+  const own = armyOf(g, c.id).filter((a) => !a.attachment);
+  if (!front.length && !lost && own.length) return;
+  const shortage = front.length + 1 + Math.min(3, lost) - own.length;
+  if (shortage <= 0 || (!lost && !c.firstStrike && g.difficulty !== 'Hard' && own.length)) return;
+  const sites = trainingSites(g, c).sort(
+    (a, b) =>
+      Number(front.includes(a)) - Number(front.includes(b)) ||
+      Number(b.name === c.capital) - Number(a.name === c.capital),
+  );
+  const mobile = !own.some(armored) && c.stock.oil >= 140 && !lost;
+  for (const site of sites) {
+    for (const size of [150000, 50000, 15000]) {
+      if (size > c.reserve * 0.45 || (size === 150000 && (lost || shortage < 3))) continue;
+      const armor = mobile && size !== 150000;
+      const quote = musterQuote(g, site.name, size, armor, c);
+      if (quote.error || c.stock.steel < quote.steel + 45) continue;
+      mobilize(g, site.name, size, armor, c);
       return;
     }
   }
@@ -155,7 +168,7 @@ function raiseReserves(g:Game,c:Country){
 // They pay the same prices and observe the same deployment delays as the player.
 function staffMeeting(g: Game, c: Country) {
   if (c.id === g.player || c.defeated || !c.wars.length || g.difficulty === 'Easy') return;
-  raiseReserves(g,c);
+  raiseReserves(g, c);
   const forces = armyOf(g, c.id)
     .filter((a) => !a.attachment && a.supply >= 40)
     .sort((a, b) => b.troops - a.troops);

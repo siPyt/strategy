@@ -15,12 +15,14 @@ import { startingForces } from '../../services/game-data.service';
 import { navalForces, shipSpecs } from '../../services/navy.service';
 import { Icon } from '../icon.component';
 import { ManualDemoComponent } from './demo.component';
+import { FilmPlayerComponent } from './film-player.component';
+import { films } from './films';
 import { Destination, Topic, number, sections, topics, lessons } from './topics';
 import { searchManual } from './search';
 
 @Component({
   selector: 'field-manual',
-  imports: [Icon, ManualDemoComponent],
+  imports: [Icon, ManualDemoComponent, FilmPlayerComponent],
   templateUrl: './manual.component.html',
   styleUrl: './manual.component.scss',
 })
@@ -49,11 +51,18 @@ export class ManualComponent implements OnInit, AfterViewInit, OnDestroy {
   matches = topics;
   selected?: Topic;
   details = false;
+  film = '';
+  readonly films = films;
+  get relatedFilm() {
+    const id = this.selected?.id;
+    return id && this.films.find((f) => f.topics.includes(id));
+  }
   check!: ReturnType<typeof recruitment>;
   ngOnInit() {
     this.check = recruitment(this.g);
     this.selected = topics.find((t) => t.id === this.initial) ?? topics[0];
-    this.details = !!this.initial;
+    this.film = this.initial === 'videos' ? 'library' : '';
+    this.details = !!this.initial && !this.film;
   }
   ngAfterViewInit() {
     this.modal.nativeElement.showModal();

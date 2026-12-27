@@ -26,7 +26,7 @@ import {
 import type { CombatBreakdown } from '../models/game.types';
 import { useStores } from './operations.service';
 import { sortie } from './recon.service';
-import {withdrawDefender} from './field-orders.service';
+import { withdrawDefender } from './field-orders.service';
 
 function combatFactors(
   g: Game,
@@ -454,14 +454,15 @@ export function fight(g: Game, p: Province, attackers: Army[], defenders: Army[]
   const record = encounter(g, p, lines, fronts);
   const attackBroken = attackers.every((a) => broken.includes(a));
   const withdrawn = new Set<Army>();
-  if(!attackBroken)for(const a of defenders){
-    if(broken.includes(a))continue;
-    const movement=withdrawDefender(g,a,p,ratio);
-    if(!movement)continue;
-    withdrawn.add(a);
-    if(record)(record.retreats??=[]).push(movement);
-  }
-  const defenseBroken = defenders.every((a) => broken.includes(a)||withdrawn.has(a));
+  if (!attackBroken)
+    for (const a of defenders) {
+      if (broken.includes(a)) continue;
+      const movement = withdrawDefender(g, a, p, ratio);
+      if (!movement) continue;
+      withdrawn.add(a);
+      if (record) (record.retreats ??= []).push(movement);
+    }
+  const defenseBroken = defenders.every((a) => broken.includes(a) || withdrawn.has(a));
   if (attackBroken || defenseBroken) {
     const winners =
       attackBroken === defenseBroken

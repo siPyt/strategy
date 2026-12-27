@@ -1,0 +1,177 @@
+:host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #101e28;
+}
+.library,
+.transport,
+.prefs,
+label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.library {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  select {
+    flex: 1;
+    font-weight: 600;
+  }
+}
+select,
+button {
+  min-width: 0;
+  min-height: 38px;
+  background: #1c2c39;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 6px 10px;
+  color: var(--cream);
+  font: inherit;
+}
+button:disabled {
+  opacity: 0.5;
+}
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+.theater {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(238px, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.viewer,
+section {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.viewer {
+  padding: 14px;
+}
+video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #070e14;
+  object-fit: contain;
+}
+.transport {
+  margin: 10px 0;
+  flex-wrap: wrap;
+  select {
+    margin-left: auto;
+    width: auto;
+  }
+  .play {
+    color: #102231;
+    background: var(--gold);
+    font-weight: 700;
+    min-width: 75px;
+  }
+}
+.prefs {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
+}
+label {
+  cursor: pointer;
+  min-height: 36px;
+}
+a,
+strong,
+h3,
+section span {
+  color: var(--gold);
+}
+p {
+  margin: 5px 0;
+}
+.current {
+  font-size: 15px;
+  margin-top: 10px;
+}
+section {
+  border-left: 1px solid var(--line);
+  background: #0c1721;
+  h3 {
+    padding: 14px;
+    font: 600 23px/1 var(--display);
+  }
+  button {
+    display: block;
+    text-align: left;
+    width: 100%;
+    font-size: 13px;
+    line-height: 1.55;
+    padding: 12px 14px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    color: #bdcbd3;
+    background: none;
+    &[aria-current] {
+      background: #253746;
+      color: var(--cream);
+      box-shadow: inset 3px 0 var(--gold);
+    }
+    &:disabled {
+      opacity: 1;
+    }
+    &:hover {
+      background: #1c3040;
+    }
+    span {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+    }
+  }
+}
+@media (max-width: 740px), (max-height: 510px) {
+  .library {
+    padding: 8px;
+  }
+  .theater {
+    display: block;
+    overflow: auto;
+  }
+  .viewer,
+  section {
+    overflow: visible;
+  }
+  .viewer {
+    padding: 9px;
+  }
+  .transport {
+    gap: 4px;
+    font-size: 13px;
+    button,
+    select {
+      padding: 5px;
+    }
+    .play {
+      min-width: 54px;
+    }
+  }
+  .prefs {
+    font-size: 12px;
+  }
+  .current {
+    font-size: 14px;
+  }
+  .library select {
+    font-size: 14px;
+  }
+}

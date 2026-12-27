@@ -136,6 +136,27 @@ input::placeholder {
   flex: 1;
   min-height: 0;
 }
+.films {
+  min-height: 44px;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #273744;
+  color: var(--gold);
+  font-weight: 600;
+  ico {
+    width: 16px;
+    height: 16px;
+  }
+}
+.topic-film {
+  justify-content: flex-start;
+  width: 100%;
+  margin: 10px 0;
+  text-align: left;
+  border: 1px solid #d6bd8155;
+  border-radius: 4px;
+}
 nav {
   background: #0a17214d;
   border-right: 1px solid var(--line);

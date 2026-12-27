@@ -1,0 +1,88 @@
+<div class="library">
+  <button type="button" (click)="back.emit()"><ico name="ChevronLeft" />Topics</button>
+  <select #picker aria-label="Choose a training video" (change)="select(picker.value)">
+    @for (f of catalog; track f.id) {
+      <option [value]="f.id" [selected]="f === film">
+        {{ $index + 1 }}. {{ f.title }} · {{ time(f.seconds) }}
+      </option>
+    }
+  </select>
+</div>
+<div class="theater">
+  <div class="viewer">
+    <video
+      #screen
+      controls
+      playsinline
+      preload="metadata"
+      [attr.aria-label]="film.title"
+      [src]="url"
+      (loadedmetadata)="loaded(screen)"
+      (timeupdate)="progress(screen)"
+      (play)="playing = true; arm(screen)"
+      (pause)="playing = false"
+      (seeking)="arm(screen)"
+      (seeked)="progress(screen)"
+      (error)="error = true"
+      (ratechange)="speed = screen.playbackRate"
+    ></video>
+    @if (error) {
+      <p role="alert">
+        The video could not play here. Download the MP4 or follow the steps in the transcript.
+      </p>
+    }
+    <div class="transport">
+      <button
+        aria-label="Previous step"
+        [disabled]="!ready || !index"
+        (click)="jump(screen, index - 1)"
+      >
+        <ico name="ChevronLeft" />
+      </button>
+      <button class="play" [disabled]="!ready" (click)="toggle(screen)">
+        {{ playing ? 'Pause' : screen.ended ? 'Replay' : 'Play' }}
+      </button>
+      <button [disabled]="!ready" (click)="jump(screen, index)">Repeat step</button>
+      <button
+        aria-label="Next step"
+        [disabled]="!ready || index === film.chapters.length - 1"
+        (click)="jump(screen, index + 1)"
+      >
+        <ico name="ChevronRight" />
+      </button>
+      <select aria-label="Playback speed" #rate (change)="screen.playbackRate = +rate.value">
+        @for (value of [0.5, 0.75, 1, 1.25, 1.5, 2]; track value) {
+          <option [value]="value" [selected]="speed === value">{{ value }}×</option>
+        }
+      </select>
+    </div>
+    <div class="prefs">
+      <label
+        ><input
+          #stepwise
+          type="checkbox"
+          [checked]="practice"
+          (change)="practice = stepwise.checked; arm(screen)"
+        />Pause after each step</label
+      >
+      <a [href]="url" [download]="film.id + '.mp4'">Download MP4</a>
+    </div>
+    <div class="current">
+      <strong>{{ index + 1 }} / {{ film.chapters.length }} · {{ step.heading }}</strong>
+      <p>{{ step.caption }}</p>
+    </div>
+  </div>
+  <section aria-label="Video transcript">
+    <h3>Jump to a step</h3>
+    @for (s of film.chapters; track s.at) {
+      <button
+        [attr.aria-current]="index === $index ? 'step' : null"
+        [disabled]="!ready"
+        (click)="jump(screen, $index)"
+      >
+        <span>{{ time(s.at) }} · {{ s.heading }}</span>
+        {{ s.caption }}
+      </button>
+    }
+  </section>
+</div>

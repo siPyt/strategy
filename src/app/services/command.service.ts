@@ -123,7 +123,7 @@ export const fieldSupply = (g: Game, a: Army) =>
   provisioned(g, a) ? Math.max(a.supply, 90) : a.supply;
 
 export function canTransfer(a: Army) {
-  if(a.field)return false;
+  if (a.field) return false;
   return (
     !a.attachment &&
     !a.fighting &&

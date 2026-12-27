@@ -4,10 +4,13 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ## Contents
 
+- [Movement and battle videos](#movement-and-battle-videos)
 - [First campaign](#first-campaign)
 - [Armies](#armies)
 - [Campaign](#campaign)
 - [Orders](#orders)
+- [Operations](#operations)
+- [Intelligence](#intelligence)
 - [Supply](#supply)
 - [Industry](#industry)
 - [Combat](#combat)
@@ -19,9 +22,25 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 - [Naval war](#naval-war)
 - [Countries](#countries)
 
+## Movement and battle videos
+
+Press **F1 → Movement & battle videos**. Choose a lesson and press Play. Use **Pause after each step** to practice. Close the manual to try an order, then reopen the video library in the same tab to resume. The recordings use Germany with opening orders off.
+
+1. [Move a corps](src/assets/lessons/corps.mp4) · 1:44 · 13 steps
+2. [Detach and reunite a division](src/assets/lessons/division.mp4) · 1:30 · 12 steps
+3. [Give orders on the map](src/assets/lessons/map.mp4) · 1:53 · 14 steps
+4. [Send a corps and division together](src/assets/lessons/columns.mp4) · 2:00 · 15 steps
+5. [Attack and read the battle](src/assets/lessons/attack.mp4) · 1:52 · 14 steps
+6. [Coordinate a breakthrough](src/assets/lessons/breakthrough.mp4) · 1:45 · 13 steps
+7. [Close an encirclement](src/assets/lessons/pocket.mp4) · 1:48 · 13 steps
+8. [Deploy a front and fall back](src/assets/lessons/front.mp4) · 1:23 · 11 steps
+9. [Train new formations](src/assets/lessons/reserves.mp4) · 1:37 · 12 steps
+
 ## First campaign
 
 ### 1 · Start here for your first campaign
+
+**Watch** [Move a corps](src/assets/lessons/corps.mp4)
 
 ![Video Walkthrough · First Campaign Setup & Briefing](src/assets/demos/setup.svg)
 
@@ -33,6 +52,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### 2 · Find your two armies
 
+**Watch** [Move a corps](src/assets/lessons/corps.mp4)
+
 ![Video Walkthrough · Command Hierarchy, Detach & Scale](src/assets/demos/echelons.svg)
 
 1. Open Army → Field armies. Select Army Group South, based at Breslau with 420,000 troops. Find the 10th Army at Gleiwitz with 250,000.
@@ -42,6 +63,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > You have 670,000 soldiers in these two commands. Those troops are already in the field. If you want a separate reserve force, search “raise armies” for the cost and training time.
 
 ### 3 · Draw two lines of advance
+
+**Watch** [Move a corps](src/assets/lessons/corps.mp4)
 
 ![Video Walkthrough · Synchronized Multi-Phase Operations](src/assets/demos/operations.svg)
 
@@ -54,6 +77,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### 4 · Wait for the slower army
 
+**Watch** [Attack and read the battle](src/assets/lessons/attack.mp4)
+
 ![Video Walkthrough · Synchronized Multi-Phase Operations](src/assets/demos/operations.svg)
 
 1. Select Issue grand operation. The first seven days are for assembly. Use Run to phase end to advance at 24×. The clock may stop early for urgent reports. Read War log or Battles before continuing.
@@ -63,6 +88,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Do not release the next phase yet. Holding the captured sectors can be more valuable than moving both armies forward immediately.
 
 ### 5 · Hold the line or continue
+
+**Watch** [Coordinate a breakthrough](src/assets/lessons/breakthrough.mp4)
 
 ![Video Walkthrough · Pocket Encirclement & Supply Cut](src/assets/demos/encircle.svg)
 
@@ -76,6 +103,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Raise a new army
 
+**Watch** [Train new formations](src/assets/lessons/reserves.mp4)
+
 ![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
 
 1. Open Industry in the army panel. On a phone, tap the army name on the map to open the panel first.
@@ -86,6 +115,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Reinforce a damaged army
 
+**Watch** [Train new formations](src/assets/lessons/reserves.mp4)
+
 ![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
 
 1. Select the damaged army. Halt it outside combat and wait until reassembly finishes. Check that supply is at least 40%.
@@ -95,6 +126,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > In Long campaigns, resting forces with at least 60% supply and no hunger also draw replacements every 14 days. Each gets up to 2% of strength or 5,000 troops, whichever is lower. Each started thousand costs one steel. The last 20 steel are protected.
 
 ### Train recruits and use officer schools
+
+**Watch** [Train new formations](src/assets/lessons/reserves.mp4)
 
 ![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
 
@@ -116,6 +149,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Detach a division or regiment and rejoin
 
+**Watch** [Detach and reunite a division](src/assets/lessons/division.mp4)
+
 ![Video Walkthrough · Command Hierarchy, Detach & Scale](src/assets/demos/echelons.svg)
 
 1. Halt a supplied army outside combat and wait for refitting to finish. Choose Corps, Division or Regiment above the map and select a subordinate rectangle.
@@ -125,6 +160,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Detaching divides existing troops. A detached force cannot split again until it rejoins. Survivors bring their losses, fatigue and equipment condition back.
 
 ### Hold Front and deploy corps
+
+**Watch** [Deploy a front and fall back](src/assets/lessons/front.mp4)
 
 ![Video Walkthrough · Hold Front & Entrenchment](src/assets/demos/front.svg)
 
@@ -152,6 +189,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Manage a wide-span world war (Theater Focus & AI Staff)
 
+**Watch** [Deploy a front and fall back](src/assets/lessons/front.mp4)
+
 ![Video Walkthrough · Synchronized Multi-Phase Operations](src/assets/demos/operations.svg)
 
 1. Use the Theaters bar at the top of the Army panel (or press T) to jump the camera directly between your active theaters—Western Europe, Eastern Europe, Med & Africa, Asia, Pacific and Americas. Press N (or click Next action) to cycle straight to the next encircled pocket, threatened battle or idle frontier army.
@@ -173,6 +212,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### War council · weekly strategy
 
+**Watch** [Train new formations](src/assets/lessons/reserves.mp4)
+
 ![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
 
 1. Press W or select War council. Leave time paused to review the campaign directive and threatened roads. Select a supply cut to inspect the map or open the encirclement planner to coordinate the wings.
@@ -193,6 +234,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > The campaign has no calendar deadline. Select Continue sandbox after victory to keep playing. Completing a staff objective alone does not end the war.
 
 ### Control time, pauses and shortcuts
+
+**Watch** [Move a corps](src/assets/lessons/corps.mp4)
 
 ![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
 
@@ -216,6 +259,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Move an army or attack a sector
 
+**Watch** [Give orders on the map](src/assets/lessons/map.mp4)
+
 ![Video Walkthrough · Movement Modes & Preview](src/assets/demos/move.svg)
 
 1. Select a friendly rectangle, then Move / Attack. Pick a mode and tap a sector, or use Choose a destination.
@@ -226,6 +271,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Execute WWII military maneuvers & multi-army Strike Groups
 
+**Watch** [Coordinate a breakthrough](src/assets/lessons/breakthrough.mp4)
+
 ![Video Walkthrough · Frontage & 2-Army Flanking](src/assets/demos/flank.svg)
 
 1. Select Military maneuvers right below Move / Attack (or press M). Your General Staff scans the live front to propose authentic WWII operations: Kesselschlacht supply-cut encirclements, 2-front pincers (+35% flank), Blitzkrieg armored spearheads (Assault +20% with pontoons, artillery & air support), joint naval-gunfire amphibious landings, strategic strait/oilfield strikes, and carrier or U-boat raids.
@@ -235,6 +282,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Right-clicking a destination while a Strike Group of two or more armies is selected launches their coordinated advance immediately.
 
 ### Plan a grand strategic maneuver
+
+**Watch** [Send a corps and division together](src/assets/lessons/columns.mp4)
 
 ![Video Walkthrough · Synchronized Multi-Phase Operations](src/assets/demos/operations.svg)
 
@@ -247,6 +296,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Coordinate several armies and reserves
 
+**Watch** [Send a corps and division together](src/assets/lessons/columns.mp4)
+
 ![Video Walkthrough · Synchronized Multi-Phase Operations](src/assets/demos/operations.svg)
 
 1. Open Plans → Field orders, then New plan if needed. Choose an objective and up to ninety days of preparation. Select idle, supplied commands and assign each a movement mode.
@@ -257,6 +308,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Halt, recall or cancel orders
 
+**Watch** [Detach and reunite a division](src/assets/lessons/division.mp4)
+
 ![Video Walkthrough · Morale, Halting Early & Recovery](src/assets/demos/morale.svg)
 
 1. Select an army and choose Halt to cancel its land order. Choose Dig in to stop and begin entrenching instead.
@@ -266,6 +319,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Once a sea crossing starts you cannot halt embarkation. Inspect the route before issuing Transport or Evacuate.
 
 ### Choose march, motorized, forced or rail
+
+**Watch** [Give orders on the map](src/assets/lessons/map.mp4)
 
 ![Video Walkthrough · Movement Modes & Preview](src/assets/demos/move.svg)
 
@@ -286,9 +341,38 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 > Evacuation leaves only 12% of equipment. An amphibious attacker fights at 58% of its usual power. Storms or raids can delay the crossing. Convoys follow the world sea lanes, so search “straits” before sailing past an enemy coast.
 
+## Operations
+
+### Field orders · exploit a breakthrough or withdraw
+
+**Watch** [Coordinate a breakthrough](src/assets/lessons/breakthrough.mp4)
+
+![Video Walkthrough · Synchronized Multi-Phase Operations](src/assets/demos/operations.svg)
+
+1. Select a marching army and open Field orders. The heading shows its destination. Assign a job for arrival or select another column bound for the same objective. Grand plans control their own phases.
+2. Leave infantry to dig in or repair the railway. Repairs require at least 5,000 troops and 40% supply. Every full day of work costs two steel and removes five extra damage points, or ten with engineers or Sappers. Rail access resumes at 20% damage.
+3. Select a fresh column for a motorized advance into one adjacent enemy sector. Choose a minimum of 80% supply or 40% for a faster departure. The column waits for enough fuel, 45% morale, fatigue below 65% and an independent garrison of at least 5,000 supplied troops unless you waive the guard.
+4. For defense, select a halted army and a rear position with an independent supply route. Set the morale threshold. The army keeps fighting while it withdraws. A broken formation can still rout or surrender. A successful withdrawal preserves current morale, costs equipment and adds eight fatigue.
+
+> Follow-up arrows appear on the map for the selected army. A change of enemy control cancels the advance. Changing the movement order cancels its follow-up.
+
+## Intelligence
+
+### Find enemy reserves and transport routes
+
+![Video Walkthrough · Hold Front & Entrenchment](src/assets/demos/front.svg)
+
+1. On Medium or Hard, enemy governments can train replacements when their front is short of troops. Recruits, factories and steel come from national resources. Capturing or cutting off a training site suspends work.
+2. Fly Recon over a hostile capital, depot or supply corridor. Open Intelligence → Enemy logistics while the patrol is active to see recruiting activity, supply dumps and railway crews.
+3. Use those reports to decide where to threaten the enemy supply road or whether to press an attack before fresh reserves arrive.
+
+> Logistics reports expire with air observation. Check a patrol’s duration before committing a reserve.
+
 ## Supply
 
 ### Stock a forward dump and hold a mobile reserve
+
+**Watch** [Close an encirclement](src/assets/lessons/pocket.mp4)
 
 ![Video Walkthrough · Hold Front & Entrenchment](src/assets/demos/front.svg)
 
@@ -300,6 +384,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > On the Supply map, green marks an open express road, red marks a disruption and dashed blue outlines mark sectors watched by reserves.
 
 ### Plan an encirclement
+
+**Watch** [Close an encirclement](src/assets/lessons/pocket.mp4)
 
 ![Video Walkthrough · Pocket Encirclement & Supply Cut](src/assets/demos/encircle.svg)
 
@@ -313,6 +399,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Protect your supply routes
 
+**Watch** [Close an encirclement](src/assets/lessons/pocket.mp4)
+
 ![Video Walkthrough · Pocket Encirclement & Supply Cut](src/assets/demos/encircle.svg)
 
 1. Open Supply and expand Supply risks when it appears beneath the planner. Each entry gives the troops that would lose all supply if that sector fell. A command may depend on several sectors, so avoid adding the totals.
@@ -322,6 +410,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > The test removes one intermediate sector at a time and checks every alternate route. It excludes the army’s own position and its supply base. Multiple simultaneous losses may still cut a route.
 
 ### Restore supply and break an encirclement
+
+**Watch** [Close an encirclement](src/assets/lessons/pocket.mp4)
 
 ![Video Walkthrough · Pocket Encirclement & Supply Cut](src/assets/demos/encircle.svg)
 
@@ -333,6 +423,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > At zero supply an army consumes its pocket reserves. It can surrender when rations run out or morale falls below 15%. Low supply also cuts combat strength and can stop training.
 
 ### Recover morale and reduce fatigue
+
+**Watch** [Attack and read the battle](src/assets/lessons/attack.mp4)
 
 ![Video Walkthrough · Morale, Halting Early & Recovery](src/assets/demos/morale.svg)
 
@@ -347,6 +439,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 ## Industry
 
 ### Raise forces · divisions, corps and armies
+
+**Watch** [Train new formations](src/assets/lessons/reserves.mp4)
 
 ![Video Walkthrough · Industry, Recruiting & Reinforcing](src/assets/demos/industry.svg)
 
@@ -400,6 +494,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Generals, armament and force ratios
 
+**Watch** [Detach and reunite a division](src/assets/lessons/division.mp4)
+
 ![Video Walkthrough · Combined Arms Multipliers](src/assets/demos/combined.svg)
 
 1. Open War council → Army & equipment. Compare officers and their specialties. Exchanging two staffs ties up both armies for three daily updates at 42% power. Weapons and experience stay with the troops.
@@ -410,6 +506,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Armor consumes fuel in battle. Half equipment condition leaves about 44% of full power before other factors. Isolated units grow weaker as they use up rations. Use Supply to check escape routes before attacking.
 
 ### How to fight and win battles · 5 golden rules
+
+**Watch** [Attack and read the battle](src/assets/lessons/attack.mp4)
 
 ![Video Walkthrough · Frontage & 2-Army Flanking](src/assets/demos/flank.svg)
 
@@ -423,6 +521,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Combine artillery, air strikes and naval gunfire
 
+**Watch** [Send a corps and division together](src/assets/lessons/columns.mp4)
+
 ![Video Walkthrough · Combined Arms Multipliers](src/assets/demos/combined.svg)
 
 1. Flanking (+35% attack, +35% frontage, 1.5× morale pressure): attack the same sector simultaneously from two or more different neighboring sectors (each wing needs at least 2,500 troops and 5% of total attacking strength).
@@ -434,6 +534,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 ### Dig in and set a combat stance
 
+**Watch** [Deploy a front and fall back](src/assets/lessons/front.mp4)
+
 ![Video Walkthrough · Hold Front & Entrenchment](src/assets/demos/front.svg)
 
 1. Select the force and choose Dig in. Entrenchment builds while resting, up to level 5. Each level adds 6% to the defensive modifier. Moving removes it.
@@ -443,6 +545,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > A fort adds 17% per level to the defensive modifier. Place reserves near vulnerable crossings and protect routes to the capital.
 
 ### Read a battle and plan a flank
+
+**Watch** [Attack and read the battle](src/assets/lessons/attack.mp4)
 
 ![Video Walkthrough · Frontage & 2-Army Flanking](src/assets/demos/flank.svg)
 
@@ -531,6 +635,8 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 > Linked units move with their parent. To give separate orders, search “detach”. Map layers show terrain, supply, observation, resources and weather.
 
 ### Measure distance and army size
+
+**Watch** [Move a corps](src/assets/lessons/corps.mp4)
 
 ![Video Walkthrough · Command Hierarchy, Detach & Scale](src/assets/demos/echelons.svg)
 

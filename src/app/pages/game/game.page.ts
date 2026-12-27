@@ -134,8 +134,8 @@ import {
 } from '../../services/geography.service';
 import { StaffComponent, Desk, desks, Locate } from '../../components/staff/staff.component';
 import { PowerComponent } from '../../components/staff/power.component';
-import {FieldOrdersComponent} from '../../components/staff/field-orders.component';
-import {orderText,standingOrder} from '../../services/field-orders.service';
+import { FieldOrdersComponent } from '../../components/staff/field-orders.component';
+import { orderText, standingOrder } from '../../services/field-orders.service';
 import { nextCouncil, week } from '../../services/council.service';
 import {
   weaponName,
@@ -263,11 +263,11 @@ export class GamePage implements OnInit, OnDestroy {
   readonly weaponName = weaponName;
   readonly commandProfile = commandProfile;
   readonly fieldPriority = fieldPriority;
-  readonly orderText=orderText;
-  readonly standingOrder=standingOrder;
-  fieldOrders(a:Army){
-    this.speed=0;
-    if(a!==this.army)this.chooseArmy(a,false);
+  readonly orderText = orderText;
+  readonly standingOrder = standingOrder;
+  fieldOrders(a: Army) {
+    this.speed = 0;
+    if (a !== this.army) this.chooseArmy(a, false);
     this.switchTab('Field orders');
   }
   readonly priorities = priorities;
@@ -1205,6 +1205,15 @@ export class GamePage implements OnInit, OnDestroy {
     if (err) return this.toast(err);
     this.previewedManeuver = undefined;
     this.ring = undefined;
+    const action = m.action;
+    if (
+      action.type === 'blitzkrieg' &&
+      this.army?.id !== action.armyId &&
+      this.army?.id !== action.infantryId
+    ) {
+      const lead = this.armies.find((a) => a.id === action.armyId);
+      if (lead) this.chooseArmy(lead, false);
+    }
     this.switchTab('Army');
     if (this.isMobile) this.panel = false;
     this.refresh();
@@ -1435,7 +1444,9 @@ export class GamePage implements OnInit, OnDestroy {
     return armyOf(this.g, this.g.player);
   }
   get idleArmies() {
-    return this.armies.filter((a) => !a.order && !a.fighting && !a.assembling && !a.post && !a.field && !a.watch);
+    return this.armies.filter(
+      (a) => !a.order && !a.fighting && !a.assembling && !a.post && !a.field && !a.watch,
+    );
   }
   armyStatus(a: Army): string {
     const ai = armyPosture(this.g, a) !== 'manual' ? '🤖 AI · ' : '';
@@ -1593,8 +1604,8 @@ export class GamePage implements OnInit, OnDestroy {
     if (a.order?.deployment) return a.order.deployment + ' · March to ' + a.order.path.at(-1);
     if (a.post === a.at) return 'Dug in · Hold Front at ' + a.at;
     if (a.order) return a.order.mode + ' to ' + a.order.path.at(-1);
-    if(a.watch)return 'In reserve for '+a.watch.sector;
-    if(a.field)return orderText(a.field);
+    if (a.watch) return 'In reserve for ' + a.watch.sector;
+    if (a.field) return orderText(a.field);
     return a.dug ? 'Dug in at ' + a.at : 'Holding at ' + a.at;
   }
   get banner() {
@@ -2022,8 +2033,8 @@ export class GamePage implements OnInit, OnDestroy {
     if (!a) return;
     if (a.order && maritime(a.order.mode)) return this.toast('Embarkation is already under way.');
     a.auto = false;
-    a.field=undefined;
-    a.watch=undefined;
+    a.field = undefined;
+    a.watch = undefined;
     a.intent = undefined;
     a.order = undefined;
     if (!dig || a.post !== a.at) a.post = undefined;

@@ -69,7 +69,8 @@ export function callReserves(g: Game, p: Province, attackers: Army[], defenders:
     !armyOf(g, c.id).some((a) => a.auto)
   )
     return;
-  const local = defenders.filter((a) => a.nation === c.id);
+  // An orderly withdrawal can finish in the same hour as this request.
+  const local = defenders.filter((a) => a.nation === c.id && a.at === p.name);
   if (!local.length) return;
   const units = armyOf(g, c.id);
   if (units.some((a) => a.order?.relief === p.name || a.order?.path.at(-1) === p.name)) return;
@@ -280,6 +281,21 @@ export function plan(g: Game, c: Country) {
     }
     if (a.supply < 40 || a.fatigue > 60 || a.morale < 48 || a.equipment < 30) {
       hold(a, 'Rest and refit');
+      continue;
+    }
+    if (
+      !isPlayer &&
+      g.ops.council &&
+      g.difficulty !== 'Easy' &&
+      p.owner === c.id &&
+      p.damage > 20 &&
+      c.stock.steel >= 40 &&
+      a.troops >= 5000 &&
+      (a.supply < 80 || p.sites.depot || p.sites.port) &&
+      !units.some((b) => b.field?.kind === 'repair' && b.at === p.name)
+    ) {
+      a.field = { kind: 'repair', site: p.name, worked: 0 };
+      hold(a, 'Restore rail access');
       continue;
     }
     const isGuard =

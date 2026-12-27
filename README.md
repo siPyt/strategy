@@ -6,6 +6,29 @@ The game starts paused on 1 September 1939, with **Medium** difficulty and
 while playing, or choose a nation to start again. Your troops wait for orders.
 Germany's five opening marches into Poland are optional when you play Germany.
 
+## Movement and battle videos
+
+Open **Army → Movement & battle videos**, or press **F1** and use the same
+button above the topic list. The nine narrated recordings use a fresh German
+campaign with opening orders off. The player has a lesson menu, chapter links,
+adjustable speed, **Pause after each step** and a download button. Close the
+manual to try an order in your campaign. Reopen the library in the same tab
+to return to that step. The clock stays paused during training.
+
+1. [Move a corps](src/assets/lessons/corps.mp4) from Breslau to Dresden and confirm arrival.
+2. [Detach and reunite a division](src/assets/lessons/division.mp4) and inspect its regiments.
+3. [Give orders on the map](src/assets/lessons/map.mp4) and compare transport modes.
+4. [Send a corps and division together](src/assets/lessons/columns.mp4) and release a reserve on contact.
+5. [Attack and read the battle](src/assets/lessons/attack.mp4) to compare combat strength and frontage.
+6. [Coordinate a breakthrough](src/assets/lessons/breakthrough.mp4) and split duties after capture.
+7. [Close an encirclement](src/assets/lessons/pocket.mp4) and track both wings.
+8. [Deploy a front and fall back](src/assets/lessons/front.mp4) with a planned withdrawal.
+9. [Train new formations](src/assets/lessons/reserves.mp4) and check the queue after a week.
+
+The videos use 720p MP4 with on-screen captions and synthesized English
+narration. Only the selected recording loads. The in-game transcript and
+portable manual use the chapter times in `src/app/components/manual/films.ts`.
+
 ## War council
 
 Press **W** to plan while paused. **Advance to weekly review** resolves the same
@@ -55,6 +78,20 @@ the other until you release it.
   anti-tank guns and compare both approaches. Keep a batch of shells and the
   supporting air wing available until contact. If only one column arrives, it
   has to fight alone until the other joins.
+
+While the columns are on their way to Poznań, select **Army Group South →
+Field orders → Repair railway**. Use **Other commands at this objective** to
+switch to **XIX Panzer Corps**. Choose **Łódź** and order the advance.
+**Prepared** waits for 80% supply. **Rapid** accepts 40%. Both require fuel,
+rested troops and a garrison of at least 5,000 unless you explicitly allow
+the column to leave the road unguarded. The order covers one more objective.
+
+To preserve a defending army, open **Field orders → Defense in depth**.
+Choose a supplied exit and a morale threshold of 55%, 40% or 25%. The rear
+guard keeps fighting while the army disengages. Cutting the road or breaking
+the defenders can prevent escape. On Medium and Hard, enemy commanders can
+also withdraw and train replacements. Fly reconnaissance over their depots
+and check **Intelligence** for signs of recruitment.
 
 After contact, compare **Battles** with the forecast and check the next
 objective's projected supply. If the advance would outrun the trucks, wait

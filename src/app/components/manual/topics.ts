@@ -210,6 +210,35 @@ const guides: Topic[] = [
     note: 'In Long campaigns, resting forces with at least 60% supply and no hunger also draw replacements every 14 days. Each gets up to 2% of strength or 5,000 troops, whichever is lower. Each started thousand costs one steel. The last 20 steel are protected.',
   },
   {
+    id: 'field-orders',
+    section: 'Operations',
+    title: 'Field orders · exploit a breakthrough or withdraw',
+    keywords:
+      'standing orders advance after arrival pursuit secure railway repair prepared withdrawal rear guard fall back defense in depth',
+    open: 'Army',
+    steps: [
+      'Select a marching army and open Field orders. The heading shows its destination. Assign a job for arrival or select another column bound for the same objective. Grand plans control their own phases.',
+      'Leave infantry to dig in or repair the railway. Repairs require at least 5,000 troops and 40% supply. Every full day of work costs two steel and removes five extra damage points, or ten with engineers or Sappers. Rail access resumes at 20% damage.',
+      'Select a fresh column for a motorized advance into one adjacent enemy sector. Choose a minimum of 80% supply or 40% for a faster departure. The column waits for enough fuel, 45% morale, fatigue below 65% and an independent garrison of at least 5,000 supplied troops unless you waive the guard.',
+      'For defense, select a halted army and a rear position with an independent supply route. Set the morale threshold. The army keeps fighting while it withdraws. A broken formation can still rout or surrender. A successful withdrawal preserves current morale, costs equipment and adds eight fatigue.',
+    ],
+    note: 'Follow-up arrows appear on the map for the selected army. A change of enemy control cancels the advance. Changing the movement order cancels its follow-up.',
+  },
+  {
+    id: 'enemy-reserves',
+    section: 'Intelligence',
+    title: 'Find enemy reserves and transport routes',
+    open: 'Intelligence',
+    keywords:
+      'recon patrol enemy mobilization enemy logistics traffic camps railway training reinforcements',
+    steps: [
+      'On Medium or Hard, enemy governments can train replacements when their front is short of troops. Recruits, factories and steel come from national resources. Capturing or cutting off a training site suspends work.',
+      'Fly Recon over a hostile capital, depot or supply corridor. Open Intelligence → Enemy logistics while the patrol is active to see recruiting activity, supply dumps and railway crews.',
+      'Use those reports to decide where to threaten the enemy supply road or whether to press an attack before fresh reserves arrive.',
+    ],
+    note: 'Logistics reports expire with air observation. Check a patrol’s duration before committing a reserve.',
+  },
+  {
     id: 'council',
     section: 'Campaign',
     title: 'War council · weekly strategy',
