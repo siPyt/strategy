@@ -23,6 +23,10 @@ the week. Compare stockpiles, battle casualties, prisoners and territorial chang
 - **Raise forces** trains infantry or armored divisions, corps and armies at
   home depots. A cut supply line suspends training. **Industry → Raise reserves**
   is still available for an immediate green corps.
+- **Supply roads** commits a motor pool to deliver loads to a forward dump.
+  Use the Supply map to inspect the road and hold a mobile reserve at a nearby
+  staging point. Decide whether to authorize a counterattack if the line falls.
+  Trucks stop at a cut road. Troops can draw on the dump while awaiting relief.
 - **Military maneuvers** can schedule infantry and armor together and call for
   artillery on contact. A substantial mix of both arms gives +15% power, up to
   +35% with artillery and clear-weather fighter cover. Check arrival morale and
@@ -30,6 +34,33 @@ the week. Compare stockpiles, battle casualties, prisoners and territorial chang
 - In **Navy** choose how many aircraft to send and how many to hold on patrol.
   Bombers and escorts launch offshore. Follow them on the map and inspect losses
   in the Admiralty action log. Bring depleted air groups back to port for replacements.
+
+The historical examples for the truck route and reserve orders are the
+[Red Ball Express](https://www.nationalww2museum.org/war/articles/red-ball-express)
+and the [relief of Bastogne](https://achh.army.mil/history/book-wwii-iiicorpssurgbastogne/).
+The simulation uses its own load sizes, travel times and combat modifiers.
+
+### Try an opening campaign
+
+Start as Germany on Medium with opening orders off. Pause and open **Military
+maneuvers → All theaters**. Compare the available spearheads before assigning the XIX Panzer
+Corps. Both of these plans need that corps, so committing to one rules out
+the other until you release it.
+
+- **Open the corridor at Gdynia.** Coordinate with Army Group North. A quick
+  capture can reconnect East Prussia. Check the Supply map after the advance
+  and leave a mobile reserve close enough to defend the road. A corps ordered
+  to reinforce from the far side of a broken corridor may never get there.
+- **Attack Poznań.** Coordinate with Army Group South. Check the defenders'
+  anti-tank guns and compare both approaches. Keep a batch of shells and the
+  supporting air wing available until contact. If only one column arrives, it
+  has to fight alone until the other joins.
+
+After contact, compare **Battles** with the forecast and check the next
+objective's projected supply. If the advance would outrun the trucks, wait
+for rail repairs, shorten the supply road or build up the forward dump.
+Use **Raise forces** early enough for the new formation to train while the
+first operation is underway.
 
 The campaign covers the whole world: 52 nations, 580 sectors, 1,192 road and
 rail corridors and 298 harbors on one map that wraps around the globe. Japan,

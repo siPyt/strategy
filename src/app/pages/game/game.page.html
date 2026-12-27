@@ -235,6 +235,7 @@
                       tab === 'Command' ||
                       tab === 'Front' ||
                       tab === 'Theaters' ||
+                      tab === 'Field orders' ||
                       tab === 'Maneuvers'))
                 "
                 (click)="switchTab(t[0])"
@@ -381,6 +382,18 @@
                   </div>
                 }
                 <div class="orders">
+                  @if (a.watch; as w) {
+                    <button (click)="council(4, w.sector)">
+                      Reserve for {{ w.sector }} · {{ w.mode }}
+                    </button>
+                  }
+                  @if ((a.fieldUntil ?? 0) > g.hour) {
+                    <button (click)="council(4)">
+                      Forward supplies · {{ a.fieldUntil! - g.hour }}h left
+                    </button>
+                  } @else if (!drill && a.supply < 80) {
+                    <button (click)="council(4, a.at)">Check supply roads and reserves</button>
+                  }
                   @if (a.order) {
                     <div class="travel"><em [style.width.%]="a.order.progress * 100"></em></div>
                   }
@@ -495,6 +508,17 @@
                     <button class="primary" (click)="switchTab('Orders')">
                       <ico name="MoveRight" />Move / Attack<ico name="ChevronRight" />
                     </button>
+                    @if(!drill){
+                      <button class="withdrawal" (click)="fieldOrders(a)" aria-label="Field orders">
+                        <ico name="Route"/><span>Field orders
+                          @if(standingOrder(a);as f){
+                            <sub>{{orderText(f)}}</sub>
+                            @if((f.kind==='advance'||f.kind==='repair') && f.delay){<sub>{{f.delay}}</sub>}
+                            @if(f.kind==='withdraw' && f.finish){<sub>Withdrawing in {{f.finish-g.hour}}h</sub>}
+                          }@else{<sub>{{a.order?'Plan the next move':'Advance, repair or fall back'}}</sub>}
+                        </span><ico name="ChevronRight"/>
+                      </button>
+                    }
                   }
                   <button
                     type="button"
@@ -578,6 +602,15 @@
             } @else {
               <div class="inner content">
                 @switch (tab) {
+                  @case ('Field orders'){
+                    @if(army;as a){
+                      <button class="back" (click)="switchTab('Army')"><ico name="ArrowLeft"/>{{a.name}}</button>
+                      <h2>Field orders</h2>
+                      @for(unit of [a];track unit.id){
+                        <field-orders [army]="unit" [g]="g" (selectArmy)="fieldOrders($event)" (changed)="refresh();switchTab('Army')"/>
+                      }
+                    }
+                  }
                   @case ('Front') {
                     @if (army; as a) {
                       <button class="back" (click)="switchTab('Army')">

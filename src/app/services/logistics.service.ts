@@ -17,7 +17,7 @@ import { corridorPath, directDistance, road } from './geography.service';
 import { combatRate, supplyBase } from './campaign-rules';
 import { blockedPassage, seaRoute } from './sea.service';
 import { convoyRaidPenalty } from './navy.service';
-import { fieldPriority } from './command.service';
+import { fieldPriority, provisioned } from './command.service';
 
 export const convoyPort = (p: Province, g: Game) =>
   p.sites.port > 0 && p.raidUntil <= g.hour && p.damage < 80;
@@ -87,7 +87,7 @@ export function marchRest(g: Game, a: Army) {
   if (o.progress >= 1 || !['March', 'Motorized', 'Forced'].includes(o.mode)) return false;
   o.resting = a.fatigue >= 65 || (!!o.resting && a.fatigue > 35);
   if (o.resting) {
-    const fed = a.supply >= 40 && g.countries[a.nation].stock.grain >= 1;
+    const fed = provisioned(g, a) || (a.supply >= 40 && g.countries[a.nation].stock.grain >= 1);
     a.fatigue = Math.max(35, a.fatigue - (fed ? 2.5 : 1.25));
   } else if (o.mode === 'Forced') {
     const from = g.land[a.at];
@@ -185,6 +185,8 @@ export function trace(g: Game, a: Pick<Army, 'at' | 'nation' | 'order' | 'trait'
     // a continental power is not starved by distance alone. Occupied and
     // foreign ground costs the full price of an exposed line.
     const interior = p.core === a.nation && p.owner === a.nation;
+    // Beyond the railhead, each damaged occupied sector adds a truck transfer.
+    if (!interior && p.damage > 20) cost += (p.damage - 20) * 0.4;
     cost +=
       (interior ? Math.max(0, 1 - p.sites.depot) : Math.max(0, 6 - 5 * p.sites.depot)) +
       p.damage / 10 +
@@ -258,7 +260,7 @@ export function refreshSupply(g: Game, notify = false) {
       a.rationHour = undefined;
       a.captor = undefined;
     } else {
-      a.rationHour ??= g.hour;
+      a.rationHour ??= Math.max(g.hour, a.fieldUntil ?? 0);
       // Credit the force that severed the last route, even several sectors behind the front.
       if (linked)
         a.captor = previous.map((k) => g.land[k]?.owner).find((id) => id && atWar(g, a.nation, id));
@@ -397,6 +399,8 @@ export function assign(g: Game, a: Army, destination: string, mode: Mode, via = 
   if (maritime(mode)) c.stock.oil -= 24;
   if (mode === 'Rail') c.stock.coal -= 20;
   if (mode === 'Breakout') a.equipment = Math.floor(a.equipment / 2);
+  a.watch = undefined;
+  a.field=undefined;
   a.post = undefined;
   a.order = {
     mode,
@@ -421,7 +425,7 @@ export function dailyCondition(g: Game, a: Army) {
     a.training--;
     c.stock.steel--;
   }
-  const hungry = a.supply < 40 || c.stock.grain < 1;
+  const hungry = !provisioned(g, a) && (a.supply < 40 || c.stock.grain < 1);
   a.hunger = clamp(a.hunger + (hungry ? 12 : -20));
   const exposed =
     p.weather === 'Blizzard' &&
@@ -475,7 +479,7 @@ export function dailyCondition(g: Game, a: Army) {
         ? 3
         : 0;
   if (hungry) morale -= a.trait === 'Steady Morale' ? 2 : 4;
-  if (a.pocket) morale -= a.trait === 'Pocket Holdout' ? 2 : 4;
+  if (a.pocket && !provisioned(g, a)) morale -= a.trait === 'Pocket Holdout' ? 2 : 4;
   // On a fed road march fatigue costs time. Loss of cohesion comes from combat,
   // isolation, hunger or exposure without shelter, not simply walking for days.
   if ((a.fatigue > 75 || exposed) && (a.fighting || hungry))

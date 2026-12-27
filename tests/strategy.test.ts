@@ -27,6 +27,18 @@ import { threatenedPocket } from '../src/app/services/encirclement.service';
 import { parseCampaign, serializeCampaign } from '../src/app/services/campaign-storage';
 import { orderFleet, resolveNavalBattle, tickNavy } from '../src/app/services/navy.service';
 import {
+  openRoad,
+  roadOutlook,
+  closeRoad,
+  serviceRoad,
+  setReserve,
+  releaseReserves,
+  demand,
+  capacity,
+  cargo,
+} from '../src/app/services/supply-road.service';
+import { consumeRations, trace } from '../src/app/services/logistics.service';
+import {
   airGroup,
   aboard,
   hangars,
@@ -281,6 +293,146 @@ describe('March and strategic commitments', () => {
       at: 'Berlin',
     });
     expect(g.ops.mobilization).toHaveLength(0);
+  });
+});
+
+describe('Operational supply and reserves', () => {
+  it('forecasts local demand and pauses dispatch when national fuel runs out', () => {
+    const g = start(),
+      c = g.countries.DE;
+    expect(openRoad(g, 'Breslau')).toBe('');
+    const r = c.express!,
+      a = g.armies[0];
+    a.supply = 50;
+    const forecast = roadOutlook(g, c, r);
+    expect(forecast.daily).toBe(demand(a));
+    expect(forecast.throughput).toBe(Math.floor((24 * cargo) / r.hours));
+    c.stock.oil = 0;
+    g.hour = r.arrival!;
+    serviceRoad(g, c);
+    expect(r.blocked).toContain('fuel');
+    expect(r.stock).toBe(cargo - demand(a));
+    expect(r.arrival).toBeUndefined();
+    c.stock.oil = r.fuel;
+    serviceRoad(g, c);
+    expect(r.arrival).toBe(g.hour + r.hours);
+    expect(c.stock.oil).toBe(0);
+  });
+  it('pays for each real trip, delays a blocked convoy and loses stores on capture', () => {
+    const g = start(),
+      c = g.countries.DE;
+    const fuel = c.stock.oil,
+      trucks = g.ops.stores.trucks;
+    expect(openRoad(g, 'Berlin')).toBeTruthy();
+    expect(openRoad(g, 'Warsaw')).toBeTruthy();
+    expect(openRoad(g, 'Breslau')).toBe('');
+    expect(openRoad(g, 'Breslau')).toBeTruthy();
+    const r = c.express!;
+    expect(c.stock.oil).toBe(fuel - r.fuel);
+    expect(g.ops.stores.trucks).toBe(trucks - 1);
+    const source = g.land[r.path[0]];
+    const due = r.arrival!;
+    source.raidUntil = 10;
+    tick(g, 9);
+    expect(r.arrival).toBe(due + 9);
+    expect(r.blocked).toContain(source.name);
+    const x = parseCampaign(atlas, serializeCampaign(g))!;
+    const saved = x.countries.DE.express!;
+    tick(x, due);
+    expect(saved.delivered).toBe(cargo);
+    expect(saved.blocked).toBeFalsy();
+    expect(saved.arrival).toBe(x.hour + r.hours);
+    tick(x, r.hours * 3);
+    expect(saved.stock).toBe(capacity);
+    expect(saved.arrival).toBeUndefined();
+    x.land.Breslau.owner = 'PL';
+    tick(x);
+    expect(x.countries.DE.express).toBeUndefined();
+    closeRoad(g);
+    expect(c.express).toBeUndefined();
+  });
+  it('feeds a priority command in a cut pocket for exactly one day without opening an escape', () => {
+    const g = start(),
+      c = g.countries.DE,
+      [a, b] = g.armies;
+    expect(openRoad(g, 'Breslau')).toBe('');
+    const r = c.express!;
+    b.at = a.at;
+    a.supply = b.supply = 0;
+    b.armor = true;
+    a.rationHour = b.rationHour = g.hour;
+    r.priority = b.id;
+    r.stock = demand(b);
+    g.land[r.path[0]].owner = 'PL';
+    const before = power(g, b, g.land.Breslau, false);
+    serviceRoad(g, c);
+    expect(r.blocked).toBeTruthy();
+    expect(r.stock).toBe(0);
+    expect(b.supply).toBe(0);
+    expect(power(g, b, g.land.Breslau, false)).toBeGreaterThan(2 * before);
+    expect(a.fieldUntil).toBeUndefined();
+    g.hour += 24;
+    consumeRations(g, a);
+    consumeRations(g, b);
+    expect(b.pocket).toBe(0);
+    expect(a.pocket).toBe(1);
+    expect(power(g, b, g.land.Breslau, false)).toBeCloseTo(before);
+    g.hour += 24;
+    consumeRations(g, b);
+    expect(b.pocket).toBe(1);
+  });
+  it('penalizes broken rail beyond the frontier and restores supply when repaired', () => {
+    const g = start(),
+      a = g.armies[0];
+    const p = g.land.Poznań;
+    a.at = p.name;
+    p.owner = a.nation;
+    p.sites.depot = 0;
+    const good = trace(g, a).supply;
+    p.damage = 75;
+    expect(trace(g, a).supply).toBeLessThan(good - 10);
+    p.damage = 0;
+    expect(trace(g, a).supply).toBe(good);
+  });
+  it('waits for contact, releases after reload and stops if an unapproved attack would follow', () => {
+    const g = start(),
+      [a, isolated, b] = g.armies;
+    expect(setReserve(g, isolated, { sector: a.at, mode: 'March', counter: false })).toContain(
+      'land route',
+    );
+    expect(setReserve(g, b, { sector: a.at, mode: 'Motorized', counter: false })).toBe('');
+    tick(g);
+    const x = parseCampaign(atlas, serializeCampaign(g))!;
+    const [guard, , reserve] = x.armies;
+    expect(reserve.order).toBeUndefined();
+    guard.fighting = true;
+    guard.order = { path: ['Poznań'], mode: 'March', duration: 10, progress: 1, elapsed: 10 };
+    releaseReserves(x);
+    expect(reserve.watch?.sector).toBe(guard.at);
+    guard.order = undefined;
+    releaseReserves(x);
+    expect(reserve.watch).toBeUndefined();
+    expect(reserve.order?.relief).toBe(guard.at);
+    expect(reserve.at).not.toBe(guard.at);
+    x.land[guard.at].owner = 'PL';
+    tick(x);
+    expect(reserve.order).toBeUndefined();
+  });
+  it('requires explicit permission to counterattack and honors superseding orders', () => {
+    for (const counter of [false, true]) {
+      const g = start(),
+        [a, , b] = g.armies;
+      expect(setReserve(g, b, { sector: a.at, mode: 'March', counter })).toBe('');
+      g.land[a.at].owner = 'PL';
+      releaseReserves(g);
+      expect(!!b.order).toBe(counter);
+      expect(b.watch).toBeUndefined();
+    }
+    const g = start(),
+      [a, , b] = g.armies;
+    expect(setReserve(g, b, { sector: a.at, mode: 'March', counter: true })).toBe('');
+    expect(assign(g, b, 'Berlin', 'March')).toBe('');
+    expect(b.watch).toBeUndefined();
   });
 });
 

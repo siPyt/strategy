@@ -1,0 +1,76 @@
+<div class="tag">{{army.commander}} · {{count(army.troops)}} troops</div>
+<h3>{{army.order?'On arrival at ':'At '}}{{site}}</h3>
+@if(active;as f){
+ <section class="active" role="status">
+  <small>Standing order</small>
+  <b>{{orderText(f)}}</b>
+  @if((f.kind==='advance'||f.kind==='repair')&&f.delay){<p>{{f.delay}}</p>}
+  @if(f.kind==='withdraw' && f.finish){<p>Rear guard engaged · {{f.finish-g.hour}}h until withdrawal</p>}
+  <button (click)="cancel()">Cancel field order</button>
+ </section>
+}
+@if(message){<p role="alert">{{message}}</p>}
+@if(error){<p>{{error}}</p>}
+@else{
+ @let pos=position;
+ <div class="readout">
+  <span>Supply<b>{{pos.unit.supply}}%</b></span><span>Damage<b>{{ceil(pos.p.damage)}}%</b></span><span>Fuel<b>{{ceil(g.countries[g.player].stock.oil)}}</b></span>
+ </div>
+ @if(army.order){<p>Orders take effect only after arrival. Estimates assume current conditions and control of the objective.</p>}
+ @if(partners.length){
+  <small>Other commands at this objective</small>
+  @for(b of partners;track b.id){
+   <button class="unit" (click)="selectArmy.emit(b)">{{b.name}}
+     <em>{{standing(b)?orderText(standing(b)!):b.order?'On the way':'In position'}}</em></button>
+  }
+ }
+ @if(targets.length){
+ <section>
+  <h4>Exploit the breakthrough</h4>
+  <small>Next objective</small>
+  <select aria-label="Next objective" (change)="to=$any($event.target).value">
+   @for(k of targets;track k){<option [selected]="k===to" [value]="k">{{k}} · {{g.land[k].terrain}}</option>}
+  </select>
+  @if(leg;as plan){
+   <p class="gold">{{plan.hours}}h base drive · {{plan.fuel}} fuel · {{plan.beyond}}% supply after capture</p>
+   <p>{{observed?count(plan.seen)+' defenders observed':'No observation. Enemy strength unknown.'}}</p>
+   <small>Minimum supply to depart</small>
+   <div class="choices">
+    <button [class.on]="minimum===80" (click)="minimum=80">80% · Prepared</button>
+    <button [class.on]="minimum===40" (click)="minimum=40">40% · Rapid</button>
+   </div>
+   <label><input type="checkbox" [checked]="unguarded" (change)="unguarded=!unguarded"/> Leave without a garrison</label>
+   <p>{{unguarded?'Leaving the road open risks a counterattack and isolation.':'Wait for at least 5,000 other troops to stay behind and guard the road.'}} The column also waits for fuel, 45% morale and fatigue below 65%.</p>
+   <button class="gold" (click)="advance()">Order advance to {{to}}</button>
+  }
+ </section>
+ }
+ <section>
+  <h4>Secure the ground</h4>
+  <p>Take a cautious stance and begin digging in.</p>
+  <button (click)="issue({kind:'hold',site})">Entrench at {{site}}</button>
+  @if(pos.p.damage>20){
+   <p>Assign {{army.name}} to restore rail service. Each 24 hours of work costs 2 steel and repairs {{repairRate(army)}} extra damage. Work stops in battle or below 40% supply.</p>
+   <button (click)="issue({kind:'repair',site,worked:0})">Repair railway at {{site}}</button>
+  }
+ </section>
+ @if(!army.order){
+ <section>
+  <h4>Defense in depth</h4>
+  @if(exits.length){
+   <small>Fall back to</small>
+   <select aria-label="Withdrawal sector" (change)="rear=$any($event.target).value">
+    @for(r of exits;track r.to){<option [selected]="r.to===rear" [value]="r.to">{{r.to}} · {{r.supply}}% supply</option>}
+   </select>
+   <small>Withdraw at morale</small>
+   <div class="choices">
+    @for(n of thresholds;track n){<button [class.on]="threshold===n" (click)="threshold=n">{{n}}%</button>}
+   </div>
+   @if(retreat;as r){
+    <p>Cover the withdrawal for {{r.hours}}h under fire. Abandon {{r.wear}} equipment points and regroup at the next daily update. A rout or a blocked road can stop the escape.</p>
+    <button (click)="withdraw()">Prepare withdrawal to {{r.to}}</button>
+   }
+  }@else{<p>No rear sector would still have supply after losing this position.</p>}
+ </section>
+ }
+}

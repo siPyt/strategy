@@ -118,8 +118,21 @@ export function leadership(g: Game, a: Army, p: Province, attack: boolean, front
   };
 }
 
+export const provisioned = (g: Game, a: Army) => (a.fieldUntil ?? 0) > g.hour;
+export const fieldSupply = (g: Game, a: Army) =>
+  provisioned(g, a) ? Math.max(a.supply, 90) : a.supply;
+
 export function canTransfer(a: Army) {
-  return !a.attachment && !a.fighting && !a.order && !a.assembling && !a.front && a.supply >= 40;
+  if(a.field)return false;
+  return (
+    !a.attachment &&
+    !a.fighting &&
+    !a.order &&
+    !a.assembling &&
+    !a.front &&
+    !a.watch &&
+    a.supply >= 40
+  );
 }
 
 /** Transfer the staff with its general. Troops keep their own experience and weapons. */

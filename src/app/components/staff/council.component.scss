@@ -170,6 +170,13 @@ progress {
 select {
   font-size: 13px;
   text-overflow: ellipsis;
+  margin-bottom: 10px;
+}
+label input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--gold);
+  vertical-align: middle;
 }
 @media (max-width: 700px) {
   .mast {
@@ -198,6 +205,9 @@ select {
   .columns {
     grid-template-columns: 100%;
     gap: 20px;
+  }
+  .tabs button:last-child {
+    grid-column: 1/-1;
   }
   .columns > div + div {
     border-top: 1px solid var(--line);

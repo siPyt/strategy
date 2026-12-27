@@ -33,6 +33,8 @@ import { economy, fieldReplacements } from './economy.service';
 import { momentum, peace } from './diplomacy.service';
 import { weather } from './weather.service';
 import { plan, callReserves } from './planning.service';
+import {executeFieldOrders} from './field-orders.service';
+import { serviceRoad, releaseReserves } from './supply-road.service';
 import { authorized, occupationLeft, recordAttack, supplyBase } from './campaign-rules';
 import { recordContacts } from './recon.service';
 import { resolveObjectives } from './operations.service';
@@ -136,6 +138,7 @@ export function surrender(g: Game, a: Army, victor?: string) {
 }
 
 function retreat(g: Game, a: Army, victor?: string, battle?: Province) {
+  a.field=undefined;
   const start = g.land[a.at],
     c = g.countries[a.nation];
   const base = g.land[supplyBase(g, c)];
@@ -288,6 +291,7 @@ function arrive(g: Game, a: Army, end: Province) {
   } else {
     if (order.mode === 'Rail') a.assembling = 3;
     if (order.mode === 'Evacuate') a.equipment = Math.round(a.equipment * 0.12);
+    a.field=order.after;
     a.order = undefined;
     if (a.nation === g.player) report(g, a.name + ' reached ' + end.name + '.');
     if (order.deployment) deploymentArrived(g, a, order.deployment);
@@ -431,6 +435,9 @@ export function tick(g: Game, hours = 1) {
     closeReports(g);
     recordContacts(g);
     if (territoryChanged || g.hour % 6 === 0) refreshSupply(g, true);
+    for (const c of Object.values(g.countries)) if (c.express) serviceRoad(g, c);
+    releaseReserves(g);
+    executeFieldOrders(g);
     for (const a of [...g.armies]) {
       if (a.supply) continue;
       consumeRations(g, a);

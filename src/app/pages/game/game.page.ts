@@ -134,6 +134,8 @@ import {
 } from '../../services/geography.service';
 import { StaffComponent, Desk, desks, Locate } from '../../components/staff/staff.component';
 import { PowerComponent } from '../../components/staff/power.component';
+import {FieldOrdersComponent} from '../../components/staff/field-orders.component';
+import {orderText,standingOrder} from '../../services/field-orders.service';
 import { nextCouncil, week } from '../../services/council.service';
 import {
   weaponName,
@@ -209,6 +211,7 @@ type Tab =
   | 'Command'
   | 'Front'
   | 'Theaters'
+  | 'Field orders'
   | 'Maneuvers';
 type Dialog =
   | 'Campaign'
@@ -235,6 +238,7 @@ const fmtNumber = new Intl.NumberFormat('en-US');
     Icon,
     StaffComponent,
     PowerComponent,
+    FieldOrdersComponent,
     ManualComponent,
     BeforeYouBeginComponent,
     BattlegroundsComponent,
@@ -259,6 +263,13 @@ export class GamePage implements OnInit, OnDestroy {
   readonly weaponName = weaponName;
   readonly commandProfile = commandProfile;
   readonly fieldPriority = fieldPriority;
+  readonly orderText=orderText;
+  readonly standingOrder=standingOrder;
+  fieldOrders(a:Army){
+    this.speed=0;
+    if(a!==this.army)this.chooseArmy(a,false);
+    this.switchTab('Field orders');
+  }
   readonly priorities = priorities;
   private readonly changeDetector = inject(ChangeDetectorRef);
   councilPage = 0;
@@ -1424,7 +1435,7 @@ export class GamePage implements OnInit, OnDestroy {
     return armyOf(this.g, this.g.player);
   }
   get idleArmies() {
-    return this.armies.filter((a) => !a.order && !a.fighting && !a.assembling && !a.post);
+    return this.armies.filter((a) => !a.order && !a.fighting && !a.assembling && !a.post && !a.field && !a.watch);
   }
   armyStatus(a: Army): string {
     const ai = armyPosture(this.g, a) !== 'manual' ? '🤖 AI · ' : '';
@@ -1582,6 +1593,8 @@ export class GamePage implements OnInit, OnDestroy {
     if (a.order?.deployment) return a.order.deployment + ' · March to ' + a.order.path.at(-1);
     if (a.post === a.at) return 'Dug in · Hold Front at ' + a.at;
     if (a.order) return a.order.mode + ' to ' + a.order.path.at(-1);
+    if(a.watch)return 'In reserve for '+a.watch.sector;
+    if(a.field)return orderText(a.field);
     return a.dug ? 'Dug in at ' + a.at : 'Holding at ' + a.at;
   }
   get banner() {
@@ -2009,6 +2022,8 @@ export class GamePage implements OnInit, OnDestroy {
     if (!a) return;
     if (a.order && maritime(a.order.mode)) return this.toast('Embarkation is already under way.');
     a.auto = false;
+    a.field=undefined;
+    a.watch=undefined;
     a.intent = undefined;
     a.order = undefined;
     if (!dig || a.post !== a.at) a.post = undefined;

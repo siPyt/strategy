@@ -477,6 +477,14 @@
               <p>No matching field reports.</p>
             }
           </div>
+          <h3>Enemy logistics</h3>
+          @for(report of observedLogistics(g);track $index){
+            <button class="entry" (click)="go(report.site,'Recon')">
+              <ico name="Binoculars"/><div>{{report.site}}<p>{{report.detail}}</p></div>
+            </button>
+          }@empty{
+            <p>Fly reconnaissance over enemy depots, railway junctions and capitals to spot military traffic and new formations in training.</p>
+          }
           <h3>Air observation</h3>
           @for (r of recon; track r[0]) {
             <button class="entry" (click)="go(r[0], 'Recon')">

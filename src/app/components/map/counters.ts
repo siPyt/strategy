@@ -249,6 +249,11 @@ export function vectors(
     const a = t.army;
     if (a.nation !== g.player || (planning && !t.selected)) continue;
     const supplying = layer === 'Supply' && !planning;
+    const field=a.order?.after??a.field;
+    if (t.selected && !supplying && !planning && field && (field.kind==='advance'||field.kind==='withdraw')){
+      const continuation=legLine(g,a.nation,g.land[field.site],g.land[field.to]).map(screen);
+      drawLeg(ctx,continuation,field.kind==='withdraw'?'#194f75':'#965510',3,true);
+    }
     const path = planning
       ? preview
       : supplying

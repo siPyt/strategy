@@ -8,10 +8,10 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 - [Armies](#armies)
 - [Campaign](#campaign)
 - [Orders](#orders)
+- [Supply](#supply)
 - [Industry](#industry)
 - [Combat](#combat)
 - [Navy](#navy)
-- [Supply](#supply)
 - [Diplomacy](#diplomacy)
 - [Air ops](#air-ops)
 - [Map](#map)
@@ -286,6 +286,64 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 
 > Evacuation leaves only 12% of equipment. An amphibious attacker fights at 58% of its usual power. Storms or raids can delay the crossing. Convoys follow the world sea lanes, so search “straits” before sailing past an enemy coast.
 
+## Supply
+
+### Stock a forward dump and hold a mobile reserve
+
+![Video Walkthrough · Hold Front & Entrenchment](src/assets/demos/front.svg)
+
+1. Open War council → Supply roads. Pick a controlled destination. Each damaged foreign sector beyond the railhead makes the advance harder to supply. The road runs from a connected depot, capital or working port.
+2. Commit a motor pool. Every trip costs the displayed fuel, six grain and two steel. The road pauses if cut, bombed or out of supplies. Reopen the same route to resume. Losing the dump destroys remaining stocks.
+3. Select a priority formation. The dump holds 1,800 loads. Nearby commands below 80% supply draw enough for a day at a time. They fight at a minimum of 90% supply and conserve pocket rations. A dump cannot open an escape route.
+4. Assign a mobile reserve to a sector. It leaves only on contact, taking the indicated travel time under current conditions. Authorize a counterattack to retake the sector if it falls. New movement orders override standby.
+
+> On the Supply map, green marks an open express road, red marks a disruption and dashed blue outlines mark sectors watched by reserves.
+
+### Plan an encirclement
+
+![Video Walkthrough · Pocket Encirclement & Supply Cut](src/assets/demos/encircle.svg)
+
+1. Open Supply and choose an observed enemy army in the Encirclement planner. If none appear, locate hostile armies with Recon. Show ring marks the projected pocket in red and numbers the sectors to take in gold.
+2. Try Germany on Easy with opening orders off. Select the Kraków Army at Katowice. Take Częstochowa and Kraków to close both routes while the army remains there.
+3. Choose a different idle command for each objective. Check the departure times, fuel and observed defenders. Issue timed orders to coordinate contact. Plans lets you review or recall each wing.
+4. Capture and hold every listed sector. If you cannot reach one yet, advance the front and check again. Supply tracks up to twelve operations. Select a sector under the planner to check the guard there. Removing a tracker leaves its orders in place.
+5. After the ring closes, select the isolated enemy again to identify sectors where one loss could reopen supply. Guard those sectors until the enemy breaks. Use Recon if contact is lost.
+
+> The planner finds a minimum set of sectors to take at current borders. It assumes the enemy has fuel. A working convoy can bypass a land blockade. A direct link to the base, a change of base, or a moving enemy can defeat the plan.
+
+### Protect your supply routes
+
+![Video Walkthrough · Pocket Encirclement & Supply Cut](src/assets/demos/encircle.svg)
+
+1. Open Supply and expand Supply risks when it appears beneath the planner. Each entry gives the troops that would lose all supply if that sector fell. A command may depend on several sectors, so avoid adding the totals.
+2. Select a sector to inspect it. Look for a frontier with no stationary guard. Move a reserve there, dig in or open an alternative road or convoy.
+3. Check the warnings under each phase in Grand operations. These estimates use the positions your armies would occupy after capturing that phase’s objectives.
+
+> The test removes one intermediate sector at a time and checks every alternate route. It excludes the army’s own position and its supply base. Multiple simultaneous losses may still cut a route.
+
+### Restore supply and break an encirclement
+
+![Video Walkthrough · Pocket Encirclement & Supply Cut](src/assets/demos/encircle.svg)
+
+1. Open Supply. Look under Supply routes for the path to your national base and remaining rations. Select a cut-off command in the Encirclement planner.
+2. Compare the time left after marching, breaking out or sending outside relief. Taking any listed sector can restore supply. Leave time to fight. If no single sector works, advance in stages or reopen a convoy with fuel.
+3. Choose Preview to review the route before issuing orders. An emergency breakout doubles base marching speed but permanently abandons half your equipment on issue. A regular march preserves the equipment. Halt first if already moving.
+4. Air ops → Airlift costs 12 fuel and can restore up to three days of rations. It also reduces hunger by 35. Evacuate from an open port if no relief can arrive in time.
+
+> At zero supply an army consumes its pocket reserves. It can surrender when rations run out or morale falls below 15%. Low supply also cuts combat strength and can stop training.
+
+### Recover morale and reduce fatigue
+
+![Video Walkthrough · Morale, Halting Early & Recovery](src/assets/demos/morale.svg)
+
+1. Halt in a supplied sector outside combat. Check the morale, supply, fatigue and equipment bars under the commander.
+2. Keep supply at 40% or above and grain in stock. Hunger can cause casualties. Briefing may offer Emergency rations for 30 grain.
+3. Rest before another advance. Fatigue above 75% cuts combat power by 40%. Mud, blizzards, climbing and forced marches can prolong operations.
+4. Below 15% morale an army can break and retreat automatically. Survivors fall back one or two friendly sectors from their position toward supply. Attackers first pull back from the objective to their approach sector.
+5. Choose Show retreat in the alert or War log → Find army. The orange arrows replay the withdrawal. Army shows the morale when the force broke, its route and the hours until it can move again. The clock counts down at the normal campaign speed. Battles keeps the retreat in the field report.
+
+> Forces with no escape, no supply or too few survivors can surrender instead. Losing large formations can sharply reduce national support.
+
 ## Industry
 
 ### Raise forces · divisions, corps and armies
@@ -372,7 +430,7 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 3. Air Power: Recon reveals defenders for 72h; Bombing (Lv. II+ airbase) damages forts/depots, cuts defender troops and drops morale; Air cover grants +15% power in clear skies for 72h.
 4. Naval Gunfire & Escort: a friendly Fleet on Patrol or Bombard offshore raises amphibious Transport attack power from 58% to 85%, and Bombard adds another +22% gunfire bonus on any coastal sector.
 
-> Armor gains +37% power while your country has fuel (and drops to 62% if fuel hits zero, or 72% in mud).
+> Fueled armor has a base +58% on plains, +17% in hills or forest and −14% in mountain, ridge or marsh sectors. Without fuel the base multiplier falls to 0.5. Mud cuts attacking armor power by another 35%.
 
 ### Dig in and set a combat stance
 
@@ -405,53 +463,6 @@ Start with **First campaign** for a guided two-army advance. Press **F1** or **?
 3. Read the Admiralty action log. Fighters and anti-aircraft fire reduce the wave. Bombers attack the largest stationary enemy task force and its harbor. Aircraft that survive return to the decks. The fleet then withdraws.
 
 > Each carrier holds 60 aircraft. Below 30% hull it cannot launch. Aircraft replacements cost two steel each at base, up to three per port level per day. Allow 36 hours after a strike to rearm.
-
-## Supply
-
-### Plan an encirclement
-
-![Video Walkthrough · Pocket Encirclement & Supply Cut](src/assets/demos/encircle.svg)
-
-1. Open Supply and choose an observed enemy army in the Encirclement planner. If none appear, locate hostile armies with Recon. Show ring marks the projected pocket in red and numbers the sectors to take in gold.
-2. Try Germany on Easy with opening orders off. Select the Kraków Army at Katowice. Take Częstochowa and Kraków to close both routes while the army remains there.
-3. Choose a different idle command for each objective. Check the departure times, fuel and observed defenders. Issue timed orders to coordinate contact. Plans lets you review or recall each wing.
-4. Capture and hold every listed sector. If you cannot reach one yet, advance the front and check again. Supply tracks up to twelve operations. Select a sector under the planner to check the guard there. Removing a tracker leaves its orders in place.
-5. After the ring closes, select the isolated enemy again to identify sectors where one loss could reopen supply. Guard those sectors until the enemy breaks. Use Recon if contact is lost.
-
-> The planner finds a minimum set of sectors to take at current borders. It assumes the enemy has fuel. A working convoy can bypass a land blockade. A direct link to the base, a change of base, or a moving enemy can defeat the plan.
-
-### Protect your supply routes
-
-![Video Walkthrough · Pocket Encirclement & Supply Cut](src/assets/demos/encircle.svg)
-
-1. Open Supply and expand Supply risks when it appears beneath the planner. Each entry gives the troops that would lose all supply if that sector fell. A command may depend on several sectors, so avoid adding the totals.
-2. Select a sector to inspect it. Look for a frontier with no stationary guard. Move a reserve there, dig in or open an alternative road or convoy.
-3. Check the warnings under each phase in Grand operations. These estimates use the positions your armies would occupy after capturing that phase’s objectives.
-
-> The test removes one intermediate sector at a time and checks every alternate route. It excludes the army’s own position and its supply base. Multiple simultaneous losses may still cut a route.
-
-### Restore supply and break an encirclement
-
-![Video Walkthrough · Pocket Encirclement & Supply Cut](src/assets/demos/encircle.svg)
-
-1. Open Supply. Look under Supply routes for the path to your national base and remaining rations. Select a cut-off command in the Encirclement planner.
-2. Compare the time left after marching, breaking out or sending outside relief. Taking any listed sector can restore supply. Leave time to fight. If no single sector works, advance in stages or reopen a convoy with fuel.
-3. Choose Preview to review the route before issuing orders. An emergency breakout doubles base marching speed but permanently abandons half your equipment on issue. A regular march preserves the equipment. Halt first if already moving.
-4. Air ops → Airlift costs 12 fuel and can restore up to three days of rations. It also reduces hunger by 35. Evacuate from an open port if no relief can arrive in time.
-
-> At zero supply an army consumes its pocket reserves. It can surrender when rations run out or morale falls below 15%. Low supply also cuts combat strength and can stop training.
-
-### Recover morale and reduce fatigue
-
-![Video Walkthrough · Morale, Halting Early & Recovery](src/assets/demos/morale.svg)
-
-1. Halt in a supplied sector outside combat. Check the morale, supply, fatigue and equipment bars under the commander.
-2. Keep supply at 40% or above and grain in stock. Hunger can cause casualties. Briefing may offer Emergency rations for 30 grain.
-3. Rest before another advance. Fatigue above 75% cuts combat power by 40%. Mud, blizzards, climbing and forced marches can prolong operations.
-4. Below 15% morale an army can break and retreat automatically. Survivors fall back one or two friendly sectors from their position toward supply. Attackers first pull back from the objective to their approach sector.
-5. Choose Show retreat in the alert or War log → Find army. The orange arrows replay the withdrawal. Army shows the morale when the force broke, its route and the hours until it can move again. The clock counts down at the normal campaign speed. Battles keeps the retreat in the field report.
-
-> Forces with no escape, no supply or too few survivors can surrender instead. Losing large formations can sharply reduce national support.
 
 ## Diplomacy
 

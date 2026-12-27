@@ -339,7 +339,19 @@ export interface Province extends Sector {
   works?: { site: Installation; remaining: number };
   raidUntil: number;
 }
+export interface SupplyRoad {
+  path: string[];
+  hours: number;
+  fuel: number;
+  arrival?: number;
+  blocked?: string;
+  stock: number;
+  delivered: number;
+  priority?: string;
+}
 export interface Country {
+  trainingQueue?: Muster[];
+  express?: SupplyRoad;
   headquarters?: FieldHQ;
   rebuildingUntil?: number;
   program?: { army: string; kit: Armament; ic: number; days: number };
@@ -386,7 +398,13 @@ export interface Schedule {
   expires: number;
   enemy?: string;
 }
+export type FieldOrder =
+  | {kind:'hold'; site:string}
+  | {kind:'repair'; site:string; worked:number; delay?:string}
+  | {kind:'advance'; site:string; to:string; enemy:string; minimum:40|80; unguarded:boolean; delay?:string}
+  | {kind:'withdraw'; site:string; to:string; threshold:25|40|55; finish?:number};
 export interface Order {
+  after?: FieldOrder;
   barrageOnContact?: boolean;
   coverBaseOnContact?: string;
   deployment?: 'Hold' | 'Regroup';
@@ -400,6 +418,10 @@ export interface Order {
   duration: number;
 }
 export interface Army {
+  field?:FieldOrder;
+  /** A reserve waits for confirmed contact. Field loads last for one day. */
+  watch?: { sector: string; mode: 'March' | 'Motorized'; counter: boolean };
+  fieldUntil?: number;
   armament?: Armament;
   rout?: { path: string[]; morale: number; hour: number };
   auto?: boolean;

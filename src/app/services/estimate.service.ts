@@ -15,7 +15,7 @@ import {
 } from './logistics.service';
 import { road } from './geography.service';
 import { observation, visible } from './recon.service';
-import { power, deployment } from './battle.service';
+import { deployment } from './battle.service';
 
 export interface Leg {
   key: string;

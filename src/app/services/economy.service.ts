@@ -60,9 +60,11 @@ export const shipyardLoad = (g: Game, c: Country) =>
   (g.shipyard ?? []).filter((s) => s.nation === c.id).reduce((sum, s) => sum + s.ic, 0);
 const industrialBase = (g: Game, c: Country) =>
   afterConstruction(g, c) - shipyardLoad(g, c) - (c.program?.ic ?? 0);
+// Keep the player queue in its original save slot.
+const trainingQueue=(g:Game,c:Country)=>(c.id===g.player?g.ops.mobilization:c.trainingQueue)??[];
 export const equipmentCapacity = (g: Game, c: Country) =>
   industrialBase(g, c) -
-  (c.id === g.player ? (g.ops.mobilization ?? []).reduce((s, q) => s + q.ic, 0) : 0);
+  trainingQueue(g,c).reduce((s,q)=>s+q.ic,0);
 export const available = (g: Game, c: Country) =>
   Math.max(0, equipmentCapacity(g, c) - (c.id === g.player ? g.ops.lines.length * 8 : 0));
 
@@ -193,27 +195,26 @@ export function recruit(g: Game) {
 export const sizes = [15000, 50000, 150000] as const;
 export const echelon = (n: number) => (n === 15000 ? 'Division' : n === 50000 ? 'Corps' : 'Army');
 
-export function trainingSites(g: Game) {
+export function trainingSites(g: Game,c=g.countries[g.player]) {
   return Object.values(g.land).filter(
     (p) =>
-      p.owner === g.player &&
-      p.core === g.player &&
-      (p.sites.depot || p.name === g.countries[g.player].capital),
+      p.owner === c.id &&
+      p.core === c.id &&
+      (p.sites.depot || p.name === c.capital),
   );
 }
 
-function canMuster(g: Game, site: string) {
+function canMuster(g: Game, site: string,c:Country) {
   const p = g.land[site];
   return (
-    trainingSites(g).includes(p) &&
+    p?.owner===c.id && p.core===c.id && (p.sites.depot || p.name===c.capital) &&
     p.damage < 80 &&
     p.raidUntil <= g.hour &&
-    trace(g, { nation: g.player, at: site, trait: '', truckUntil: 0 }).supply >= 60
+    trace(g, { nation: c.id, at: site, trait: '', truckUntil: 0 }).supply >= 60
   );
 }
 
-export function musterQuote(g: Game, site: string, size: number, armor: boolean) {
-  const c = g.countries[g.player];
+export function musterQuote(g: Game, site: string, size: number, armor: boolean,c=g.countries[g.player]) {
   const steel = Math.ceil((size / 1000) * (armor ? 4 : 2));
   const ic = Math.ceil((size / 5000) * (armor ? 2 : 1)) + 4;
   const days = Math.ceil(
@@ -221,7 +222,7 @@ export function musterQuote(g: Game, site: string, size: number, armor: boolean)
   );
   const error = !sizes.some((n) => n === size)
     ? 'Invalid formation size.'
-    : !canMuster(g, site)
+    : !canMuster(g, site,c)
       ? 'Choose a functioning home depot or capital with at least 60% supply.'
       : c.reserve < size || c.stock.steel < steel || available(g, c) < ic
         ? 'Insufficient reserves, steel or free IC.'
@@ -229,14 +230,14 @@ export function musterQuote(g: Game, site: string, size: number, armor: boolean)
   return { error, steel, ic, days };
 }
 
-export function mobilize(g: Game, site: string, size: number, armor: boolean) {
-  const { error, steel, ic, days } = musterQuote(g, site, size, armor);
+export function mobilize(g: Game, site: string, size: number, armor: boolean,c=g.countries[g.player]) {
+  const { error, steel, ic, days } = musterQuote(g, site, size, armor,c);
   if (error) return error;
-  const c = g.countries[g.player];
   c.reserve -= size;
   c.stock.steel -= steel;
-  (g.ops.mobilization ??= []).push({ site, size, armor, days, duration: days, ic, steel });
-  report(g, echelon(size) + ' training at ' + site + ' · ' + days + ' days.');
+  const queue=c.id===g.player?(g.ops.mobilization??=[]):(c.trainingQueue??=[]);
+  queue.push({ site, size, armor, days, duration: days, ic, steel });
+  if(c.id===g.player)report(g, echelon(size) + ' training at ' + site + ' · ' + days + ' days.');
   return '';
 }
 
@@ -254,18 +255,17 @@ export function cancelMuster(g: Game, q: Muster) {
   );
 }
 
-export function trainingDelay(g: Game, q: Muster) {
-  if (!canMuster(g, q.site)) return 'Suspended · restore control and 60% supply';
-  const list = g.ops.mobilization!;
+export function trainingDelay(g: Game, q: Muster,c=g.countries[g.player]) {
+  if (!canMuster(g, q.site,c)) return 'Suspended · restore control and 60% supply';
+  const list = trainingQueue(g,c);
   const cost = list.slice(0, list.indexOf(q) + 1).reduce((sum, b) => sum + b.ic, 0);
-  return cost > industrialBase(g, g.countries[g.player]) ? 'Suspended · IC shortage' : '';
+  return cost > industrialBase(g, c) ? 'Suspended · IC shortage' : '';
 }
 
 /** Reserve the factories and recruits once. Verify the training ground again before deployment. */
-function trainFormations(g: Game) {
-  const c = g.countries[g.player];
-  g.ops.mobilization = g.ops.mobilization!.filter((q) => {
-    if (trainingDelay(g, q) || --q.days > 0) return true;
+function trainFormations(g: Game,c:Country) {
+  const pending=trainingQueue(g,c).filter((q) => {
+    if (trainingDelay(g, q,c) || --q.days > 0) return true;
     const n = ++c.recruits;
     const name = (q.armor ? 'Armored ' : 'Infantry ') + echelon(q.size) + ' ' + n;
     const unit = makeArmy(
@@ -285,9 +285,11 @@ function trainFormations(g: Game) {
     unit.equipment = 100;
     Object.assign(unit, trace(g, unit));
     g.armies.push(unit);
-    report(g, name + ' trained and ready at ' + q.site + '.', true, unit.id);
+    if(c.id===g.player)report(g, name + ' trained and ready at ' + q.site + '.', true, unit.id);
     return false;
   });
+  if(c.id===g.player)g.ops.mobilization=pending;
+  else c.trainingQueue=pending;
 }
 
 // Slow replacement drafts keep rested formations viable across several winters.
@@ -380,8 +382,8 @@ function requisition(g: Game, c: Country, apply: boolean) {
 
 export function economy(g: Game, apply = true) {
   if (apply && g.ops.lines.length) manufacture(g);
-  if (apply && g.ops.mobilization?.length) trainFormations(g);
   const countries = Object.values(g.countries);
+  if(apply)for(const c of countries)if(!c.defeated&&trainingQueue(g,c).length)trainFormations(g,c);
   for (const c of countries) c.daily = stocks();
   for (const p of Object.values(g.land)) {
     const c = g.countries[p.owner],

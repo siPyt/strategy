@@ -138,6 +138,8 @@ export function detach(g: Game, a: Army, code: string): Army | string {
   const child: Army = {
     ...a,
     armament: undefined,
+    watch: undefined,
+    field: undefined,
     front: undefined,
     post: undefined,
     id: a.id + '/' + code,

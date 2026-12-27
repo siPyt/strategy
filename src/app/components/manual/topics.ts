@@ -224,6 +224,21 @@ const guides: Topic[] = [
     note: 'The Supply map outlines headquarters coverage in gold. On Medium and Hard, enemy staffs can concentrate on their own fronts and rearm field units. Their rules of engagement still apply.',
   },
   {
+    id: 'supply-roads',
+    section: 'Supply',
+    title: 'Stock a forward dump and hold a mobile reserve',
+    keywords:
+      'express road trucks relief convoy counterattack watch reserve supplies overextension',
+    open: 'Council',
+    steps: [
+      'Open War council → Supply roads. Pick a controlled destination. Each damaged foreign sector beyond the railhead makes the advance harder to supply. The road runs from a connected depot, capital or working port.',
+      'Commit a motor pool. Every trip costs the displayed fuel, six grain and two steel. The road pauses if cut, bombed or out of supplies. Reopen the same route to resume. Losing the dump destroys remaining stocks.',
+      'Select a priority formation. The dump holds 1,800 loads. Nearby commands below 80% supply draw enough for a day at a time. They fight at a minimum of 90% supply and conserve pocket rations. A dump cannot open an escape route.',
+      'Assign a mobile reserve to a sector. It leaves only on contact, taking the indicated travel time under current conditions. Authorize a counterattack to retake the sector if it falls. New movement orders override standby.',
+    ],
+    note: 'On the Supply map, green marks an open express road, red marks a disruption and dashed blue outlines mark sectors watched by reserves.',
+  },
+  {
     id: 'mobilization',
     section: 'Industry',
     title: 'Raise forces · divisions, corps and armies',
@@ -470,7 +485,7 @@ const guides: Topic[] = [
       'Air Power: Recon reveals defenders for 72h; Bombing (Lv. II+ airbase) damages forts/depots, cuts defender troops and drops morale; Air cover grants +15% power in clear skies for 72h.',
       'Naval Gunfire & Escort: a friendly Fleet on Patrol or Bombard offshore raises amphibious Transport attack power from 58% to 85%, and Bombard adds another +22% gunfire bonus on any coastal sector.',
     ],
-    note: 'Armor gains +37% power while your country has fuel (and drops to 62% if fuel hits zero, or 72% in mud).',
+    note: 'Fueled armor has a base +58% on plains, +17% in hills or forest and −14% in mountain, ridge or marsh sectors. Without fuel the base multiplier falls to 0.5. Mud cuts attacking armor power by another 35%.',
   },
   {
     id: 'defend',

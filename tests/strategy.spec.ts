@@ -18,6 +18,13 @@ for (const width of [1366, 390]) {
       await expect(desk).toContainText('Senior Strategist');
       await click('Order Heavy artillery');
       await expect(desk).toContainText('14 days of production');
+      await click('Supply roads');
+      await click('Open express road');
+      await expect(desk).toContainText('Next convoy');
+      await page.getByLabel('Counterattack if the sector falls').check();
+      await click('Hold in reserve');
+      await expect(desk).toContainText('Counterattack authorized');
+      expect(await desk.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThan(2);
       await click('Raise forces');
       await click('Armor');
       await desk.getByRole('button', { name: /Division/ }).click();
@@ -31,6 +38,9 @@ for (const width of [1366, 390]) {
       await expect(desk).toContainText('-15,000');
       await click('Close headquarters');
       await page.keyboard.press('w');
+      await click('Supply roads');
+      await expect(desk).toContainText('delivered');
+      await expect(desk).toContainText('Counterattack authorized');
       await click('Army & equipment');
       await expect(desk).toContainText('7 days of production');
       await click('Close headquarters');

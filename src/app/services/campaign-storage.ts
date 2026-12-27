@@ -1,4 +1,4 @@
-import { Atlas, Game, difficulties, paces } from '../models/game.types';
+import { Atlas, FieldOrder, Game, Muster, difficulties, paces } from '../models/game.types';
 import { operations, serviceRecord } from './game-data.service';
 import { organize } from './formations.service';
 import { enforceRules } from './campaign-rules';
@@ -46,7 +46,45 @@ export function parseCampaign(atlas: Atlas, raw: string | null): Game | undefine
     g.ops.council ??= { opening: snapshot(g) };
     if (!Array.isArray(g.ops.council.opening?.land) || !g.ops.council.opening.stock) return;
     if (g.armies.some((a) => a.armament && !Object.hasOwn(armaments, a.armament))) return;
+    const validOrder=(f:FieldOrder,site:string)=>{
+      if(!g.land[site] || site!==f.site)return false;
+      if(f.kind==='repair')return Number.isInteger(f.worked)&&f.worked>=0 && f.worked<24;
+      if(f.kind==='hold')return true;
+      if(!g.land[site].links.includes(f.to))return false;
+      if(f.kind==='advance')return !!g.countries[f.enemy] && [40,80].includes(f.minimum)&&typeof f.unguarded==='boolean';
+      return f.kind==='withdraw' && [25,40,55].includes(f.threshold) && (f.finish===undefined || Number.isInteger(f.finish));
+    };
+    for(const a of g.armies){
+      if(a.field && (a.order || !validOrder(a.field,a.at)))return;
+      if(a.order?.after && (a.order.after.kind==='withdraw' || !validOrder(a.order.after,a.order.path.at(-1)!)))return;
+    }
+    const validQueue=(list?:Muster[])=>list===undefined || (Array.isArray(list) && list.every(q=>g.land[q.site] &&
+      [15000,50000,150000].includes(q.size) && typeof q.armor==='boolean' && q.days<=q.duration &&
+      [q.duration,q.days,q.steel,q.ic].every(n=>Number.isSafeInteger(n)&&n>0)));
+    if(!validQueue(g.ops.mobilization))return;
+    if (
+      g.armies.some(
+        (a) =>
+          a.watch && (!g.land[a.watch.sector] || !['March', 'Motorized'].includes(a.watch.mode)),
+      )
+    )
+      return;
     for (const c of Object.values(g.countries)) {
+      if(!validQueue(c.trainingQueue))return;
+      const r = c.express;
+      if (
+        r &&
+        (!Array.isArray(r.path) ||
+          r.path.length < 2 ||
+          r.path.some(
+            (key, i) => !g.land[key] || (i > 0 && !g.land[r.path[i - 1]].links.includes(key)),
+          ) ||
+          !Number.isFinite(r.stock) ||
+          r.stock < 0 ||
+          r.hours < 1 ||
+          r.fuel < 1)
+      )
+        return;
       const h = c.headquarters;
       if (h && (!g.land[h.at] || !Object.hasOwn(priorities, h.priority))) return;
       if (c.program && !Object.hasOwn(armaments, c.program.kit)) return;

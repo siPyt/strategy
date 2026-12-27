@@ -22,7 +22,20 @@ import {
 } from '../../services/council.service';
 import { available, deliveryStatus, resources } from '../../services/economy.service';
 import { observedEnemies, supplyRisks, analyzeRing } from '../../services/encirclement.service';
-import { rationTime } from '../../services/logistics.service';
+import { checkRoute, rationTime } from '../../services/logistics.service';
+import { estimate, Estimate } from '../../services/estimate.service';
+import {
+  setReserve,
+  roadOutlook,
+  clearReserve,
+  roadPlan,
+  openRoad,
+  closeRoad,
+  localForces,
+  demand,
+  capacity,
+  cargo,
+} from '../../services/supply-road.service';
 import { directives } from '../../services/operations.service';
 import { Icon } from '../icon.component';
 import { observation } from '../../services/recon.service';
@@ -53,7 +66,97 @@ export class CouncilComponent implements OnInit {
   @Output() changed = new EventEmitter<string>();
   @Output() switch = new EventEmitter<Desk>();
   @Output() advance = new EventEmitter<void>();
-  readonly tabs = ['Front priorities', 'Army & equipment', 'Raise forces', 'Weekly report'];
+  readonly tabs = [
+    'Front priorities',
+    'Army & equipment',
+    'Raise forces',
+    'Weekly report',
+    'Supply roads',
+  ];
+  readonly capacity = capacity;
+  get outlook() {
+    const road = this.c.express ?? this.transport;
+    return road ? roadOutlook(this.g, this.c, road) : undefined;
+  }
+  readonly cargo = cargo;
+  readonly demand = demand;
+  readonly localForces = localForces;
+  terminal = '';
+  guard = '';
+  reserve?: Army;
+  mode: 'March' | 'Motorized' = 'Motorized';
+  counter = false;
+  march?: Estimate;
+  marchError = '';
+  transport?: Exclude<ReturnType<typeof roadPlan>, string>;
+  transportError = '';
+  get ready() {
+    return this.forces.filter(
+      (a) =>
+        !a.order &&
+        !a.assembling &&
+        !a.watch &&
+        !a.field &&
+        !a.front &&
+        !a.post &&
+        !a.fighting &&
+        a.supply >= 40 &&
+        a.morale >= 35,
+    );
+  }
+  roadPreview() {
+    const q = roadPlan(this.g, this.c, this.terminal);
+    this.transport = typeof q === 'string' ? undefined : q;
+    this.transportError = typeof q === 'string' ? q : q.error;
+  }
+  road(open: boolean) {
+    if (open) this.done(openRoad(this.g, this.terminal));
+    else {
+      closeRoad(this.g);
+      this.done('');
+    }
+    this.roadPreview();
+  }
+  chooseReserve(id = '') {
+    this.reserve =
+      this.ready.find((a) => a.id === id) ??
+      this.ready.find((a) => typeof checkRoute(this.g, a, this.guard, this.mode) !== 'string') ??
+      this.ready[0];
+    this.reaction();
+  }
+  reaction() {
+    const q = this.reserve
+      ? estimate(this.g, this.reserve, this.guard, this.mode)
+      : 'No available reserve.';
+    this.march = typeof q === 'string' ? undefined : q;
+    this.marchError = typeof q === 'string' ? q : '';
+  }
+  standby() {
+    if (!this.reserve) return;
+    this.done(
+      setReserve(this.g, this.reserve, {
+        sector: this.guard,
+        mode: this.mode,
+        counter: this.counter,
+      }),
+    );
+    this.chooseReserve();
+  }
+  release(a: Army) {
+    clearReserve(this.g, a);
+    this.done('');
+    this.chooseReserve(a.id);
+  }
+  show(i: number) {
+    this.page = i;
+    this.notice = '';
+    if (i === 4) {
+      this.terminal = this.c.express?.path.at(-1) ?? this.site;
+      this.guard = this.terminal;
+      this.roadPreview();
+      this.chooseReserve();
+    }
+  }
   readonly sizes = sizes;
   readonly echelon = echelon;
   readonly trainingDelay = trainingDelay;
@@ -154,6 +257,7 @@ export class CouncilComponent implements OnInit {
       .sort((a, b) => a.objectives.length - b.objectives.length || b.a.troops - a.a.troops)
       .slice(0, 5);
     this.choose(this.selected?.attachment?.parent ?? this.selected?.id ?? '');
+    if (this.page === 4) this.show(4);
   }
   choose(id: string) {
     this.selected = this.forces.find((u) => u.id === id) ?? this.forces.find((u) => !u.attachment);

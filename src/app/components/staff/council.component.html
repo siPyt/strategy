@@ -18,7 +18,7 @@
 </div>
 <div class="tabs">
   @for (t of tabs; track t; let i = $index) {
-    <button [class.active]="page === i" (click)="page = i; notice = ''">{{ t }}</button>
+    <button [class.active]="page === i" (click)="show(i)">{{ t }}</button>
   }
 </div>
 @if (notice) {
@@ -288,6 +288,181 @@
           </p>
         }
         <p>A lost or cut-off site suspends training. Keep a supply route open at 60% or higher.</p>
+      </div>
+    </div>
+  }
+  @case (4) {
+    <div class="columns">
+      <div>
+        <h3>Express supply road</h3>
+        @if (c.express; as r) {
+          <button class="link" (click)="go(r.path.at(-1)!)">
+            <ico name="MapPin" /> {{ r.path.join(' → ') }}
+          </button>
+          <p class="gold">
+            {{ count(r.stock) }} / {{ count(capacity) }} loads at {{ r.path.at(-1) }} ·
+            {{ count(r.delivered) }} delivered
+          </p>
+          <progress [value]="r.stock" [max]="capacity"></progress>
+          @if (r.blocked) {
+            <p class="notice">{{ r.blocked }}. Local stocks remain available.</p>
+          } @else if (r.arrival) {
+            <p>
+              Next convoy in {{ r.arrival - g.hour }}h · {{ r.fuel }} fuel, 6 grain and 2 steel per
+              trip.
+            </p>
+          } @else {
+            <p>Waiting for storage space at the destination.</p>
+          }
+          <small>Priority for daily issue</small>
+          <select
+            aria-label="Supply priority"
+            (change)="r.priority = $any($event.target).value; changed.emit('')"
+          >
+            <option value="">Lowest supply first</option>
+            @for (a of forces; track a.id) {
+              <option [value]="a.id" [selected]="r.priority === a.id">{{ a.name }}</option>
+            }
+          </select>
+          @for (a of localForces(g, c, r); track a.id) {
+            <button class="line" (click)="go(a.at)">
+              <span
+                >{{ a.name
+                }}<em
+                  >{{ a.supply }}% supply
+                  @if ((a.fieldUntil ?? 0) > g.hour) {
+                    · issued for {{ a.fieldUntil! - g.hour }}h
+                  } @else if (a.supply < 80) {
+                    · awaiting loads
+                  }
+                </em></span
+              ><b>{{ demand(a) }}/day</b>
+            </button>
+          } @empty {
+            <p>No troops within one sector.</p>
+          }
+          <p>Closing the route abandons the motor pool and remaining loads.</p>
+          <button class="order" (click)="road(false)">Close express road</button>
+        } @else {
+          <p>
+            Damaged foreign railways slow supplies. Build a stockpile ahead of an offensive or a
+            siege.
+          </p>
+          <small>Forward supply dump</small>
+          <select
+            aria-label="Forward supply dump"
+            (change)="
+              terminal = $any($event.target).value; guard = terminal; roadPreview(); chooseReserve()
+            "
+          >
+            @for (k of places; track k) {
+              <option [value]="k" [selected]="terminal === k">{{ k }}</option>
+            }
+          </select>
+          @if (transport; as q) {
+            <p class="gold">{{ q.path.join(' → ') }}</p>
+            <p>
+              {{ count(q.distance) }} km · {{ cargo }} loads every {{ q.hours }}h ·
+              {{ q.fuel }} fuel, 6 grain and 2 steel per trip.
+            </p>
+            <p>Uses one motor pool · {{ g.ops.stores.trucks }} in stores.</p>
+          }
+          <button class="order" [disabled]="!!transportError" (click)="road(true)">
+            Open express road
+          </button>
+          @if (transportError) {
+            <p>{{ transportError }}</p>
+          }
+        }
+        @if (outlook; as o) {
+          <small>Daily supply forecast</small>
+          <div class="line">
+            <span>Convoy capacity</span><b>{{ count(o.throughput) }} loads</b>
+          </div>
+          <div class="line">
+            <span>Current demand</span><b>{{ count(o.daily) }} loads</b>
+          </div>
+          @if (o.daily > o.throughput) {
+            <p class="notice">
+              Short by {{ count(o.daily - o.throughput) }} per day. Set a priority or move the dump
+              closer to the source.
+            </p>
+          }
+          @if (o.load && c.express; as depot) {
+            <p>
+              If cut off, all local troops need {{ count(o.load) }} loads per day. Stocks cover
+              {{ floor(depot.stock / o.load) }} full days.
+            </p>
+          }
+          @for (k of o.exposed; track k) {
+            <button class="link" (click)="guard = k; chooseReserve()">
+              Unguarded frontier · Defend {{ k }}
+            </button>
+          }
+        }
+        <p>
+          Troops below 80% supply here and one sector away draw a day of stores at a time. One load
+          covers 1,000 infantry. Armor needs 50% more. Stocks sustain combat and save pocket rations
+          even when the road is cut.
+        </p>
+      </div>
+      <div>
+        <h3>Mobile reserves</h3>
+        @for (a of forces; track a.id) {
+          @if (a.watch; as w) {
+            <button class="line" (click)="release(a)">
+              <span
+                >{{ a.name }} → {{ w.sector
+                }}<em
+                  >{{ w.mode }} ·
+                  {{ w.counter ? 'Counterattack authorized' : 'Reinforce only' }}</em
+                ></span
+              >Release
+            </button>
+          }
+        }
+        <p>
+          Hold troops back until a sector comes under attack. They must physically reach it. Watch
+          the supply road or protect another sector.
+        </p>
+        <small>Defend sector</small>
+        <select
+          aria-label="Defend sector"
+          (change)="guard = $any($event.target).value; chooseReserve()"
+        >
+          @for (k of places; track k) {
+            <option [value]="k" [selected]="guard === k">{{ k }}</option>
+          }
+        </select>
+        <small>Reserve formation</small>
+        <select aria-label="Reserve formation" (change)="chooseReserve($any($event.target).value)">
+          @for (a of ready; track a.id) {
+            <option [value]="a.id" [selected]="a === reserve">{{ a.name }} · {{ a.at }}</option>
+          }
+        </select>
+        <div class="options">
+          <button [class.active]="mode === 'March'" (click)="mode = 'March'; reaction()">
+            March
+          </button>
+          <button [class.active]="mode === 'Motorized'" (click)="mode = 'Motorized'; reaction()">
+            Motorized
+          </button>
+        </div>
+        @if (march; as m) {
+          <p class="gold">
+            {{ m.hours }}h response · {{ m.fuel }} fuel · {{ m.morale }}% projected morale
+          </p>
+        } @else {
+          <p>{{ marchError }}</p>
+        }
+        <label
+          ><input type="checkbox" [checked]="counter" (change)="counter = !counter" /> Counterattack
+          if the sector falls</label
+        >
+        <p>
+          Without authorization the reserve halts if the sector falls. New orders supersede standby.
+        </p>
+        <button class="order" [disabled]="!march" (click)="standby()">Hold in reserve</button>
       </div>
     </div>
   }

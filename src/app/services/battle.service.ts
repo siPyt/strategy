@@ -14,10 +14,19 @@ import {
 import { combatRate } from './campaign-rules';
 import { shoreSupport } from './navy.service';
 
-import { armored, fieldPriority, leadership, weaponEffect, weaponName } from './command.service';
+import {
+  armored,
+  fieldPriority,
+  fieldSupply,
+  provisioned,
+  leadership,
+  weaponEffect,
+  weaponName,
+} from './command.service';
 import type { CombatBreakdown } from '../models/game.types';
 import { useStores } from './operations.service';
 import { sortie } from './recon.service';
+import {withdrawDefender} from './field-orders.service';
 
 function combatFactors(
   g: Game,
@@ -38,8 +47,9 @@ function combatFactors(
   if (a.assembling > 0) readiness *= 0.42;
   if (a.order?.mode === 'Rail') readiness = 0;
   if (a.order?.mode === 'Forced' && !a.order.schedule?.waiting) readiness *= 0.8;
-  if (a.supply < 80) readiness *= a.supply < 40 ? 0.35 : 0.7;
-  if (!a.supply) readiness *= 1 - 0.5 * Math.min(1, a.pocket / a.reserveDays);
+  const supply = fieldSupply(g, a);
+  if (supply < 80) readiness *= supply < 40 ? 0.35 : 0.7;
+  if (!supply) readiness *= 1 - 0.5 * Math.min(1, a.pocket / a.reserveDays);
   if (a.hunger > 50) readiness *= 0.78;
   if (c.stock.steel < 1) readiness *= 0.75;
 
@@ -154,7 +164,8 @@ export function deployment(
   // Coordinated armor and foot columns require substantial, supplied elements
   // actually in contact. A token detachment cannot confer combined arms.
   const fit = units.filter(
-    (a) => a.supply >= 40 && a.equipment >= 50 && !a.assembling && a.order?.mode !== 'Rail',
+    (a) =>
+      fieldSupply(g, a) >= 40 && a.equipment >= 50 && !a.assembling && a.order?.mode !== 'Rail',
   );
   const tanks = fit.filter((a) => armored(a) && g.countries[a.nation].stock.oil > 0);
   const minimum = Math.max(2500, total * 0.15);
@@ -327,7 +338,14 @@ function encounter(g: Game, p: Province, line: Line, fronts: number) {
         ' of our troops remain behind the line because of limited frontage.',
     );
   for (const { a } of ours) {
-    if (a.supply < 80)
+    if (provisioned(g, a))
+      factors.push(
+        a.name +
+          ' · forward stocks sustain the line for another ' +
+          (a.fieldUntil! - g.hour) +
+          'h.',
+      );
+    else if (a.supply < 80)
       factors.push(
         a.name + ' · supply shortages reduce power by ' + (a.supply < 40 ? 65 : 30) + '%.',
       );
@@ -435,7 +453,15 @@ export function fight(g: Game, p: Province, attackers: Army[], defenders: Army[]
   }
   const record = encounter(g, p, lines, fronts);
   const attackBroken = attackers.every((a) => broken.includes(a));
-  const defenseBroken = defenders.every((a) => broken.includes(a));
+  const withdrawn = new Set<Army>();
+  if(!attackBroken)for(const a of defenders){
+    if(broken.includes(a))continue;
+    const movement=withdrawDefender(g,a,p,ratio);
+    if(!movement)continue;
+    withdrawn.add(a);
+    if(record)(record.retreats??=[]).push(movement);
+  }
+  const defenseBroken = defenders.every((a) => broken.includes(a)||withdrawn.has(a));
   if (attackBroken || defenseBroken) {
     const winners =
       attackBroken === defenseBroken

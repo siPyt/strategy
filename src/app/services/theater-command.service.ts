@@ -370,6 +370,8 @@ export function autoReinforcePlayer(g: Game) {
       .filter(
         (a) =>
           !a.order &&
+            !a.field &&
+            !a.watch &&
           !a.fighting &&
           !a.assembling &&
           a.supply >= 55 &&

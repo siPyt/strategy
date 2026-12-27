@@ -1,3 +1,17 @@
+# 2026.12.27-00002 · 27 December 2026
+
+Added an express supply road and mobile reserve orders to the War council.
+Damaged rail links on occupied ground now strain supply as armies advance.
+Trucks move consumable stocks on a fixed route. Nearby troops can draw on
+delivered supplies while isolated. Losing a road stops deliveries and losing
+the forward dump destroys the stockpile. The Supply map and council show
+exposed sectors, demand, available loads and response times. Players can order
+a reserve to reinforce on contact and decide whether to authorize a counterattack.
+
+Updated the field manual, regression checks and save handling. Followed the
+shared global, TypeScript and Angular guides with the Expert Prompt Engineer,
+JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.27-00001 · 27 December 2026
 
 Added a weekly War council, field headquarters, commander exchanges, specialist

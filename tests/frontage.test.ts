@@ -76,8 +76,9 @@ describe('Hold Front', () => {
     expect(units.filter((a) => a.order)).toHaveLength(4);
     expect(readFront(g).faces.get('Oppeln')![0].thin).toBe(true);
     let rested = false;
-    for (let i = 0; i < 60 && units.some((a) => a.order); i++) {
-      tick(g, 24);
+    // A column may complete its bivouac between consecutive daily updates.
+    for (let i = 0; i < 60 * 24 && units.some((a) => a.order); i++) {
+      tick(g);
       if (units.some((a) => a.order?.resting)) rested = true;
     }
     expect(rested).toBe(true);

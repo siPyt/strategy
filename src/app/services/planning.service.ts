@@ -92,7 +92,7 @@ export function callReserves(g: Game, p: Province, attackers: Army[], defenders:
     Math.max(0, morale - 15) /
     (combatRate(g) * (0.26 + 0.55 * Math.min(5, odds)) * (fronts > 1 ? 1.5 : 1));
   const candidates = units.filter((a) => {
-    if (isPlayer && armyPosture(g, a) === 'manual') return false;
+    if (a.watch || a.field || (isPlayer && armyPosture(g, a) === 'manual')) return false;
     if (
       a.order ||
       a.assembling ||
@@ -210,7 +210,7 @@ export function plan(g: Game, c: Country) {
   for (const a of units) {
     const stance = isPlayer ? armyPosture(g, a) : 'advance';
     if (stance === 'manual') continue;
-    if (a.order || a.fighting || a.assembling) continue;
+    if (a.order || a.fighting || a.assembling || a.watch || a.field) continue;
     const p = g.land[a.at];
     if (!c.wars.length) {
       hold(a, 'AI Staff · Garrison watch');
@@ -340,6 +340,9 @@ export function plan(g: Game, c: Country) {
         (assault.combined > 1 ? 65 : 0) +
         (reliefTargets.has(q.name) ? 500 : 0) +
         (homeDefense ? 480 : 0) +
+        (p.links.includes(q.name) && g.countries[q.owner].express?.path.includes(q.name)
+          ? 110
+          : 0) +
         converging +
         (q.sites.depot ? 45 : 0) +
         (q.sites.port ? 65 : 0) +
