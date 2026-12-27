@@ -1,4 +1,4 @@
-import { Army, Game, Province, atWar, friendly, km, report } from '../models/game.types';
+import { Army, Game, Mode, Province, atWar, friendly, km, report } from '../models/game.types';
 import { detach, reunite } from './formations.service';
 import { assign, trace } from './logistics.service';
 
@@ -36,6 +36,40 @@ export function headquarters(g: Game, a: Army) {
   return a.attachment ? g.armies.find((b) => b.id === a.attachment!.parent) : a;
 }
 
+// Recall only this detachment. Its siblings may be holding other sectors.
+export function returnToParent(g: Game, child: Army, target: string, mode: Mode, via = '') {
+  const parent = headquarters(g, child);
+  if (
+    !child.attachment ||
+    !parent ||
+    parent.nation !== g.player ||
+    child.nation !== g.player ||
+    !g.armies.includes(child)
+  )
+    return 'Parent command unavailable.';
+  if (parent.at !== target || !friendly(g, g.player, g.land[target].owner))
+    return 'The meeting point has changed. Check headquarters again.';
+  if (!['March', 'Motorized', 'Forced'].includes(mode)) return 'Choose a road route to rejoin.';
+  if ([child, parent].some((a) => a.front || a.post || a.field || a.watch))
+    return 'Stand down front, reserve and field orders before regrouping.';
+  if ([child, parent].some((a) => a.order || a.fighting || a.assembling || !a.supply))
+    return 'Halt both commands in supply outside combat before regrouping.';
+  const issue = assign(g, child, target, mode, via);
+  if (issue) return issue;
+  child.order!.deployment = 'Regroup';
+  child.auto = false;
+  report(
+    g,
+    child.name +
+      ' returning to ' +
+      parent.name +
+      '. Keep headquarters at ' +
+      target +
+      ' until arrival.',
+  );
+  return '';
+}
+
 export function frontUnits(g: Game, hq: Army) {
   return g.armies.filter((b) => b === hq || b.attachment?.parent === hq.id);
 }
@@ -62,6 +96,7 @@ export function holdFront(
   if (a.nation !== g.player || !g.armies.includes(a) || a.attachment)
     return 'Choose a parent command.';
   if (a.front) return 'Stand down the existing line first.';
+  if (a.field || a.watch) return 'Release reserve or field orders before deploying a front.';
   if (frontUnits(g, a).some((b) => b.order?.deployment === 'Regroup'))
     return 'Wait for the returning corps to rejoin headquarters.';
   if (a.order || a.fighting || a.assembling || a.morale < 15 || !a.supply)
@@ -127,6 +162,7 @@ export function regroup(g: Game, hq: Army) {
   const children = frontUnits(g, hq).filter((a) => a !== hq);
   if (hq.nation !== g.player || hq.attachment || !children.length) return 'No corps to recall.';
   for (const a of [hq, ...children]) {
+    if (a.field || a.watch) return 'Release field and reserve orders before regrouping.';
     if (a.fighting || a.assembling || !a.supply || (a.order && a.order.deployment !== 'Hold'))
       return 'Halt independent orders and restore supply outside combat first.';
     if (a.at !== hq.at) {
@@ -152,12 +188,10 @@ export function regroup(g: Game, hq: Army) {
 
 export function deploymentArrived(g: Game, a: Army, kind: 'Hold' | 'Regroup') {
   if (kind === 'Hold' && a.post === a.at) a.dug = Math.max(1, a.dug);
-  if (kind === 'Regroup' && typeof reunite(g, a) === 'string')
-    report(
-      g,
-      a.name + ' reached ' + a.at + '. Halt both commands together in supply to rejoin.',
-      true,
-    );
+  if (kind === 'Regroup') {
+    const result = reunite(g, a);
+    if (typeof result === 'string') report(g, a.name + ' reached ' + a.at + '. ' + result, true);
+  }
 }
 
 // A recent capture is public to the player who made it. No unseen enemy routes

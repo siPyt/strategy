@@ -840,7 +840,33 @@
                           </p>
                         }
                         @if (a.attachment) {
-                          <button (click)="rejoin()">Rejoin parent formation</button>
+                          @if (frontHQ; as hq) {
+                            <small>Parent · {{ hq.name }} · {{ hq.at }}</small>
+                            @if (hq.at === a.at) {
+                              <button (click)="rejoin()">Rejoin parent formation</button>
+                            } @else if (a.order?.deployment === 'Regroup') {
+                              <p>
+                                Returning to {{ hq.at }}. Keep {{ hq.name }} there until arrival.
+                              </p>
+                            } @else if (hq.front || a.post) {
+                              <p>Stand down the front before rejoining.</p>
+                            } @else if (
+                              a.order ||
+                              hq.order ||
+                              a.fighting ||
+                              hq.fighting ||
+                              a.assembling ||
+                              hq.assembling ||
+                              !a.supply ||
+                              !hq.supply
+                            ) {
+                              <p>Halt both commands in supply outside combat before regrouping.</p>
+                            } @else {
+                              <button (click)="propose(hq.at, 'March')">
+                                Plan return to {{ hq.at }}
+                              </button>
+                            }
+                          }
                         }
                         <small>Field record · {{ a.name }}</small>
                         <div class="row">
@@ -959,6 +985,12 @@
                       <div class="row">
                         Fuel / coal <b>{{ route.fuel }} / {{ route.coal }}</b>
                       </div>
+                      @if (route.onFootAfter !== undefined) {
+                        <p class="risk">
+                          Fuel runs short after {{ route.onFootAfter }}h at current stocks. Travel
+                          time includes the march on foot.
+                        </p>
+                      }
                       <div class="row">
                         Supply on arrival <b>{{ route.supply }}%</b>
                       </div>
@@ -1109,6 +1141,16 @@
                         >
                           Issue {{ route.mode.toLowerCase() }} order
                         </button>
+                        @if (
+                          army?.attachment &&
+                          frontHQ?.at === route.target &&
+                          !route.hostile &&
+                          ['March', 'Motorized', 'Forced'].includes(route.mode)
+                        ) {
+                          <button (click)="returnMarch()">
+                            Return and rejoin {{ frontHQ?.name }}
+                          </button>
+                        }
                         <div class="grid">
                           <button (click)="switchTab('Orders')">Change route</button
                           ><button (click)="switchTab('Army')">Cancel</button>

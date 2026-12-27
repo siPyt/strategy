@@ -121,6 +121,8 @@ export function detach(g: Game, a: Army, code: string): Army | string {
   if (!leaf?.parent || a.nation !== g.player || !g.armies.includes(a))
     return 'Select a subordinate formation.';
   if (!idle(a)) return 'Halt outside combat with a supply route before separating forces.';
+  if (a.front || a.post || a.watch || a.field)
+    return 'Release front, reserve and field orders before detaching.';
   if (a.attachment) return 'Rejoin your parent before reorganizing.';
   const { parent, unit, troops } = leaf;
   if (
@@ -137,6 +139,8 @@ export function detach(g: Game, a: Army, code: string): Army | string {
   parent.children.splice(index, 1);
   const child: Army = {
     ...a,
+    auto: false,
+    intent: undefined,
     armament: undefined,
     watch: undefined,
     field: undefined,
@@ -176,7 +180,10 @@ export function reunite(g: Game, child: Army): Army | string {
     return 'Parent command unavailable.';
   if (!idle(child) || !idle(parent) || child.at !== parent.at)
     return 'Halt both formations in supply at ' + parent.at + '.';
-  const slot = organization(parent).find((s) => s.unit.code === link.slot)!.unit;
+  if ([child, parent].some((a) => a.front || a.post || a.field || a.watch))
+    return 'Stand down front, reserve and field orders before regrouping.';
+  const slot = organization(parent).find((s) => s.unit.code === link.slot)?.unit;
+  if (!slot) return 'The original formation is no longer available.';
   slot.children.splice(link.index, 0, child.formation);
   if (child.formation.level === 'Corps')
     slot.children.sort((a, b) => roman.indexOf(a.code) - roman.indexOf(b.code));

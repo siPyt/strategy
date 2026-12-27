@@ -56,7 +56,29 @@ p {
   margin: 16px 0;
 }
 .options {
-  grid-template-columns: 1.55fr 1fr;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+}
+.coordination {
+  padding: 12px 14px;
+  background: #122531;
+  border: 1px solid #e1bc713d;
+  border-left: 3px solid var(--gold);
+  border-radius: 5px;
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+  }
+  p {
+    margin: 7px 0;
+  }
+  strong {
+    color: var(--gold);
+    font-size: 14px;
+  }
+}
+.row.bonus,
+.row.bonus b {
+  color: #9bdcc0;
 }
 select {
   display: block;
@@ -203,6 +225,12 @@ button.issue {
   flex: 1;
 }
 @media (max-width: 700px) {
+  .coordination .options {
+    grid-template-columns: 100%;
+  }
+  .coordination {
+    padding: 10px;
+  }
   .confirm {
     bottom: -12px;
     font-size: 12px;

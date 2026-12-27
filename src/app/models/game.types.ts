@@ -387,7 +387,10 @@ export interface Country {
   recruits: number;
 }
 export type Release = 'Timed' | 'Contact' | 'Secured';
+export const assemblyLimits = [12, 24, 48] as const;
+export type AssemblyLimit = (typeof assemblyLimits)[number];
 export interface Schedule {
+  assembly?: { required: number; limit: AssemblyLimit; until?: number; delay?: string };
   operation?: string;
   group: string;
   release: Release;
@@ -426,6 +429,8 @@ export interface Order {
   progress: number;
   duration: number;
 }
+// A column can reach its final approach while the attack is still on hold.
+export const inAssault = (o: Order | undefined) => o?.progress === 1 && !o.schedule?.waiting;
 export interface Army {
   field?: FieldOrder;
   /** A reserve waits for confirmed contact. Field loads last for one day. */

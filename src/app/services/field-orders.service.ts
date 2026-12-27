@@ -6,6 +6,7 @@ import {
   atWar,
   clamp,
   friendly,
+  inAssault,
   report,
 } from '../models/game.types';
 import { armored } from './command.service';
@@ -94,7 +95,7 @@ export function withdrawalRoute(g: Game, a: Army, to: string) {
     g.armies.some(
       (b) =>
         atWar(g, a.nation, b.nation) &&
-        (b.at === to || (b.order?.path[0] === to && b.order.progress === 1)),
+        (b.at === to || (b.order?.path[0] === to && inAssault(b.order))),
     )
   )
     return;

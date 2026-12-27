@@ -9,7 +9,7 @@ Germany's five opening marches into Poland are optional when you play Germany.
 ## Movement and battle videos
 
 Open **Army → Movement & battle videos**, or press **F1** and use the same
-button above the topic list. The nine narrated recordings use a fresh German
+button above the topic list. The ten narrated recordings use a fresh German
 campaign with opening orders off. The player has a lesson menu, chapter links,
 adjustable speed, **Pause after each step** and a download button. Close the
 manual to try an order in your campaign. Reopen the library in the same tab
@@ -24,6 +24,7 @@ to return to that step. The clock stays paused during training.
 7. [Close an encirclement](src/assets/lessons/pocket.mp4) and track both wings.
 8. [Deploy a front and fall back](src/assets/lessons/front.mp4) with a planned withdrawal.
 9. [Train new formations](src/assets/lessons/reserves.mp4) and check the queue after a week.
+10. [Time a joint assault](src/assets/lessons/assembly.mp4) and decide whether to wait for a delayed wing.
 
 The videos use 720p MP4 with on-screen captions and synthesized English
 narration. Only the selected recording loads. The in-game transcript and
@@ -322,6 +323,10 @@ counters show the command hierarchy. They travel together until detached. Halt a
 supplied formation outside combat, select the subordinate unit and choose **Detach for
 independent orders**. Halt both forces in supply in the same sector to rejoin.
 Survivors return to the parent with their losses, fatigue and equipment condition.
+If the detachment is away, open its commander card and choose **Plan return**.
+Review the route, choose March, Forced or Motorized and select **Return and rejoin**.
+That detachment marches home alone. If the parent leaves or the meeting point
+falls, the return order stops. If the parent surrenders, survivors stay independent.
 
 ## Holding a front
 
@@ -374,6 +379,33 @@ approaches, the reserve's separate travel time, projected fatigue and fuel, then
 the operation. **Show routes** isolates those columns on the map. Blue lines indicate
 waiting units and red lines show marches. **Recall unengaged** cancels orders for
 columns outside combat.
+
+### Timing a joint assault
+
+With two or more timed columns and an enemy objective, set **Attack timing**.
+The default **Attack on arrival** favors speed. With a **12, 24 or 48 hour**
+limit, the first arrival starts the countdown. Early columns hold on their own
+approaches and defend against attacks there. Each needs at least 40% supply,
+45% morale and 25% equipment, with fatigue below 65%. Check the staff warnings
+before issuing orders. A reserve released on contact or after capture stays
+out of this count.
+
+Reopen **Plans** to see which column is delayed and how long remains. Use
+**Allow separate attacks** to lift the hold. A missing timed column or a
+missed deadline calls off the operation and pauses the game for new orders.
+
+Use **Artillery on contact** to request support for one timed column. Keep
+one shell batch available and maintain its supply route. The battery uses
+the batch when combat begins and gives that column 25% extra firepower for
+72 hours. The request leaves shells available for other battles until then.
+
+Compare the two approaches to Poznań in the example above. A joint attack
+can bring both infantry and armor into the opening exchange. Sending the
+first column straight in can save time if the defenders are weak. Compare
+the projected frontage, combined arms and condition of each column at contact.
+Motorized estimates show when current fuel would run out and include the
+slower march on foot. Resupply and other demands can change that point.
+Once in combat, a column stops burning travel fuel. Combat fuel still applies.
 
 Waiting units keep their entrenchment and consume no motor fuel. Changes in traffic,
 weather, access or combat can split the planned arrival times. A defensive relief

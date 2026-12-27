@@ -8,6 +8,7 @@ import {
   atWar,
   fleetsOf,
   friendly,
+  inAssault,
   height,
   km,
 } from '../models/game.types';
@@ -248,19 +249,17 @@ export function assessAttack(g: Game, a: Army, plan: Estimate): TacticalAdvice {
 /** Live tactical breakdown and one-click mid-battle remedies while an army is actively fighting. */
 export function assessActiveBattle(g: Game, a: Army) {
   if (!a.fighting) return undefined;
-  const placeName = a.order?.progress === 1 ? a.order.path[0] : a.at;
+  const placeName = inAssault(a.order) ? a.order!.path[0] : a.at;
   const place = g.land[placeName];
   if (!place) return undefined;
   const battle: Battle | undefined = g.ops.battles.find(
     (b) => b.place === placeName && b.result === 'Engaged' && b.forces.some((f) => f.id === a.id),
   );
-  const attacking = a.order?.progress === 1 && a.order.path[0] === placeName;
+  const attacking = inAssault(a.order);
   const attackers = g.armies.filter(
-    (u) => u.fighting && u.order?.progress === 1 && u.order.path[0] === placeName,
+    (u) => u.fighting && inAssault(u.order) && u.order?.path[0] === placeName,
   );
-  const defenders = g.armies.filter(
-    (u) => u.fighting && u.at === placeName && (!u.order || u.order.progress < 1),
-  );
+  const defenders = g.armies.filter((u) => u.fighting && u.at === placeName && !inAssault(u.order));
   const fronts = attackers.length ? directions(attackers) : (battle?.fronts ?? 1);
   const atk = deployment(g, attackers, place, true, fronts, defenders);
   const def = deployment(g, defenders, place, false, fronts, attackers);

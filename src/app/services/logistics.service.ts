@@ -66,12 +66,14 @@ export const congestion = (
 ) =>
   !!next &&
   !a.order?.resting &&
+  a.order?.progress !== 1 &&
   g.armies.some(
     (b) =>
       a !== b &&
       b.nation === a.nation &&
       b.at === from &&
       !b.order?.resting &&
+      b.order?.progress !== 1 &&
       !b.order?.schedule?.waiting &&
       b.order?.path[0] === next,
   );

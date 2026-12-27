@@ -62,6 +62,8 @@ test('All training videos load and seek to the final instruction in Chrome', asy
   await page.goto('/');
   await page.getByRole('button', { name: 'Movement & battle videos' }).click();
   const screen = page.locator('film-player video');
+  // Re-select the initial lesson after it has fully loaded.
+  await expect(page.locator('film-player .play')).toBeEnabled();
   for (const film of films) {
     await page.getByLabel('Choose a training video').selectOption(film.id);
     await expect(screen).toHaveAttribute('src', 'assets/lessons/' + film.id + '.mp4');

@@ -1,4 +1,12 @@
-import { Atlas, FieldOrder, Game, Muster, difficulties, paces } from '../models/game.types';
+import {
+  Atlas,
+  FieldOrder,
+  Game,
+  Muster,
+  assemblyLimits,
+  difficulties,
+  paces,
+} from '../models/game.types';
 import { operations, serviceRecord } from './game-data.service';
 import { organize } from './formations.service';
 import { enforceRules } from './campaign-rules';
@@ -62,6 +70,22 @@ export function parseCampaign(atlas: Atlas, raw: string | null): Game | undefine
       );
     };
     for (const a of g.armies) {
+      const s = a.order?.schedule,
+        rally = s?.assembly;
+      if (
+        rally &&
+        (a.nation !== g.player ||
+          !s?.group ||
+          !s.enemy ||
+          !g.countries[s.enemy] ||
+          !assemblyLimits.includes(rally.limit) ||
+          !Number.isInteger(rally.required) ||
+          rally.required < 2 ||
+          (rally.until !== undefined && !Number.isSafeInteger(rally.until)) ||
+          !a.order?.path?.length ||
+          !a.order.path.every((k) => g.land[k]))
+      )
+        return;
       if (a.field && (a.order || !validOrder(a.field, a.at))) return;
       if (
         a.order?.after &&

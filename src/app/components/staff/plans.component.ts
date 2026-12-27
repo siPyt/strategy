@@ -1,5 +1,14 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
-import { Army, Game, Province, armyOf, atWar, friendly, km } from '../../models/game.types';
+import {
+  Army,
+  Game,
+  Province,
+  armyOf,
+  atWar,
+  friendly,
+  km,
+  assemblyLimits,
+} from '../../models/game.types';
 import {
   Directive,
   Timetable,
@@ -8,9 +17,11 @@ import {
   unavailable,
   reserveStatus,
   cancelDirective,
+  allowSeparateAttacks,
 } from '../../services/orders.service';
 import { findFlankers } from '../../services/combat-advisor.service';
 import { checkRoute } from '../../services/logistics.service';
+import { fieldSupply } from '../../services/command.service';
 import { Icon } from '../icon.component';
 import { distanceText } from '../../services/geography.service';
 import type { Locate } from './staff.component';
@@ -32,8 +43,23 @@ export class PlansComponent implements OnInit {
   error = '';
   editing = false;
   readonly unavailable = unavailable;
+  readonly fieldSupply = fieldSupply;
   readonly distanceText = distanceText;
   readonly reserveStatus = reserveStatus;
+  readonly assemblyLimits = assemblyLimits;
+  readonly round = Math.round;
+  chooseTiming(value: string) {
+    this.draft.waitForAll = assemblyLimits.find((h) => String(h) === value);
+    this.refresh();
+  }
+  get timed() {
+    const ids = new Set(this.draft.columns.filter((c) => c.release === 'Timed').map((c) => c.id));
+    return this.forces.filter((a) => ids.has(a.id));
+  }
+  release(group: string) {
+    allowSeparateAttacks(this.g, group);
+    this.changed.emit('');
+  }
   readonly count = (n: number) => n.toLocaleString('en-US');
   readonly date = (h: number) => new Date(Date.UTC(1939, 8, 1, 6 + h)).toUTCString().slice(5, 22);
   readonly delays = [0, 6, 12, 24, 48, 72, 168, 336, 720, 1440, 2160];
@@ -145,6 +171,10 @@ export class PlansComponent implements OnInit {
     this.refresh();
   }
   refresh() {
+    const timed = this.timed;
+    if (!this.hostile || timed.length < 2) this.draft.waitForAll = undefined;
+    if (!this.hostile || !timed.some((a) => a.id === this.draft.barrage))
+      this.draft.barrage = undefined;
     const result = timetable(this.g, this.draft);
     this.schedule = typeof result === 'string' ? undefined : result;
     this.error = typeof result === 'string' ? result : '';

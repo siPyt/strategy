@@ -467,6 +467,6 @@ export function economy(g: Game, apply = true) {
   }
   // Vehicles already draw fuel every hour. Include demand in the daily outlook only.
   for (const a of g.armies)
-    if (a.order?.mode === 'Motorized' && !a.order.schedule?.waiting)
+    if (a.order?.mode === 'Motorized' && a.order.progress < 1 && !a.order.schedule?.waiting)
       g.countries[a.nation].daily.oil -= dailyFuel(a);
 }

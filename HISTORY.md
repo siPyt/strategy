@@ -1,3 +1,14 @@
+# 2026.12.27-00005 · 27 December 2026
+
+Added optional joint assaults, readiness warnings, assembly deadlines and
+artillery requests in Plans. Motorized forecasts include the march on foot
+after fuel runs short. Columns stop paying for road travel when they arrive.
+Detached formations can preview a return route and rejoin their parent on
+arrival. Added the narrated lesson Time a joint assault, updated the field
+manual and tested delayed attacks, saves and returns. Followed the shared
+global, TypeScript and Angular guides with the Expert Prompt Engineer,
+JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.27-00004 · 27 December 2026
 
 Added nine narrated movement and battle videos with 117 timed steps. The

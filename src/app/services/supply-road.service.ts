@@ -6,6 +6,7 @@ import {
   armyOf,
   atWar,
   friendly,
+  inAssault,
   report,
 } from '../models/game.types';
 import { supplyBase } from './campaign-rules';
@@ -230,10 +231,7 @@ export function releaseReserves(g: Game) {
       !lost &&
       !g.armies.some(
         (b) =>
-          b.at === p.name &&
-          b.fighting &&
-          b.order?.progress !== 1 &&
-          friendly(g, a.nation, b.nation),
+          b.at === p.name && b.fighting && !inAssault(b.order) && friendly(g, a.nation, b.nation),
       )
     )
       continue;

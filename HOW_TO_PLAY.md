@@ -35,6 +35,7 @@ Press **F1 → Movement & battle videos**. Choose a lesson and press Play. Use *
 7. [Close an encirclement](src/assets/lessons/pocket.mp4) · 1:48 · 13 steps
 8. [Deploy a front and fall back](src/assets/lessons/front.mp4) · 1:23 · 11 steps
 9. [Train new formations](src/assets/lessons/reserves.mp4) · 1:37 · 12 steps
+10. [Time a joint assault](src/assets/lessons/assembly.mp4) · 1:44 · 14 steps
 
 ## First campaign
 
@@ -156,6 +157,7 @@ Press **F1 → Movement & battle videos**. Choose a lesson and press Play. Use *
 1. Halt a supplied army outside combat and wait for refitting to finish. Choose Corps, Division or Regiment above the map and select a subordinate rectangle.
 2. Choose Detach for independent orders. The unit needs 600 troops or more. Leave at least 5,000 in the army and a sibling in the parent formation.
 3. To rejoin, halt both forces in the same sector, in supply and outside combat. Open the detached commander and choose Rejoin parent formation.
+4. If they are apart, open the detached commander and choose Plan return. Compare the road routes, then choose Return and rejoin. The ordinary movement button leaves the unit independent. Keep headquarters in place until the unit arrives.
 
 > Detaching divides existing troops. A detached force cannot split again until it rejoins. Survivors bring their losses, fatigue and equipment condition back.
 
@@ -296,13 +298,16 @@ Press **F1 → Movement & battle videos**. Choose a lesson and press Play. Use *
 
 ### Coordinate several armies and reserves
 
-**Watch** [Send a corps and division together](src/assets/lessons/columns.mp4)
+**Watch** [Time a joint assault](src/assets/lessons/assembly.mp4)
 
 ![Video Walkthrough · Synchronized Multi-Phase Operations](src/assets/demos/operations.svg)
 
 1. Open Plans → Field orders, then New plan if needed. Choose an objective and up to ninety days of preparation. Select idle, supplied commands and assign each a movement mode.
 2. Timed arrival schedules departures toward a shared arrival. On contact sends a reserve when your troops engage there. After capture waits for friendly control.
 3. Review approaches, projected fatigue and fuel. Choose Issue operation, then Show routes. Blue columns are waiting and red columns are moving.
+4. For a joint assault, assign at least two timed commands. Before issuing the operation, set Attack timing to wait 12, 24 or 48 hours from the first arrival. Until then each column follows its own route. Reserves stay back until their release condition is met.
+5. The assault starts together when the approaches are clear and every timed column has at least 40% supply, 45% morale and 25% equipment, with fatigue below 65%. A missed deadline or missing column cancels the assault. Reopen Plans to inspect delays or allow separate attacks.
+6. Use Artillery on contact to support one timed column for 72 hours. Keep a shell batch in stock and a supply route open until combat. The request costs nothing if there is no fight.
 
 > Waiting forces keep their entrenchment and use no motor fuel. Reserve orders expire 7 days after planned arrival on offense or 30 days on defense. Weather and traffic can separate arrivals.
 
@@ -325,7 +330,7 @@ Press **F1 → Movement & battle videos**. Choose a lesson and press Play. Use *
 ![Video Walkthrough · Movement Modes & Preview](src/assets/demos/move.svg)
 
 1. March covers a base 22 km per day. Forced raises this to 31.9 km but increases fatigue and reduces combat power while moving.
-2. Motorized starts at 68 km per day. It needs 5 fuel and 25% equipment to start. Vehicles consume fuel hourly and switch to foot travel when fuel runs out.
+2. Motorized starts at 68 km per day. It needs 5 fuel and 25% equipment to start. If current fuel will run out, the estimate includes walking the rest of the way. Other fuel users and production can change the timing. At contact the road fuel cost stops. Armor still needs combat fuel.
 3. March, Motorized and Forced columns rest automatically at 65% fatigue and resume at 35%. The forecast includes these stops. Fed troops in supply keep their morale on the road. Watch for hunger, isolation and hostile action.
 4. Rail needs 20 coal and a free, friendly rail route. Avoid marshes and damage above 20%. A force in transit has no combat power and reassembles for three days on arrival.
 

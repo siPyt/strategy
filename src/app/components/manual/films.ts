@@ -361,7 +361,7 @@ export const films: Film[] = [
           'Exit the operation map and run the clock. Reopen Plans to check progress. Use Battles when the leading columns make contact.',
       },
     ],
-    topics: ['plans', 'grand', 'combined-arms'],
+    topics: ['grand', 'combined-arms'],
   },
   {
     id: 'attack',
@@ -779,5 +779,97 @@ export const films: Film[] = [
       },
     ],
     topics: ['raise', 'mobilization', 'training', 'council', 'reinforce'],
+  },
+  {
+    id: 'assembly',
+    title: 'Time a joint assault',
+    seconds: 104.4,
+    chapters: [
+      {
+        at: 0,
+        heading: 'Keep the columns together',
+        caption:
+          'Pause with Army Group South selected. Open Plans to coordinate a joint attack with a faster armored division.',
+      },
+      {
+        at: 7.12,
+        heading: 'Choose the objective',
+        caption:
+          'Set the objective to Poznań. The staff will work back from a common arrival time to schedule each departure.',
+      },
+      {
+        at: 14.16,
+        heading: 'Add the armored column',
+        caption:
+          'Assign Seventh Panzer Division. Two timed columns unlock the option to wait for each other at the objective.',
+      },
+      {
+        at: 21.12,
+        heading: 'Keep both arrivals timed',
+        caption:
+          'Leave both on Timed arrival. A reserve set to On contact only starts moving once the fighting begins.',
+      },
+      {
+        at: 28.12,
+        heading: 'Set a 24 hour limit',
+        caption:
+          'Choose Wait up to 24 hours for all. The countdown starts when the first column reaches its approach.',
+      },
+      {
+        at: 34.96,
+        heading: 'Check the launch conditions',
+        caption:
+          'Each column needs 40 percent supply, 45 percent morale and 25 percent equipment. Keep fatigue below 65 percent.',
+      },
+      {
+        at: 44.12,
+        heading: 'Support Army Group South',
+        caption:
+          'Choose Army Group South for artillery. Keep one batch of shells in stock until contact for three days of extra firepower.',
+      },
+      {
+        at: 52.08,
+        heading: 'Read the combined arms bonus',
+        caption:
+          'Check the combined arms estimate. Infantry and armor can fight together here. Poor supply can cost you that bonus.',
+      },
+      {
+        at: 60.08,
+        heading: 'Compare the departure times',
+        caption:
+          'Read each departure and check the condition of both columns. The shorter journey can start later and still arrive in time.',
+      },
+      {
+        at: 67.44,
+        heading: 'Issue the operation',
+        caption:
+          'Issue the operation. The staff keeps early arrivals on the friendly side of the line until the force is ready.',
+      },
+      {
+        at: 74.32,
+        heading: 'Read the standing order',
+        caption:
+          'Check the wait limit in Plans. If a column goes missing or the deadline expires, the staff calls off the joint attack.',
+      },
+      {
+        at: 82.32,
+        heading: 'Decide whether to break timing',
+        caption:
+          'Allow separate attacks lifts the hold. Only use it if the first column can handle the defenders alone.',
+      },
+      {
+        at: 89.04,
+        heading: 'Know when to call it off',
+        caption:
+          'Use Recall unengaged to pull out before contact if the roads become unsafe. Troops already fighting need separate orders.',
+      },
+      {
+        at: 97,
+        heading: 'Follow your columns',
+        caption:
+          'Choose Show routes to return to the map. Advance the clock and reopen Plans to check progress or investigate delays.',
+      },
+    ],
+    topics: ['plans'],
   },
 ];

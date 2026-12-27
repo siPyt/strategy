@@ -48,6 +48,7 @@ import {
   TheaterId,
   TheaterPosture,
   armyOf,
+  inAssault,
   fleetsOf,
   hulls,
   navalMissions,
@@ -159,6 +160,7 @@ import {
   headquarters,
   holdFront,
   regroup,
+  returnToParent,
   standDown,
   stretches,
 } from '../../services/front.service';
@@ -1056,6 +1058,14 @@ export class GamePage implements OnInit, OnDestroy {
     this.chooseArmy(result);
     this.refresh();
   }
+  returnMarch() {
+    if (!this.army || !this.plan) return;
+    const { target, mode, via } = this.plan;
+    const reason = returnToParent(this.g, this.army, target, mode, via);
+    if (reason) return this.toast(reason);
+    this.switchTab('Army');
+    this.refresh();
+  }
   issueKit(k: Kit) {
     if (this.army) this.refresh(useStores(this.g, this.army, k));
   }
@@ -1596,7 +1606,7 @@ export class GamePage implements OnInit, OnDestroy {
     if (a.assembling) return 'Refitting · Move in ' + recoveryHours(this.g, a) + 'h';
     if (a.fighting) {
       const c = this.activeCombat;
-      const place = a.order?.progress === 1 ? a.order.path[0] : a.at;
+      const place = inAssault(a.order) ? a.order!.path[0] : a.at;
       return c ? `Fighting ${c.enemy} at ${place}` : 'In combat at ' + place;
     }
     if (a.order?.schedule?.waiting) return reserveStatus(a.order, this.g.hour);

@@ -30,6 +30,13 @@ export interface Leg {
 }
 export interface Estimate {
   mode: Mode;
+  contactMode: Mode;
+  onFootAfter?: number;
+  fuelUsed: number;
+  condition: Pick<
+    Army,
+    'troops' | 'equipment' | 'training' | 'hunger' | 'pocket' | 'fatigue' | 'morale'
+  >;
   target: string;
   via: string;
   legs: Leg[];
@@ -64,6 +71,25 @@ export function estimate(
 ): Estimate | string {
   const path = checkRoute(g, a, target, mode, via);
   if (typeof path === 'string') return path;
+  // Retain the fuel required for a fully motorized trip, even when the
+  // current stock would force part of this route to be covered on foot.
+  const forecast = projectMarch(g, a, target, mode, via, path);
+  if (mode !== 'Motorized' || forecast.fuelUsed <= g.countries[a.nation].stock.oil) return forecast;
+  return projectMarch(g, a, target, mode, via, path, forecast.fuel);
+}
+
+function projectMarch(
+  g: Game,
+  a: Army,
+  target: string,
+  mode: Mode,
+  via: string,
+  path: string[],
+  requiredFuel?: number,
+): Estimate {
+  let travelMode = mode,
+    fuelUsed = 0,
+    onFootAfter: number | undefined;
   const dest = g.land[target],
     sea = maritime(mode),
     rail = mode === 'Rail';
@@ -97,11 +123,11 @@ export function estimate(
     const traffic = congestion(g, a, from.name, key);
     projected.at = from.name;
     const order = (projected.order = {
-      mode,
+      mode: travelMode,
       path: [key],
       progress: 0,
       elapsed: 0,
-      duration: travelHours(future, projected, p, mode),
+      duration: travelHours(future, projected, p, travelMode),
     });
     projected.supply = trace(future, projected).supply;
     const started = future.hour;
@@ -110,7 +136,14 @@ export function estimate(
       if (marchRest(future, projected)) restHours++;
       else {
         order.elapsed++;
-        if (!sea && !rail) order.duration = travelHours(future, projected, p, mode);
+        if (travelMode === 'Motorized') {
+          const burn = dailyFuel(projected) / 24;
+          if (requiredFuel !== undefined && c.stock.oil - fuelUsed < burn) {
+            onFootAfter = future.hour - g.hour - 1;
+            travelMode = order.mode = 'March';
+          } else fuelUsed += burn;
+        }
+        if (!sea && !rail) order.duration = travelHours(future, projected, p, travelMode);
         order.progress += progressPerHour(projected, traffic);
       }
       if (order.progress >= 0.999999) break;
@@ -144,11 +177,9 @@ export function estimate(
     approach = from;
     from = p;
   }
-  const fuel = sea
-    ? 24
-    : mode === 'Motorized'
-      ? Math.ceil(((hours - restHours) / 24) * dailyFuel(a))
-      : 0;
+  if (sea) fuelUsed = 24;
+  const fuel = requiredFuel ?? Math.ceil(fuelUsed - 1e-8);
+  future.countries[a.nation].stock.oil = Math.max(0, c.stock.oil - fuelUsed);
   const hostile = atWar(g, a.nation, dest.owner);
   const response = retaliationWarning(g, dest);
   if (response) warnings.add(response);
@@ -181,8 +212,14 @@ export function estimate(
   if (!a.supply && hours >= rationHours(g, a))
     warnings.add('No time for combat before rations run out. Airlift or outside relief is urgent.');
   if (fatigue > 75) warnings.add('Likely exhaustion. Speed and combat power will fall.');
-  if (fuel > g.countries[a.nation].stock.oil)
-    warnings.add('Fuel reserves may run out before arrival.');
+  if (onFootAfter !== undefined)
+    warnings.add(
+      'At current stocks, fuel runs short after ' +
+        onFootAfter +
+        'h. The estimate includes marching the rest of the way. Driving the full route needs ' +
+        fuel +
+        ' fuel.',
+    );
   if (hostile && !observed) warnings.add('No current observation. Enemy strength is unknown.');
   if (rail) warnings.add('No defense in transit. Allow 3 days to reassemble.');
   if (mode === 'Evacuate') warnings.add('Evacuation abandons 88% of heavy equipment.');
@@ -190,6 +227,18 @@ export function estimate(
     warnings.add('Uphill attack · weaker fire and double fatigue.');
   return {
     mode,
+    contactMode: travelMode,
+    onFootAfter,
+    fuelUsed,
+    condition: {
+      troops: projected.troops,
+      equipment: projected.equipment,
+      training: projected.training,
+      hunger: projected.hunger,
+      pocket: projected.pocket,
+      fatigue: projected.fatigue,
+      morale: projected.morale,
+    },
     target,
     via,
     legs,

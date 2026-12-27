@@ -39,6 +39,69 @@
       </select>
     </label>
   </div>
+  @if (hostile && hasTimed) {
+    <section class="coordination" aria-label="Assault coordination">
+      <div class="options">
+        <label
+          >Attack timing
+          <select
+            aria-label="Attack timing"
+            [disabled]="timed.length < 2"
+            (change)="chooseTiming($any($event.target).value)"
+          >
+            <option value="0" [selected]="!draft.waitForAll">Attack on arrival</option>
+            @for (h of assemblyLimits; track h) {
+              <option [value]="h" [selected]="draft.waitForAll === h">
+                Wait up to {{ h }}h for all
+              </option>
+            }
+          </select>
+        </label>
+        <label
+          >Artillery on contact
+          <select
+            aria-label="Artillery on contact"
+            (change)="draft.barrage = $any($event.target).value || undefined; refresh()"
+          >
+            <option value="" [selected]="!draft.barrage">Keep in stock</option>
+            @for (a of timed; track a.id) {
+              <option
+                [value]="a.id"
+                [selected]="draft.barrage === a.id"
+                [disabled]="!g.ops.stores.shells"
+              >
+                {{ a.name }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
+      @if (draft.waitForAll) {
+        <p>
+          Hold at the approaches until all timed columns arrive with at least 40% supply, 45%
+          morale, 25% equipment and fatigue below 65%. The first arrival starts the
+          {{ draft.waitForAll }}h limit. A missing column or an expired deadline cancels the
+          assault.
+        </p>
+      } @else {
+        <p>
+          {{
+            timed.length < 2
+              ? 'Assign a second timed column to coordinate the assault.'
+              : 'Early arrivals will attack even if another column is delayed.'
+          }}
+        </p>
+      }
+      <em
+        >{{ g.ops.stores.shells }} shell batches in stock.
+        {{
+          draft.barrage
+            ? 'The forecast assumes one batch is available at contact. Keep a supply line open.'
+            : 'A barrage costs one batch at contact and adds 25% firepower for three days.'
+        }}</em
+      >
+    </section>
+  }
   <div class="workspace">
     <div>
       <div class="title">
@@ -139,6 +202,11 @@
               Power at contact <b>{{ s.ratio.toFixed(2) }} to 1</b>
             </div>
           }
+          @if (s.combined > 1) {
+            <div class="row bonus">
+              Combined arms<b>+{{ round((s.combined - 1) * 100) }}% at contact</b>
+            </div>
+          }
         }
         <div class="timeline">
           @for (c of s.columns; track c.army.id) {
@@ -157,6 +225,10 @@
               <em>{{ roles[c.role] }} · from {{ c.approach }}</em>
             }
             <em
+              >{{ c.army.commander }} · {{ c.route.approachSupply }}% approach supply ·
+              {{ round(c.route.condition.equipment) }}% equipment</em
+            >
+            <em
               >{{ distanceText(c.route.distance) }} · {{ c.route.fatigue }}% fatigue ·
               {{ c.route.morale }}% morale · {{ c.route.restHours }}h rest</em
             >
@@ -166,8 +238,8 @@
           <p class="warn">{{ w }}</p>
         }
         <p>
-          Weather and congestion can separate columns. Only troops actually in position contribute
-          to a flank.
+          Weather, traffic and shared fuel stocks can change arrival times. Only forces in contact
+          contribute to a flank.
         </p>
       }
       @if (error) {
@@ -199,6 +271,21 @@
           <h2>{{ lead.path.at(-1) }}</h2>
           <small>{{ group.length }} {{ group.length === 1 ? 'command' : 'commands' }}</small>
         </div>
+        @if (lead.schedule?.assembly; as rally) {
+          <section class="coordination" aria-label="Joint assault">
+            <strong>Joint assault · {{ rally.required }} timed columns</strong>
+            <p>
+              {{
+                rally.until !== undefined
+                  ? rally.until - g.hour + 'h remaining before cancellation'
+                  : 'The first arrival starts a ' + rally.limit + 'h wait.'
+              }}
+            </p>
+            <button class="outline" (click)="release(lead.schedule!.group)">
+              Allow separate attacks
+            </button>
+          </section>
+        }
         @for (a of group; track a.id) {
           @if (a.order; as o) {
             <div class="row">
@@ -207,8 +294,16 @@
               }}</b>
             </div>
             <em>{{ o.mode }} · {{ a.at }} → {{ o.path.join(' → ') }}</em>
+            @if (o.barrageOnContact) {
+              <em>Artillery requested on first contact</em>
+            }
             @if (o.schedule; as s) {
-              @if (s.waiting) {
+              @if (s.assembly && o.progress === 1) {
+                <em
+                  >At {{ a.at }} · {{ fieldSupply(g, a) }}% supply · {{ round(a.morale) }}% morale ·
+                  {{ round(a.fatigue) }}% fatigue · {{ round(a.equipment) }}% equipment</em
+                >
+              } @else if (s.waiting) {
                 <em>{{
                   s.release === 'Timed'
                     ? 'Departure ' + date(s.depart)

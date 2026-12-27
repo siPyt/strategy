@@ -51,6 +51,8 @@ export class FilmPlayerComponent implements OnDestroy {
   }
 
   select(id: string) {
+    // An unchanged source will not emit another loadedmetadata event.
+    if (this.film.id === id) return;
     this.screen?.nativeElement.pause();
     this.film = films.find((f) => f.id === id) ?? films[0];
     this.index = 0;

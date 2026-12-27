@@ -351,6 +351,7 @@ const guides: Topic[] = [
       'Halt a supplied army outside combat and wait for refitting to finish. Choose Corps, Division or Regiment above the map and select a subordinate rectangle.',
       'Choose Detach for independent orders. The unit needs 600 troops or more. Leave at least 5,000 in the army and a sibling in the parent formation.',
       'To rejoin, halt both forces in the same sector, in supply and outside combat. Open the detached commander and choose Rejoin parent formation.',
+      'If they are apart, open the detached commander and choose Plan return. Compare the road routes, then choose Return and rejoin. The ordinary movement button leaves the unit independent. Keep headquarters in place until the unit arrives.',
     ],
     note: 'Detaching divides existing troops. A detached force cannot split again until it rejoins. Survivors bring their losses, fatigue and equipment condition back.',
   },
@@ -417,11 +418,14 @@ const guides: Topic[] = [
     title: 'Coordinate several armies and reserves',
     open: 'Plans',
     keywords:
-      'plans operation synchronize attack together multiple command group reserve on contact after capture timed arrival preparation orders delay',
+      'plans operation synchronize attack together multiple command group reserve on contact after capture timed arrival preparation orders delay joint assault assembly artillery barrage',
     steps: [
       'Open Plans → Field orders, then New plan if needed. Choose an objective and up to ninety days of preparation. Select idle, supplied commands and assign each a movement mode.',
       'Timed arrival schedules departures toward a shared arrival. On contact sends a reserve when your troops engage there. After capture waits for friendly control.',
       'Review approaches, projected fatigue and fuel. Choose Issue operation, then Show routes. Blue columns are waiting and red columns are moving.',
+      'For a joint assault, assign at least two timed commands. Before issuing the operation, set Attack timing to wait 12, 24 or 48 hours from the first arrival. Until then each column follows its own route. Reserves stay back until their release condition is met.',
+      'The assault starts together when the approaches are clear and every timed column has at least 40% supply, 45% morale and 25% equipment, with fatigue below 65%. A missed deadline or missing column cancels the assault. Reopen Plans to inspect delays or allow separate attacks.',
+      'Use Artillery on contact to support one timed column for 72 hours. Keep a shell batch in stock and a supply route open until combat. The request costs nothing if there is no fight.',
     ],
     note: 'Waiting forces keep their entrenchment and use no motor fuel. Reserve orders expire 7 days after planned arrival on offense or 30 days on defense. Weather and traffic can separate arrivals.',
   },
@@ -448,7 +452,7 @@ const guides: Topic[] = [
       'motorised trains transport speed fuel trucks railway coal traffic route slow blocked unavailable forced march',
     steps: [
       'March covers a base 22 km per day. Forced raises this to 31.9 km but increases fatigue and reduces combat power while moving.',
-      'Motorized starts at 68 km per day. It needs 5 fuel and 25% equipment to start. Vehicles consume fuel hourly and switch to foot travel when fuel runs out.',
+      'Motorized starts at 68 km per day. It needs 5 fuel and 25% equipment to start. If current fuel will run out, the estimate includes walking the rest of the way. Other fuel users and production can change the timing. At contact the road fuel cost stops. Armor still needs combat fuel.',
       'March, Motorized and Forced columns rest automatically at 65% fatigue and resume at 35%. The forecast includes these stops. Fed troops in supply keep their morale on the road. Watch for hunger, isolation and hostile action.',
       'Rail needs 20 coal and a free, friendly rail route. Avoid marshes and damage above 20%. A force in transit has no combat power and reassembles for three days on arrival.',
     ],
