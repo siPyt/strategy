@@ -83,22 +83,16 @@
           </div>
           <div class="cols">
             <div>
-              <h3>Staff objectives</h3>
-              @for (o of goals; track o.id) {
-                <button class="entry goal" (click)="o.place ? go(o.place) : switch.emit('Battles')">
-                  <ico [name]="ops.completed[o.id] !== undefined ? 'Check' : 'Target'" />
-                  <div>
-                    <strong>{{ o.title }}</strong>
-                    <p>{{ o.detail }}</p>
-                    @if (ops.completed[o.id] !== undefined) {
-                      <small>Reached · {{ date(ops.completed[o.id]) }}</small>
-                    } @else {
-                      <progress [value]="o.progress" [max]="o.goal"></progress> {{ o.progress }} /
-                      {{ o.goal }}
-                    }
-                  </div>
-                  <ico name="ChevronRight" />
-                </button>
+              @if (ops.council) {
+                <campaign-objectives
+                  [g]="g"
+                  [revision]="revision"
+                  [focus]="objectiveFocus"
+                  (command)="strategic = false; objective.emit($event); body.scrollTop = 0"
+                />
+              } @else {
+                <h3>Field drill</h3>
+                <p>Use the two numbered objectives on the drill map. Your campaign is on hold.</p>
               }
             </div>
             <div>

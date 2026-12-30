@@ -1223,6 +1223,13 @@ article small {
 }
 .levels {
   position: absolute;
+  overflow: visible;
+  &:not(:has(> button)) {
+    width: min(286px, 75vw);
+    height: 0;
+    padding: 0;
+    border: 0;
+  }
   top: 16px;
   left: calc(50% + 12px);
   transform: translateX(-50%);
@@ -1247,6 +1254,42 @@ article small {
     background: #ddbf8124;
     color: var(--gold);
     border-color: #e8c37d78;
+  }
+}
+.levels .directive {
+  position: absolute;
+  display: flex;
+  inset: calc(100% + 6px) -1px auto;
+  color: var(--gold);
+  border-left: 3px solid currentColor;
+  &.held {
+    color: #a1dcb0;
+  }
+  button {
+    color: inherit;
+    gap: 8px;
+    height: 36px;
+    padding: 0 9px;
+    min-width: 0;
+    flex-direction: row;
+  }
+  button:first-child {
+    flex: 1;
+  }
+  button + button {
+    border-left: 1px solid var(--line);
+  }
+  span {
+    font: 600 13px var(--body);
+    letter-spacing: 0;
+    flex: 1;
+    text-align: left;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  b {
+    white-space: nowrap;
   }
 }
 .totals button {
@@ -1309,6 +1352,17 @@ article small {
   .open {
     top: 65px;
     left: 8px;
+  }
+  .levels:has(.directive) ~ .open {
+    top: 108px;
+  }
+  .levels .directive span {
+    font-size: 12px;
+    white-space: normal;
+    line-height: 1.15;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
   }
 }
 @media (max-width: 340px) {

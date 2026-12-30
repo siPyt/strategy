@@ -35,7 +35,7 @@ import type { Locate } from './staff.component';
 export class PlansComponent implements OnInit {
   @Input({ required: true }) g!: Game;
   @Input() selected?: Army;
-  @Input() targetFocus = '';
+  @Input() targetFocus: string | Directive = '';
   @Output() changed = new EventEmitter<string>();
   @Output() locate = new EventEmitter<Locate>();
   draft: Directive = { target: '', columns: [], preparation: 0 };
@@ -96,7 +96,11 @@ export class PlansComponent implements OnInit {
   }
   ngOnInit() {
     this.destinations = this.listDestinations();
-    if (this.targetFocus && this.g.land[this.targetFocus]) {
+    if (typeof this.targetFocus !== 'string') {
+      this.draft = structuredClone(this.targetFocus);
+      this.editing = true;
+      this.refresh();
+    } else if (this.targetFocus && this.g.land[this.targetFocus]) {
       this.createFlankPlan(this.targetFocus);
     } else if (!this.groups.length) {
       this.create();

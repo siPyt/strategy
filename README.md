@@ -6,6 +6,25 @@ The game starts paused on 1 September 1939, with **Medium** difficulty and
 while playing, or choose a nation to start again. Your troops wait for orders.
 Germany's five opening marches into Poland are optional when you play Germany.
 
+## Follow a campaign objective
+
+Select the campaign title under the map detail controls at the start, or open
+**Briefing** at any time. Choose a staff objective and select **Track**. The
+map frames the relevant sectors. Gold numbers show work left to do and green
+checks show conditions met. Select a marker to review that sector.
+
+For example, as Germany, track **Open the corridor**. Compare the approaches to
+Gdynia and Bydgoszcz before sending a column. Each preview shows travel time,
+projected supply, combat odds and whether a command will remain behind. Select
+a formation to inspect the full order. At Bydgoszcz, try **Plan both columns**
+to compare a timed attack from two approaches. Check the timetable before
+committing. The **Issue** button sends the order.
+
+The tracker follows one objective through saves and can be removed with **×**.
+The war log records when you meet, lose or recover it. Briefing retains the
+first date you reached each objective. The normal campaign victory rules still
+apply.
+
 ## Movement and battle videos
 
 Open **Army → Movement & battle videos**, or press **F1** and use the same

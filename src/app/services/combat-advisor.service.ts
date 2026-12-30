@@ -114,6 +114,33 @@ export function findFlankers(
     .map((c) => c.army);
 }
 
+/** Keep the short briefing verdict consistent with the full tactical assessment
+ * without searching for support forces for every possible approach. */
+export function attackOutlook(plan: Estimate) {
+  let verdict: Verdict = 'Even';
+  let headline = '';
+  if (!plan.hostile) {
+    verdict = 'Favorable';
+    headline = 'Friendly redeployment · no combat on arrival.';
+  } else if (!plan.observed) {
+    verdict = 'Unknown';
+    headline = 'Blind advance · fly Recon before committing.';
+  } else if (plan.enemy === 0) {
+    verdict = 'Unopposed';
+    headline = 'Unguarded sector · march in to capture.';
+  } else if (plan.ratio >= 1.3) {
+    verdict = 'Favorable';
+    headline = `Favorable odds (${plan.ratio.toFixed(2)} to 1) · expected to break defenders.`;
+  } else if (plan.ratio >= 0.92) {
+    verdict = 'Even';
+    headline = `Close fight (${plan.ratio.toFixed(2)} to 1) · add fire support or a flank.`;
+  } else {
+    verdict = 'Risky';
+    headline = `Tough frontal assault (${plan.ratio.toFixed(2)} to 1) · combine arms or flank.`;
+  }
+  return { verdict, headline };
+}
+
 /** Build a plain-English tactical assessment and one-click combined-arms remedies for an attack preview. */
 export function assessAttack(g: Game, a: Army, plan: Estimate): TacticalAdvice {
   const dest = g.land[plan.target];
@@ -181,28 +208,7 @@ export function assessAttack(g: Game, a: Army, plan: Estimate): TacticalAdvice {
     }
   }
 
-  let verdict: Verdict = 'Even';
-  let headline = '';
-  if (!plan.hostile) {
-    verdict = 'Favorable';
-    headline = 'Friendly redeployment · no combat on arrival.';
-  } else if (!plan.observed) {
-    verdict = 'Unknown';
-    headline = 'Blind advance · fly Recon before committing.';
-  } else if (plan.enemy === 0) {
-    verdict = 'Unopposed';
-    headline = 'Unguarded sector · march in to capture.';
-  } else if (plan.ratio >= 1.3) {
-    verdict = 'Favorable';
-    headline = `Favorable odds (${plan.ratio.toFixed(2)} to 1) · expected to break defenders.`;
-  } else if (plan.ratio >= 0.92) {
-    verdict = 'Even';
-    headline = `Close fight (${plan.ratio.toFixed(2)} to 1) · add fire support or a flank.`;
-  } else {
-    verdict = 'Risky';
-    headline = `Tough frontal assault (${plan.ratio.toFixed(2)} to 1) · combine arms or flank.`;
-  }
-
+  const { verdict, headline } = attackOutlook(plan);
   const flankers = plan.hostile ? findFlankers(g, a, dest.name, approachName) : [];
   const hasSupply = a.supply > 0;
   return {

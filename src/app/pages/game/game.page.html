@@ -120,7 +120,8 @@
         [preview]="plan?.path ?? emptyPath"
         [maneuverAxes]="activeManeuverAxes"
         [strikeIds]="strikeIds"
-        [drillTargets]="drill?.targets"
+        [targets]="drill?.targets ?? trackedObjective?.sectors"
+        (objectivePicked)="reviewObjective($event)"
         [group]="operationGroup"
         [ring]="ring"
         [operation]="grand?.op"
@@ -195,17 +196,41 @@
             <ico name="X" />
           </button>
         </div>
-      } @else if (army && !banner && !plan && !lineView) {
+      } @else if ((army || trackedObjective) && !banner && !plan && !lineView) {
         <div class="levels sheet" aria-label="Map detail">
-          @for (l of levels; track l; let i = $index) {
-            <button
-              [class.on]="level === l"
-              [title]="'Show ' + l.toLowerCase() + ' counters'"
-              (click)="viewLevel(l)"
-              [attr.aria-label]="'Show ' + l"
-            >
-              <span>{{ ['XXXX', 'XXX', 'XX', 'III'][i] }}</span>{{ l }}
-            </button>
+          @if (army) {
+            @for (l of levels; track l; let i = $index) {
+              <button
+                [class.on]="level === l"
+                [title]="'Show ' + l.toLowerCase() + ' counters'"
+                (click)="viewLevel(l)"
+                [attr.aria-label]="'Show ' + l"
+              >
+                <span>{{ ['XXXX', 'XXX', 'XX', 'III'][i] }}</span>{{ l }}
+              </button>
+            }
+          }
+          @if (trackedObjective; as goal) {
+            <div class="directive sheet" [class.held]="goal.progress >= goal.goal">
+              <button [attr.aria-label]="'Review ' + goal.title" (click)="reviewObjective()">
+                <ico [name]="goal.progress >= goal.goal ? 'ShieldCheck' : 'Flag'" />
+                <span>{{ goal.title }}</span><b>{{ goal.progress }} / {{ goal.goal }}</b>
+              </button>
+              <button
+                aria-label="Stop tracking objective"
+                title="Stop tracking"
+                (click)="objectiveCommand({ kind: 'track' })"
+              >
+                <ico name="X" />
+              </button>
+            </div>
+          } @else if (!drill && !g.hour && !introSkipped && tab === 'Army') {
+            <div class="directive sheet">
+              <button aria-label="Review campaign objectives" (click)="reviewObjective()">
+                <ico name="Target" /><span>{{ directives[g.player][0] }}</span
+                ><ico name="ChevronRight" />
+              </button>
+            </div>
           }
         </div>
       }
@@ -2003,6 +2028,9 @@
         [ringFocus]="ringFocus"
         [grandFocus]="grandFocus"
         [planFocus]="planFocus"
+        [objectiveFocus]="objectiveFocus"
+        [revision]="revision"
+        (objective)="objectiveCommand($event)"
         [active]="deskName"
         [councilPage]="councilPage"
         [councilSite]="councilSite"

@@ -26,7 +26,9 @@ import {
   drawFleetTracks,
   drawLeg,
   drawRetreat,
-  drillMarkers,
+  targetMarkers,
+  targetPlace,
+  MapTarget,
   fleetCounters,
   vectors,
   annotations,
@@ -128,8 +130,9 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() preview: string[] = [];
   @Input() maneuverAxes: ManeuverAxis[] = [];
   @Input() strikeIds: string[] = [];
-  @Input() drillTargets?: DrillTarget[];
-  private drillLabels: ReturnType<typeof drillMarkers> = [];
+  @Input() targets?: MapTarget[];
+  @Output() objectivePicked = new EventEmitter<string>();
+  private targetLabels: ReturnType<typeof targetMarkers> = [];
   @Input() group = '';
   @Input() ring?: RingView;
   @Input() operation?: GrandOperation;
@@ -288,10 +291,10 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     else this.focus(this.army?.at ?? this.g.countries[this.g.player].capital);
     this.render();
   }
-  focus(key: string) {
+  focus(key: string, panel = this.panel) {
     const p = this.g.land[key];
     if (!p) return;
-    this.centerOn(p);
+    this.centerOn(p, panel);
   }
   focusArmy(a: Army, panel = this.panel) {
     this.centerOn(position(this.g, a), panel);
@@ -307,6 +310,34 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       );
     }
     if (!this.reduceMotion.matches) this.replays.set(a, performance.now());
+    this.render();
+  }
+  // Keep room for the command strip, counters and objective labels. Island
+  // objectives may span the Pacific, including the map's wrap seam.
+  fitObjectives(places: string[]) {
+    const points = unwrapLine(places.map((place) => this.g.land[place]));
+    const xs = points.map((p) => p.x),
+      ys = points.map((p) => p.y);
+    const left = Math.min(...xs),
+      right = Math.max(...xs);
+    const top = Math.min(...ys),
+      bottom = Math.max(...ys);
+    const factor = this.scale / this.zoom;
+    const mobile = this.width <= 720;
+    this.zoom = Math.max(
+      0.28,
+      Math.min(
+        3.9,
+        Math.max(90, this.width - (mobile ? 220 : 440)) / ((right - left + 25) * factor),
+        Math.max(80, this.h - (mobile ? 390 : 360)) / ((bottom - top + 25) * factor),
+      ),
+    );
+    this.center = {
+      x: (left + right) / 2 + (mobile ? 16 : 0) / this.scale,
+      y: (top + bottom) / 2 - (mobile ? 40 : 0) / this.scale,
+    };
+    this.hover = undefined;
+    this.zoomChange.emit(this.zoom);
     this.render();
   }
   fit(points: Point[], overview = false, ceiling = 16) {
@@ -433,7 +464,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.battleTokens = [];
     this.markers = [];
     this.postLabels = [];
-    this.drillLabels = [];
+    this.targetLabels = [];
     const front = (this.front ??= readFront(this.g, this.army));
     const home = this.center;
     // Draw every overlay once for each visible copy of the world.
@@ -515,15 +546,16 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       }
       ctx.restore();
     }
-    if (this.drillTargets && !this.ring && !this.operation) {
+    if (this.targets && !this.ring && !this.operation && !this.line) {
       ctx.save();
       const marked = new Set<string>();
-      for (const { order, done } of this.drillTargets) {
-        if (marked.has(order.place)) continue;
-        marked.add(order.place);
+      for (const target of this.targets) {
+        const place = targetPlace(target);
+        if (marked.has(place)) continue;
+        marked.add(place);
         const secured =
-          done && this.drillTargets.every((t) => t.order.place !== order.place || t.done);
-        const path = this.geo.paths[order.place];
+          target.done && this.targets.every((t) => targetPlace(t) !== place || t.done);
+        const path = this.geo.paths[place];
         ctx.fillStyle = secured ? '#68bf9859' : '#ffca4861';
         ctx.fill(path, 'evenodd');
         ctx.strokeStyle = '#172735';
@@ -688,8 +720,10 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
         ? []
         : battleMarkers(this.g, this.screen, occupied);
     this.battleTokens.push(...clashes);
-    if (this.drillTargets && !planning && !this.inspecting && !this.targeting)
-      this.drillLabels.push(...drillMarkers(ctx, this.g, this.drillTargets, this.screen, occupied));
+    if (this.targets && !planning && !this.inspecting && !this.targeting)
+      this.targetLabels.push(
+        ...targetMarkers(ctx, this.g, this.targets, this.screen, occupied, this.width, this.h),
+      );
     annotations(ctx, this.g, this.screen, this.layer, this.zoom, occupied);
     if ((!planning || this.army?.front) && this.zoom >= 4) {
       ctx.save();
@@ -981,12 +1015,13 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   select(e: MouseEvent) {
     e.preventDefault();
     const pos = this.locate(e);
-    const label = this.drillLabels.find(
+    const label = this.targetLabels.find(
       (b) => Math.abs(b.x - pos.x) <= b.w / 2 && Math.abs(b.y - pos.y) <= b.h / 2,
     );
     if (label && !this.targeting && e.type !== 'contextmenu') {
       this.hover = undefined;
-      this.targetPicked.emit(label.target);
+      if ('order' in label.target) this.targetPicked.emit(label.target);
+      else this.objectivePicked.emit(label.target.place);
       return;
     }
     const found = this.find(pos);

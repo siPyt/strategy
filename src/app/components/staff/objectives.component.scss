@@ -1,0 +1,140 @@
+h3 {
+  font: 600 21px var(--display);
+  margin: 12px 0;
+}
+article {
+  --accent: var(--gold);
+  border-bottom: 1px solid var(--line);
+}
+.met {
+  --accent: #a1dcb0;
+}
+.expanded {
+  background: #101d29;
+  border: 1px solid #bba16a75;
+  border-radius: 5px;
+}
+button {
+  font-size: 13px;
+  text-align: left;
+}
+.summary,
+.approach {
+  width: 100%;
+  padding: 13px 10px;
+  gap: 10px;
+  color: var(--accent);
+  > span {
+    flex: 1;
+    min-width: 0;
+  }
+  strong {
+    color: var(--cream);
+    font-size: 14px;
+  }
+  b {
+    font-variant-numeric: tabular-nums;
+  }
+}
+.meter {
+  display: block;
+  height: 4px;
+  background: #364453;
+  margin: 7px 0 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+}
+small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #c1cdda;
+  margin-top: 3px;
+}
+.lost {
+  color: #ffac98;
+}
+.details {
+  padding: 0 12px 12px;
+}
+p {
+  color: #d3dce3;
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 0 0 10px;
+}
+.incoming {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  b {
+    text-align: right;
+  }
+}
+.sectors,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  button {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 7px;
+    min-height: 36px;
+    gap: 6px;
+    flex: 1 1 auto;
+    font-weight: 600;
+  }
+}
+.sectors {
+  margin: 0 0 12px;
+  button {
+    justify-content: start;
+    flex-basis: 43%;
+    color: var(--gold);
+    overflow-wrap: anywhere;
+  }
+  button.done {
+    color: #a1dcb0;
+  }
+  [aria-pressed='true'] {
+    border-color: currentColor;
+    background: #ffffff0d;
+  }
+  small {
+    font-weight: 400;
+    margin-top: 1px;
+  }
+}
+.caption {
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.approach {
+  border-top: 1px solid var(--line);
+  padding: 8px 2px;
+  color: var(--gold);
+  small {
+    margin-top: 0;
+  }
+}
+.warning {
+  color: #edc78c;
+}
+.actions {
+  margin-top: 8px;
+  .track {
+    color: #142131;
+    background: var(--gold);
+  }
+}

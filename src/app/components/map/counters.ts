@@ -25,6 +25,7 @@ import {
 } from '../../services/geography.service';
 import type { Marker } from './subcommands';
 import { alignment, FrontMap } from './front-lines';
+import type { ObjectiveSector } from '../../services/operations.service';
 import type { DrillTarget } from '../../services/drill.service';
 
 export interface Token extends Box {
@@ -511,33 +512,42 @@ export function drawCounter(
   ctx.restore();
 }
 
+export type MapTarget = DrillTarget | ObjectiveSector;
+export const targetPlace = (target: MapTarget) =>
+  'order' in target ? target.order.place : target.place;
+
 // Offshore islands may be smaller than a pixel. Give every target a readable
 // label and a hit area, sharing the same occupied space as the unit counters.
-export function drillMarkers(
+export function targetMarkers(
   ctx: CanvasRenderingContext2D,
   g: Game,
-  targets: DrillTarget[],
+  targets: MapTarget[],
   screen: (p: Point) => Point,
   occupied: Box[],
+  width: number,
+  height: number,
 ) {
-  const labels: (Box & { target: DrillTarget })[] = [];
+  const labels: (Box & { target: MapTarget })[] = [];
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = '600 12px "IBM Plex Sans"';
-  const places = new Set(targets.map((t) => t.order.place));
+  const places = new Set(targets.map(targetPlace));
   for (const place of places) {
-    const tasks = targets.filter((t) => t.order.place === place);
+    const tasks = targets.filter((t) => targetPlace(t) === place);
     const target = tasks.find((t) => !t.done) ?? tasks[0];
     const origin = screen(g.land[place]);
+    if (origin.x < 0 || origin.y < 0 || origin.x > width || origin.y > height) continue;
     const label = (target.done ? '✓' : String(targets.indexOf(target) + 1)) + '  ' + place;
     const w = Math.ceil(ctx.measureText(label).width) + 20;
     const box = { ...origin, w, h: 28, target };
-    for (let step = 0; step < 48; step++) {
+    for (let step = 0; step < 80; step++) {
       const angle = Math.PI * (-0.5 + step / 4);
       const radius = 28 + 16 * Math.floor(step / 8);
-      box.x = origin.x + Math.cos(angle) * (radius + w / 2);
-      box.y = origin.y + Math.sin(angle) * radius;
+      const x = origin.x + Math.cos(angle) * (radius + w / 2);
+      const y = origin.y + Math.sin(angle) * radius;
+      box.x = Math.max(w / 2 + 5, Math.min(width - w / 2 - 5, x));
+      box.y = Math.max(18, Math.min(height - 18, y));
       if (!occupied.some((b) => overlaps(b, box))) break;
     }
     occupied.push(box);

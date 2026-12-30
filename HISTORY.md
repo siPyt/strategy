@@ -1,3 +1,14 @@
+# 2026.12.30-00001 · 30 December 2026
+
+R28 makes staff objectives playable from the briefing and map. Track one
+objective across saves, inspect every sector, compare independent approaches
+and draft a timed attack. The war log records changes and the briefing keeps
+the first completion date. Soviet garrisons, Chinese supply lines and British
+and Italian port objectives now check local conditions. Updated the field
+manual and tested the opening campaign on desktop and phone viewports.
+Followed the shared global, TypeScript and Angular guides with the Expert
+Prompt Engineer, JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.27-00005 · 27 December 2026
 
 Added optional joint assaults, readiness warnings, assembly deadlines and

@@ -201,6 +201,7 @@ export interface Operations {
   battles: Battle[];
   contacts: Record<string, Contact>;
   completed: Record<string, number>;
+  tracked?: { id: string; met: boolean };
   losses: number;
   victories: number;
   defeats: number;

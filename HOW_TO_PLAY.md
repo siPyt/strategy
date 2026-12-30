@@ -183,9 +183,11 @@ Press **F1 → Movement & battle videos**. Choose a lesson and press Play. Use *
 ![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
 
 1. Open Campaign → Choose nation and select your country. Starting a new campaign replaces unsaved progress. The opening date is 1 September 1939.
-2. Open Briefing to see your objectives and opponents. You command your own armies. Allies make their own decisions.
-3. Give orders while paused. Movement, contact and fighting resolve hourly. Weather, industry and army condition update daily.
-4. You can enter friendly territory or attack an enemy at war. Keep a supply route open and defend your capital.
+2. Open Briefing and choose a staff objective. Track shows its sectors on the map. Select a gold number or green check to review a sector. Use × beside the title to stop tracking.
+3. Compare arrival times, supply and combat forecasts. Select a formation to preview an order. For two land columns facing resistance or unknown strength, try Plan both columns to edit the timetable. Issue the order when ready.
+4. Check the war log if you lose a tracked objective. Briefing keeps the date you first reached it. Completing an objective does not end the war.
+5. Give orders while paused. Movement, contact and fighting resolve hourly. Weather, industry and army condition update daily.
+6. You can enter friendly territory or attack an enemy at war. Keep a supply route open and defend your capital.
 
 > New games start on Medium with Long pacing. Search “theater” if managing multiple fronts feels wide, “difficulty” for who can attack first, or “victory” for surrender conditions.
 

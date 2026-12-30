@@ -129,10 +129,12 @@ const guides: Topic[] = [
     title: 'Campaign rules at a glance',
     open: 'Campaign',
     keywords:
-      'game rules how to play basics guide overview tutorial starting beginner first turn start objective goals instructions gameplay',
+      'game rules how to play basics guide overview tutorial starting beginner first turn start objective goals instructions gameplay tracking marker staff objectives',
     steps: [
       'Open Campaign → Choose nation and select your country. Starting a new campaign replaces unsaved progress. The opening date is 1 September 1939.',
-      'Open Briefing to see your objectives and opponents. You command your own armies. Allies make their own decisions.',
+      'Open Briefing and choose a staff objective. Track shows its sectors on the map. Select a gold number or green check to review a sector. Use × beside the title to stop tracking.',
+      'Compare arrival times, supply and combat forecasts. Select a formation to preview an order. For two land columns facing resistance or unknown strength, try Plan both columns to edit the timetable. Issue the order when ready.',
+      'Check the war log if you lose a tracked objective. Briefing keeps the date you first reached it. Completing an objective does not end the war.',
       'Give orders while paused. Movement, contact and fighting resolve hourly. Weather, industry and army condition update daily.',
       'You can enter friendly territory or attack an enemy at war. Keep a supply route open and defend your capital.',
     ],

@@ -475,7 +475,10 @@ export function tick(g: Game, hours = 1) {
         );
     }
     if (g.ops.operations?.length) advanceOperations(g);
-    if (g.hour % 24 !== 0) continue;
+    if (g.hour % 24 !== 0) {
+      resolveObjectives(g, true);
+      continue;
+    }
     weather(g);
     economy(g);
     for (const a of [...g.armies]) {

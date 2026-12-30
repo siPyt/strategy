@@ -126,7 +126,7 @@ import {
 import { branch } from '../../components/map/subcommands';
 import { equipment, kits, useStores } from '../../services/operations.service';
 import { plan, posture } from '../../services/planning.service';
-import { reserveStatus } from '../../services/orders.service';
+import { Directive, reserveStatus } from '../../services/orders.service';
 import {
   attachGeography,
   centerline,
@@ -150,7 +150,13 @@ import type { RingView } from '../../components/staff/encirclement.component';
 import type { GrandView } from '../../components/staff/grand.component';
 import type { GrandOperation } from '../../models/game.types';
 import { Estimate, estimate } from '../../services/estimate.service';
-import { resolveObjectives } from '../../services/operations.service';
+import {
+  directives,
+  objectives,
+  resolveObjectives,
+  trackObjective,
+} from '../../services/operations.service';
+import type { ObjectiveCommand } from '../../components/staff/objectives.component';
 import { recordContacts } from '../../services/recon.service';
 import {
   FrontPlan,
@@ -580,7 +586,7 @@ export class GamePage implements OnInit, OnDestroy {
   ring?: RingView;
   grand?: GrandView;
   grandFocus?: GrandView;
-  planFocus = '';
+  planFocus: string | Directive = '';
   runningPhase?: { op: GrandOperation; phase: number };
   ringFocus?: RingView;
   surveying = false;
@@ -651,7 +657,9 @@ export class GamePage implements OnInit, OnDestroy {
     const path = [this.army.at, ...this.plan.path];
     this.map.fit(centerline(this.g.land[path[i]], this.g.land[path[i + 1]]));
   }
-  showDesk(d: Desk, targetFocus = '') {
+  showDesk(d: Desk, targetFocus: string | Directive = '') {
+    this.objectiveFocus = '';
+    if (d === 'Briefing') this.speed = 0;
     if (d === 'Council') {
       if (this.drill) return;
       this.speed = 0;
@@ -661,12 +669,69 @@ export class GamePage implements OnInit, OnDestroy {
     this.desk = d;
     this.dialog = undefined;
   }
+  objectiveFocus = '';
+  readonly directives = directives;
+  private readonly currentObjective = this.forCurrentState((id: string) =>
+    objectives(this.g).find((o) => o.id === id),
+  );
+  get trackedObjective() {
+    const tracked = this.g.ops.tracked;
+    return !this.drill && tracked ? this.currentObjective(tracked.id) : undefined;
+  }
+  reviewObjective(place = '') {
+    this.showDesk('Briefing');
+    this.objectiveFocus = place;
+  }
+  objectiveCommand(command: ObjectiveCommand) {
+    if (this.drill) return;
+    this.speed = 0;
+    this.desk = undefined;
+    this.notice = '';
+    this.resetTarget();
+    if (command.kind === 'track') {
+      trackObjective(this.g, command.goal);
+      this.revision++;
+      if (command.goal?.sectors.length) {
+        this.panel = false;
+        this.switchToObjectiveMap(command.goal.sectors.map((s) => s.place));
+      }
+      return;
+    }
+    if (command.kind === 'plan') return this.showDesk('Plans', command.draft);
+    if (command.kind === 'preview') {
+      this.clearStrikeGroup();
+      this.chooseArmy(command.approach.army, false);
+      this.propose(command.place, command.approach.mode);
+      return;
+    }
+    const { place, destination } = command;
+    if (destination === 'Production' || destination === 'Battles' || destination === 'Supply') {
+      return this.showDesk(destination);
+    }
+    if (place) {
+      this.location = place;
+      this.inspected = undefined;
+      if (this.place.owner !== this.g.player) this.foreign = this.place.owner;
+    }
+    if (destination === 'Air ops') this.mission = 'Recon';
+    this.switchTab(destination);
+    if (place && (destination === 'Province' || destination === 'Industry'))
+      this.map?.focus(place, true);
+  }
+  private switchToObjectiveMap(places: string[]) {
+    if (!this.map) return;
+    this.map.layer = 'Political';
+    this.map.fitObjectives(places);
+  }
   switchDesk(d: Desk) {
+    if (d !== 'Plans') this.planFocus = '';
+    if (d === 'Briefing') this.speed = 0;
     if (d === 'Council') this.council();
     else this.desk = d;
   }
   onStaffChange(message: string) {
     this.grandFocus = undefined;
+    if (typeof this.planFocus !== 'string') this.planFocus = '';
     if (this.desk === 'Plans' || this.desk === 'Supply') this.speed = 0;
     this.refresh(message);
   }
@@ -840,7 +905,7 @@ export class GamePage implements OnInit, OnDestroy {
         const focus = this.g.ops.focusTheater;
         const critical =
           !focus ||
-          /capitulates|has fallen|Cabinet crisis|48 hours of rations|commissioned/i.test(
+          /capitulates|has fallen|Cabinet crisis|48 hours of rations|commissioned|^Objective /i.test(
             urgentEntry.message,
           ) ||
           this.theaters
@@ -1763,8 +1828,8 @@ export class GamePage implements OnInit, OnDestroy {
   refresh(message?: string) {
     this.revision++;
     recordContacts(this.g);
-    resolveObjectives(this.g);
     refreshSupply(this.g);
+    resolveObjectives(this.g);
     economy(this.g, false);
     this.checkDrill();
     this.toast(message || this.g.log[0].message);
