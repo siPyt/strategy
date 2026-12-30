@@ -126,7 +126,7 @@ import {
 import { branch } from '../../components/map/subcommands';
 import { equipment, kits, useStores } from '../../services/operations.service';
 import { plan, posture } from '../../services/planning.service';
-import { Directive, reserveStatus } from '../../services/orders.service';
+import { Directive, flankDirective, reserveStatus } from '../../services/orders.service';
 import {
   attachGeography,
   centerline,
@@ -149,7 +149,8 @@ import { threatenedPocket } from '../../services/encirclement.service';
 import type { RingView } from '../../components/staff/encirclement.component';
 import type { GrandView } from '../../components/staff/grand.component';
 import type { GrandOperation } from '../../models/game.types';
-import { Estimate, estimate } from '../../services/estimate.service';
+import { MarchPlan, previewMarch, issueMarch, roadMarch } from '../../services/rear-guard.service';
+import { RearGuardComponent } from '../../components/staff/rear-guard.component';
 import {
   directives,
   objectives,
@@ -246,6 +247,7 @@ const fmtNumber = new Intl.NumberFormat('en-US');
     Icon,
     StaffComponent,
     PowerComponent,
+    RearGuardComponent,
     FieldOrdersComponent,
     ManualComponent,
     BeforeYouBeginComponent,
@@ -580,13 +582,14 @@ export class GamePage implements OnInit, OnDestroy {
     this.refresh();
   }
   desk?: Desk;
-  plan?: Estimate;
+  plan?: MarchPlan;
+  readonly roadMarch = roadMarch;
   pauseOnContact = true;
   operationGroup = '';
   ring?: RingView;
   grand?: GrandView;
   grandFocus?: GrandView;
-  planFocus: string | Directive = '';
+  planFocus?: Directive;
   runningPhase?: { op: GrandOperation; phase: number };
   ringFocus?: RingView;
   surveying = false;
@@ -633,7 +636,7 @@ export class GamePage implements OnInit, OnDestroy {
   }
   setApproach(select: HTMLSelectElement) {
     if (!this.plan) return;
-    this.propose(this.plan.target, this.plan.mode, select.value);
+    this.propose(this.plan.target, this.plan.mode, select.value, this.plan.guard?.formation.code);
     select.value = this.plan.via;
   }
   get nextHours() {
@@ -655,9 +658,9 @@ export class GamePage implements OnInit, OnDestroy {
   inspectLeg(i: number) {
     if (!this.army || !this.plan || !this.map) return;
     const path = [this.army.at, ...this.plan.path];
-    this.map.fit(centerline(this.g.land[path[i]], this.g.land[path[i + 1]]));
+    this.map.fitRoute(centerline(this.g.land[path[i]], this.g.land[path[i + 1]]));
   }
-  showDesk(d: Desk, targetFocus: string | Directive = '') {
+  showDesk(d: Desk, targetFocus?: Directive) {
     this.objectiveFocus = '';
     if (d === 'Briefing') this.speed = 0;
     if (d === 'Council') {
@@ -724,14 +727,14 @@ export class GamePage implements OnInit, OnDestroy {
     this.map.fitObjectives(places);
   }
   switchDesk(d: Desk) {
-    if (d !== 'Plans') this.planFocus = '';
+    if (d !== 'Plans') this.planFocus = undefined;
     if (d === 'Briefing') this.speed = 0;
     if (d === 'Council') this.council();
     else this.desk = d;
   }
   onStaffChange(message: string) {
     this.grandFocus = undefined;
-    if (typeof this.planFocus !== 'string') this.planFocus = '';
+    this.planFocus = undefined;
     if (this.desk === 'Plans' || this.desk === 'Supply') this.speed = 0;
     this.refresh(message);
   }
@@ -807,9 +810,9 @@ export class GamePage implements OnInit, OnDestroy {
     this.map.focus(key);
     if (this.isMobile) this.panel = false;
   }
-  propose(target: string, mode: Mode, via = '') {
+  propose(target: string, mode: Mode, via = '', guard?: string) {
     if (!this.army || !target) return;
-    const plan = estimate(this.g, this.army, target, mode, via);
+    const plan = previewMarch(this.g, this.army, target, mode, via, guard);
     if (typeof plan === 'string') {
       this.toast(plan);
       return;
@@ -820,7 +823,9 @@ export class GamePage implements OnInit, OnDestroy {
     this.target = target;
     if (this.map) {
       const path = [this.army.at, ...plan.path];
-      this.map.fit(plan.path.flatMap((k, i) => centerline(this.g.land[path[i]], this.g.land[k])));
+      this.map.fitRoute(
+        plan.path.flatMap((k, i) => centerline(this.g.land[path[i]], this.g.land[k])),
+      );
       document.querySelector('.panel .scroll')?.scrollTo(0, 0);
     }
   }
@@ -1622,7 +1627,7 @@ export class GamePage implements OnInit, OnDestroy {
     ];
   }
   get attackAdvice(): TacticalAdvice | undefined {
-    return this.army && this.plan ? assessAttack(this.g, this.army, this.plan) : undefined;
+    return this.army && this.plan ? assessAttack(this.g, this.plan.army, this.plan) : undefined;
   }
   readonly cutoff = this.forCurrentState((key: string) => threatenedPocket(this.g, key));
   get activeCombat() {
@@ -1649,12 +1654,17 @@ export class GamePage implements OnInit, OnDestroy {
     const error = applyTacticalSupport(this.g, this.army, action);
     this.refresh(error);
     if (!error && this.plan) {
-      this.propose(this.plan.target, this.plan.mode, this.plan.via);
+      this.propose(
+        this.plan.target,
+        this.plan.mode,
+        this.plan.via,
+        this.plan.guard?.formation.code,
+      );
     }
   }
   coordinateFlank(target: string) {
     this.speed = 0;
-    this.showDesk('Plans', target);
+    this.showDesk('Plans', flankDirective(this.g, target, this.army, this.plan));
   }
   sendFlanker(flanker: Army, target: string) {
     const mode = flanker.armor && this.nation.stock.oil > 15 ? 'Motorized' : 'March';
@@ -1736,7 +1746,7 @@ export class GamePage implements OnInit, OnDestroy {
     this.pausedByAlert = false;
     this.rules = { difficulty: g.difficulty, pace: g.pace };
     this.grandFocus = undefined;
-    this.planFocus = '';
+    this.planFocus = undefined;
     this.runningPhase = undefined;
     this.ringFocus = undefined;
     this.previewedManeuver = undefined;
@@ -2087,10 +2097,9 @@ export class GamePage implements OnInit, OnDestroy {
     this.airTarget = false;
     if (this.isMobile) this.panel = false;
   }
-  order(name: string, mode: Mode, via = '') {
+  order(name: string, mode: Mode, via = '', guard?: string) {
     if (!this.army) return;
-    this.army.auto = false;
-    const error = assign(this.g, this.army, name, mode, via);
+    const error = issueMarch(this.g, this.army, name, mode, via, guard);
     if (error) {
       this.toast(error);
       return;

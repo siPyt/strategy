@@ -37,6 +37,10 @@ for (const width of [1366, 390]) {
       await expect(page.getByLabel('XIX Panzer Corps movement')).toHaveValue('Motorized');
       await expect(page.getByLabel('Army Group North movement')).toHaveValue('March');
       await expect(page.locator('battle-plans .workspace article')).toContainText('2 approaches');
+      const guard = page.getByLabel('XIX Panzer Corps rear guard');
+      await guard.selectOption({ index: 1 });
+      await expect(page.locator('battle-plans .timeline')).toContainText('11,775 guard Pomerania');
+      await expect(page.locator('battle-plans .confirm')).toContainText('443,225 troops');
       await click('Close headquarters');
       await click('Review Open the corridor');
       await expect(briefing.locator('.incoming')).toHaveCount(0);
@@ -48,6 +52,10 @@ for (const width of [1366, 390]) {
       await briefing.locator('.approach').filter({ hasText: 'XIX Panzer Corps' }).click();
       await expect(page.locator('.panel')).toContainText('Gdynia');
       await expect(page.locator('.clock')).toContainText('06:00');
+      await expect(guard).toHaveValue('');
+      await guard.selectOption({ index: 1 });
+      await expect(page.locator('rear-guard')).toContainText('133,225 advance');
+      await expect(guard).toBeInViewport();
       await click('Issue motorized order');
       await click('Review Open the corridor');
       await expect(briefing.locator('.incoming')).toContainText('XIX Panzer Corps');
@@ -59,6 +67,9 @@ for (const width of [1366, 390]) {
       await click('Load campaign');
       await click('Review Open the corridor');
       await expect(briefing.locator('.incoming')).toContainText('Orders issued');
+      await expect(
+        briefing.locator('.approach').filter({ hasText: '83rd Armor Division' }),
+      ).toBeVisible();
       await click('Close headquarters');
       await click('Stop tracking objective');
       await expect(button('Review Open the corridor')).toHaveCount(0);

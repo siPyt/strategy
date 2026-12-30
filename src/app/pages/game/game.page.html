@@ -987,7 +987,14 @@
                         Cancel Strike Group
                       </button>
                     } @else if (plan; as route) {
-                      <small>Staff estimate · {{ route.mode }}</small>
+                      <small
+                        >Staff estimate · {{ route.mode }}
+                        @if (route.hostile && route.ratio) {
+                          <span [class.danger]="route.ratio < 0.92">
+                            · {{ route.ratio.toFixed(2) }} to 1</span
+                          >
+                        }
+                      </small>
                       <h2>{{ army?.at }} → {{ route.target }}</h2>
                       @if (route.mode !== 'Transport' && route.mode !== 'Evacuate') {
                         <select aria-label="Route via" #waypoint (change)="setApproach(waypoint)">
@@ -998,6 +1005,14 @@
                             </option>
                           }
                         </select>
+                      }
+                      @if (army && roadMarch(route.mode)) {
+                        <rear-guard
+                          [g]="g"
+                          [army]="army"
+                          [code]="route.guard?.formation?.code"
+                          (choose)="propose(route.target, route.mode, route.via, $event)"
+                        />
                       }
                       <div class="row">
                         <b>{{ distanceText(route.distance) }}</b><span
@@ -1162,7 +1177,9 @@
                       <div class="confirm-order">
                         <button
                           class="primary"
-                          (click)="order(route.target, route.mode, route.via)"
+                          (click)="
+                            order(route.target, route.mode, route.via, route.guard?.formation?.code)
+                          "
                         >
                           Issue {{ route.mode.toLowerCase() }} order
                         </button>

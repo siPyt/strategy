@@ -160,10 +160,11 @@ const guides: Topic[] = [
     title: 'Move an army or attack a sector',
     open: 'Army',
     keywords:
-      'issue command orders invade troops march destination walk advance capture movement route path cannot move greyed out',
+      'issue command orders invade troops march destination walk advance capture movement route path cannot move greyed out rear guard counterattack garrison',
     steps: [
       'Select a friendly rectangle, then Move / Attack. Pick a mode and tap a sector, or use Choose a destination.',
       'Check the route, arrival date, fuel, supply and warnings. Route via adds a friendly waypoint. Tap a leg to inspect its terrain.',
+      'A counterattack on your last friendly sector can force an exposed column to break off its attack. For a road march, choose Rear guard to leave a division or corps at the starting point. Compare the revised combat power before issuing orders.',
       'Choose the Issue button for the selected mode, then resume time. Right-clicking a destination on the map issues an immediate order without a preview.',
     ],
     note: 'Only the final sector may be hostile. For neutral ground, negotiate staging rights or declare war. Search “maneuvers” to coordinate multi-army pincers, encirclements and amphibious landings.',
@@ -420,10 +421,11 @@ const guides: Topic[] = [
     title: 'Coordinate several armies and reserves',
     open: 'Plans',
     keywords:
-      'plans operation synchronize attack together multiple command group reserve on contact after capture timed arrival preparation orders delay joint assault assembly artillery barrage',
+      'plans operation synchronize attack together multiple command group reserve on contact after capture timed arrival preparation orders delay joint assault assembly artillery barrage rear guard',
     steps: [
       'Open Plans → Field orders, then New plan if needed. Choose an objective and up to ninety days of preparation. Select idle, supplied commands and assign each a movement mode.',
       'Timed arrival schedules departures toward a shared arrival. On contact sends a reserve when your troops engage there. After capture waits for friendly control.',
+      'Rear guards detach when you issue the plan, even during preparation. Recalling the operation leaves each guard in place. Use Plan return or rejoin its parent when both are together and idle.',
       'Review approaches, projected fatigue and fuel. Choose Issue operation, then Show routes. Blue columns are waiting and red columns are moving.',
       'For a joint assault, assign at least two timed commands. Before issuing the operation, set Attack timing to wait 12, 24 or 48 hours from the first arrival. Until then each column follows its own route. Reserves stay back until their release condition is met.',
       'The assault starts together when the approaches are clear and every timed column has at least 40% supply, 45% morale and 25% equipment, with fatigue below 65%. A missed deadline or missing column cancels the assault. Reopen Plans to inspect delays or allow separate attacks.',

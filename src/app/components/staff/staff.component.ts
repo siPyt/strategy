@@ -76,7 +76,7 @@ export class StaffComponent {
   @Input() objectiveFocus = '';
   @Input() revision = 0;
   @Output() objective = new EventEmitter<ObjectiveCommand>();
-  @Input() planFocus: string | Directive = '';
+  @Input() planFocus?: Directive;
   strategic?: boolean;
   get grandOpen() {
     return (

@@ -55,7 +55,7 @@
                       >{{ route.mode }} from {{ route.army.at }} · {{ route.supply }}% supply</small
                     >
                     @if (route.leavesGap) {
-                      <small class="warning">Leaves {{ route.army.at }} unguarded</small>
+                      <small class="warning">No ready garrison left at {{ route.army.at }}</small>
                     }
                   </span>
                   <b

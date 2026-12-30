@@ -5,6 +5,7 @@ import { attachGeography } from '../src/app/services/geography.service';
 import { campaign, tick, surrender } from '../src/app/services/game-engine.service';
 import { returnToParent } from '../src/app/services/front.service';
 import { detach } from '../src/app/services/formations.service';
+import { guardChoices } from '../src/app/services/rear-guard.service';
 import {
   allowSeparateAttacks,
   issueDirective,
@@ -179,6 +180,27 @@ describe('Assembly before contact', () => {
     expect(a.fighting).toBe(true);
     expect(inAssault(a.order)).toBe(false);
     expect(a.order?.schedule?.assembly?.delay).toContain('under attack');
+  });
+  it('releases both columns together when a rear guard can fight at the approach', () => {
+    const { g, a, b, plan } = setup();
+    const division = guardChoices(g, a)[0];
+    plan.columns[0].guard = division.unit.code;
+    expect(issueDirective(g, plan)).toBe('');
+    approaching(a);
+    approaching(b);
+    const guard = g.armies.find((u) => u.attachment?.parent === a.id)!;
+    const enemy = armyOf(g, 'PL').find((u) => u.at === 'Poznań')!;
+    const garrison = armyOf(g, 'PL').find((u) => u.at === 'Warsaw')!;
+    garrison.at = enemy.at;
+    garrison.order = undefined;
+    g.countries.PL.invasions.push('DE');
+    enemy.order = { mode: 'March', path: [a.at], duration: 1, elapsed: 1, progress: 1 };
+    g.difficulty = 'Hard';
+    tick(g);
+    expect(inAssault(a.order) && inAssault(b.order)).toBe(true);
+    expect(guard.fighting).toBe(true);
+    expect(g.ops.battles.map((battle) => battle.place).sort()).toEqual(['Breslau', 'Poznań']);
+    expect(g.land.Breslau.owner).toBe('DE');
   });
   it('requires available commands, a hostile objective, ammunition and a valid timer', () => {
     const { g, a, b, plan } = setup();

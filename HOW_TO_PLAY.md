@@ -269,7 +269,8 @@ Press **F1 → Movement & battle videos**. Choose a lesson and press Play. Use *
 
 1. Select a friendly rectangle, then Move / Attack. Pick a mode and tap a sector, or use Choose a destination.
 2. Check the route, arrival date, fuel, supply and warnings. Route via adds a friendly waypoint. Tap a leg to inspect its terrain.
-3. Choose the Issue button for the selected mode, then resume time. Right-clicking a destination on the map issues an immediate order without a preview.
+3. A counterattack on your last friendly sector can force an exposed column to break off its attack. For a road march, choose Rear guard to leave a division or corps at the starting point. Compare the revised combat power before issuing orders.
+4. Choose the Issue button for the selected mode, then resume time. Right-clicking a destination on the map issues an immediate order without a preview.
 
 > Only the final sector may be hostile. For neutral ground, negotiate staging rights or declare war. Search “maneuvers” to coordinate multi-army pincers, encirclements and amphibious landings.
 
@@ -306,10 +307,11 @@ Press **F1 → Movement & battle videos**. Choose a lesson and press Play. Use *
 
 1. Open Plans → Field orders, then New plan if needed. Choose an objective and up to ninety days of preparation. Select idle, supplied commands and assign each a movement mode.
 2. Timed arrival schedules departures toward a shared arrival. On contact sends a reserve when your troops engage there. After capture waits for friendly control.
-3. Review approaches, projected fatigue and fuel. Choose Issue operation, then Show routes. Blue columns are waiting and red columns are moving.
-4. For a joint assault, assign at least two timed commands. Before issuing the operation, set Attack timing to wait 12, 24 or 48 hours from the first arrival. Until then each column follows its own route. Reserves stay back until their release condition is met.
-5. The assault starts together when the approaches are clear and every timed column has at least 40% supply, 45% morale and 25% equipment, with fatigue below 65%. A missed deadline or missing column cancels the assault. Reopen Plans to inspect delays or allow separate attacks.
-6. Use Artillery on contact to support one timed column for 72 hours. Keep a shell batch in stock and a supply route open until combat. The request costs nothing if there is no fight.
+3. Rear guards detach when you issue the plan, even during preparation. Recalling the operation leaves each guard in place. Use Plan return or rejoin its parent when both are together and idle.
+4. Review approaches, projected fatigue and fuel. Choose Issue operation, then Show routes. Blue columns are waiting and red columns are moving.
+5. For a joint assault, assign at least two timed commands. Before issuing the operation, set Attack timing to wait 12, 24 or 48 hours from the first arrival. Until then each column follows its own route. Reserves stay back until their release condition is met.
+6. The assault starts together when the approaches are clear and every timed column has at least 40% supply, 45% morale and 25% equipment, with fatigue below 65%. A missed deadline or missing column cancels the assault. Reopen Plans to inspect delays or allow separate attacks.
+7. Use Artillery on contact to support one timed column for 72 hours. Keep a shell batch in stock and a supply route open until combat. The request costs nothing if there is no fight.
 
 > Waiting forces keep their entrenchment and use no motor fuel. Reserve orders expire 7 days after planned arrival on offense or 30 days on defense. Weather and traffic can separate arrivals.
 

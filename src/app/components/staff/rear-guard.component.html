@@ -1,0 +1,23 @@
+@if (choices.length || code) {
+  <label>
+    <span>Rear guard · {{ army.at }}</span>
+    <select
+      #guard
+      [attr.aria-label]="army.name + ' rear guard'"
+      (change)="choose.emit(guard.value)"
+    >
+      <option value="" [selected]="!code">None · move all {{ count(army.troops) }}</option>
+      @for (s of choices; track s.unit.code) {
+        <option [value]="s.unit.code" [selected]="s.unit.code === code">
+          {{ s.unit.name }} · {{ count(s.troops) }}
+        </option>
+      }
+    </select>
+  </label>
+  @if (selected; as s) {
+    <p aria-live="polite">
+      <b>{{ count(army.troops - s.troops) }} advance</b> · {{ count(s.troops) }} stay at
+      {{ army.at }}. Issuing orders detaches the guard. Recall leaves it in place.
+    </p>
+  }
+}

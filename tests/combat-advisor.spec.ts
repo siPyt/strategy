@@ -23,6 +23,7 @@ for (const width of [1366, 390]) {
       // Preview an attack on Poznań and inspect the Tactical Assessment card.
       await button('Move / Attack').click();
       await page.getByLabel('Plan destination').selectOption('Poznań');
+      const [division] = await page.locator('.panel rear-guard select').selectOption({ index: 1 });
       const card = page.locator('.tactical-card');
       await expect(card).toBeVisible();
       await expect(card).toContainText('Single-road frontage');
@@ -37,6 +38,7 @@ for (const width of [1366, 390]) {
       await card.getByRole('button', { name: /Coordinate flank/ }).click();
       const desk = page.getByRole('dialog', { name: 'Headquarters' });
       await expect(desk.getByLabel('Operation objective')).toHaveValue('Poznań');
+      await expect(desk.getByLabel('Army Group South rear guard')).toHaveValue(division);
       await expect(desk.locator('.workspace article')).toContainText('approaches');
       await button('Close headquarters').click();
 
@@ -46,7 +48,10 @@ for (const width of [1366, 390]) {
       await page.getByRole('button', { name: /10th Army/ }).click();
       await button('Move / Attack').click();
       await page.getByLabel('Plan destination').selectOption('Katowice');
+      const guard = page.getByLabel('10th Army rear guard');
+      const [choice] = await guard.selectOption({ index: 1 });
       await card.getByRole('button', { name: /Artillery shells/ }).click();
+      await expect(guard).toHaveValue(choice);
       await expect(card.getByRole('button', { name: /Artillery shells/ })).toHaveCount(0);
 
       expect(errors).toEqual([]);

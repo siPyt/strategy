@@ -25,6 +25,22 @@ The war log records when you meet, lose or recover it. Briefing retains the
 first date you reached each objective. The normal campaign victory rules still
 apply.
 
+## Protect an attack from a counterattack
+
+An assault uses the last friendly sector as its base. If an enemy strikes
+that sector and nobody else can defend it, the attackers break off and turn
+back to defend. A stationary garrison can keep the offensive going.
+
+In **Move / Attack** or **Plans**, look for **Rear guard** on a road march.
+Choose a division or corps to stay at the starting sector. Check the smaller
+column's power and fuel estimate before committing. On a longer route the
+guard stays at the start, so check the final approach separately.
+
+This option needs an idle manual command with at least 40% supply and 35%
+morale, able to spare a formation of at least 5,000 and retain at least 5,000.
+Issuing the order detaches the guard immediately. Recalling the operation
+leaves it in place. Use **Plan return** to reunite separated units.
+
 ## Movement and battle videos
 
 Open **Army → Movement & battle videos**, or press **F1** and use the same

@@ -322,6 +322,66 @@ function arrive(g: Game, a: Army, end: Province) {
   }
 }
 
+// Assaults remain based in their last friendly sector until the defenders break.
+// Allocate each command to just one fight before any sector can change hands.
+function coverApproaches(g: Game, incoming: Map<Province, Army[]>) {
+  const committed = new Set<Army>();
+  for (const [target, units] of incoming) {
+    for (const a of units) {
+      if (inAssault(a.order) && atWar(g, a.nation, target.owner)) committed.add(a);
+    }
+  }
+  const contested = new Map<Province, Army[]>();
+  for (const a of committed) {
+    const home = g.land[a.at];
+    if (contested.has(home)) continue;
+    const threats = incoming
+      .get(home)
+      ?.filter((b) => committed.has(b) && atWar(g, a.nation, b.nation));
+    if (!threats?.length) continue;
+    const guarded = g.armies.some(
+      (b) =>
+        b.at === home.name &&
+        !committed.has(b) &&
+        threats.some((t) => atWar(g, b.nation, t.nation)),
+    );
+    if (!guarded) contested.set(home, threats);
+  }
+  while (contested.size) {
+    // Resolve outside attacks first. In a closed cycle the larger force has
+    // the initiative, with location breaking exact ties independently of IDs.
+    const priority = [...contested].map(([home, threats]) => {
+      const active = threats.filter((a) => committed.has(a));
+      const outside = active.some((a) => !contested.has(g.land[a.at]));
+      return { home, outside, troops: active.reduce((sum, a) => sum + a.troops, 0) };
+    });
+    const first = priority.sort(
+      (a, b) =>
+        Number(b.outside) - Number(a.outside) ||
+        b.troops - a.troops ||
+        a.home.name.localeCompare(b.home.name),
+    )[0];
+    contested.delete(first.home);
+    if (!first.troops) continue;
+    for (const a of committed) {
+      if (a.at !== first.home.name) continue;
+      const target = a.order!.path[0];
+      committed.delete(a);
+      a.order = undefined;
+      a.post = undefined;
+      a.intent = undefined;
+      if (a.nation === g.player)
+        report(
+          g,
+          a.name + ' broke off the attack on ' + target + ' to defend ' + a.at + '.',
+          true,
+          a.id,
+        );
+    }
+  }
+  return committed;
+}
+
 // Finish movement before calculating combat. A column reaching an allied sector
 // this hour can join the defense. Each sector resolves a single exchange of fire.
 function resolveMovement(g: Game) {
@@ -342,10 +402,9 @@ function resolveMovement(g: Game) {
       arrive(g, a, p);
     }
   }
+  const committed = coverApproaches(g, incoming);
   for (const [p, units] of incoming) {
-    const attackers = units.filter(
-      (a) => inAssault(a.order) && g.armies.includes(a) && !a.fighting,
-    );
+    const attackers = units.filter((a) => committed.has(a) && g.armies.includes(a) && !a.fighting);
     if (!attackers.length) continue;
     const playerForce = attackers.find((a) => a.nation === g.player);
     if (playerForce && atWar(g, g.player, p.owner)) {
@@ -354,7 +413,10 @@ function resolveMovement(g: Game) {
     const defenders = g.armies
       .filter(
         (b) =>
-          b.at === p.name && !b.fighting && attackers.some((a) => atWar(g, a.nation, b.nation)),
+          b.at === p.name &&
+          !committed.has(b) &&
+          !b.fighting &&
+          attackers.some((a) => atWar(g, a.nation, b.nation)),
       )
       .sort((a, b) => a.id.localeCompare(b.id));
     if (!defenders.length) {

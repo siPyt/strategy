@@ -156,21 +156,23 @@ export function cancelFieldOrder(g: Game, a: Army) {
   report(g, a.name + ' · field orders canceled.');
 }
 
-function canCover(g: Game, a: Army) {
+export function readyGuard(b: Army) {
+  return (
+    !b.order &&
+    !b.assembling &&
+    !b.rout &&
+    b.field?.kind !== 'advance' &&
+    b.field?.kind !== 'withdraw' &&
+    !b.watch &&
+    b.troops >= 5000 &&
+    b.morale >= 35 &&
+    b.supply >= 40
+  );
+}
+
+export function canCover(g: Game, a: Army) {
   return g.armies.some(
-    (b) =>
-      b !== a &&
-      b.nation === a.nation &&
-      b.at === a.at &&
-      !b.order &&
-      !b.assembling &&
-      !b.rout &&
-      b.field?.kind !== 'advance' &&
-      b.field?.kind !== 'withdraw' &&
-      !b.watch &&
-      b.troops >= 5000 &&
-      b.morale >= 35 &&
-      b.supply >= 40,
+    (b) => b.id !== a.id && b.nation === a.nation && b.at === a.at && readyGuard(b),
   );
 }
 

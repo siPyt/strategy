@@ -1,3 +1,14 @@
+# 2026.12.30-00002 · 30 December 2026
+
+R29 resolves counterattacks against exposed approaches before either side
+can occupy a sector. A separate guard can defend while the assault continues.
+Move / Attack and Plans now let players detach a division or corps on issue
+and compare the remaining force, fuel and combat odds first. Updated phone
+route framing and the field manual. Tested simultaneous battles, saved
+detachments, recalls and six 22-day campaigns with and without counterattacks.
+Followed the shared global, TypeScript and Angular guides with the Expert
+Prompt Engineer, JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.30-00001 · 30 December 2026
 
 R28 makes staff objectives playable from the briefing and map. Track one

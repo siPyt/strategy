@@ -3,6 +3,7 @@ import { attackOutlook, Verdict } from './combat-advisor.service';
 import { estimate } from './estimate.service';
 import { Directive, unavailable } from './orders.service';
 import { armyPosture } from './theater-command.service';
+import { canCover } from './field-orders.service';
 
 export interface ObjectiveApproach {
   army: Army;
@@ -47,7 +48,7 @@ export function objectiveOptions(g: Game, place: string): ObjectiveOptions {
     for (const mode of modes) {
       const forecast = estimate(g, army, place, mode);
       if (typeof forecast === 'string') continue;
-      const leavesGap = !own.some((b) => b !== army && b.at === army.at && !b.order);
+      const leavesGap = !canCover(g, army);
       const verdict = forecast.hostile ? attackOutlook(forecast).verdict : undefined;
       approaches.push({
         army,

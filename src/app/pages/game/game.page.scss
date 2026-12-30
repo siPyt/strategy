@@ -886,6 +886,12 @@ article small {
     width: auto;
     max-height: 57%;
   }
+  .panel:has(.confirm-order) {
+    max-height: 68%;
+    .content {
+      gap: 7px;
+    }
+  }
   .unit {
     height: 96px;
   }

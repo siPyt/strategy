@@ -340,7 +340,13 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.zoomChange.emit(this.zoom);
     this.render();
   }
-  fit(points: Point[], overview = false, ceiling = 16) {
+  fitRoute(points: Point[]) {
+    // Match the 68% order sheet on phones. Reserve room for both counters
+    // and their labels in the unobstructed part of the map.
+    const sheet = this.width <= 720 && this.h > 420 ? 0.68 : 0;
+    this.fit(points, false, 16, sheet);
+  }
+  fit(points: Point[], overview = false, ceiling = 16, sheet = 0) {
     points = unwrapLine(points);
     const xs = points.map((p) => p.x),
       ys = points.map((p) => p.y);
@@ -350,19 +356,25 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       h = Math.max(...ys) - y;
     const desktop = this.width > 720;
     const factor = this.scale / this.zoom;
+    const available = sheet
+      ? Math.max(60, this.h * (1 - sheet) - 100)
+      : this.h * (overview ? 0.61 : desktop ? 0.66 : 0.31);
     this.zoom = Math.max(
       1,
       Math.min(
         ceiling,
         overview ? 14 : 16,
         (this.width - (desktop ? (overview ? 350 : 550) : 155)) / ((w + 25) * factor),
-        (this.h * (overview ? 0.61 : desktop ? 0.66 : 0.31)) / ((h + 25) * factor),
+        available / ((h + 25) * factor),
       ),
     );
     this.zoomChange.emit(this.zoom);
     this.center = {
       x: x + w / 2 - (overview ? 0 : desktop ? 115 : -20) / this.scale,
-      y: y + h / 2 + (overview ? 0 : desktop ? 28 : this.h * 0.24) / this.scale,
+      y:
+        y +
+        h / 2 +
+        (overview ? 0 : desktop ? 28 : this.h * (sheet ? sheet / 2 : 0.24)) / this.scale,
     };
     this.hover = undefined;
     this.render();
