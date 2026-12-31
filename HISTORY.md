@@ -1,3 +1,54 @@
+# 2026.12.30-00004 · 30 December 2026
+
+R31 lets players call reserves from a live battle. Compare the route,
+time to contact, estimated first break and combat power before issuing
+a march. Keep a guard at the origin, recall the column or take command
+when it arrives. The timeline records arrivals and the change in power.
+Added Race for relief at Poznań with separate attack and defense goals.
+Reworked the battle layout for smaller displays and updated the field
+manual. Tested dispatch, saves, fuel shortages, route closures, recall,
+early battle resolution and both exercises. Followed the shared global,
+TypeScript and Angular guides with the Expert Prompt Engineer, JavaScript
+Game Developer and UI/UX Designer personas.
+
+Kept mobile alerts clear of the army button beneath the objective row.
+Verified War Room login on desktop and phone layouts. Added a check that
+the right password with a different username keeps the campaign locked.
+
+# 2026.12.30-00003 · 30 December 2026
+
+R30 opens live battles from the map and contact alerts. Compare losses,
+change stance, call in support or break off an attack. Watch pauses for
+reinforcements and low morale. The animated field and replay show how
+orders, weather and losses shaped the fight. Added optional battlefield
+audio with the Sound skill. Quick battle lets players attack or defend
+Katowice, retry and keep a personal best without affecting campaign saves.
+Tested both sides, changing orders mid-battle and replaying saved battles.
+Followed the shared global, TypeScript and Angular guides with the Expert
+Prompt Engineer, JavaScript Game Developer and UI/UX Designer personas.
+
+# 2026.12.30-00002 · 30 December 2026
+
+R29 resolves counterattacks against exposed approaches before either side
+can occupy a sector. A separate guard can defend while the assault continues.
+Move / Attack and Plans now let players detach a division or corps on issue
+and compare the remaining force, fuel and combat odds first. Updated phone
+route framing and the field manual. Tested simultaneous battles, saved
+detachments, recalls and six 22-day campaigns with and without counterattacks.
+Followed the shared global, TypeScript and Angular guides with the Expert
+Prompt Engineer, JavaScript Game Developer and UI/UX Designer personas.
+
+# 2026.12.30-00001 · 30 December 2026
+
+R28 makes staff objectives playable from the briefing and map. Track one
+objective across saves, inspect every sector, compare independent approaches
+and draft a timed attack. The war log records changes and the briefing keeps
+the first completion date. Soviet garrisons, Chinese supply lines and British
+and Italian port objectives now check local conditions. Updated the field
+manual and tested the opening campaign on desktop and phone viewports.
+Followed the shared global, TypeScript and Angular guides with the Expert
+Prompt Engineer, JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.27-00005 · 27 December 2026
 
 Added optional joint assaults, readiness warnings, assembly deadlines and

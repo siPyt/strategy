@@ -116,8 +116,7 @@ function idle(a: Army) {
   return !a.order && !a.fighting && !a.assembling && a.supply > 0;
 }
 
-export function detach(g: Game, a: Army, code: string): Army | string {
-  const leaf = organization(a).find((s) => s.unit.code === code);
+export function detachmentError(g: Game, a: Army, leaf?: Subunit) {
   if (!leaf?.parent || a.nation !== g.player || !g.armies.includes(a))
     return 'Select a subordinate formation.';
   if (!idle(a)) return 'Halt outside combat with a supply route before separating forces.';
@@ -135,6 +134,14 @@ export function detach(g: Game, a: Army, code: string): Army | string {
     return 'Rejoin the detached subunits of this formation first.';
   if (parent.children.length === 1 || a.troops - troops < 5000 || troops < 600)
     return 'Retain a command nucleus and at least 600 troops in the detachment.';
+  return '';
+}
+
+export function detach(g: Game, a: Army, code: string): Army | string {
+  const leaf = organization(a).find((s) => s.unit.code === code);
+  const error = detachmentError(g, a, leaf);
+  if (error || !leaf?.parent) return error;
+  const { parent, unit, troops } = leaf;
   const index = parent.children.indexOf(unit);
   parent.children.splice(index, 1);
   const child: Army = {

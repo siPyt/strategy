@@ -33,8 +33,15 @@ for (const vp of [
     await expect(page.getByRole('alert')).toContainText('Access denied');
     await expect(page.locator('battle-campaign')).toHaveCount(0);
 
-    // Sign in with admin123 / admin123 and verify the War Room boots.
+    // The matching password alone must not grant access to a different username.
+    await page.getByLabel('Username').fill('other-commander');
     await page.getByLabel('Password', { exact: true }).fill('admin123');
+    await page.getByRole('button', { name: 'Enter War Room' }).click();
+    await expect(page.getByRole('alert')).toContainText('Access denied');
+    await expect(page.locator('battle-campaign')).toHaveCount(0);
+
+    // Restore the configured username and verify the War Room boots.
+    await page.getByLabel('Username').fill('admin123');
     await page.getByLabel('Password', { exact: true }).press('Enter');
     await expect(page.locator('battle-login')).toHaveCount(0);
     await expect(page.locator('.clock strong')).toHaveText(/01 Sep(t)? 1939/i);

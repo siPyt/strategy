@@ -20,6 +20,9 @@ import { BeforeYouBeginComponent } from '../../components/manual/intro.component
 import { BattlegroundsComponent } from '../../components/battlegrounds/battlegrounds.component';
 import { battlegrounds } from '../../components/battlegrounds/battlegrounds';
 import { DrillComponent } from '../../components/battlegrounds/drill.component';
+import { BattleRoomComponent } from '../../components/battle-room/battle-room.component';
+import { battleWatch } from '../../services/battle-room.service';
+import { BattleTrial, TrialPlace, TrialSide } from '../../services/battle-trial.service';
 import { DrillOrder } from '../../models/field-drills';
 import { Exercise, FieldDrill } from '../../services/drill.service';
 import { recordDrill, suspendCampaign, takeSuspendedCampaign } from '../../services/drill-storage';
@@ -27,6 +30,7 @@ import type { Destination } from '../../components/manual/topics';
 import {
   Action,
   Atlas,
+  Battle,
   Game,
   Army,
   Fleet,
@@ -126,7 +130,7 @@ import {
 import { branch } from '../../components/map/subcommands';
 import { equipment, kits, useStores } from '../../services/operations.service';
 import { plan, posture } from '../../services/planning.service';
-import { reserveStatus } from '../../services/orders.service';
+import { Directive, flankDirective, reserveStatus } from '../../services/orders.service';
 import {
   attachGeography,
   centerline,
@@ -149,8 +153,15 @@ import { threatenedPocket } from '../../services/encirclement.service';
 import type { RingView } from '../../components/staff/encirclement.component';
 import type { GrandView } from '../../components/staff/grand.component';
 import type { GrandOperation } from '../../models/game.types';
-import { Estimate, estimate } from '../../services/estimate.service';
-import { resolveObjectives } from '../../services/operations.service';
+import { MarchPlan, previewMarch, issueMarch, roadMarch } from '../../services/rear-guard.service';
+import { RearGuardComponent } from '../../components/staff/rear-guard.component';
+import {
+  directives,
+  objectives,
+  resolveObjectives,
+  trackObjective,
+} from '../../services/operations.service';
+import type { ObjectiveCommand } from '../../components/staff/objectives.component';
 import { recordContacts } from '../../services/recon.service';
 import {
   FrontPlan,
@@ -240,11 +251,13 @@ const fmtNumber = new Intl.NumberFormat('en-US');
     Icon,
     StaffComponent,
     PowerComponent,
+    RearGuardComponent,
     FieldOrdersComponent,
     ManualComponent,
     BeforeYouBeginComponent,
     BattlegroundsComponent,
     DrillComponent,
+    BattleRoomComponent,
   ],
   templateUrl: './game.page.html',
   styleUrl: './game.page.scss',
@@ -574,13 +587,14 @@ export class GamePage implements OnInit, OnDestroy {
     this.refresh();
   }
   desk?: Desk;
-  plan?: Estimate;
+  plan?: MarchPlan;
+  readonly roadMarch = roadMarch;
   pauseOnContact = true;
   operationGroup = '';
   ring?: RingView;
   grand?: GrandView;
   grandFocus?: GrandView;
-  planFocus = '';
+  planFocus?: Directive;
   runningPhase?: { op: GrandOperation; phase: number };
   ringFocus?: RingView;
   surveying = false;
@@ -606,6 +620,74 @@ export class GamePage implements OnInit, OnDestroy {
   get activeBattles() {
     return this.g.ops.battles.filter((b) => b.result === 'Engaged').length;
   }
+  room?: Battle;
+  trial?: BattleTrial;
+  startTrial(side: TrialSide = 'DE', place: TrialPlace = 'Katowice') {
+    this.trial = new BattleTrial(this.atlas, side, place);
+    this.openBattle(this.trial.battle);
+  }
+  roomAlert = '';
+  reportIndex = 0;
+  get newContact() {
+    return this.pausedByAlert && !this.speed && !this.desk && !this.dialog && !this.plan
+      ? this.g.ops.battles.find(
+          (b) =>
+            b.start === this.g.hour &&
+            b.result === 'Engaged' &&
+            this.notice.includes(' at ' + b.place + '.'),
+        )
+      : undefined;
+  }
+  openBattle(source: Battle | string) {
+    const battle =
+      typeof source === 'string'
+        ? this.g.ops.battles.find((b) => b.place === source && b.result === 'Engaged')
+        : source;
+    if (!battle) return;
+    this.speed = 0;
+    this.desk = undefined;
+    this.notice = this.roomAlert = '';
+    this.pausedByAlert = false;
+    this.room = battle;
+  }
+  closeBattle(destination: 'map' | 'report' | 'close') {
+    const battle = this.room;
+    this.room = undefined;
+    this.trial = undefined;
+    if (!battle) return;
+    if (destination === 'report') {
+      this.showDesk('Battles');
+      this.reportIndex = Math.max(0, this.g.ops.battles.indexOf(battle));
+    } else if (destination === 'map') this.locate({ key: battle.place, layer: 'Political' });
+  }
+  advanceBattle(hours: number) {
+    if (this.trial) {
+      this.roomAlert = '';
+      for (let i = 0; i < hours && !this.trial.result; i++) {
+        this.trial.advance(1);
+        if (this.trial.battle.history.at(-1)?.joined?.length) break;
+      }
+      return;
+    }
+    const battle = this.room;
+    if (!battle || battle.result !== 'Engaged') return;
+    this.roomAlert = '';
+    const before = battleWatch(this.g, battle);
+    for (let i = 0; i < hours && battle.result === 'Engaged'; i++) {
+      const hour = this.g.hour;
+      this.notice = '';
+      this.stepClock(1);
+      if (this.dialog || this.drill?.result) {
+        this.room = undefined;
+        break;
+      }
+      const after = battleWatch(this.g, battle);
+      if (this.g.hour === hour || this.notice || after.signature !== before.signature) {
+        this.roomAlert = this.notice || (battle.result === 'Engaged' ? after.message : '');
+        break;
+      }
+    }
+  }
   get destinations() {
     return Object.values(this.g.land)
       .filter(
@@ -627,7 +709,7 @@ export class GamePage implements OnInit, OnDestroy {
   }
   setApproach(select: HTMLSelectElement) {
     if (!this.plan) return;
-    this.propose(this.plan.target, this.plan.mode, select.value);
+    this.propose(this.plan.target, this.plan.mode, select.value, this.plan.guard?.formation.code);
     select.value = this.plan.via;
   }
   get nextHours() {
@@ -649,9 +731,12 @@ export class GamePage implements OnInit, OnDestroy {
   inspectLeg(i: number) {
     if (!this.army || !this.plan || !this.map) return;
     const path = [this.army.at, ...this.plan.path];
-    this.map.fit(centerline(this.g.land[path[i]], this.g.land[path[i + 1]]));
+    this.map.fitRoute(centerline(this.g.land[path[i]], this.g.land[path[i + 1]]));
   }
-  showDesk(d: Desk, targetFocus = '') {
+  showDesk(d: Desk, targetFocus?: Directive) {
+    this.reportIndex = 0;
+    this.objectiveFocus = '';
+    if (d === 'Briefing') this.speed = 0;
     if (d === 'Council') {
       if (this.drill) return;
       this.speed = 0;
@@ -661,12 +746,69 @@ export class GamePage implements OnInit, OnDestroy {
     this.desk = d;
     this.dialog = undefined;
   }
+  objectiveFocus = '';
+  readonly directives = directives;
+  private readonly currentObjective = this.forCurrentState((id: string) =>
+    objectives(this.g).find((o) => o.id === id),
+  );
+  get trackedObjective() {
+    const tracked = this.g.ops.tracked;
+    return !this.drill && tracked ? this.currentObjective(tracked.id) : undefined;
+  }
+  reviewObjective(place = '') {
+    this.showDesk('Briefing');
+    this.objectiveFocus = place;
+  }
+  objectiveCommand(command: ObjectiveCommand) {
+    if (this.drill) return;
+    this.speed = 0;
+    this.desk = undefined;
+    this.notice = '';
+    this.resetTarget();
+    if (command.kind === 'track') {
+      trackObjective(this.g, command.goal);
+      this.revision++;
+      if (command.goal?.sectors.length) {
+        this.panel = false;
+        this.switchToObjectiveMap(command.goal.sectors.map((s) => s.place));
+      }
+      return;
+    }
+    if (command.kind === 'plan') return this.showDesk('Plans', command.draft);
+    if (command.kind === 'preview') {
+      this.clearStrikeGroup();
+      this.chooseArmy(command.approach.army, false);
+      this.propose(command.place, command.approach.mode);
+      return;
+    }
+    const { place, destination } = command;
+    if (destination === 'Production' || destination === 'Battles' || destination === 'Supply') {
+      return this.showDesk(destination);
+    }
+    if (place) {
+      this.location = place;
+      this.inspected = undefined;
+      if (this.place.owner !== this.g.player) this.foreign = this.place.owner;
+    }
+    if (destination === 'Air ops') this.mission = 'Recon';
+    this.switchTab(destination);
+    if (place && (destination === 'Province' || destination === 'Industry'))
+      this.map?.focus(place, true);
+  }
+  private switchToObjectiveMap(places: string[]) {
+    if (!this.map) return;
+    this.map.layer = 'Political';
+    this.map.fitObjectives(places);
+  }
   switchDesk(d: Desk) {
+    if (d !== 'Plans') this.planFocus = undefined;
+    if (d === 'Briefing') this.speed = 0;
     if (d === 'Council') this.council();
     else this.desk = d;
   }
   onStaffChange(message: string) {
     this.grandFocus = undefined;
+    this.planFocus = undefined;
     if (this.desk === 'Plans' || this.desk === 'Supply') this.speed = 0;
     this.refresh(message);
   }
@@ -742,9 +884,9 @@ export class GamePage implements OnInit, OnDestroy {
     this.map.focus(key);
     if (this.isMobile) this.panel = false;
   }
-  propose(target: string, mode: Mode, via = '') {
+  propose(target: string, mode: Mode, via = '', guard?: string) {
     if (!this.army || !target) return;
-    const plan = estimate(this.g, this.army, target, mode, via);
+    const plan = previewMarch(this.g, this.army, target, mode, via, guard);
     if (typeof plan === 'string') {
       this.toast(plan);
       return;
@@ -755,7 +897,9 @@ export class GamePage implements OnInit, OnDestroy {
     this.target = target;
     if (this.map) {
       const path = [this.army.at, ...plan.path];
-      this.map.fit(plan.path.flatMap((k, i) => centerline(this.g.land[path[i]], this.g.land[k])));
+      this.map.fitRoute(
+        plan.path.flatMap((k, i) => centerline(this.g.land[path[i]], this.g.land[k])),
+      );
       document.querySelector('.panel .scroll')?.scrollTo(0, 0);
     }
   }
@@ -840,7 +984,7 @@ export class GamePage implements OnInit, OnDestroy {
         const focus = this.g.ops.focusTheater;
         const critical =
           !focus ||
-          /capitulates|has fallen|Cabinet crisis|48 hours of rations|commissioned/i.test(
+          /capitulates|has fallen|Cabinet crisis|48 hours of rations|commissioned|^Objective /i.test(
             urgentEntry.message,
           ) ||
           this.theaters
@@ -1557,7 +1701,7 @@ export class GamePage implements OnInit, OnDestroy {
     ];
   }
   get attackAdvice(): TacticalAdvice | undefined {
-    return this.army && this.plan ? assessAttack(this.g, this.army, this.plan) : undefined;
+    return this.army && this.plan ? assessAttack(this.g, this.plan.army, this.plan) : undefined;
   }
   readonly cutoff = this.forCurrentState((key: string) => threatenedPocket(this.g, key));
   get activeCombat() {
@@ -1584,12 +1728,17 @@ export class GamePage implements OnInit, OnDestroy {
     const error = applyTacticalSupport(this.g, this.army, action);
     this.refresh(error);
     if (!error && this.plan) {
-      this.propose(this.plan.target, this.plan.mode, this.plan.via);
+      this.propose(
+        this.plan.target,
+        this.plan.mode,
+        this.plan.via,
+        this.plan.guard?.formation.code,
+      );
     }
   }
   coordinateFlank(target: string) {
     this.speed = 0;
-    this.showDesk('Plans', target);
+    this.showDesk('Plans', flankDirective(this.g, target, this.army, this.plan));
   }
   sendFlanker(flanker: Army, target: string) {
     const mode = flanker.armor && this.nation.stock.oil > 15 ? 'Motorized' : 'March';
@@ -1668,10 +1817,12 @@ export class GamePage implements OnInit, OnDestroy {
     this.begin(next);
   }
   begin(g: Game) {
+    this.room = undefined;
+    this.trial = undefined;
     this.pausedByAlert = false;
     this.rules = { difficulty: g.difficulty, pace: g.pace };
     this.grandFocus = undefined;
-    this.planFocus = '';
+    this.planFocus = undefined;
     this.runningPhase = undefined;
     this.ringFocus = undefined;
     this.previewedManeuver = undefined;
@@ -1758,13 +1909,16 @@ export class GamePage implements OnInit, OnDestroy {
     this.notice = message;
     this.retreatNotice = retreat;
     clearTimeout(this.dismiss);
-    this.dismiss = window.setTimeout(() => (this.notice = ''), retreat ? 12000 : 3600);
+    this.dismiss = window.setTimeout(
+      () => (this.notice = ''),
+      retreat || this.newContact ? 12000 : 3600,
+    );
   }
   refresh(message?: string) {
     this.revision++;
     recordContacts(this.g);
-    resolveObjectives(this.g);
     refreshSupply(this.g);
+    resolveObjectives(this.g);
     economy(this.g, false);
     this.checkDrill();
     this.toast(message || this.g.log[0].message);
@@ -1923,7 +2077,7 @@ export class GamePage implements OnInit, OnDestroy {
       !this.mode &&
       !quick
     ) {
-      this.showDesk('Battles');
+      this.openBattle(battle);
       return;
     }
     if (this.pickingFront) {
@@ -2022,10 +2176,9 @@ export class GamePage implements OnInit, OnDestroy {
     this.airTarget = false;
     if (this.isMobile) this.panel = false;
   }
-  order(name: string, mode: Mode, via = '') {
+  order(name: string, mode: Mode, via = '', guard?: string) {
     if (!this.army) return;
-    this.army.auto = false;
-    const error = assign(this.g, this.army, name, mode, via);
+    const error = issueMarch(this.g, this.army, name, mode, via, guard);
     if (error) {
       this.toast(error);
       return;
@@ -2128,6 +2281,7 @@ export class GamePage implements OnInit, OnDestroy {
     this.refresh(error);
   }
   @HostListener('window:keydown', ['$event']) keys(e: KeyboardEvent) {
+    if (this.room) return;
     if (
       this.manual !== undefined ||
       this.series !== undefined ||

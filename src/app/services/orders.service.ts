@@ -15,15 +15,24 @@ import { fieldSupply } from './command.service';
 import { directions, frontage, deployment } from './battle.service';
 import { estimate, Estimate } from './estimate.service';
 import { retaliationWarning } from './campaign-rules';
-import { dailyCondition, maritime, trace, travelHours } from './logistics.service';
+import { checkRoute, dailyCondition, maritime, trace, travelHours } from './logistics.service';
 import { observation, visible } from './recon.service';
 import { analyzeRing, observedEnemies } from './encirclement.service';
+import {
+  commitGuard,
+  MarchColumn,
+  MarchPlan,
+  prepareColumn,
+  roadMarch,
+} from './rear-guard.service';
+import { findFlankers } from './combat-advisor.service';
 
 export type ColumnMode = 'March' | 'Motorized' | 'Forced';
 export interface Assignment {
   id: string;
   mode: ColumnMode;
   release: Release;
+  guard?: string;
 }
 export interface Directive {
   target: string;
@@ -32,8 +41,7 @@ export interface Directive {
   waitForAll?: AssemblyLimit;
   barrage?: string;
 }
-export interface Column {
-  army: Army;
+export interface Column extends MarchColumn {
   role: Release;
   route: Estimate;
   depart: number;
@@ -65,6 +73,35 @@ export function unavailable(a: Army) {
     return 'Already moving';
   if (!a.supply) return 'Isolated';
   return '';
+}
+
+// Keep the lead column's movement and guard when converting a preview to
+// a coordinated assault. The timetable calculates a new route for each army.
+export function flankDirective(
+  g: Game,
+  target: string,
+  selected?: Army,
+  preview?: MarchPlan,
+): Directive {
+  const ready = armyOf(g, g.player).filter((a) => !unavailable(a));
+  const lead = selected && ready.includes(selected) ? selected : ready[0];
+  const draft: Directive = { target, preparation: 0, columns: [] };
+  if (!lead) return draft;
+  const route = preview?.target === target && preview.army.id === lead.id ? preview : undefined;
+  const mode = route && roadMarch(route.mode) ? route.mode : lead.armor ? 'Motorized' : 'March';
+  const path = checkRoute(g, lead, target, mode);
+  const approach = Array.isArray(path) ? (path.at(-2) ?? lead.at) : lead.at;
+  draft.columns.push({ id: lead.id, mode, release: 'Timed', guard: route?.guard?.formation.code });
+  for (const flanker of findFlankers(g, lead, target, approach)
+    .filter((a) => ready.includes(a))
+    .slice(0, 2)) {
+    draft.columns.push({
+      id: flanker.id,
+      mode: flanker.armor ? 'Motorized' : 'March',
+      release: 'Timed',
+    });
+  }
+  return draft;
 }
 
 // Rest has an effect on the departure condition. All writes are to a planning copy.
@@ -104,10 +141,24 @@ export function timetable(g: Game, d: Directive, rendezvous = 0): Timetable | st
   if (!hostile && !friendly(g, g.player, p.owner)) return 'No access to this sector.';
   const ids = new Set(d.columns.map((c) => c.id));
   if (ids.size !== d.columns.length) return 'A command can only be assigned once.';
+  const staged = new Map<string, MarchColumn>();
+  for (const assignment of d.columns) {
+    const a = g.armies.find((a) => a.id === assignment.id && a.nation === g.player);
+    if (!a) return 'Command unavailable.';
+    const reason = unavailable(a);
+    if (reason) return a.name + ' · ' + reason;
+    const column = prepareColumn(g, a, assignment.mode, assignment.guard);
+    if (typeof column === 'string') return a.name + ' · ' + column;
+    staged.set(a.id, column);
+  }
   // Standing orders of the selected commands are superseded in the forecast only.
   const paper: Game = {
     ...g,
-    armies: g.armies.map((a) => (ids.has(a.id) ? { ...a, order: undefined } : a)),
+    armies: g.armies.flatMap((a) => {
+      const column = staged.get(a.id);
+      if (column?.guard) return [column.army, column.guard];
+      return [column ? { ...a, order: undefined } : a];
+    }),
   };
   const warnings = new Set<string>();
   const columns: Column[] = [];
@@ -117,16 +168,14 @@ export function timetable(g: Game, d: Directive, rendezvous = 0): Timetable | st
     return estimate(future, unit, d.target, mode);
   };
   for (const assignment of d.columns) {
-    const a = g.armies.find((a) => a.id === assignment.id && a.nation === g.player);
-    if (!a) return 'Command unavailable.';
-    const reason = unavailable(a);
-    if (reason) return a.name + ' · ' + reason;
+    const column = staged.get(assignment.id)!;
+    const a = column.army;
     if (assignment.release === 'Secured' && !hostile)
       return 'After capture requires an enemy objective.';
     const route = forecast(a, assignment.mode, d.preparation);
     if (typeof route === 'string') return a.name + ' · ' + route;
     columns.push({
-      army: a,
+      ...column,
       role: assignment.release,
       route,
       depart: g.hour + d.preparation,
@@ -277,7 +326,8 @@ export function commitOrders(g: Game, d: Directive, plan: Timetable, operation?:
   const target = g.land[d.target];
   const group = g.hour + '-' + d.columns.map((c) => c.id).join(',');
   const required = plan.columns.filter((c) => c.role === 'Timed').length;
-  for (const { army: a, route, depart, role } of plan.columns) {
+  for (const column of plan.columns) {
+    const { army: a, route, depart, role } = column;
     a.watch = undefined;
     a.field = undefined;
     a.post = undefined;
@@ -302,6 +352,7 @@ export function commitOrders(g: Game, d: Directive, plan: Timetable, operation?:
         enemy: plan.hostile ? target.owner : undefined,
       },
     };
+    commitGuard(g, column);
   }
   report(
     g,
@@ -510,7 +561,12 @@ export function assembleColumns(g: Game, incoming: Map<Province, Army[]>) {
     const until = rally.until ?? g.hour + rally.limit;
     const reasons = new Map<Army, string>();
     for (const a of arrived) {
-      const defended = incoming.get(g.land[a.at])?.some((b) => atWar(g, a.nation, b.nation));
+      const threats = incoming.get(g.land[a.at])?.filter((b) => atWar(g, a.nation, b.nation));
+      const defended =
+        !!threats?.length &&
+        !g.armies.some(
+          (b) => b.at === a.at && !b.order && threats.some((t) => atWar(g, t.nation, b.nation)),
+        );
       const issue = defended ? 'Approach under attack' : assemblyDelay(g, a);
       if (issue) reasons.set(a, issue);
     }

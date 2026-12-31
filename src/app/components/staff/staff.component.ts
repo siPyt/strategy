@@ -1,13 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Army, Battle, Game, Kit, Layer, armyOf, atWar, report } from '../../models/game.types';
-import {
-  directives,
-  objectives,
-  decisions,
-  enact,
-  kits,
-  equipment,
-} from '../../services/operations.service';
+import { directives, decisions, enact, kits, equipment } from '../../services/operations.service';
 import {
   available,
   capacity,
@@ -24,6 +17,7 @@ import { THEATERS, primaryTheater } from '../../services/theater-command.service
 import { attackShare } from '../../services/battle.service';
 import { maritime, rationTime } from '../../services/logistics.service';
 import { distanceText, supplyDistance } from '../../services/geography.service';
+import { ObjectivesComponent, ObjectiveCommand } from './objectives.component';
 import { Icon } from '../icon.component';
 import { PlansComponent } from './plans.component';
 import { EncirclementComponent } from './encirclement.component';
@@ -32,6 +26,7 @@ import { GrandComponent, GrandView } from './grand.component';
 import { CouncilComponent } from './council.component';
 import { PowerComponent } from './power.component';
 import type { GrandOperation } from '../../models/game.types';
+import type { Directive } from '../../services/orders.service';
 
 export type Desk =
   'Council' | 'Briefing' | 'Plans' | 'Battles' | 'Supply' | 'Production' | 'Intelligence';
@@ -58,6 +53,7 @@ export interface Locate {
   selector: 'battle-staff',
   imports: [
     Icon,
+    ObjectivesComponent,
     PlansComponent,
     EncirclementComponent,
     GrandComponent,
@@ -77,13 +73,19 @@ export class StaffComponent {
   @Output() advance = new EventEmitter<void>();
   @Input() ringFocus?: RingView;
   @Input() grandFocus?: GrandView;
-  @Input() planFocus = '';
+  @Input() objectiveFocus = '';
+  @Input() revision = 0;
+  @Output() objective = new EventEmitter<ObjectiveCommand>();
+  @Input() planFocus?: Directive;
   strategic?: boolean;
   get grandOpen() {
-    if (this.planFocus) return false;
-    return this.strategic ?? (!!this.grandFocus || !!this.g.ops.operations?.length);
+    return (
+      this.strategic ?? (!this.planFocus && (!!this.grandFocus || !!this.g.ops.operations?.length))
+    );
   }
   @Output() dismiss = new EventEmitter<void>();
+  @Output() viewBattle = new EventEmitter<Battle>();
+  @Output() practiceBattle = new EventEmitter<void>();
   @Output() locate = new EventEmitter<Locate>();
   @Output() changed = new EventEmitter<string>();
   @Output() switch = new EventEmitter<Desk>();
@@ -102,7 +104,7 @@ export class StaffComponent {
   readonly count = (n: number) => Math.round(n).toLocaleString('en-US');
   readonly resources = Object.entries(resources);
   readonly date = (h: number) => new Date(Date.UTC(1939, 8, 1, 6 + h)).toUTCString().slice(5, 22);
-  selected = 0;
+  @Input() selected = 0;
   hostileOnly = false;
   get ops() {
     return this.g.ops;
@@ -119,9 +121,6 @@ export class StaffComponent {
   }
   get plan() {
     return posture(this.g, this.c);
-  }
-  get goals() {
-    return objectives(this.g);
   }
   get pending() {
     return decisions(this.g);

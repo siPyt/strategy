@@ -1,0 +1,101 @@
+<h3>Staff objectives</h3>
+@for (goal of goals; track goal.id) {
+  @let met = goal.progress >= goal.goal;
+  @let tracked = g.ops.tracked?.id === goal.id;
+  @let first = g.ops.completed[goal.id];
+  <article [class.expanded]="goal === selected" [class.met]="met">
+    <button class="summary" [attr.aria-expanded]="selected === goal" (click)="select(goal)">
+      <ico [name]="met ? 'ShieldCheck' : tracked ? 'Flag' : 'Target'" />
+      <span>
+        <strong>{{ goal.title }}</strong>
+        <span class="meter"><i [style.width.%]="(100 * goal.progress) / goal.goal"></i></span>
+        @if (first !== undefined) {
+          <small [class.lost]="!met"
+            >{{ met ? 'First reached' : 'Lost · first reached' }} {{ date(first) }}</small
+          >
+        }
+      </span>
+      <b>{{ goal.progress }} / {{ goal.goal }}</b>
+      <ico [name]="selected === goal ? 'ChevronUp' : 'ChevronDown'" />
+    </button>
+    @if (selected === goal) {
+      <div class="details">
+        <p>{{ goal.detail }}</p>
+        @if (sector; as site) {
+          <div class="sectors">
+            @for (s of goal.sectors; track s.place) {
+              <button [attr.aria-pressed]="s === site" [class.done]="s.done" (click)="inspect(s)">
+                <ico [name]="s.done ? 'Check' : 'MapPin'" />
+                <span
+                  >{{ s.place }}<small>{{ s.status }}</small></span
+                >
+              </button>
+            }
+          </div>
+          @if (options; as choices) {
+            @for (a of choices.inbound; track a.id) {
+              <p class="incoming">
+                <ico name="ArrowRight" />{{ a.name }} ·
+                {{ a.fighting ? 'Engaged' : 'Orders issued' }}
+              </p>
+            }
+            @if (choices.reason) {
+              <p>{{ choices.reason }}</p>
+            }
+            @if (choices.approaches.length) {
+              <small class="caption">Preview orders to {{ site.place }}</small>
+              @for (route of choices.approaches; track route.army.id) {
+                <button
+                  class="approach"
+                  (click)="command.emit({ kind: 'preview', approach: route, place: site.place })"
+                >
+                  <span>
+                    <strong>{{ route.army.name }}</strong>
+                    <small
+                      >{{ route.mode }} from {{ route.army.at }} · {{ route.supply }}% supply</small
+                    >
+                    @if (route.leavesGap) {
+                      <small class="warning">No ready garrison left at {{ route.army.at }}</small>
+                    }
+                  </span>
+                  <b
+                    >{{ route.hours }}h
+                    @if (route.verdict) {
+                      <small [class.lost]="route.verdict === 'Risky'">{{ route.verdict }}</small>
+                    }</b
+                  ><ico name="ChevronRight" />
+                </button>
+              }
+            }
+          }
+        }
+        <div class="actions">
+          <button
+            class="track"
+            [attr.aria-label]="(tracked ? 'Stop tracking ' : 'Track ') + goal.title"
+            (click)="command.emit({ kind: 'track', goal: tracked ? undefined : goal })"
+          >
+            <ico [name]="tracked ? 'X' : 'Flag'" />{{ tracked ? 'Untrack' : 'Track' }}
+          </button>
+          @if (sector) {
+            <button (click)="open('Province')"><ico name="Map" />{{ sector.place }}</button>
+            @if (sector.action) {
+              <button (click)="open(sector.action)">{{ sector.action }}</button>
+            }
+            @if (options?.diplomacy) {
+              <button (click)="open('Diplomacy')">Diplomacy</button>
+            }
+            @if (options?.joint; as draft) {
+              <button (click)="command.emit({ kind: 'plan', draft })">
+                <ico name="Compass" />Plan both columns
+              </button>
+            }
+          }
+          @if (goal.action) {
+            <button (click)="open(goal.action)">{{ goal.action }}</button>
+          }
+        </div>
+      </div>
+    }
+  </article>
+}

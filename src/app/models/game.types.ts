@@ -115,11 +115,22 @@ export interface Battle {
   history: BattleSample[];
 }
 export interface BattleSample {
+  joined?: string[];
+  stance?: Stance;
   hour: number;
   share: number;
   attackers: number;
   defenders: number;
   fronts: number;
+  weather?: Weather;
+  attack?: BattleLine;
+  defense?: BattleLine;
+}
+export interface BattleLine {
+  committed: number;
+  morale: number;
+  armor: boolean;
+  barrage: boolean;
 }
 export interface Combatant {
   breakdown?: CombatBreakdown;
@@ -201,6 +212,7 @@ export interface Operations {
   battles: Battle[];
   contacts: Record<string, Contact>;
   completed: Record<string, number>;
+  tracked?: { id: string; met: boolean };
   losses: number;
   victories: number;
   defeats: number;
@@ -415,6 +427,8 @@ export type FieldOrder =
     }
   | { kind: 'withdraw'; site: string; to: string; threshold: 25 | 40 | 55; finish?: number };
 export interface Order {
+  /** En route to an existing battle. Released on contact or when the battle ends. */
+  battleStart?: number;
   after?: FieldOrder;
   followThrough?: string;
   barrageOnContact?: boolean;

@@ -129,10 +129,12 @@ const guides: Topic[] = [
     title: 'Campaign rules at a glance',
     open: 'Campaign',
     keywords:
-      'game rules how to play basics guide overview tutorial starting beginner first turn start objective goals instructions gameplay',
+      'game rules how to play basics guide overview tutorial starting beginner first turn start objective goals instructions gameplay tracking marker staff objectives',
     steps: [
       'Open Campaign → Choose nation and select your country. Starting a new campaign replaces unsaved progress. The opening date is 1 September 1939.',
-      'Open Briefing to see your objectives and opponents. You command your own armies. Allies make their own decisions.',
+      'Open Briefing and choose a staff objective. Track shows its sectors on the map. Select a gold number or green check to review a sector. Use × beside the title to stop tracking.',
+      'Compare arrival times, supply and combat forecasts. Select a formation to preview an order. For two land columns facing resistance or unknown strength, try Plan both columns to edit the timetable. Issue the order when ready.',
+      'Check the war log if you lose a tracked objective. Briefing keeps the date you first reached it. Completing an objective does not end the war.',
       'Give orders while paused. Movement, contact and fighting resolve hourly. Weather, industry and army condition update daily.',
       'You can enter friendly territory or attack an enemy at war. Keep a supply route open and defend your capital.',
     ],
@@ -158,10 +160,11 @@ const guides: Topic[] = [
     title: 'Move an army or attack a sector',
     open: 'Army',
     keywords:
-      'issue command orders invade troops march destination walk advance capture movement route path cannot move greyed out',
+      'issue command orders invade troops march destination walk advance capture movement route path cannot move greyed out rear guard counterattack garrison',
     steps: [
       'Select a friendly rectangle, then Move / Attack. Pick a mode and tap a sector, or use Choose a destination.',
       'Check the route, arrival date, fuel, supply and warnings. Route via adds a friendly waypoint. Tap a leg to inspect its terrain.',
+      'A counterattack on your last friendly sector can force an exposed column to break off its attack. For a road march, choose Rear guard to leave a division or corps at the starting point. Compare the revised combat power before issuing orders.',
       'Choose the Issue button for the selected mode, then resume time. Right-clicking a destination on the map issues an immediate order without a preview.',
     ],
     note: 'Only the final sector may be hostile. For neutral ground, negotiate staging rights or declare war. Search “maneuvers” to coordinate multi-army pincers, encirclements and amphibious landings.',
@@ -418,10 +421,11 @@ const guides: Topic[] = [
     title: 'Coordinate several armies and reserves',
     open: 'Plans',
     keywords:
-      'plans operation synchronize attack together multiple command group reserve on contact after capture timed arrival preparation orders delay joint assault assembly artillery barrage',
+      'plans operation synchronize attack together multiple command group reserve on contact after capture timed arrival preparation orders delay joint assault assembly artillery barrage rear guard',
     steps: [
       'Open Plans → Field orders, then New plan if needed. Choose an objective and up to ninety days of preparation. Select idle, supplied commands and assign each a movement mode.',
       'Timed arrival schedules departures toward a shared arrival. On contact sends a reserve when your troops engage there. After capture waits for friendly control.',
+      'Rear guards detach when you issue the plan, even during preparation. Recalling the operation leaves each guard in place. Use Plan return or rejoin its parent when both are together and idle.',
       'Review approaches, projected fatigue and fuel. Choose Issue operation, then Show routes. Blue columns are waiting and red columns are moving.',
       'For a joint assault, assign at least two timed commands. Before issuing the operation, set Attack timing to wait 12, 24 or 48 hours from the first arrival. Until then each column follows its own route. Reserves stay back until their release condition is met.',
       'The assault starts together when the approaches are clear and every timed column has at least 40% supply, 45% morale and 25% equipment, with fatigue below 65%. A missed deadline or missing column cancels the assault. Reopen Plans to inspect delays or allow separate attacks.',
@@ -540,9 +544,16 @@ const guides: Topic[] = [
     title: 'Read a battle and plan a flank',
     open: 'Battles',
     keywords:
-      'battle rules combat fighting damage losing casualties fronts frontage flanks troops numbers power terrain rivers weather engagement history',
+      'battle rules combat fighting damage losing casualties fronts frontage flanks troops numbers power terrain rivers weather engagement history replay quick battle Katowice stance artillery sound call reserves reinforcements race for relief first break',
     steps: [
       'Open Battles and choose an engagement. Review its cause, approaches, committed forces and power history. Expand each command to see losses and readiness.',
+      'Choose Quick battle to practice at Katowice. Win in 48 hours as Germany or hold for 100 hours as Poland. Stay below the casualty limit. Use the flag to switch sides and the circular arrow to restart. Your campaign stays paused and unchanged.',
+      'Choose Poznań for Race for relief. Germany must win within 72 hours with fewer than 16,000 casualties. Poland must hold for 54 hours with fewer than 23,000. Both can call one reserve column. Compare arrival times before you commit.',
+      'For a campaign engagement, select the battle marker or choose Command battle in its report. Your line is on the left. Compare estimated casualties for the next hour. Select a stance to apply it to the chosen formation, or spend supplies on artillery or a river crossing.',
+      'Call reserves shows idle manual commands within three road legs with at least 5,000 troops, 40% supply and 35% morale. Compare arrival times and combat power, choose a movement mode and decide whether to leave a rear guard. Dispatch sends the order.',
+      'First break estimates which formation may break in the next 96 hours. It uses the current lines, weather and midpoint damage rolls. Other movements and new orders can change the result. The arriving column halts if recalled or if the battle ends. Its rear guard stays behind.',
+      'Watch battle advances the entire campaign. Choose 1, 3 or 6 hours per step, or advance manually. Watch pauses when the forces change or a formation falls to 30% morale. Troops break below 15%. The speaker turns on optional battlefield sound.',
+      'Drag the timeline to review earlier exchanges. Select an arrival flag to see who joined and how our share of power changed that hour. Replay uses recorded samples and never advances the clock. Return to live to give orders again. The illustration shows the forces and conditions in the sector.',
       'Under clear skies one approach fits 180,000 troops per side on plains or 65,000 in mountains. Fog and blizzards cut frontage by 20%. Excess troops stay behind the line.',
       'Coordinate attacks from different neighboring sectors. Each approach needs at least 2,500 troops and 5% of attacking strength to count. Two qualifying approaches give a 35% attack bonus.',
     ],

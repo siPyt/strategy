@@ -886,6 +886,12 @@ article small {
     width: auto;
     max-height: 57%;
   }
+  .panel:has(.confirm-order) {
+    max-height: 68%;
+    .content {
+      gap: 7px;
+    }
+  }
   .unit {
     height: 96px;
   }
@@ -934,6 +940,15 @@ article small {
 }
 .toast-bar > button:first-child {
   text-align: left;
+}
+.contact {
+  font: 600 19px var(--display);
+  line-height: 1.05;
+  padding-block: 3px;
+  sub {
+    color: var(--cream);
+    font: 500 12px var(--body);
+  }
 }
 .resume-pill {
   flex: none;
@@ -1223,6 +1238,13 @@ article small {
 }
 .levels {
   position: absolute;
+  overflow: visible;
+  &:not(:has(> button)) {
+    width: min(286px, 75vw);
+    height: 0;
+    padding: 0;
+    border: 0;
+  }
   top: 16px;
   left: calc(50% + 12px);
   transform: translateX(-50%);
@@ -1247,6 +1269,54 @@ article small {
     background: #ddbf8124;
     color: var(--gold);
     border-color: #e8c37d78;
+  }
+}
+.levels .directive {
+  button.trial {
+    flex: none;
+    gap: 4px;
+    font-weight: 600;
+    background: linear-gradient(#f1d8a3, #d6ad6a);
+    color: var(--ink);
+    padding-inline: 7px;
+    white-space: nowrap;
+    &:hover {
+      background: #f6dfad;
+    }
+  }
+  position: absolute;
+  display: flex;
+  inset: calc(100% + 6px) -1px auto;
+  color: var(--gold);
+  border-left: 3px solid currentColor;
+  &.held {
+    color: #a1dcb0;
+  }
+  button {
+    color: inherit;
+    gap: 8px;
+    height: 36px;
+    padding: 0 9px;
+    min-width: 0;
+    flex-direction: row;
+  }
+  button:first-child {
+    flex: 1;
+  }
+  button + button {
+    border-left: 1px solid var(--line);
+  }
+  span {
+    font: 600 13px var(--body);
+    letter-spacing: 0;
+    flex: 1;
+    text-align: left;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  b {
+    white-space: nowrap;
   }
 }
 .totals button {
@@ -1309,6 +1379,21 @@ article small {
   .open {
     top: 65px;
     left: 8px;
+  }
+  .levels:has(.directive) ~ .open {
+    top: 108px;
+  }
+  // The objective row moves the army button down. Keep alerts clear of it.
+  main:has(.levels .directive):has(.open) ~ .toast {
+    top: 224px;
+  }
+  .levels .directive span {
+    font-size: 12px;
+    white-space: normal;
+    line-height: 1.15;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
   }
 }
 @media (max-width: 340px) {

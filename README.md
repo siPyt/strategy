@@ -6,6 +6,99 @@ The game starts paused on 1 September 1939, with **Medium** difficulty and
 while playing, or choose a nation to start again. Your troops wait for orders.
 Germany's five opening marches into Poland are optional when you play Germany.
 
+War Room sign-in checks both fields in the browser. On a shared device,
+clear **Keep me signed in on this device** and use **Campaign → Sign out
+of War Room** when finished. Signing out preserves saved campaigns.
+
+## Play a quick battle
+
+Choose **Quick battle** on the opening map or in **Battles**. Select the
+sector at the top and use the flag to switch sides. Each exercise gives
+you one batch of shells. Retry without changing the campaign or its saves.
+The game keeps the lowest successful casualty count for each side and
+sector on this device.
+
+| Exercise | Germany | Poland |
+| --- | --- | --- |
+| Katowice · First contact | Win within 48h, under 8,000 casualties | Hold for 100h, under 18,000 casualties |
+| Poznań · Race for relief | Win within 72h, under 16,000 casualties | Hold for 54h, under 23,000 casualties |
+
+At **Poznań**, choose **Call reserves** to bring in one extra column.
+As Germany, compare the faster armored corps with the infantry from
+Breslau. Check how firing the barrage changes the time your spearhead
+can hold. As Poland, a second attack is already on its way from Breslau.
+Compare its arrival with the time your own relief column needs.
+
+## Command a campaign battle
+
+Select a battle marker, the first-contact alert or **Battles → Command battle**.
+Your side is always on the left. The scene illustrates the terrain, weather
+and forces in contact. The speaker enables optional battlefield sound.
+The line shows each side's share of combat power. The stance table estimates
+the next hour's losses using current conditions and the midpoint damage roll.
+Select a formation, then choose a stance to give the order immediately.
+
+**Watch battle** advances the whole campaign. You can also step one or six
+hours at a time. Watch stops on a change of forces, a new low-morale warning
+or battle resolution. Scrub the timeline or replay a finished engagement
+with the campaign paused. Older records retain their original level of detail.
+
+### Call reserves
+
+In a live campaign battle, **Call reserves** looks up idle, manually
+controlled formations within three road legs. They need at least 5,000
+troops, 35% morale and 40% supply. Troops on duty keep their assignments.
+Select a command to see the route, travel time, fuel, projected morale and
+change in combat power. Compare movement modes and consider leaving a
+rear guard before choosing **Dispatch**.
+
+The **first break** estimate runs up to 96 hours of combat with the forces
+already in contact. It uses midpoint damage rolls, current weather and
+existing support. New orders, withdrawals and arrivals can change the
+result. The power comparison uses today's line strength with and without
+the new column at its estimated arrival time.
+
+You can recall a reserve in transit. The column halts in its current sector.
+Fuel already spent stays spent and any detached guard remains in place.
+If the battle ends before relief arrives, the reserve halts automatically.
+On contact, watch pauses and the timeline records who joined. Select a
+flag below the graph to review the change in combat power that hour.
+
+## Follow a campaign objective
+
+Select the campaign title under the map detail controls at the start, or open
+**Briefing** at any time. Choose a staff objective and select **Track**. The
+map frames the relevant sectors. Gold numbers show work left to do and green
+checks show conditions met. Select a marker to review that sector.
+
+For example, as Germany, track **Open the corridor**. Compare the approaches to
+Gdynia and Bydgoszcz before sending a column. Each preview shows travel time,
+projected supply, combat odds and whether a command will remain behind. Select
+a formation to inspect the full order. At Bydgoszcz, try **Plan both columns**
+to compare a timed attack from two approaches. Check the timetable before
+committing. The **Issue** button sends the order.
+
+The tracker follows one objective through saves and can be removed with **×**.
+The war log records when you meet, lose or recover it. Briefing retains the
+first date you reached each objective. The normal campaign victory rules still
+apply.
+
+## Protect an attack from a counterattack
+
+An assault uses the last friendly sector as its base. If an enemy strikes
+that sector and nobody else can defend it, the attackers break off and turn
+back to defend. A stationary garrison can keep the offensive going.
+
+In **Move / Attack** or **Plans**, look for **Rear guard** on a road march.
+Choose a division or corps to stay at the starting sector. Check the smaller
+column's power and fuel estimate before committing. On a longer route the
+guard stays at the start, so check the final approach separately.
+
+This option needs an idle manual command with at least 40% supply and 35%
+morale, able to spare a formation of at least 5,000 and retain at least 5,000.
+Issuing the order detaches the guard immediately. Recalling the operation
+leaves it in place. Use **Plan return** to reunite separated units.
+
 ## Movement and battle videos
 
 Open **Army → Movement & battle videos**, or press **F1** and use the same

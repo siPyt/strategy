@@ -183,9 +183,11 @@ Press **F1 → Movement & battle videos**. Choose a lesson and press Play. Use *
 ![Video Walkthrough · Time Controls, Diplomacy & Victory](src/assets/demos/campaign.svg)
 
 1. Open Campaign → Choose nation and select your country. Starting a new campaign replaces unsaved progress. The opening date is 1 September 1939.
-2. Open Briefing to see your objectives and opponents. You command your own armies. Allies make their own decisions.
-3. Give orders while paused. Movement, contact and fighting resolve hourly. Weather, industry and army condition update daily.
-4. You can enter friendly territory or attack an enemy at war. Keep a supply route open and defend your capital.
+2. Open Briefing and choose a staff objective. Track shows its sectors on the map. Select a gold number or green check to review a sector. Use × beside the title to stop tracking.
+3. Compare arrival times, supply and combat forecasts. Select a formation to preview an order. For two land columns facing resistance or unknown strength, try Plan both columns to edit the timetable. Issue the order when ready.
+4. Check the war log if you lose a tracked objective. Briefing keeps the date you first reached it. Completing an objective does not end the war.
+5. Give orders while paused. Movement, contact and fighting resolve hourly. Weather, industry and army condition update daily.
+6. You can enter friendly territory or attack an enemy at war. Keep a supply route open and defend your capital.
 
 > New games start on Medium with Long pacing. Search “theater” if managing multiple fronts feels wide, “difficulty” for who can attack first, or “victory” for surrender conditions.
 
@@ -267,7 +269,8 @@ Press **F1 → Movement & battle videos**. Choose a lesson and press Play. Use *
 
 1. Select a friendly rectangle, then Move / Attack. Pick a mode and tap a sector, or use Choose a destination.
 2. Check the route, arrival date, fuel, supply and warnings. Route via adds a friendly waypoint. Tap a leg to inspect its terrain.
-3. Choose the Issue button for the selected mode, then resume time. Right-clicking a destination on the map issues an immediate order without a preview.
+3. A counterattack on your last friendly sector can force an exposed column to break off its attack. For a road march, choose Rear guard to leave a division or corps at the starting point. Compare the revised combat power before issuing orders.
+4. Choose the Issue button for the selected mode, then resume time. Right-clicking a destination on the map issues an immediate order without a preview.
 
 > Only the final sector may be hostile. For neutral ground, negotiate staging rights or declare war. Search “maneuvers” to coordinate multi-army pincers, encirclements and amphibious landings.
 
@@ -304,10 +307,11 @@ Press **F1 → Movement & battle videos**. Choose a lesson and press Play. Use *
 
 1. Open Plans → Field orders, then New plan if needed. Choose an objective and up to ninety days of preparation. Select idle, supplied commands and assign each a movement mode.
 2. Timed arrival schedules departures toward a shared arrival. On contact sends a reserve when your troops engage there. After capture waits for friendly control.
-3. Review approaches, projected fatigue and fuel. Choose Issue operation, then Show routes. Blue columns are waiting and red columns are moving.
-4. For a joint assault, assign at least two timed commands. Before issuing the operation, set Attack timing to wait 12, 24 or 48 hours from the first arrival. Until then each column follows its own route. Reserves stay back until their release condition is met.
-5. The assault starts together when the approaches are clear and every timed column has at least 40% supply, 45% morale and 25% equipment, with fatigue below 65%. A missed deadline or missing column cancels the assault. Reopen Plans to inspect delays or allow separate attacks.
-6. Use Artillery on contact to support one timed column for 72 hours. Keep a shell batch in stock and a supply route open until combat. The request costs nothing if there is no fight.
+3. Rear guards detach when you issue the plan, even during preparation. Recalling the operation leaves each guard in place. Use Plan return or rejoin its parent when both are together and idle.
+4. Review approaches, projected fatigue and fuel. Choose Issue operation, then Show routes. Blue columns are waiting and red columns are moving.
+5. For a joint assault, assign at least two timed commands. Before issuing the operation, set Attack timing to wait 12, 24 or 48 hours from the first arrival. Until then each column follows its own route. Reserves stay back until their release condition is met.
+6. The assault starts together when the approaches are clear and every timed column has at least 40% supply, 45% morale and 25% equipment, with fatigue below 65%. A missed deadline or missing column cancels the assault. Reopen Plans to inspect delays or allow separate attacks.
+7. Use Artillery on contact to support one timed column for 72 hours. Keep a shell batch in stock and a supply route open until combat. The request costs nothing if there is no fight.
 
 > Waiting forces keep their entrenchment and use no motor fuel. Reserve orders expire 7 days after planned arrival on offense or 30 days on defense. Weather and traffic can separate arrivals.
 
@@ -556,8 +560,15 @@ Press **F1 → Movement & battle videos**. Choose a lesson and press Play. Use *
 ![Video Walkthrough · Frontage & 2-Army Flanking](src/assets/demos/flank.svg)
 
 1. Open Battles and choose an engagement. Review its cause, approaches, committed forces and power history. Expand each command to see losses and readiness.
-2. Under clear skies one approach fits 180,000 troops per side on plains or 65,000 in mountains. Fog and blizzards cut frontage by 20%. Excess troops stay behind the line.
-3. Coordinate attacks from different neighboring sectors. Each approach needs at least 2,500 troops and 5% of attacking strength to count. Two qualifying approaches give a 35% attack bonus.
+2. Choose Quick battle to practice at Katowice. Win in 48 hours as Germany or hold for 100 hours as Poland. Stay below the casualty limit. Use the flag to switch sides and the circular arrow to restart. Your campaign stays paused and unchanged.
+3. Choose Poznań for Race for relief. Germany must win within 72 hours with fewer than 16,000 casualties. Poland must hold for 54 hours with fewer than 23,000. Both can call one reserve column. Compare arrival times before you commit.
+4. For a campaign engagement, select the battle marker or choose Command battle in its report. Your line is on the left. Compare estimated casualties for the next hour. Select a stance to apply it to the chosen formation, or spend supplies on artillery or a river crossing.
+5. Call reserves shows idle manual commands within three road legs with at least 5,000 troops, 40% supply and 35% morale. Compare arrival times and combat power, choose a movement mode and decide whether to leave a rear guard. Dispatch sends the order.
+6. First break estimates which formation may break in the next 96 hours. It uses the current lines, weather and midpoint damage rolls. Other movements and new orders can change the result. The arriving column halts if recalled or if the battle ends. Its rear guard stays behind.
+7. Watch battle advances the entire campaign. Choose 1, 3 or 6 hours per step, or advance manually. Watch pauses when the forces change or a formation falls to 30% morale. Troops break below 15%. The speaker turns on optional battlefield sound.
+8. Drag the timeline to review earlier exchanges. Select an arrival flag to see who joined and how our share of power changed that hour. Replay uses recorded samples and never advances the clock. Return to live to give orders again. The illustration shows the forces and conditions in the sector.
+9. Under clear skies one approach fits 180,000 troops per side on plains or 65,000 in mountains. Fog and blizzards cut frontage by 20%. Excess troops stay behind the line.
+10. Coordinate attacks from different neighboring sectors. Each approach needs at least 2,500 troops and 5% of attacking strength to count. Two qualifying approaches give a 35% attack bonus.
 
 > Forces arriving in the same hour join a single exchange. Crossing a river normally reduces attack power by 22%. A pontoon train cancels that penalty.
 

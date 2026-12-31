@@ -120,7 +120,8 @@
         [preview]="plan?.path ?? emptyPath"
         [maneuverAxes]="activeManeuverAxes"
         [strikeIds]="strikeIds"
-        [drillTargets]="drill?.targets"
+        [targets]="drill?.targets ?? trackedObjective?.sectors"
+        (objectivePicked)="reviewObjective($event)"
         [group]="operationGroup"
         [ring]="ring"
         [operation]="grand?.op"
@@ -195,17 +196,43 @@
             <ico name="X" />
           </button>
         </div>
-      } @else if (army && !banner && !plan && !lineView) {
+      } @else if ((army || trackedObjective) && !banner && !plan && !lineView) {
         <div class="levels sheet" aria-label="Map detail">
-          @for (l of levels; track l; let i = $index) {
-            <button
-              [class.on]="level === l"
-              [title]="'Show ' + l.toLowerCase() + ' counters'"
-              (click)="viewLevel(l)"
-              [attr.aria-label]="'Show ' + l"
-            >
-              <span>{{ ['XXXX', 'XXX', 'XX', 'III'][i] }}</span>{{ l }}
-            </button>
+          @if (army) {
+            @for (l of levels; track l; let i = $index) {
+              <button
+                [class.on]="level === l"
+                [title]="'Show ' + l.toLowerCase() + ' counters'"
+                (click)="viewLevel(l)"
+                [attr.aria-label]="'Show ' + l"
+              >
+                <span>{{ ['XXXX', 'XXX', 'XX', 'III'][i] }}</span>{{ l }}
+              </button>
+            }
+          }
+          @if (trackedObjective; as goal) {
+            <div class="directive sheet" [class.held]="goal.progress >= goal.goal">
+              <button [attr.aria-label]="'Review ' + goal.title" (click)="reviewObjective()">
+                <ico [name]="goal.progress >= goal.goal ? 'ShieldCheck' : 'Flag'" />
+                <span>{{ goal.title }}</span><b>{{ goal.progress }} / {{ goal.goal }}</b>
+              </button>
+              <button
+                aria-label="Stop tracking objective"
+                title="Stop tracking"
+                (click)="objectiveCommand({ kind: 'track' })"
+              >
+                <ico name="X" />
+              </button>
+            </div>
+          } @else if (!drill && !g.hour && !introSkipped && tab === 'Army') {
+            <div class="directive sheet">
+              <button aria-label="Review campaign objectives" (click)="reviewObjective()">
+                <ico name="Target" /><span>{{ directives[g.player][0] }}</span>
+              </button>
+              <button class="trial" (click)="startTrial()" title="Practice at Katowice or Poznań">
+                <ico name="Swords" /> Quick battle
+              </button>
+            </div>
           }
         </div>
       }
@@ -421,7 +448,7 @@
                   }
                   @if (activeCombat; as c) {
                     <div class="tactical-card combat-live">
-                      <button class="battle-link" (click)="showDesk('Battles')">
+                      <button class="battle-link" (click)="openBattle(c.place)">
                         <ico name="Swords" /><span
                           >{{ c.enemy }} · {{ count(c.enemyTroops) }} troops ({{ c.enemyMorale }}%
                           morale)
@@ -962,7 +989,14 @@
                         Cancel Strike Group
                       </button>
                     } @else if (plan; as route) {
-                      <small>Staff estimate · {{ route.mode }}</small>
+                      <small
+                        >Staff estimate · {{ route.mode }}
+                        @if (route.hostile && route.ratio) {
+                          <span [class.danger]="route.ratio < 0.92">
+                            · {{ route.ratio.toFixed(2) }} to 1</span
+                          >
+                        }
+                      </small>
                       <h2>{{ army?.at }} → {{ route.target }}</h2>
                       @if (route.mode !== 'Transport' && route.mode !== 'Evacuate') {
                         <select aria-label="Route via" #waypoint (change)="setApproach(waypoint)">
@@ -973,6 +1007,14 @@
                             </option>
                           }
                         </select>
+                      }
+                      @if (army && roadMarch(route.mode)) {
+                        <rear-guard
+                          [g]="g"
+                          [army]="army"
+                          [code]="route.guard?.formation?.code"
+                          (choose)="propose(route.target, route.mode, route.via, $event)"
+                        />
                       }
                       <div class="row">
                         <b>{{ distanceText(route.distance) }}</b><span
@@ -1137,7 +1179,9 @@
                       <div class="confirm-order">
                         <button
                           class="primary"
-                          (click)="order(route.target, route.mode, route.via)"
+                          (click)="
+                            order(route.target, route.mode, route.via, route.guard?.formation?.code)
+                          "
                         >
                           Issue {{ route.mode.toLowerCase() }} order
                         </button>
@@ -1998,11 +2042,17 @@
     </main>
     @if (desk; as deskName) {
       <battle-staff
+        [selected]="reportIndex"
+        (viewBattle)="openBattle($event)"
+        (practiceBattle)="startTrial()"
         [g]="g"
         [selectedArmy]="army"
         [ringFocus]="ringFocus"
         [grandFocus]="grandFocus"
         [planFocus]="planFocus"
+        [objectiveFocus]="objectiveFocus"
+        [revision]="revision"
+        (objective)="objectiveCommand($event)"
         [active]="deskName"
         [councilPage]="councilPage"
         [councilSite]="councilSite"
@@ -2329,7 +2379,19 @@
         (drill)="drillBattle($event)"
       />
     }
-    @if (notice && retreatNotice) {
+    @if (room; as battle) {
+      <battle-room
+        [g]="trial?.game ?? g"
+        [trial]="trial"
+        [battle]="battle"
+        [hour]="trial?.game?.hour ?? g.hour"
+        [alert]="roomAlert"
+        (advance)="advanceBattle($event)"
+        (restart)="startTrial($event.side, $event.place)"
+        (changed)="!trial && (revision = revision + 1)"
+        (dismiss)="closeBattle($event)"
+      />
+    } @else if (notice && retreatNotice) {
       <div class="toast sheet withdrawal" role="status">
         <button (click)="findArmy(retreatNotice.id)">
           <span
@@ -2339,9 +2401,17 @@
         </button>
         <button aria-label="Dismiss retreat" (click)="notice = ''"><ico name="X" /></button>
       </div>
-    } @else if (notice) {
+    } @else if (notice && !desk) {
       <div class="toast sheet toast-bar" role="status">
-        <button (click)="notice = ''; pausedByAlert = false">{{ notice }}</button>
+        @if (newContact; as contact) {
+          <button class="contact" (click)="openBattle(contact)">
+            <ico name="Swords" /><span
+              >Battle of {{ contact.place }}<sub>Command battle →</sub></span
+            >
+          </button>
+        } @else {
+          <button (click)="notice = ''; pausedByAlert = false">{{ notice }}</button>
+        }
         @if (pausedByAlert && !speed) {
           <button class="resume-pill" (click)="resumeAfterAlert()">
             <ico name="Play" />Resume {{ previous }}×

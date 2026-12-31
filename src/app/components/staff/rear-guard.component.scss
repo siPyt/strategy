@@ -1,0 +1,35 @@
+:host {
+  display: block;
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+label {
+  display: block;
+  margin: 5px 0;
+}
+span {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+select {
+  display: block;
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 8px;
+  font: 500 12px var(--body);
+  color: var(--cream);
+}
+p {
+  border-left: 2px solid var(--gold);
+  margin: 6px 0;
+  padding-left: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #c4d4dd;
+}
+b {
+  color: var(--cream);
+}

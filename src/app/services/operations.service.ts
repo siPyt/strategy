@@ -10,6 +10,8 @@ import {
   armyOf,
 } from '../models/game.types';
 
+import { openPort, trace } from './logistics.service';
+
 export const equipment: Record<
   Kit,
   { name: string; icon: string; steel: number; days: number; amount: number; effect: string }
@@ -278,6 +280,13 @@ export const directives: Record<string, [string, string, string]> = {
   AF: ['The Khyber', 'Hold the mountain passes on both frontiers.', 'Kabul'],
 };
 
+export interface ObjectiveSector {
+  place: string;
+  done: boolean;
+  status: string;
+  action?: 'Industry' | 'Supply';
+}
+
 export interface Objective {
   id: string;
   title: string;
@@ -285,323 +294,387 @@ export interface Objective {
   place: string;
   progress: number;
   goal: number;
+  sectors: ObjectiveSector[];
+  action?: 'Production' | 'Air ops' | 'Battles' | 'Supply' | 'Navy';
 }
+
+// The briefing, map and simulation all use these same live checks. Completion
+// dates are milestones and must never substitute for current control.
 export function objectives(g: Game): Objective[] {
-  const c = g.countries[g.player],
-    units = armyOf(g, g.player);
-  const [, , key] = directives[g.player],
-    p = g.land[key];
-  const hold = (place: string) => Number(g.land[place]?.owner === c.id);
-  const holdAllied = (place: string) => Number(allied(g, c.id, g.land[place]?.owner ?? ''));
-  const openHub = (place: string) =>
-    Number(g.land[place]?.owner === c.id && g.land[place].damage < 80);
-  const own = Object.values(g.land).filter((q) => q.owner === g.player);
-  const fort = hold(key) * p.sites.fort;
+  const c = g.countries[g.player];
+  const units = armyOf(g, c.id);
+  const key = directives[c.id][2];
+  const hold = (place: string): ObjectiveSector => {
+    const owner = g.land[place].owner;
+    return {
+      place,
+      done: owner === c.id,
+      status: owner === c.id ? 'Held' : g.countries[owner].name,
+    };
+  };
+  const hub = (place: string, port = false): ObjectiveSector => {
+    const sector = hold(place);
+    if (!sector.done) return sector;
+    const p = g.land[place];
+    const done = port ? openPort(p, g) : p.damage < 80;
+    let status = Math.floor(p.damage) + '% damage';
+    if (port && p.damage < 80) {
+      if (done) status = 'Open';
+      else if (!p.sites.port) status = 'No port';
+      else status = p.raidUntil > g.hour ? 'Raided' : 'Storm';
+    }
+    return { place, done, status, action: 'Industry' };
+  };
+  const supplied = (place: string): ObjectiveSector => {
+    const sector = hold(place);
+    if (!sector.done) return sector;
+    const supply = trace(g, { nation: c.id, at: place, trait: '', truckUntil: 0 }).supply;
+    return {
+      place,
+      done: supply > 0,
+      status: supply ? supply + '% supply' : 'Cut off',
+      action: 'Supply',
+    };
+  };
+  const garrison = (place: string): ObjectiveSector => {
+    const sector = hold(place);
+    if (!sector.done) return sector;
+    const defenders = units.filter(
+      (a) => a.at === place && a.troops > 0 && !a.order && !a.rout && !a.assembling,
+    );
+    if (!defenders.length) return { place, done: false, status: 'No garrison' };
+    const supply = Math.max(...defenders.map((a) => a.supply));
+    return { place, done: supply >= 80, status: supply + '% supply', action: 'Supply' };
+  };
+  const mission = (
+    id: string,
+    title: string,
+    detail: string,
+    sectors: ObjectiveSector[],
+    goal = sectors.length,
+    progress = sectors.filter((s) => s.done).length,
+  ): Objective => ({
+    id,
+    title,
+    detail,
+    sectors,
+    goal,
+    progress: Math.min(goal, progress),
+    place: sectors.find((s) => !s.done)?.place ?? sectors[0]?.place ?? '',
+  });
+  const control = (id: string, title: string, detail: string, ...places: string[]) =>
+    mission(id, title, detail, places.map(hold));
+  const build = (id: string, title: string, site: 'fort' | 'depot'): Objective => {
+    const sector = hold(key);
+    const level = sector.done ? g.land[key].sites[site] : 0;
+    const fort = site === 'fort';
+    const reserve = units.some((a) => a.supply >= 80);
+    const detail = fort
+      ? 'Hold ' + key + ' with level II fortifications.'
+      : 'Hold a level II depot at ' +
+        key +
+        ' and keep one command at 80% supply or better. ' +
+        (reserve ? 'Reserve supplied.' : 'Reserve needs supply.');
+    if (sector.done) {
+      sector.status = (fort ? 'Fort ' : 'Depot ') + level + ' / 2';
+      sector.done = level >= 2;
+      sector.action = 'Industry';
+    }
+    const progress = Math.min(2, level) + Number(!fort && reserve);
+    return mission(id, title, detail, [sector], fort ? 2 : 3, progress);
+  };
 
   let first: Objective[];
-  switch (g.player) {
+  switch (c.id) {
     case 'DE':
       first = [
-        {
-          id: 'access',
-          title: 'Open the corridor',
-          detail: 'Control Gdynia and Bydgoszcz at the same time.',
-          place: key,
-          progress: hold(key) + hold('Bydgoszcz'),
-          goal: 2,
-        },
-        {
-          id: 'east',
-          title: 'Reach the Vistula',
-          detail: 'Control Poznań and Łódź to support the advance.',
-          place: 'Łódź',
-          progress: hold('Poznań') + hold('Łódź'),
-          goal: 2,
-        },
-        {
-          id: 'center',
-          title: 'Take Warsaw',
-          detail: 'Occupy the Polish capital.',
-          place: 'Warsaw',
-          progress: hold('Warsaw'),
-          goal: 1,
-        },
+        control(
+          'access',
+          'Open the corridor',
+          'Control Gdynia and Bydgoszcz at the same time.',
+          key,
+          'Bydgoszcz',
+        ),
+        control(
+          'east',
+          'Reach the Vistula',
+          'Control Poznań and Łódź to support the advance.',
+          'Poznań',
+          'Łódź',
+        ),
+        control('center', 'Take Warsaw', 'Occupy the Polish capital.', 'Warsaw'),
       ];
       break;
-    case 'US':
+    case 'US': {
+      const fleets = fleetsOf(g, c.id).length;
+      const hubs = ['Washington', 'New-York', 'San-Francisco'].map((place) => hub(place));
+      const progress =
+        hubs.filter((s) => s.done).length + Number(fleets >= 3) + Number(g.ops.production > 0);
       first = [
+        control(
+          'us-shield',
+          'Pacific & Canal shield',
+          'Hold Pearl Harbor, Midway and the Panama Canal simultaneously.',
+          'Pearl-Harbor',
+          'Midway',
+          'Panama',
+        ),
+        control(
+          'us-westpac',
+          'Western Pacific lifeline',
+          'Hold or liberate Manila and Wake Island.',
+          'Manila',
+          'Wake',
+        ),
         {
-          id: 'us-shield',
-          title: 'Pacific & Canal shield',
-          detail: 'Hold Pearl Harbor, Midway and the Panama Canal simultaneously.',
-          place: 'Pearl-Harbor',
-          progress: hold('Pearl-Harbor') + hold('Midway') + hold('Panama'),
-          goal: 3,
-        },
-        {
-          id: 'us-westpac',
-          title: 'Western Pacific lifeline',
-          detail: 'Hold or liberate Manila and Wake Island.',
-          place: 'Manila',
-          progress: hold('Manila') + hold('Wake'),
-          goal: 2,
-        },
-        {
-          id: 'us-arsenal',
-          title: 'Two-ocean arsenal',
-          detail:
-            'Keep Washington, New York and San Francisco intact with at least 3 active fleets and 1 new production batch.',
-          place: 'New-York',
-          progress:
-            openHub('Washington') +
-            openHub('New-York') +
-            openHub('San-Francisco') +
-            Number(fleetsOf(g, 'US').length >= 3 && g.ops.production >= 1),
-          goal: 4,
+          ...mission(
+            'us-arsenal',
+            'Two-ocean arsenal',
+            'Keep all three cities below 80% damage. Active fleets ' +
+              fleets +
+              ' / 3 · Production batches ' +
+              g.ops.production +
+              ' / 1.',
+            hubs,
+            5,
+            progress,
+          ),
+          action: fleets < 3 ? 'Navy' : 'Production',
         },
       ];
       break;
+    }
     case 'JP':
       first = [
-        {
-          id: 'jp-china',
-          title: 'Consolidate the China coast',
-          detail: 'Control Shanghai, Nanjing, Guangzhou and Wuhan simultaneously.',
-          place: 'Wuhan',
-          progress: hold('Shanghai') + hold('Nanjing') + hold('Guangzhou') + hold('Wuhan'),
-          goal: 4,
-        },
-        {
-          id: 'jp-oil',
-          title: 'The Southern Resource Area',
-          detail: 'Capture the strategic oil centers at Palembang and Balikpapan.',
-          place: 'Palembang',
-          progress: hold('Palembang') + hold('Balikpapan'),
-          goal: 2,
-        },
-        {
-          id: 'jp-ring',
-          title: 'Outer Pacific perimeter',
-          detail: 'Hold Tokyo, Hiroshima and Truk lagoon as carrier anchors.',
-          place: 'Truk',
-          progress: hold('Tokyo') + hold('Hiroshima') + hold('Truk'),
-          goal: 3,
-        },
+        control(
+          'jp-china',
+          'Consolidate the China coast',
+          'Control Shanghai, Nanjing, Guangzhou and Wuhan simultaneously.',
+          'Shanghai',
+          'Nanjing',
+          'Guangzhou',
+          'Wuhan',
+        ),
+        control(
+          'jp-oil',
+          'The Southern Resource Area',
+          'Capture the strategic oil centers at Palembang and Balikpapan.',
+          'Palembang',
+          'Balikpapan',
+        ),
+        control(
+          'jp-ring',
+          'Outer Pacific perimeter',
+          'Hold Tokyo, Hiroshima and Truk lagoon as carrier anchors.',
+          'Tokyo',
+          'Hiroshima',
+          'Truk',
+        ),
       ];
       break;
     case 'GB':
       first = [
-        {
-          id: 'gb-straits',
-          title: 'Command the imperial straits',
-          detail: 'Hold Gibraltar, Suez and Singapore simultaneously.',
-          place: 'Suez',
-          progress: hold('Gibraltar') + hold('Suez') + hold('Singapore'),
-          goal: 3,
-        },
-        {
-          id: 'gb-lifelines',
-          title: 'Atlantic & Mediterranean ports',
-          detail: 'Keep London, Liverpool and Alexandria open below 80% damage.',
-          place: 'Liverpool',
-          progress: openHub('London') + openHub('Liverpool') + openHub('Alexandria'),
-          goal: 3,
-        },
-        {
-          id: 'gb-desert',
-          title: 'Victory in the Western Desert',
-          detail: 'Secure Matruh, Tobruk and Tripoli along the North African coast.',
-          place: 'Tobruk',
-          progress: holdAllied('Matruh') + holdAllied('Tobruk') + holdAllied('Tripoli'),
-          goal: 3,
-        },
+        control(
+          'gb-straits',
+          'Command the imperial straits',
+          'Hold Gibraltar, Suez and Singapore simultaneously.',
+          'Gibraltar',
+          'Suez',
+          'Singapore',
+        ),
+        mission(
+          'gb-lifelines',
+          'Atlantic & Mediterranean ports',
+          'Keep London, Liverpool and Alexandria open below 80% damage.',
+          ['London', 'Liverpool', 'Alexandria'].map((place) => hub(place, true)),
+        ),
+        mission(
+          'gb-desert',
+          'Victory in the Western Desert',
+          'Hold Matruh, Tobruk and Tripoli with British or allied forces.',
+          ['Matruh', 'Tobruk', 'Tripoli'].map((place) => ({
+            ...hold(place),
+            done: allied(g, c.id, g.land[place].owner),
+          })),
+        ),
       ];
       break;
     case 'SU':
       first = [
-        {
-          id: 'su-west',
-          title: 'Western defense belt',
-          detail: 'Hold Leningrad, Minsk, Kiev and Moscow simultaneously.',
-          place: 'Moscow',
-          progress: hold('Leningrad') + hold('Minsk') + hold('Kiev') + hold('Moscow'),
-          goal: 4,
-        },
-        {
-          id: 'su-volga',
-          title: 'Volga & Caucasus lifeline',
-          detail: 'Hold Moscow, Stalingrad and the Baku oilfields.',
-          place: 'Baku',
-          progress: hold('Moscow') + hold('Stalingrad') + hold('Baku'),
-          goal: 3,
-        },
-        {
-          id: 'su-east',
-          title: 'Far Eastern watch',
-          detail: 'Hold Vladivostok and Khabarovsk with supplied garrisons.',
-          place: 'Vladivostok',
-          progress:
-            hold('Vladivostok') + hold('Khabarovsk') + Number(units.some((a) => a.supply >= 80)),
-          goal: 3,
-        },
+        control(
+          'su-west',
+          'Western defense belt',
+          'Hold Leningrad, Minsk, Kiev and Moscow simultaneously.',
+          'Leningrad',
+          'Minsk',
+          'Kiev',
+          'Moscow',
+        ),
+        control(
+          'su-volga',
+          'Volga & Caucasus lifeline',
+          'Hold Moscow, Stalingrad and the Baku oilfields.',
+          'Moscow',
+          'Stalingrad',
+          'Baku',
+        ),
+        mission(
+          'su-east',
+          'Far Eastern watch',
+          'Station a garrison with at least 80% supply in each of Vladivostok and Khabarovsk.',
+          ['Vladivostok', 'Khabarovsk'].map(garrison),
+        ),
       ];
       break;
     case 'CN':
       first = [
-        {
-          id: 'cn-interior',
-          title: 'Bastion of the interior',
-          detail: 'Hold Chongqing, Changsha and Xian against encirclement.',
-          place: 'Changsha',
-          progress: hold('Chongqing') + hold('Changsha') + hold('Xian'),
-          goal: 3,
-        },
-        {
-          id: 'cn-burma',
-          title: 'Keep the southwest lifeline open',
-          detail: 'Hold Kunming and Chengdu in supply.',
-          place: 'Kunming',
-          progress: hold('Kunming') + hold('Chengdu'),
-          goal: 2,
-        },
-        {
-          id: 'cn-coast',
-          title: 'Reclaim a major eastern hub',
-          detail: 'Liberate Nanjing, Shanghai or Guangzhou.',
-          place: 'Nanjing',
-          progress: Math.min(1, hold('Nanjing') + hold('Shanghai') + hold('Guangzhou')),
-          goal: 1,
-        },
+        control(
+          'cn-interior',
+          'Bastion of the interior',
+          'Hold Chongqing, Changsha and Xian against encirclement.',
+          'Chongqing',
+          'Changsha',
+          'Xian',
+        ),
+        mission(
+          'cn-burma',
+          'Keep the southwest lifeline open',
+          'Hold Kunming and Chengdu in supply.',
+          ['Kunming', 'Chengdu'].map(supplied),
+        ),
+        mission(
+          'cn-coast',
+          'Reclaim a major eastern hub',
+          'Liberate any one of Nanjing, Shanghai or Guangzhou.',
+          ['Nanjing', 'Shanghai', 'Guangzhou'].map(hold),
+          1,
+        ),
       ];
       break;
     case 'IT':
       first = [
-        {
-          id: 'it-mare',
-          title: 'Mare Nostrum',
-          detail: 'Hold Rome, Taranto and Tripoli with open harbors.',
-          place: 'Taranto',
-          progress: openHub('Rome') + openHub('Taranto') + hold('Tripoli'),
-          goal: 3,
-        },
-        {
-          id: 'it-egypt',
-          title: 'March on Suez',
-          detail: 'Capture Matruh and Alexandria.',
-          place: 'Alexandria',
-          progress: hold('Matruh') + hold('Alexandria'),
-          goal: 2,
-        },
-        {
-          id: 'it-balkans',
-          title: 'Eastern Mediterranean reach',
-          detail: 'Control Tirana and Athens.',
-          place: 'Athens',
-          progress: hold('Tirana') + hold('Athens'),
-          goal: 2,
-        },
+        mission(
+          'it-mare',
+          'Mare Nostrum',
+          'Hold Rome, Taranto and Tripoli with open harbors.',
+          ['Rome', 'Taranto', 'Tripoli'].map((place) => hub(place, true)),
+        ),
+        control(
+          'it-egypt',
+          'March on Suez',
+          'Capture Matruh and Alexandria.',
+          'Matruh',
+          'Alexandria',
+        ),
+        control(
+          'it-balkans',
+          'Eastern Mediterranean reach',
+          'Control Tirana and Athens.',
+          'Tirana',
+          'Athens',
+        ),
       ];
       break;
     case 'FR':
       first = [
-        {
-          id: 'fr-rampart',
-          title: 'The Maginot & Meuse rampart',
-          detail: 'Hold Metz, Reims and Paris simultaneously.',
-          place: 'Metz',
-          progress: hold('Metz') + hold('Reims') + hold('Paris'),
-          goal: 3,
-        },
-        {
-          id: 'fr-med',
-          title: 'Mediterranean empire link',
-          detail: 'Hold Marseille, Algiers and Tunis.',
-          place: 'Algiers',
-          progress: hold('Marseille') + hold('Algiers') + hold('Tunis'),
-          goal: 3,
-        },
-        {
-          id: 'fr-fort',
-          title: 'Fortify Metz',
-          detail: 'Hold Metz with level II fortifications.',
-          place: 'Metz',
-          progress: hold('Metz') * g.land.Metz.sites.fort,
-          goal: 2,
-        },
+        control(
+          'fr-rampart',
+          'The Maginot & Meuse rampart',
+          'Hold Metz, Reims and Paris simultaneously.',
+          'Metz',
+          'Reims',
+          'Paris',
+        ),
+        control(
+          'fr-med',
+          'Mediterranean empire link',
+          'Hold Marseille, Algiers and Tunis.',
+          'Marseille',
+          'Algiers',
+          'Tunis',
+        ),
+        build('fr-fort', 'Fortify Metz', 'fort'),
       ];
       break;
-    default:
+    default: {
+      const lost = Object.values(g.land).filter((p) => p.core === c.id && p.owner !== c.id);
       first = [
-        {
-          id: 'outpost',
-          title: 'Fortify ' + key,
-          detail: 'Hold the sector with level II defenses.',
-          place: key,
-          progress: fort,
-          goal: 2,
-        },
-        {
-          id: 'corridor',
-          title: 'Prepare the reserve',
-          detail:
-            'Hold a level II depot at ' +
-            key +
-            ' and keep at least one field army supplied at 80% or better.',
-          place: key,
-          progress:
-            hold(key) * Math.min(p.sites.depot, 2) + Number(units.some((a) => a.supply >= 80)),
-          goal: 3,
-        },
-        {
-          id: 'core',
-          title: 'Hold the homeland',
-          detail: 'Retain all core territory on or after day 30.',
-          place: c.capital,
-          progress:
-            own.filter((q) => q.core === c.id).length ===
-            Object.values(g.land).filter((q) => q.core === c.id).length
-              ? Math.floor(g.hour / 24)
-              : 0,
-          goal: 30,
-        },
+        build('outpost', 'Fortify ' + key, 'fort'),
+        { ...build('corridor', 'Prepare the reserve', 'depot'), action: 'Supply' },
+        mission(
+          'core',
+          'Hold the homeland',
+          'Control all core territory on or after day 30. ' +
+            (lost.length ? 'Sectors to recover · ' + lost.length : 'All core territory held.'),
+          lost.length ? lost.map((p) => hold(p.name)) : [hold(c.capital)],
+          30,
+          lost.length ? 0 : Math.floor(g.hour / 24),
+        ),
       ];
+    }
   }
   return [
     ...first,
     {
-      id: 'air',
-      title: 'Eyes on the frontier',
-      detail: 'Complete two successful reconnaissance sorties.',
-      place: c.capital,
-      progress: g.ops.sorties,
-      goal: 2,
+      ...mission(
+        'air',
+        'Eyes on the frontier',
+        'Complete two reconnaissance flights that observe at least one sector each.',
+        [],
+        2,
+        g.ops.sorties,
+      ),
+      action: 'Air ops',
     },
     {
-      id: 'works',
-      title: 'Equip the field armies',
-      detail: 'Deliver three production batches to army stores.',
-      place: c.capital,
-      progress: g.ops.production,
-      goal: 3,
+      ...mission(
+        'works',
+        'Equip the field armies',
+        'Deliver three production batches to army stores.',
+        [],
+        3,
+        g.ops.production,
+      ),
+      action: 'Production',
     },
     {
-      id: 'trained',
-      title: 'Seasoned command',
-      detail: 'Win three field engagements.',
-      place: '',
-      progress: g.ops.victories,
-      goal: 3,
+      ...mission(
+        'trained',
+        'Seasoned command',
+        'Win three field engagements.',
+        [],
+        3,
+        g.ops.victories,
+      ),
+      action: 'Battles',
     },
   ];
 }
 
-export function resolveObjectives(g: Game) {
-  const c = g.countries[g.player];
-  if (c.defeated) return;
+export function trackObjective(g: Game, objective?: Objective) {
+  if (objective && objective.progress >= objective.goal) g.ops.completed[objective.id] ??= g.hour;
+  g.ops.tracked = objective
+    ? { id: objective.id, met: objective.progress >= objective.goal }
+    : undefined;
+}
+
+export function resolveObjectives(g: Game, trackedOnly = false) {
+  if (g.countries[g.player].defeated) return;
+  const tracked = g.ops.tracked;
+  if (trackedOnly && !tracked) return;
   for (const o of objectives(g)) {
-    if (o.progress < o.goal || o.id in g.ops.completed) continue;
-    g.ops.completed[o.id] = g.hour;
-    report(g, o.title + ' · Staff objective reached.');
+    const watching = tracked?.id === o.id;
+    if (trackedOnly && !watching) continue;
+    const met = o.progress >= o.goal;
+    const first = met && !(o.id in g.ops.completed);
+    if (first) g.ops.completed[o.id] = g.hour;
+    if (watching && tracked.met !== met) {
+      tracked.met = met;
+      const status = !met ? 'Objective lost' : first ? 'Objective reached' : 'Objective restored';
+      report(g, status + ' · ' + o.title + '.', true);
+    } else if (first) {
+      report(g, o.title + ' · Staff objective reached.');
+    }
   }
 }
 

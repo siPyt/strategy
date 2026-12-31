@@ -14,6 +14,7 @@ import { registerSea } from './sea.service';
 import { initialFleets } from './navy.service';
 import { snapshot } from './council.service';
 import { armaments, priorities } from './command.service';
+import { objectives, trackObjective } from './operations.service';
 
 const key = 'battleground.world.campaign.v2';
 type Slot = 'manual' | 'weekly';
@@ -158,6 +159,10 @@ export function parseCampaign(atlas: Atlas, raw: string | null): Game | undefine
     for (const c of Object.values(g.countries))
       c.invasions ??= c.id === 'DE' && c.wars.includes('PL') ? ['PL'] : [];
     enforceRules(g);
+    if (g.ops.tracked) {
+      const goal = objectives(g).find((o) => o.id === g.ops.tracked?.id);
+      trackObjective(g, goal);
+    }
     return g;
   } catch {
     return;

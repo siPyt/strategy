@@ -88,6 +88,8 @@ import {
   Medal,
   Map,
   Radar,
+  Volume2,
+  VolumeX,
   type IconNode,
 } from 'lucide';
 
@@ -179,6 +181,8 @@ const glyphs: Record<string, IconNode> = {
   Medal,
   Map,
   Radar,
+  Volume2,
+  VolumeX,
 };
 
 @Component({ selector: 'ico', template: '', host: { 'aria-hidden': 'true' } })
