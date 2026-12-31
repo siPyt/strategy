@@ -78,6 +78,17 @@ export function estimate(
   return projectMarch(g, a, target, mode, via, path, forecast.fuel);
 }
 
+// Forecast a dispatched reserve on its actual route, including the part of
+// the current leg already travelled and any rest in progress.
+export function remainingMarch(g: Game, a: Army) {
+  const o = a.order!;
+  const target = o.path.at(-1)!;
+  const trip = projectMarch(g, a, target, o.mode, '', o.path, undefined, true);
+  return o.mode === 'Motorized' && trip.fuelUsed > g.countries[a.nation].stock.oil
+    ? projectMarch(g, a, target, o.mode, '', o.path, trip.fuel, true)
+    : trip;
+}
+
 function projectMarch(
   g: Game,
   a: Army,
@@ -86,6 +97,7 @@ function projectMarch(
   via: string,
   path: string[],
   requiredFuel?: number,
+  continuing = false,
 ): Estimate {
   let travelMode = mode,
     fuelUsed = 0,
@@ -122,11 +134,13 @@ function projectMarch(
       profile = road(from, p);
     const traffic = congestion(g, a, from.name, key);
     projected.at = from.name;
+    const current = continuing && !legs.length ? a.order : undefined;
     const order = (projected.order = {
       mode: travelMode,
       path: [key],
-      progress: 0,
-      elapsed: 0,
+      progress: current?.progress ?? 0,
+      elapsed: current?.elapsed ?? 0,
+      resting: current?.resting,
       duration: travelHours(future, projected, p, travelMode),
     });
     projected.supply = trace(future, projected).supply;

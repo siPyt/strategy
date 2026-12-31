@@ -249,14 +249,18 @@ function encounter(g: Game, p: Province, line: Line, fronts: number) {
     const target = line.find((t) => !t.attacking)!.a;
     report(g, lead.name + ' engages ' + target.name + ' at ' + p.name + '. ' + cause, true);
   }
+  const joined: string[] = [];
   for (const force of record.forces) {
     force.present = false;
     force.power = 0;
     force.committed = 0;
   }
   for (const { a, initial, attacking, committed, power, breakdown } of line) {
+    if (a.order?.battleStart === record.start && a.order.path.at(-1) === p.name)
+      delete a.order.battleStart;
     let f = record.forces.find((t) => t.id === a.id);
     if (!f) {
+      if (record.start !== g.hour) joined.push(a.id);
       f = {
         id: a.id,
         name: a.name,
@@ -368,6 +372,7 @@ function encounter(g: Game, p: Province, line: Line, fronts: number) {
   const losses = (attacking: boolean) =>
     record.forces.reduce((s, f) => s + (f.attacking === attacking ? f.losses : 0), 0);
   const point = {
+    joined: joined.length ? joined : undefined,
     hour: g.hour,
     share: attackShare(record),
     attackers: losses(true),
@@ -384,6 +389,8 @@ function encounter(g: Game, p: Province, line: Line, fronts: number) {
   if (
     last &&
     previous &&
+    !joined.length &&
+    !last.joined?.length &&
     (last.hour - record.start) % 6 !== 0 &&
     last.fronts === previous.fronts &&
     last.weather === previous.weather &&
@@ -429,23 +436,15 @@ export function incomingFire(
   return { loss, pressure, exposure, stress };
 }
 
-export function fight(g: Game, p: Province, attackers: Army[], defenders: Army[]) {
-  for (const a of attackers) {
-    if (a.nation !== g.player || !a.order) continue;
-    if (a.order.coverBaseOnContact) {
-      const base = a.order.coverBaseOnContact;
-      a.order.coverBaseOnContact = undefined;
-      if (a.coverUntil <= g.hour) {
-        const error = sortie(g, base, a.at, 'Air cover');
-        if (error) report(g, a.name + ' missed its planned fighter cover. ' + error);
-      }
-    }
-    if (!a.order.barrageOnContact) continue;
-    a.order.barrageOnContact = false;
-    if (a.supportUntil > g.hour) continue;
-    const error = useStores(g, a, 'shells');
-    if (error) report(g, a.name + ' missed its planned barrage. ' + error);
-  }
+// Resolve the exchange before retreats, movements or reporting. The reserve
+// forecast runs this on private copies with midpoint rolls.
+export function exchangeFire(
+  g: Game,
+  p: Province,
+  attackers: Army[],
+  defenders: Army[],
+  roll: typeof chance,
+) {
   const fronts = directions(attackers);
   const attack = deployment(g, attackers, p, true, fronts, defenders);
   const defense = deployment(g, defenders, p, false, fronts, attackers);
@@ -463,7 +462,7 @@ export function fight(g: Game, p: Province, attackers: Army[], defenders: Army[]
       { a, committed, power },
       own.committed,
       opponent.power,
-      chance(g),
+      roll(g),
     );
     if (armored(a)) wears.set(a.nation, (wears.get(a.nation) ?? 0) + exposure / 300000);
     a.fighting = true;
@@ -495,6 +494,27 @@ export function fight(g: Game, p: Province, attackers: Army[], defenders: Army[]
     const stock = g.countries[id].stock;
     stock.oil = Math.max(0, stock.oil - fuel);
   }
+  return { lines, fronts, ratio, broken };
+}
+
+export function fight(g: Game, p: Province, attackers: Army[], defenders: Army[]) {
+  for (const a of attackers) {
+    if (a.nation !== g.player || !a.order) continue;
+    if (a.order.coverBaseOnContact) {
+      const base = a.order.coverBaseOnContact;
+      a.order.coverBaseOnContact = undefined;
+      if (a.coverUntil <= g.hour) {
+        const error = sortie(g, base, a.at, 'Air cover');
+        if (error) report(g, a.name + ' missed its planned fighter cover. ' + error);
+      }
+    }
+    if (!a.order.barrageOnContact) continue;
+    a.order.barrageOnContact = false;
+    if (a.supportUntil > g.hour) continue;
+    const error = useStores(g, a, 'shells');
+    if (error) report(g, a.name + ' missed its planned barrage. ' + error);
+  }
+  const { lines, fronts, ratio, broken } = exchangeFire(g, p, attackers, defenders, chance);
   const record = encounter(g, p, lines, fronts);
   const attackBroken = attackers.every((a) => broken.includes(a));
   const withdrawn = new Set<Army>();
@@ -530,6 +550,16 @@ export function fight(g: Game, p: Province, attackers: Army[], defenders: Army[]
 function finishBattle(g: Game, r: Battle, result: Battle['result']) {
   if (r.result !== 'Engaged') return;
   r.result = result;
+  for (const a of g.armies) {
+    if (a.order?.battleStart !== r.start || a.order.path.at(-1) !== r.place) continue;
+    a.order = undefined;
+    report(
+      g,
+      a.name + ' halted at ' + a.at + '. The battle of ' + r.place + ' is over.',
+      false,
+      a.id,
+    );
+  }
   if (result === 'Won') g.ops.victories++;
   if (result === 'Lost') g.ops.defeats++;
   const losses = r.forces.reduce((s, f) => s + (f.nation === g.player ? f.losses : 0), 0);

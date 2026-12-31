@@ -1,7 +1,7 @@
 <dialog
   #room
   aria-labelledby="battle-title"
-  (cancel)="$event.preventDefault(); dismiss.emit('close')"
+  (cancel)="$event.preventDefault(); reserves ? closeReserves() : dismiss.emit('close')"
   (keydown)="keys($event)"
 >
   <header>
@@ -25,14 +25,14 @@
     >
       <ico [name]="scene && scene.sound ? 'Volume2' : 'VolumeX'" />
     </button>
-    @if (trial) {
+    @if (!reserves && trial) {
       <button (click)="retry(true)" aria-label="Switch sides" title="Restart on the other side">
         <ico name="Flag" /><span>Switch sides</span>
       </button>
       <button (click)="retry()" aria-label="Retry battle" title="Retry battle">
         <ico name="RotateCcw" /><span>Retry</span>
       </button>
-    } @else {
+    } @else if (!reserves) {
       <button (click)="dismiss.emit('report')" aria-label="Battle report" title="Battle report">
         <ico name="BookOpen" /><span>Report</span>
       </button>
@@ -48,7 +48,43 @@
       <ico name="X" />
     </button>
   </header>
-  <div class="workspace">
+  @if (reserves) {
+    <battle-reserves
+      [g]="g"
+      [battle]="battle"
+      [warningHours]="warningHours"
+      [remaining]="trial ? trial.limit - trial.elapsed : unlimited"
+      (closePanel)="closeReserves($event)"
+    />
+  } @else if (trial) {
+    <div class="practice">
+      <nav aria-label="Quick battle">
+        @for (place of places; track place) {
+          <button
+            [attr.aria-pressed]="trial.place === place"
+            [attr.aria-label]="'Practice at ' + place"
+            (click)="trial.place !== place && retry(false, place)"
+          >
+            <ico [name]="$first ? 'Target' : 'Truck'" />
+            {{ place }} <span>{{ $first ? 'First contact' : 'Race for relief' }}</span>
+          </button>
+        }
+      </nav>
+      <div class="mission" [class.won]="latest && trial.result === 'Objective secured'">
+        <div class="split">
+          <small>{{
+            latest && trial.result ? trial.result : 'Practice · ' + g.countries[g.player].name
+          }}</small>
+          @if (trial.best && latest) {
+            <strong>Personal best · {{ count(trial.best) }} casualties</strong>
+          }
+          <b>{{ frame.hour - battle.start + 1 }} / {{ trial.limit }}h</b>
+        </div>
+        <p>{{ trial.objective }}</p>
+      </div>
+    </div>
+  }
+  <div class="workspace" [class.concealed]="reserves">
     <section class="field">
       <div class="landscape">
         <battle-scene
@@ -139,21 +175,75 @@
           <span>Campaign paused</span>
         }
       </div>
-      @if (trial) {
-        <div class="mission" [class.won]="latest && trial.result === 'Objective secured'">
-          <div class="split">
-            <small>{{
-              latest && trial.result ? trial.result : 'Practice · ' + g.countries[g.player].name
-            }}</small>
-            <b>{{ frame.hour - battle.start + 1 }} / {{ trial.limit }}h</b>
-          </div>
-          <p>{{ trial.objective }}</p>
-          @if (trial.best && latest) {
-            <strong>Personal best · {{ count(trial.best) }} casualties</strong>
+      @if (
+        live &&
+        forecast &&
+        (!trial || (trial.place === 'Poznań' && !approaching.length && !arrivals.some(isFriendly)))
+      ) {
+        <div class="reinforce">
+          <button (click)="openReserves()" aria-label="Call reserves">
+            <ico name="Truck" />Call reserves<ico name="ChevronRight" />
+          </button>
+          @if (trial) {
+            <p>
+              @if (battle.attacking) {
+                Open a second approach before the spearhead breaks.
+              } @else if (warningHours) {
+                Breslau column arrives in ~{{ warningHours }}h. Call for help from Bydgoszcz.
+              } @else {
+                Polish reserves must arrive before the line breaks.
+              }
+            </p>
+          } @else {
+            <p>Compare nearby formations and preview their routes.</p>
           }
         </div>
       }
-      @if (alert && latest) {
+      @if (live) {
+        @for (entry of approaching; track entry.army.id) {
+          <div class="incoming">
+            <div class="split">
+              <strong>{{ entry.army.name }}</strong>
+              <b>~{{ entry.hours }}h</b>
+              @if (recallId === entry.army.id) {
+                <button class="danger" (click)="recall(entry.army.id)">Confirm recall</button>
+                <button (click)="recallId = ''">Keep marching</button>
+              } @else {
+                <button
+                  (click)="recall(entry.army.id)"
+                  [attr.aria-label]="'Recall ' + entry.army.name"
+                >
+                  Recall
+                </button>
+              }
+            </div>
+            <p>
+              {{ entry.army.at }} → {{ entry.army.order!.path.join(' → ') }} ·
+              {{ entry.army.order!.mode }}
+              @if (warningHours) {
+                <span class="danger"> · Enemy column ~{{ warningHours }}h</span>
+              }
+            </p>
+          </div>
+        }
+      }
+      @if (frame.joined?.length) {
+        @for (event of arrivals; track $index) {
+          @if (event.index === index) {
+            <div class="joined" [class.enemy]="!event.own" role="status">
+              <ico [name]="event.own ? 'ShieldPlus' : 'ShieldAlert'" />
+              {{ event.own ? 'Our reinforcements' : 'Enemy reinforcements' }} · {{ event.names }} ·
+              Hour {{ event.hour }}
+              @if (event.change) {
+                <b>Our power {{ event.change }}</b>
+              }
+            </div>
+          }
+        }
+      }
+      @if (
+        alert && latest && !(frame.joined?.length && alert === 'Forces in contact have changed.')
+      ) {
         <p class="alert" role="status">{{ alert }}</p>
       }
       <div class="history">
@@ -189,6 +279,19 @@
             [attr.aria-valuetext]="date(frame.hour)"
             (input)="seek(+$any($event.target).value)"
           />
+          @if (arrivals.length) {
+            <div class="events">
+              @for (event of arrivals; track $index) {
+                <button
+                  (click)="jump(event.index)"
+                  [class.enemy]="!event.own"
+                  [attr.aria-pressed]="event.index === index"
+                >
+                  <ico name="Flag" />H{{ event.hour }} · {{ event.names }} {{ event.change }}
+                </button>
+              }
+            </div>
+          }
         } @else {
           <p>First contact. Each exchange updates the balance of power.</p>
         }
@@ -323,7 +426,12 @@
               {{ count(trial.improvement) }} fewer casualties than your previous best.
             </p>
           } @else if (!victory) {
-            @if (g.ops.stores.shells) {
+            @if (trial.place === 'Poznań' && !arrivals.some(isFriendly)) {
+              <p>
+                Use Call reserves at first contact. Check the travel time, then protect your line
+                until the column arrives.
+              </p>
+            } @else if (g.ops.stores.shells) {
               <p>
                 A shell batch went unused. Try a barrage early to give your line 72 hours of extra
                 firepower.
@@ -349,6 +457,11 @@
           <button class="action" (click)="retry(true)">
             <ico name="Flag" />Play as {{ trial.side === 'DE' ? 'Poland' : 'Germany' }}
           </button>
+          @if (trial.place === 'Katowice') {
+            <button class="action" (click)="retry(false, 'Poznań')">
+              <ico name="Truck" />Next challenge · Poznań
+            </button>
+          }
           <button class="action" (click)="dismiss.emit('close')">Return to campaign</button>
         } @else {
           <p>{{ battle.cause }}</p>

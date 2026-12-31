@@ -113,6 +113,95 @@ button:hover:not(:disabled) {
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(336px, 32%);
+  &.concealed {
+    display: none;
+  }
+}
+nav,
+.reinforce,
+.joined,
+.events {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+nav {
+  background: #0b1721;
+  border-bottom: 1px solid var(--line);
+  padding: 0 18px;
+  button {
+    height: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+  }
+  button[aria-pressed='true'] {
+    border-color: var(--gold);
+    background: #edbf6320;
+  }
+  span {
+    font-size: 12px;
+    font-weight: 400;
+    color: #c8d0d6;
+  }
+}
+.reinforce,
+.incoming,
+.joined {
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.reinforce button {
+  color: var(--gold);
+  flex: none;
+}
+.reinforce p,
+.incoming p {
+  margin: 0;
+  font-size: 12px;
+}
+.incoming .split,
+.events {
+  flex-wrap: wrap;
+}
+.incoming b,
+.joined,
+.events button {
+  color: var(--friendly);
+}
+.incoming b {
+  margin-right: auto;
+}
+.incoming button,
+.events button {
+  padding: 6px 9px;
+  min-height: 34px;
+  font-size: 12px;
+}
+.events {
+  margin-top: 8px;
+  gap: 6px;
+}
+.joined,
+.events button[aria-pressed='true'] {
+  background: #74d1b511;
+}
+.joined.enemy,
+.events .enemy {
+  color: var(--hostile);
+}
+.events button[aria-pressed='true'] {
+  border-color: currentColor;
+}
+.joined {
+  font-size: 13px;
+  font-weight: 600;
+  flex-wrap: wrap;
+  b {
+    margin-left: auto;
+    color: var(--cream);
+  }
 }
 .field {
   min-width: 0;
@@ -270,11 +359,27 @@ button.primary:hover:not(:disabled) {
   padding: 16px 22px;
   font-size: 12px;
 }
+.practice {
+  display: flex;
+  background: #0b1721;
+  border-bottom: 1px solid var(--line);
+}
 .mission {
-  margin: 12px 16px;
-  padding: 10px 12px;
+  flex: 1;
+  padding: 7px 18px;
   background: #e9be6d0e;
   border-left: 3px solid var(--gold);
+  .split {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  strong {
+    font-size: 12px;
+    color: var(--friendly);
+  }
+  b {
+    font-size: 13px;
+  }
   &.won {
     border-color: var(--friendly);
     small {
@@ -421,6 +526,13 @@ select {
   border-top: 1px solid var(--line);
 }
 @media (max-width: 900px) {
+  nav span {
+    display: none;
+  }
+  nav {
+    padding: 0;
+    gap: 0;
+  }
   dialog {
     width: 100%;
     height: 100dvh;
@@ -455,6 +567,48 @@ select {
   }
 }
 @media (max-width: 720px) {
+  .practice {
+    display: block;
+  }
+  .mission {
+    padding: 6px 12px;
+  }
+  .mission p {
+    font-size: 12px;
+    margin-bottom: 0;
+  }
+  .mission small {
+    font-size: 10px;
+  }
+  .mission strong {
+    order: 1;
+    width: 100%;
+  }
+  nav {
+    padding: 0;
+    gap: 0;
+    button {
+      flex: 1;
+    }
+    span {
+      display: none;
+    }
+  }
+  .reinforce,
+  .incoming,
+  .joined {
+    padding: 8px 12px;
+  }
+  .reinforce button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .reinforce p {
+    font-size: 11px;
+  }
+  .incoming p {
+    margin-top: 4px;
+  }
   header {
     gap: 5px;
     padding: 9px 12px;
@@ -562,6 +716,47 @@ select {
   }
   p {
     margin: 4px 0 9px;
+  }
+}
+@media (min-width: 901px) and (max-height: 900px) {
+  header {
+    padding-block: 7px;
+  }
+  .landscape {
+    max-height: clamp(205px, calc(94dvh - 384px), 379px);
+    width: 100%;
+  }
+  battle-scene {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: auto;
+    aspect-ratio: 2.04;
+  }
+  .line {
+    padding-block: 5px 9px;
+    row-gap: 2px;
+  }
+  .time,
+  .incoming,
+  .reinforce {
+    padding-block: 7px;
+  }
+  .history {
+    padding-block: 9px;
+  }
+  aside {
+    padding-block: 14px;
+  }
+  .orders {
+    margin: 13px 0;
+    padding-top: 9px;
+  }
+}
+@media (max-width: 360px) {
+  .mobile-clock {
+    display: none;
   }
 }
 @media (max-height: 520px) {

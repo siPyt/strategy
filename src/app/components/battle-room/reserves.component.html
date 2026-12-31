@@ -1,0 +1,238 @@
+<div class="toolbar">
+  <button (click)="closePanel.emit(false)"><ico name="ArrowLeft" />Back to battle</button>
+  <small>Reserves · Clock paused</small>
+</div>
+@if (choice; as current) {
+  <div class="grid">
+    <section>
+      @if (map; as chart) {
+        <div class="map">
+          <svg
+            role="img"
+            [attr.aria-label]="'Reserve route from ' + current.army.at + ' to ' + battle.place"
+            viewBox="0 0 620 300"
+          >
+            <defs>
+              <pattern id="graticule" width="31" height="30" patternUnits="userSpaceOnUse">
+                <path d="M31 0H0V30" fill="none" stroke="#eef2cc" opacity=".18" />
+              </pattern>
+            </defs>
+            <g [attr.transform]="chart.transform">
+              @for (p of chart.sectors; track $index) {
+                <path
+                  [attr.class]="p.side"
+                  [attr.d]="p.path"
+                  [attr.transform]="'translate(' + p.shift + ' 0)'"
+                  stroke="#0d1c28"
+                  stroke-width="1.6"
+                  vector-effect="non-scaling-stroke"
+                />
+              }
+            </g>
+            <path
+              [attr.d]="chart.roads"
+              fill="none"
+              stroke="#d4d7bd"
+              stroke-width="1.6"
+              opacity=".26"
+            />
+            <rect width="620" height="300" fill="url(#graticule)" />
+            <path
+              [attr.d]="chart.route"
+              fill="none"
+              stroke="#101e28"
+              stroke-width="9"
+              stroke-linejoin="round"
+            />
+            <path
+              class="route"
+              [attr.d]="chart.route"
+              fill="none"
+              stroke="#ffd384"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-dasharray="10 10"
+            />
+            @for (p of chart.pins; track $index) {
+              <circle
+                [attr.cx]="p.x"
+                [attr.cy]="p.y"
+                [attr.r]="p.label ? 12 : 6"
+                fill="#10222a"
+                [attr.stroke]="$first ? '#99e4cf' : '#ffd384'"
+                stroke-width="3"
+              />
+              @if ($last) {
+                <circle [attr.cx]="p.x" [attr.cy]="p.y" r="5" fill="#ffd384" />
+              }
+              @if (p.label) {
+                <rect
+                  [attr.x]="p.tx - p.w / 2"
+                  [attr.y]="p.ty - 16"
+                  [attr.width]="p.w"
+                  height="32"
+                  fill="#11232e"
+                  rx="5"
+                />
+                <text text-anchor="middle" [attr.x]="p.tx" [attr.y]="p.ty + 6">{{ p.name }}</text>
+              }
+            }
+          </svg>
+          <div class="legend"><span>Friendly</span><span>Enemy</span><b>Planned route</b></div>
+        </div>
+      }
+      @if (preview; as p) {
+        <div class="route-name">{{ current.army.at }} → {{ p.plan.path.join(' → ') }}</div>
+        <div class="stats">
+          <div>
+            Distance<b>{{ count(p.plan.distance) }} km</b>
+          </div>
+          <div>
+            Travel time<b>{{ p.plan.hours }}h</b>
+          </div>
+          <div>
+            Fuel needed<b>{{ count(p.plan.fuel) }}</b>
+          </div>
+          <div>
+            Arrival morale<b>{{ p.plan.morale }}%</b>
+          </div>
+        </div>
+        <div class="projection">
+          <div class="summary">
+            <small>Our combat power at arrival</small
+            ><strong>{{ p.before.share }}% → {{ p.after.share }}%</strong>
+          </div>
+          <div class="bar">
+            <i [style.width.%]="p.after.share"></i><b [style.left.%]="p.before.share"></b>
+          </div>
+          <p>
+            @if (p.after.fronts > p.before.fronts) {
+              New approach · {{ p.after.fronts }} directions.
+            }
+            @if (p.after.combined > p.before.combined) {
+              Combined arms +{{ p.after.combined }}%.
+            }
+            Compares both lines with and without this column. Current strength and weather held
+            steady.
+          </p>
+        </div>
+      }
+    </section>
+    <aside>
+      <small>Available within three road legs</small>
+      <h2>Reinforce {{ battle.place }}</h2>
+      <div class="choices">
+        @for (option of choices; track option.army.id) {
+          <button
+            [attr.aria-pressed]="current === option"
+            [attr.aria-label]="'Preview ' + option.army.name"
+            (click)="choose($index)"
+          >
+            <span
+              >{{ option.army.name
+              }}<em>{{ option.army.at }} · {{ count(option.army.troops) }} troops</em></span
+            ><b>{{ option.routes[0].hours }}h</b>
+          </button>
+        }
+      </div>
+      @if (preview; as p) {
+        @if (warningHours ?? risk?.hours; as time) {
+          @let gap = time - p.plan.hours;
+          <div class="timing" [class.late]="gap < 0" role="status">
+            <div class="summary">
+              <small
+                ><ico name="Clock" /> {{ warningHours ? 'Second attack' : 'First break' }} · ~{{
+                  time
+                }}h</small
+              >
+              <b
+                >Arrive
+                {{ gap > 0 ? gap + 'h earlier' : gap < 0 ? -gap + 'h later' : 'the same hour' }}</b
+              >
+            </div>
+            @if (warningHours) {
+              <p>The Breslau column is approaching. Hold both approaches until help arrives.</p>
+            } @else if (risk) {
+              <p>
+                {{ risk.name }} ({{ risk.own ? 'our line' : 'enemy line' }}) may break first under
+                current conditions. Excludes new arrivals.
+              </p>
+            }
+          </div>
+        }
+      }
+      <label
+        >Travel
+        <select
+          aria-label="Reserve travel"
+          [value]="mode"
+          (change)="mode = $any($event.target).value; update()"
+        >
+          @for (route of current.routes; track route.mode) {
+            <option [value]="route.mode" [selected]="route.mode === mode">
+              {{ route.mode }} · {{ route.hours }}h
+            </option>
+          }
+        </select>
+      </label>
+      @if (preview; as p) {
+        @if (p.guards.length) {
+          <label
+            >Rear guard at {{ current.army.at }}
+            <select
+              aria-label="Reserve rear guard"
+              [value]="guard"
+              (change)="guard = $any($event.target).value; update()"
+            >
+              <option value="">Send the whole command</option>
+              @for (s of p.guards; track s.unit.code) {
+                <option [value]="s.unit.code" [selected]="guard === s.unit.code">
+                  Leave a {{ s.unit.level.toLowerCase() }} · {{ count(s.troops) }}
+                </option>
+              }
+            </select>
+          </label>
+        }
+        @if (!p.covered) {
+          <p class="warn">
+            <ico name="ShieldAlert" />No ready garrison will remain at {{ current.army.at }}.
+          </p>
+        } @else if (p.plan.guard; as guardUnit) {
+          <p>
+            {{ count(guardUnit.troops) }} troops stay at {{ current.army.at }}, even if you cancel
+            the march.
+          </p>
+        }
+        @if (p.plan.onFootAfter !== undefined) {
+          <p class="warn">
+            Fuel runs out after {{ p.plan.onFootAfter }}h. Time includes the rest on foot.
+          </p>
+        }
+        @if (p.plan.restHours) {
+          <p>Includes {{ p.plan.restHours }}h of rest.</p>
+        }
+        <button class="send" (click)="send()" aria-label="Dispatch reserve">
+          <ico name="MoveRight" />Dispatch {{ count(p.plan.army.troops) }} troops
+        </button>
+        <p>The column halts if the battle ends before it arrives.</p>
+      } @else {
+        <p class="warn">This route is no longer available. Choose a column again.</p>
+      }
+      @if (error) {
+        <p class="warn" role="alert">{{ error }}</p>
+      }
+    </aside>
+  </div>
+} @else {
+  <div class="empty">
+    <ico name="Binoculars" />
+    <h2>No reserves within reach</h2>
+    <p>
+      Look for an idle manual command within three road legs with 5,000 troops, at least 40% supply
+      and 35% morale. Formations on duty remain at their posts.
+    </p>
+    @if (remaining < 1000) {
+      <p>Only columns able to arrive within the remaining {{ remaining }} hours qualify.</p>
+    }
+  </div>
+}

@@ -22,7 +22,7 @@ import { battlegrounds } from '../../components/battlegrounds/battlegrounds';
 import { DrillComponent } from '../../components/battlegrounds/drill.component';
 import { BattleRoomComponent } from '../../components/battle-room/battle-room.component';
 import { battleWatch } from '../../services/battle-room.service';
-import { BattleTrial, TrialSide } from '../../services/battle-trial.service';
+import { BattleTrial, TrialPlace, TrialSide } from '../../services/battle-trial.service';
 import { DrillOrder } from '../../models/field-drills';
 import { Exercise, FieldDrill } from '../../services/drill.service';
 import { recordDrill, suspendCampaign, takeSuspendedCampaign } from '../../services/drill-storage';
@@ -622,8 +622,8 @@ export class GamePage implements OnInit, OnDestroy {
   }
   room?: Battle;
   trial?: BattleTrial;
-  startTrial(side: TrialSide = 'DE') {
-    this.trial = new BattleTrial(this.atlas, side);
+  startTrial(side: TrialSide = 'DE', place: TrialPlace = 'Katowice') {
+    this.trial = new BattleTrial(this.atlas, side, place);
     this.openBattle(this.trial.battle);
   }
   roomAlert = '';
@@ -661,7 +661,14 @@ export class GamePage implements OnInit, OnDestroy {
     } else if (destination === 'map') this.locate({ key: battle.place, layer: 'Political' });
   }
   advanceBattle(hours: number) {
-    if (this.trial) return this.trial.advance(hours);
+    if (this.trial) {
+      this.roomAlert = '';
+      for (let i = 0; i < hours && !this.trial.result; i++) {
+        this.trial.advance(1);
+        if (this.trial.battle.history.at(-1)?.joined?.length) break;
+      }
+      return;
+    }
     const battle = this.room;
     if (!battle || battle.result !== 'Engaged') return;
     this.roomAlert = '';

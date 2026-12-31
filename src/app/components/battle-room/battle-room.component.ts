@@ -11,7 +11,9 @@ import {
   ViewChild,
 } from '@angular/core';
 import { Battle, BattleSample, Game } from '../../models/game.types';
-import type { BattleTrial, TrialSide } from '../../services/battle-trial.service';
+import type { BattleTrial, TrialPlace, TrialSide } from '../../services/battle-trial.service';
+import { inbound, recallReserve } from '../../services/battle-reserves.service';
+import { ReservesComponent } from './reserves.component';
 import {
   battleSamples,
   FieldDecision,
@@ -24,7 +26,7 @@ import { BattleSceneComponent } from './battle-scene.component';
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'battle-room',
-  imports: [Icon, BattleSceneComponent],
+  imports: [Icon, BattleSceneComponent, ReservesComponent],
   templateUrl: './battle-room.component.html',
   styleUrl: './battle-room.component.scss',
 })
@@ -34,7 +36,7 @@ export class BattleRoomComponent implements OnChanges, AfterViewInit, OnDestroy 
   @Input({ required: true }) hour!: number;
   @Input() alert = '';
   @Input() trial?: BattleTrial;
-  @Output() restart = new EventEmitter<TrialSide>();
+  @Output() restart = new EventEmitter<{ side: TrialSide; place: TrialPlace }>();
   @Output() advance = new EventEmitter<number>();
   @Output() changed = new EventEmitter<void>();
   @Output() dismiss = new EventEmitter<'close' | 'report' | 'map'>();
@@ -46,6 +48,14 @@ export class BattleRoomComponent implements OnChanges, AfterViewInit, OnDestroy 
   pace = 3;
   replaying = false;
   confirmHalt = false;
+  reserves = false;
+  warningHours?: number;
+  recallId = '';
+  approaching: ReturnType<typeof inbound> = [];
+  arrivals: { hour: number; index: number; names: string; own: boolean; change: string }[] = [];
+  readonly places: TrialPlace[] = ['Katowice', 'Poznań'];
+  readonly unlimited = Infinity;
+  readonly isFriendly = (event: { own: boolean }) => event.own;
   feedback = '';
   forecast?: ReturnType<typeof fieldForecast>;
   private timer?: number;
@@ -67,13 +77,44 @@ export class BattleRoomComponent implements OnChanges, AfterViewInit, OnDestroy 
   get victory() {
     return this.trial ? this.trial.result === 'Objective secured' : this.battle.result === 'Won';
   }
-  retry(swap = false) {
+  retry(swap = false, place?: TrialPlace) {
     if (!this.trial) return;
     this.pause();
     this.focus = this.feedback = '';
     this.confirmHalt = false;
     this.room.nativeElement.scrollTop = 0;
-    this.restart.emit(swap ? (this.trial.side === 'DE' ? 'PL' : 'DE') : this.trial.side);
+    this.reserves = false;
+    this.restart.emit({
+      side: swap ? (this.trial.side === 'DE' ? 'PL' : 'DE') : this.trial.side,
+      place: place ?? this.trial.place,
+    });
+  }
+  openReserves() {
+    this.pause();
+    this.feedback = '';
+    this.confirmHalt = false;
+    this.reserves = true;
+    this.room.nativeElement.scrollTop = 0;
+  }
+  closeReserves(sent = false) {
+    this.reserves = false;
+    this.room.nativeElement.scrollTop = 0;
+    if (sent) {
+      this.refresh();
+      this.changed.emit();
+    }
+  }
+  recall(id: string) {
+    this.pause();
+    if (this.recallId !== id) {
+      this.recallId = id;
+      return;
+    }
+    this.recallId = '';
+    const error = recallReserve(this.g, this.battle, id);
+    this.feedback = error || this.g.log[0].message;
+    this.refresh();
+    if (!error) this.changed.emit();
   }
   get own() {
     return this.battle.attacking ? this.frame.attack : this.frame.defense;
@@ -111,6 +152,10 @@ export class BattleRoomComponent implements OnChanges, AfterViewInit, OnDestroy 
       Math.max(1, this.battle.last - this.battle.start)
     );
   }
+  jump(index: number) {
+    this.seek(index);
+    this.room.nativeElement.scrollTop = 0;
+  }
   side(own: boolean) {
     const ids = new Set(
       this.battle.forces
@@ -120,10 +165,29 @@ export class BattleRoomComponent implements OnChanges, AfterViewInit, OnDestroy 
     return [...ids].map((id) => this.g.countries[id]?.name ?? id).join(' + ');
   }
   ngOnChanges() {
+    this.warningHours = this.trial?.warningHours;
     if (this.finished && this.room) this.room.nativeElement.scrollTop = 0;
     this.samples = battleSamples(this.battle);
     this.index = this.samples.length - 1;
-    if (this.alert || this.finished) this.watching = false;
+    this.arrivals = this.samples.flatMap((sample, index) => {
+      if (!sample.joined?.length) return [];
+      const forces = this.battle.forces.filter((f) => sample.joined!.includes(f.id));
+      const previous = this.samples[index - 1];
+      const share = (p: BattleSample) => (this.battle.attacking ? p.share : 100 - p.share);
+      const change =
+        previous?.hour === sample.hour - 1 ? share(previous) + '% → ' + share(sample) + '%' : '';
+      return [true, false].flatMap((own) => {
+        const names = forces
+          .filter((f) => (f.attacking === this.battle.attacking) === own)
+          .map((f) => f.name)
+          .join(', ');
+        return names
+          ? [{ hour: sample.hour - this.battle.start + 1, index, names, own, change }]
+          : [];
+      });
+    });
+    this.recallId = '';
+    if (this.alert || this.finished || this.frame.joined?.length) this.watching = false;
     this.refresh();
   }
   ngAfterViewInit() {
@@ -145,6 +209,7 @@ export class BattleRoomComponent implements OnChanges, AfterViewInit, OnDestroy 
     this.room.nativeElement.close();
   }
   private refresh() {
+    this.approaching = this.finished ? [] : inbound(this.g, this.battle);
     this.forecast = this.finished ? undefined : fieldForecast(this.g, this.battle, this.focus);
     this.focus = this.forecast?.selected.id ?? '';
   }
@@ -197,6 +262,7 @@ export class BattleRoomComponent implements OnChanges, AfterViewInit, OnDestroy 
     if (!error) this.changed.emit();
   }
   keys(e: KeyboardEvent) {
+    if (this.reserves) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
     if (e.key === '.' || e.key === '>') {
       e.preventDefault();

@@ -229,7 +229,7 @@
               <button aria-label="Review campaign objectives" (click)="reviewObjective()">
                 <ico name="Target" /><span>{{ directives[g.player][0] }}</span>
               </button>
-              <button class="trial" (click)="startTrial()" title="Practice the battle of Katowice">
+              <button class="trial" (click)="startTrial()" title="Practice at Katowice or Poznań">
                 <ico name="Swords" /> Quick battle
               </button>
             </div>
@@ -2387,7 +2387,7 @@
         [hour]="trial?.game?.hour ?? g.hour"
         [alert]="roomAlert"
         (advance)="advanceBattle($event)"
-        (restart)="startTrial($event)"
+        (restart)="startTrial($event.side, $event.place)"
         (changed)="!trial && (revision = revision + 1)"
         (dismiss)="closeBattle($event)"
       />

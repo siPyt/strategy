@@ -8,12 +8,22 @@ Germany's five opening marches into Poland are optional when you play Germany.
 
 ## Play a quick battle
 
-Choose **Quick battle** on the opening map or in **Battles**. At Katowice,
-Germany has 48 hours to win with fewer than 8,000 casualties. Switch sides
-with the flag to hold for 100 hours as Poland with fewer than 18,000 losses.
-You have one batch of shells and can change stance as the fight unfolds.
-Retry and compare the results without changing your campaign or saves.
-The lowest casualty count for a successful run on each side is kept locally.
+Choose **Quick battle** on the opening map or in **Battles**. Select the
+sector at the top and use the flag to switch sides. Each exercise gives
+you one batch of shells. Retry without changing the campaign or its saves.
+The game keeps the lowest successful casualty count for each side and
+sector on this device.
+
+| Exercise | Germany | Poland |
+| --- | --- | --- |
+| Katowice · First contact | Win within 48h, under 8,000 casualties | Hold for 100h, under 18,000 casualties |
+| Poznań · Race for relief | Win within 72h, under 16,000 casualties | Hold for 54h, under 23,000 casualties |
+
+At **Poznań**, choose **Call reserves** to bring in one extra column.
+As Germany, compare the faster armored corps with the infantry from
+Breslau. Check how firing the barrage changes the time your spearhead
+can hold. As Poland, a second attack is already on its way from Breslau.
+Compare its arrival with the time your own relief column needs.
 
 ## Command a campaign battle
 
@@ -28,6 +38,27 @@ Select a formation, then choose a stance to give the order immediately.
 hours at a time. Watch stops on a change of forces, a new low-morale warning
 or battle resolution. Scrub the timeline or replay a finished engagement
 with the campaign paused. Older records retain their original level of detail.
+
+### Call reserves
+
+In a live campaign battle, **Call reserves** looks up idle, manually
+controlled formations within three road legs. They need at least 5,000
+troops, 35% morale and 40% supply. Troops on duty keep their assignments.
+Select a command to see the route, travel time, fuel, projected morale and
+change in combat power. Compare movement modes and consider leaving a
+rear guard before choosing **Dispatch**.
+
+The **first break** estimate runs up to 96 hours of combat with the forces
+already in contact. It uses midpoint damage rolls, current weather and
+existing support. New orders, withdrawals and arrivals can change the
+result. The power comparison uses today's line strength with and without
+the new column at its estimated arrival time.
+
+You can recall a reserve in transit. The column halts in its current sector.
+Fuel already spent stays spent and any detached guard remains in place.
+If the battle ends before relief arrives, the reserve halts automatically.
+On contact, watch pauses and the timeline records who joined. Select a
+flag below the graph to review the change in combat power that hour.
 
 ## Follow a campaign objective
 

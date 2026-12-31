@@ -115,6 +115,7 @@ export interface Battle {
   history: BattleSample[];
 }
 export interface BattleSample {
+  joined?: string[];
   stance?: Stance;
   hour: number;
   share: number;
@@ -426,6 +427,8 @@ export type FieldOrder =
     }
   | { kind: 'withdraw'; site: string; to: string; threshold: 25 | 40 | 55; finish?: number };
 export interface Order {
+  /** En route to an existing battle. Released on contact or when the battle ends. */
+  battleStart?: number;
   after?: FieldOrder;
   followThrough?: string;
   barrageOnContact?: boolean;

@@ -1,3 +1,16 @@
+# 2026.12.30-00004 · 30 December 2026
+
+R31 lets players call reserves from a live battle. Compare the route,
+time to contact, estimated first break and combat power before issuing
+a march. Keep a guard at the origin, recall the column or take command
+when it arrives. The timeline records arrivals and the change in power.
+Added Race for relief at Poznań with separate attack and defense goals.
+Reworked the battle layout for smaller displays and updated the field
+manual. Tested dispatch, saves, fuel shortages, route closures, recall,
+early battle resolution and both exercises. Followed the shared global,
+TypeScript and Angular guides with the Expert Prompt Engineer, JavaScript
+Game Developer and UI/UX Designer personas.
+
 # 2026.12.30-00003 · 30 December 2026
 
 R30 opens live battles from the map and contact alerts. Compare losses,
