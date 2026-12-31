@@ -84,6 +84,8 @@ export class StaffComponent {
     );
   }
   @Output() dismiss = new EventEmitter<void>();
+  @Output() viewBattle = new EventEmitter<Battle>();
+  @Output() practiceBattle = new EventEmitter<void>();
   @Output() locate = new EventEmitter<Locate>();
   @Output() changed = new EventEmitter<string>();
   @Output() switch = new EventEmitter<Desk>();
@@ -102,7 +104,7 @@ export class StaffComponent {
   readonly count = (n: number) => Math.round(n).toLocaleString('en-US');
   readonly resources = Object.entries(resources);
   readonly date = (h: number) => new Date(Date.UTC(1939, 8, 1, 6 + h)).toUTCString().slice(5, 22);
-  selected = 0;
+  @Input() selected = 0;
   hostileOnly = false;
   get ops() {
     return this.g.ops;

@@ -6,6 +6,29 @@ The game starts paused on 1 September 1939, with **Medium** difficulty and
 while playing, or choose a nation to start again. Your troops wait for orders.
 Germany's five opening marches into Poland are optional when you play Germany.
 
+## Play a quick battle
+
+Choose **Quick battle** on the opening map or in **Battles**. At Katowice,
+Germany has 48 hours to win with fewer than 8,000 casualties. Switch sides
+with the flag to hold for 100 hours as Poland with fewer than 18,000 losses.
+You have one batch of shells and can change stance as the fight unfolds.
+Retry and compare the results without changing your campaign or saves.
+The lowest casualty count for a successful run on each side is kept locally.
+
+## Command a campaign battle
+
+Select a battle marker, the first-contact alert or **Battles → Command battle**.
+Your side is always on the left. The scene illustrates the terrain, weather
+and forces in contact. The speaker enables optional battlefield sound.
+The line shows each side's share of combat power. The stance table estimates
+the next hour's losses using current conditions and the midpoint damage roll.
+Select a formation, then choose a stance to give the order immediately.
+
+**Watch battle** advances the whole campaign. You can also step one or six
+hours at a time. Watch stops on a change of forces, a new low-morale warning
+or battle resolution. Scrub the timeline or replay a finished engagement
+with the campaign paused. Older records retain their original level of detail.
+
 ## Follow a campaign objective
 
 Select the campaign title under the map detail controls at the start, or open

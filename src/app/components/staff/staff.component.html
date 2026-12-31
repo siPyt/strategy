@@ -151,6 +151,9 @@
           </div>
         }
         @case ('Battles') {
+          <button class="outline" (click)="practiceBattle.emit()">
+            <ico name="Swords" />Quick battle · Practice at Katowice
+          </button>
           <div class="stats">
             <span
               >Active<b>{{ fighting }}</b></span
@@ -182,6 +185,10 @@
                   {{ b.last === b.start ? 'hour' : 'hours' }}</small
                 >
                 <h2>{{ b.place }}</h2>
+                <button class="outline" (click)="viewBattle.emit(b)">
+                  <ico [name]="b.result === 'Engaged' ? 'Swords' : 'RotateCcw'" />
+                  {{ b.result === 'Engaged' ? 'Command battle' : 'Replay battle' }}
+                </button>
                 @if (b.cause) {
                   <p class="cause">{{ b.cause }}</p>
                 }

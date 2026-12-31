@@ -941,6 +941,15 @@ article small {
 .toast-bar > button:first-child {
   text-align: left;
 }
+.contact {
+  font: 600 19px var(--display);
+  line-height: 1.05;
+  padding-block: 3px;
+  sub {
+    color: var(--cream);
+    font: 500 12px var(--body);
+  }
+}
 .resume-pill {
   flex: none;
   padding: 4px 10px;
@@ -1263,6 +1272,18 @@ article small {
   }
 }
 .levels .directive {
+  button.trial {
+    flex: none;
+    gap: 4px;
+    font-weight: 600;
+    background: linear-gradient(#f1d8a3, #d6ad6a);
+    color: var(--ink);
+    padding-inline: 7px;
+    white-space: nowrap;
+    &:hover {
+      background: #f6dfad;
+    }
+  }
   position: absolute;
   display: flex;
   inset: calc(100% + 6px) -1px auto;

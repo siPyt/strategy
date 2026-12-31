@@ -20,6 +20,9 @@ import { BeforeYouBeginComponent } from '../../components/manual/intro.component
 import { BattlegroundsComponent } from '../../components/battlegrounds/battlegrounds.component';
 import { battlegrounds } from '../../components/battlegrounds/battlegrounds';
 import { DrillComponent } from '../../components/battlegrounds/drill.component';
+import { BattleRoomComponent } from '../../components/battle-room/battle-room.component';
+import { battleWatch } from '../../services/battle-room.service';
+import { BattleTrial, TrialSide } from '../../services/battle-trial.service';
 import { DrillOrder } from '../../models/field-drills';
 import { Exercise, FieldDrill } from '../../services/drill.service';
 import { recordDrill, suspendCampaign, takeSuspendedCampaign } from '../../services/drill-storage';
@@ -27,6 +30,7 @@ import type { Destination } from '../../components/manual/topics';
 import {
   Action,
   Atlas,
+  Battle,
   Game,
   Army,
   Fleet,
@@ -253,6 +257,7 @@ const fmtNumber = new Intl.NumberFormat('en-US');
     BeforeYouBeginComponent,
     BattlegroundsComponent,
     DrillComponent,
+    BattleRoomComponent,
   ],
   templateUrl: './game.page.html',
   styleUrl: './game.page.scss',
@@ -615,6 +620,67 @@ export class GamePage implements OnInit, OnDestroy {
   get activeBattles() {
     return this.g.ops.battles.filter((b) => b.result === 'Engaged').length;
   }
+  room?: Battle;
+  trial?: BattleTrial;
+  startTrial(side: TrialSide = 'DE') {
+    this.trial = new BattleTrial(this.atlas, side);
+    this.openBattle(this.trial.battle);
+  }
+  roomAlert = '';
+  reportIndex = 0;
+  get newContact() {
+    return this.pausedByAlert && !this.speed && !this.desk && !this.dialog && !this.plan
+      ? this.g.ops.battles.find(
+          (b) =>
+            b.start === this.g.hour &&
+            b.result === 'Engaged' &&
+            this.notice.includes(' at ' + b.place + '.'),
+        )
+      : undefined;
+  }
+  openBattle(source: Battle | string) {
+    const battle =
+      typeof source === 'string'
+        ? this.g.ops.battles.find((b) => b.place === source && b.result === 'Engaged')
+        : source;
+    if (!battle) return;
+    this.speed = 0;
+    this.desk = undefined;
+    this.notice = this.roomAlert = '';
+    this.pausedByAlert = false;
+    this.room = battle;
+  }
+  closeBattle(destination: 'map' | 'report' | 'close') {
+    const battle = this.room;
+    this.room = undefined;
+    this.trial = undefined;
+    if (!battle) return;
+    if (destination === 'report') {
+      this.showDesk('Battles');
+      this.reportIndex = Math.max(0, this.g.ops.battles.indexOf(battle));
+    } else if (destination === 'map') this.locate({ key: battle.place, layer: 'Political' });
+  }
+  advanceBattle(hours: number) {
+    if (this.trial) return this.trial.advance(hours);
+    const battle = this.room;
+    if (!battle || battle.result !== 'Engaged') return;
+    this.roomAlert = '';
+    const before = battleWatch(this.g, battle);
+    for (let i = 0; i < hours && battle.result === 'Engaged'; i++) {
+      const hour = this.g.hour;
+      this.notice = '';
+      this.stepClock(1);
+      if (this.dialog || this.drill?.result) {
+        this.room = undefined;
+        break;
+      }
+      const after = battleWatch(this.g, battle);
+      if (this.g.hour === hour || this.notice || after.signature !== before.signature) {
+        this.roomAlert = this.notice || (battle.result === 'Engaged' ? after.message : '');
+        break;
+      }
+    }
+  }
   get destinations() {
     return Object.values(this.g.land)
       .filter(
@@ -661,6 +727,7 @@ export class GamePage implements OnInit, OnDestroy {
     this.map.fitRoute(centerline(this.g.land[path[i]], this.g.land[path[i + 1]]));
   }
   showDesk(d: Desk, targetFocus?: Directive) {
+    this.reportIndex = 0;
     this.objectiveFocus = '';
     if (d === 'Briefing') this.speed = 0;
     if (d === 'Council') {
@@ -1743,6 +1810,8 @@ export class GamePage implements OnInit, OnDestroy {
     this.begin(next);
   }
   begin(g: Game) {
+    this.room = undefined;
+    this.trial = undefined;
     this.pausedByAlert = false;
     this.rules = { difficulty: g.difficulty, pace: g.pace };
     this.grandFocus = undefined;
@@ -1833,7 +1902,10 @@ export class GamePage implements OnInit, OnDestroy {
     this.notice = message;
     this.retreatNotice = retreat;
     clearTimeout(this.dismiss);
-    this.dismiss = window.setTimeout(() => (this.notice = ''), retreat ? 12000 : 3600);
+    this.dismiss = window.setTimeout(
+      () => (this.notice = ''),
+      retreat || this.newContact ? 12000 : 3600,
+    );
   }
   refresh(message?: string) {
     this.revision++;
@@ -1998,7 +2070,7 @@ export class GamePage implements OnInit, OnDestroy {
       !this.mode &&
       !quick
     ) {
-      this.showDesk('Battles');
+      this.openBattle(battle);
       return;
     }
     if (this.pickingFront) {
@@ -2202,6 +2274,7 @@ export class GamePage implements OnInit, OnDestroy {
     this.refresh(error);
   }
   @HostListener('window:keydown', ['$event']) keys(e: KeyboardEvent) {
+    if (this.room) return;
     if (
       this.manual !== undefined ||
       this.series !== undefined ||

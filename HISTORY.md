@@ -1,3 +1,15 @@
+# 2026.12.30-00003 · 30 December 2026
+
+R30 opens live battles from the map and contact alerts. Compare losses,
+change stance, call in support or break off an attack. Watch pauses for
+reinforcements and low morale. The animated field and replay show how
+orders, weather and losses shaped the fight. Added optional battlefield
+audio with the Sound skill. Quick battle lets players attack or defend
+Katowice, retry and keep a personal best without affecting campaign saves.
+Tested both sides, changing orders mid-battle and replaying saved battles.
+Followed the shared global, TypeScript and Angular guides with the Expert
+Prompt Engineer, JavaScript Game Developer and UI/UX Designer personas.
+
 # 2026.12.30-00002 · 30 December 2026
 
 R29 resolves counterattacks against exposed approaches before either side

@@ -1,6 +1,7 @@
 import {
   Army,
   Battle,
+  BattleLine,
   Game,
   Province,
   Terrain,
@@ -195,6 +196,18 @@ export function deployment(
 }
 type Line = ReturnType<typeof deployment>['line'];
 
+function sampleLine(line: Line, hour: number): BattleLine {
+  const committed = line.reduce((n, t) => n + t.committed, 0);
+  return {
+    committed,
+    morale: Math.round(
+      line.reduce((n, t) => n + t.committed * t.a.morale, 0) / Math.max(1, committed),
+    ),
+    armor: line.some((t) => armored(t.a)),
+    barrage: line.some((t) => t.a.supportUntil > hour),
+  };
+}
+
 function encounter(g: Game, p: Province, line: Line, fronts: number) {
   const own = line.find((t) => t.a.nation === g.player);
   if (!own) return;
@@ -360,10 +373,25 @@ function encounter(g: Game, p: Province, line: Line, fronts: number) {
     attackers: losses(true),
     defenders: losses(false),
     fronts,
+    weather: p.weather,
+    stance: ours.length === 1 ? ours[0].a.stance : undefined,
+    attack: sampleLine(attack, g.hour),
+    defense: sampleLine(defenses, g.hour),
   };
-  // Store the first hour, six-hour intervals and the latest field report.
+  // Preserve turning points between scheduled six-hour reports.
   const last = record.history.at(-1);
-  if (last && (last.hour - record.start) % 6 !== 0) record.history.pop();
+  const previous = record.history.at(-2);
+  if (
+    last &&
+    previous &&
+    (last.hour - record.start) % 6 !== 0 &&
+    last.fronts === previous.fronts &&
+    last.weather === previous.weather &&
+    last.stance === previous.stance &&
+    last.attack?.barrage === previous.attack?.barrage &&
+    last.defense?.barrage === previous.defense?.barrage
+  )
+    record.history.pop();
   record.history.push(point);
   if (record.history.length > 80) record.history.splice(1, 1);
   return record;
@@ -374,6 +402,31 @@ export function attackShare(b: Battle) {
   return Math.round(
     (100 * b.forces.reduce((n, f) => n + (f.attacking ? f.power : 0), 0)) / Math.max(1, total),
   );
+}
+
+// The staff estimate uses a midpoint roll and never advances the campaign RNG.
+export function incomingFire(
+  g: Game,
+  { a, committed, power }: Pick<Line[number], 'a' | 'committed' | 'power'>,
+  lineSize: number,
+  firepower: number,
+  roll: number,
+) {
+  const risk = a.stance === 'Assault' ? 1.24 : a.stance === 'Cautious' ? 0.78 : 1;
+  const incoming = firepower / Math.max(1, lineSize);
+  const protection = Math.max(0.08, power / Math.max(1, committed));
+  const stress = incoming / protection;
+  const exposure = combatRate(g) * committed;
+  const pressure = exposure / Math.max(1, a.troops);
+  const loss = Math.min(
+    a.troops,
+    Math.ceil(
+      exposure *
+        Math.min(0.07, ((0.00155 * incoming) / Math.sqrt(protection)) * (0.9 + roll * 0.2) * risk),
+    ),
+  );
+
+  return { loss, pressure, exposure, stress };
 }
 
 export function fight(g: Game, p: Province, attackers: Army[], defenders: Army[]) {
@@ -405,21 +458,12 @@ export function fight(g: Game, p: Province, attackers: Army[], defenders: Army[]
   for (const { a, committed, attacking, power, breakdown } of lines) {
     const own = attacking ? attack : defense,
       opponent = attacking ? defense : attack;
-    const risk = a.stance === 'Assault' ? 1.24 : a.stance === 'Cautious' ? 0.78 : 1;
-    const incoming = opponent.power / Math.max(1, own.committed);
-    const protection = Math.max(0.08, power / Math.max(1, committed));
-    const stress = incoming / protection;
-    const exposure = combatRate(g) * committed;
-    const pressure = exposure / Math.max(1, a.troops);
-    const loss = Math.min(
-      a.troops,
-      Math.ceil(
-        exposure *
-          Math.min(
-            0.07,
-            ((0.00155 * incoming) / Math.sqrt(protection)) * (0.9 + chance(g) * 0.2) * risk,
-          ),
-      ),
+    const { loss, pressure, exposure, stress } = incomingFire(
+      g,
+      { a, committed, power },
+      own.committed,
+      opponent.power,
+      chance(g),
     );
     if (armored(a)) wears.set(a.nation, (wears.get(a.nation) ?? 0) + exposure / 300000);
     a.fighting = true;

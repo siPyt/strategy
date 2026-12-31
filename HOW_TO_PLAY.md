@@ -560,8 +560,12 @@ Press **F1 → Movement & battle videos**. Choose a lesson and press Play. Use *
 ![Video Walkthrough · Frontage & 2-Army Flanking](src/assets/demos/flank.svg)
 
 1. Open Battles and choose an engagement. Review its cause, approaches, committed forces and power history. Expand each command to see losses and readiness.
-2. Under clear skies one approach fits 180,000 troops per side on plains or 65,000 in mountains. Fog and blizzards cut frontage by 20%. Excess troops stay behind the line.
-3. Coordinate attacks from different neighboring sectors. Each approach needs at least 2,500 troops and 5% of attacking strength to count. Two qualifying approaches give a 35% attack bonus.
+2. Choose Quick battle to practice at Katowice. Win in 48 hours as Germany or hold for 100 hours as Poland. Stay below the casualty limit. Use the flag to switch sides and the circular arrow to restart. Your campaign stays paused and unchanged.
+3. For a campaign engagement, select the battle marker or choose Command battle in its report. Your line is on the left. Compare estimated casualties for the next hour. Select a stance to apply it to the chosen formation, or spend supplies on artillery or a river crossing.
+4. Watch battle advances the entire campaign. Choose 1, 3 or 6 hours per step, or advance manually. Watch pauses when the forces change or a formation falls to 30% morale. Troops break below 15%. The speaker turns on optional battlefield sound.
+5. Drag the timeline to review earlier exchanges. Replay uses recorded samples and never advances the clock. Return to live to give orders again. The illustration represents the forces and conditions, not exact troop positions.
+6. Under clear skies one approach fits 180,000 troops per side on plains or 65,000 in mountains. Fog and blizzards cut frontage by 20%. Excess troops stay behind the line.
+7. Coordinate attacks from different neighboring sectors. Each approach needs at least 2,500 troops and 5% of attacking strength to count. Two qualifying approaches give a 35% attack bonus.
 
 > Forces arriving in the same hour join a single exchange. Crossing a river normally reduces attack power by 22%. A pontoon train cancels that penalty.
 

@@ -1,0 +1,401 @@
+<dialog
+  #room
+  aria-labelledby="battle-title"
+  (cancel)="$event.preventDefault(); dismiss.emit('close')"
+  (keydown)="keys($event)"
+>
+  <header>
+    <div class="insignia"><ico [name]="battle.attacking ? 'Swords' : 'Shield'" /></div>
+    <div class="title">
+      <small
+        >{{ battle.attacking ? 'Offensive' : 'Defense' }} · Hour {{ frame.hour - battle.start + 1
+        }}<span class="mobile-clock"> · {{ date(frame.hour).slice(-5) }}</span></small
+      >
+      <h1 id="battle-title">Battle of {{ battle.place }}</h1>
+    </div>
+    <div class="stamp">
+      <small>{{ live ? (watching ? 'In progress' : 'Clock paused') : 'Battle record' }}</small>
+      <strong>{{ date(frame.hour) }}</strong>
+    </div>
+    <button
+      aria-label="Battlefield sound"
+      [attr.aria-pressed]="(scene && scene.sound) || false"
+      title="Battlefield sound"
+      (click)="scene.toggleSound()"
+    >
+      <ico [name]="scene && scene.sound ? 'Volume2' : 'VolumeX'" />
+    </button>
+    @if (trial) {
+      <button (click)="retry(true)" aria-label="Switch sides" title="Restart on the other side">
+        <ico name="Flag" /><span>Switch sides</span>
+      </button>
+      <button (click)="retry()" aria-label="Retry battle" title="Retry battle">
+        <ico name="RotateCcw" /><span>Retry</span>
+      </button>
+    } @else {
+      <button (click)="dismiss.emit('report')" aria-label="Battle report" title="Battle report">
+        <ico name="BookOpen" /><span>Report</span>
+      </button>
+      <button
+        (click)="dismiss.emit('map')"
+        aria-label="Locate battle on map"
+        title="Locate battle on map"
+      >
+        <ico name="LocateFixed" /><span>Map</span>
+      </button>
+    }
+    <button autofocus aria-label="Close battle" (click)="dismiss.emit('close')">
+      <ico name="X" />
+    </button>
+  </header>
+  <div class="workspace">
+    <section class="field">
+      <div class="landscape">
+        <battle-scene
+          [place]="battle.place"
+          [terrain]="g.land[battle.place].terrain"
+          [river]="!!battle.river"
+          [sample]="frame"
+          [attacking]="battle.attacking"
+          [ended]="latest && finished"
+        />
+        <div class="terrain">
+          <span
+            ><ico name="Mountain" />{{ g.land[battle.place].terrain }}
+            {{ frame.weather ? ' · ' + frame.weather : '' }}</span
+          >
+          <span
+            >{{ battle.river ? battle.river + ' · ' : '' }}{{ frame.fronts }}
+            {{ frame.fronts === 1 ? 'approach' : 'approaches' }}</span
+          >
+        </div>
+        @if (latest && finished) {
+          <div class="outcome" [class.victory]="victory" role="status">
+            <ico [name]="victory ? 'Medal' : 'Flag'" />
+            <strong>{{
+              trial?.result ||
+                (victory ? 'Battle won' : battle.result === 'Lost' ? 'Battle lost' : 'Disengaged')
+            }}</strong>
+          </div>
+        }
+        <div class="balance">
+          <div class="labels">
+            <strong>{{ side(true) }}</strong><b>{{ share }}%</b>
+            <b class="enemy">{{ 100 - share }}%</b><strong>{{ side(false) }}</strong>
+          </div>
+          <div
+            class="meter"
+            role="img"
+            [attr.aria-label]="'Our share of combat power ' + share + '%'"
+          >
+            <i [style.width.%]="share"></i>
+          </div>
+        </div>
+      </div>
+      <div class="line">
+        <b>{{ count(losses) }}</b><span>Casualties</span><b>{{ count(enemyLosses) }}</b>
+        @if (own && enemy) {
+          <b>{{ count(own.committed) }}</b><span>Troops in line</span
+          ><b>{{ count(enemy.committed) }}</b>
+          <b [class.danger]="own.morale <= 30">{{ own.morale }}%</b><span>Line morale</span
+          ><b [class.danger]="enemy.morale <= 30">{{ enemy.morale }}%</b>
+        }
+      </div>
+      <div class="time">
+        @if (live) {
+          <button class="primary" (click)="toggle()">
+            <ico [name]="watching ? 'Pause' : 'Play'" />{{ watching ? 'Pause' : 'Watch battle' }}
+          </button>
+          <button (click)="step(1)" aria-label="Advance battle one hour">+1h</button>
+          <button (click)="step(6)" aria-label="Advance battle six hours">+6h</button>
+          <select
+            class="pace"
+            aria-label="Watch speed"
+            title="Campaign hours per step"
+            (change)="pace = +$any($event.target).value"
+          >
+            @for (rate of [1, 3, 6]; track rate) {
+              <option [value]="rate" [selected]="pace === rate">{{ rate }}×</option>
+            }
+          </select>
+          <span>{{
+            trial
+              ? 'Practice · Campaign paused'
+              : watching
+                ? 'Campaign running'
+                : 'Advances the campaign'
+          }}</span>
+        } @else {
+          <button class="primary" (click)="toggle()" [disabled]="samples.length < 2">
+            <ico [name]="replaying ? 'Pause' : 'RotateCcw'" />{{
+              replaying ? 'Pause replay' : 'Replay'
+            }}
+          </button>
+          @if (!latest) {
+            <button (click)="seek(samples.length - 1)">
+              {{ finished ? 'Final report' : 'Return to live' }}
+            </button>
+          }
+          <span>Campaign paused</span>
+        }
+      </div>
+      @if (trial) {
+        <div class="mission" [class.won]="latest && trial.result === 'Objective secured'">
+          <div class="split">
+            <small>{{
+              latest && trial.result ? trial.result : 'Practice · ' + g.countries[g.player].name
+            }}</small>
+            <b>{{ frame.hour - battle.start + 1 }} / {{ trial.limit }}h</b>
+          </div>
+          <p>{{ trial.objective }}</p>
+          @if (trial.best && latest) {
+            <strong>Personal best · {{ count(trial.best) }} casualties</strong>
+          }
+        </div>
+      }
+      @if (alert && latest) {
+        <p class="alert" role="status">{{ alert }}</p>
+      }
+      <div class="history">
+        <div class="split">
+          <small>Our combat power</small>
+          <b>{{ firstShare }}% → {{ share }}% · {{ date(frame.hour) }}</b>
+        </div>
+        @if (samples.length > 1) {
+          <div class="chart">
+            <svg
+              viewBox="0 0 500 100"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="Our combat power over time"
+            >
+              <path d="M0 50H500" stroke="#ffffff60" stroke-dasharray="4 4" />
+              <polyline
+                [attr.points]="line"
+                fill="none"
+                stroke="var(--friendly)"
+                stroke-width="2"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+            <i [style.left.%]="marker"></i>
+          </div>
+          <input
+            type="range"
+            aria-label="Battle timeline"
+            min="0"
+            [max]="samples.length - 1"
+            [value]="index"
+            [attr.aria-valuetext]="date(frame.hour)"
+            (input)="seek(+$any($event.target).value)"
+          />
+        } @else {
+          <p>First contact. Each exchange updates the balance of power.</p>
+        }
+      </div>
+    </section>
+    <aside>
+      @if (live && forecast; as plan) {
+        <small>Field orders</small>
+        @if (plan.own.length > 1) {
+          <select
+            [value]="plan.selected.id"
+            aria-label="Command formation"
+            (change)="select($any($event.target).value)"
+          >
+            @for (a of plan.own; track a.id) {
+              <option [value]="a.id" [selected]="plan.selected.id === a.id">{{ a.name }}</option>
+            }
+          </select>
+        } @else {
+          <h2>{{ plan.selected.name }}</h2>
+        }
+        <p>{{ plan.selected.commander }} · {{ count(plan.selected.troops) }} troops</p>
+        <div class="readiness">
+          @for (
+            metric of [
+              ['Morale', plan.selected.morale],
+              ['Supply', plan.selected.supply],
+              ['Equipment', plan.selected.equipment],
+            ];
+            track $index
+          ) {
+            <div>
+              <span>{{ metric[0] }}</span><b>{{ count(+metric[1]) }}%</b>
+              <div><i [style.width.%]="metric[1]" [class.low]="+metric[1] <= 30"></i></div>
+            </div>
+          }
+        </div>
+        <div class="orders">
+          <small>Next hour · estimated losses</small>
+          <div class="choice labels">
+            <span>Stance</span><span>Power</span><span>Ours</span><span>Theirs</span>
+          </div>
+          @for (c of plan.choices; track c.stance) {
+            <button
+              class="choice"
+              [attr.aria-pressed]="plan.selected.stance === c.stance"
+              [attr.aria-label]="'Set ' + c.stance + ' stance'"
+              (click)="issue(c.stance)"
+            >
+              <span>{{ c.stance }}</span><b>{{ c.share }}%</b><span>{{ count(c.ownLosses) }}</span
+              ><span>{{ count(c.enemyLosses) }}</span>
+            </button>
+          }
+          <p>
+            Choose a stance for this formation. Estimates cover both lines under current conditions.
+          </p>
+        </div>
+        <small>Support</small>
+        @if (plan.barrage; as support) {
+          <button class="action" (click)="issue('shells')" aria-label="Fire artillery barrage">
+            <ico name="Target" /><span
+              >Fire artillery barrage<em
+                >1 shell batch · {{ g.ops.stores.shells }} in stock · 72h</em
+              ></span
+            >
+            <b>{{ plan.current.share }} → {{ support.share }}%</b>
+          </button>
+        } @else if (plan.selected.supportUntil > hour) {
+          <div class="active">
+            <ico name="Target" />Barrage active · {{ plan.selected.supportUntil - hour }}h left
+          </div>
+        } @else {
+          <p>
+            {{
+              plan.selected.supply
+                ? trial
+                  ? 'Your ammunition reserve is spent.'
+                  : 'No shell batches left. Replenish in Production.'
+                : 'Restore supply to dispatch artillery.'
+            }}
+          </p>
+        }
+        @if (plan.bridge; as bridge) {
+          <button class="action" (click)="issue('bridges')" aria-label="Deploy pontoon train">
+            <ico name="Route" /><span
+              >Bridge the crossing<em>Spend 1 pontoon train · 10 days</em></span
+            ><b>{{ plan.current.share }} → {{ bridge.share }}%</b>
+          </button>
+        } @else if (battle.river && plan.selected.bridgeUntil > hour) {
+          <div class="active"><ico name="Route" />Pontoon train deployed</div>
+        }
+        @if (feedback) {
+          <p role="status" class="feedback">{{ feedback }}</p>
+        }
+        @if (plan.canHalt) {
+          @if (confirmHalt) {
+            <p>
+              Stop {{ plan.selected.name }} at {{ plan.selected.at }}? Its current orders will end.
+            </p>
+            <div class="split">
+              <button class="danger" (click)="issue('halt')">Confirm halt</button
+              ><button (click)="confirmHalt = false">Keep fighting</button>
+            </div>
+          } @else {
+            <button class="halt" (click)="pause(); confirmHalt = true">
+              <ico name="CircleStop" />Break off attack
+            </button>
+          }
+        }
+      } @else if (live) {
+        <small>Field orders</small>
+        <h2>Awaiting the next report</h2>
+        <p>
+          {{ feedback || 'No formation is available for orders.' }} Advance one hour to update the
+          battle.
+        </p>
+      } @else {
+        <small
+          >{{ latest ? 'Final dispatch' : 'Field dispatch' }} · Hour
+          {{ frame.hour - battle.start + 1 }}</small
+        >
+        <h2 [class.danger]="latest && battle.result === 'Lost'">
+          {{ latest ? trial?.result || battle.result : 'In contact' }} · {{ battle.place }}
+        </h2>
+        @if (trial && latest) {
+          <p role="status">
+            {{ count(trial.losses) }} of {{ count(trial.ceiling) }} casualties ·
+            {{ trial.elapsed }} hours
+          </p>
+          @if (trial.improvement) {
+            <p class="feedback">
+              {{ count(trial.improvement) }} fewer casualties than your previous best.
+            </p>
+          } @else if (!victory) {
+            @if (g.ops.stores.shells) {
+              <p>
+                A shell batch went unused. Try a barrage early to give your line 72 hours of extra
+                firepower.
+              </p>
+            } @else if (trial.result === 'Time expired') {
+              <p>
+                Try pressing the attack while the guns are firing. A slower pace gives the defenders
+                more hours to fire back.
+              </p>
+            } @else if (battle.attacking) {
+              <p>
+                Compare the stances once the defenders weaken. Easing the attack can preserve troops
+                if you still have time.
+              </p>
+            } @else {
+              <p>
+                Try a cautious defense. It strengthens your position and reduces exposure to
+                incoming fire.
+              </p>
+            }
+          }
+          <button class="action" (click)="retry()"><ico name="RotateCcw" />Try again</button>
+          <button class="action" (click)="retry(true)">
+            <ico name="Flag" />Play as {{ trial.side === 'DE' ? 'Poland' : 'Germany' }}
+          </button>
+          <button class="action" (click)="dismiss.emit('close')">Return to campaign</button>
+        } @else {
+          <p>{{ battle.cause }}</p>
+        }
+        @if (latest) {
+          @for (retreat of battle.retreats; track $index) {
+            <p>{{ retreat }}</p>
+          }
+          @if (
+            !trial &&
+            battle.result === 'Won' &&
+            battle.attacking &&
+            hour === battle.last &&
+            g.land[battle.place].owner !== g.player
+          ) {
+            <p class="feedback">
+              The defenders have yielded. Your troops still need to enter the sector to occupy it.
+            </p>
+          }
+          <small>Our formations · casualties</small>
+          @for (f of battle.forces; track f.id) {
+            @if (f.nation === g.player) {
+              <div class="unit split">
+                <strong>{{ f.name }}</strong><b>{{ count(f.losses) }}</b>
+              </div>
+            }
+          }
+        } @else {
+          @if (frame.stance) {
+            <p>Our stance · {{ frame.stance }}</p>
+          }
+          <p>
+            {{
+              frame.fronts > 1
+                ? 'Converging columns are attacking from multiple approaches.'
+                : 'The attack is concentrated on one approach.'
+            }}
+          </p>
+          @if (own?.barrage) {
+            <p>Our artillery is supporting the line.</p>
+          }
+          @if (enemy?.barrage) {
+            <p>Enemy artillery is firing.</p>
+          }
+          <p>Review recorded exchanges with the timeline. Orders are disabled during replay.</p>
+        }
+      }
+    </aside>
+  </div>
+</dialog>

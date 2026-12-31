@@ -227,8 +227,10 @@
           } @else if (!drill && !g.hour && !introSkipped && tab === 'Army') {
             <div class="directive sheet">
               <button aria-label="Review campaign objectives" (click)="reviewObjective()">
-                <ico name="Target" /><span>{{ directives[g.player][0] }}</span
-                ><ico name="ChevronRight" />
+                <ico name="Target" /><span>{{ directives[g.player][0] }}</span>
+              </button>
+              <button class="trial" (click)="startTrial()" title="Practice the battle of Katowice">
+                <ico name="Swords" /> Quick battle
               </button>
             </div>
           }
@@ -446,7 +448,7 @@
                   }
                   @if (activeCombat; as c) {
                     <div class="tactical-card combat-live">
-                      <button class="battle-link" (click)="showDesk('Battles')">
+                      <button class="battle-link" (click)="openBattle(c.place)">
                         <ico name="Swords" /><span
                           >{{ c.enemy }} · {{ count(c.enemyTroops) }} troops ({{ c.enemyMorale }}%
                           morale)
@@ -2040,6 +2042,9 @@
     </main>
     @if (desk; as deskName) {
       <battle-staff
+        [selected]="reportIndex"
+        (viewBattle)="openBattle($event)"
+        (practiceBattle)="startTrial()"
         [g]="g"
         [selectedArmy]="army"
         [ringFocus]="ringFocus"
@@ -2374,7 +2379,19 @@
         (drill)="drillBattle($event)"
       />
     }
-    @if (notice && retreatNotice) {
+    @if (room; as battle) {
+      <battle-room
+        [g]="trial?.game ?? g"
+        [trial]="trial"
+        [battle]="battle"
+        [hour]="trial?.game?.hour ?? g.hour"
+        [alert]="roomAlert"
+        (advance)="advanceBattle($event)"
+        (restart)="startTrial($event)"
+        (changed)="!trial && (revision = revision + 1)"
+        (dismiss)="closeBattle($event)"
+      />
+    } @else if (notice && retreatNotice) {
       <div class="toast sheet withdrawal" role="status">
         <button (click)="findArmy(retreatNotice.id)">
           <span
@@ -2384,9 +2401,17 @@
         </button>
         <button aria-label="Dismiss retreat" (click)="notice = ''"><ico name="X" /></button>
       </div>
-    } @else if (notice) {
+    } @else if (notice && !desk) {
       <div class="toast sheet toast-bar" role="status">
-        <button (click)="notice = ''; pausedByAlert = false">{{ notice }}</button>
+        @if (newContact; as contact) {
+          <button class="contact" (click)="openBattle(contact)">
+            <ico name="Swords" /><span
+              >Battle of {{ contact.place }}<sub>Command battle →</sub></span
+            >
+          </button>
+        } @else {
+          <button (click)="notice = ''; pausedByAlert = false">{{ notice }}</button>
+        }
         @if (pausedByAlert && !speed) {
           <button class="resume-pill" (click)="resumeAfterAlert()">
             <ico name="Play" />Resume {{ previous }}×

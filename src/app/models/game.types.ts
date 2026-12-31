@@ -115,11 +115,21 @@ export interface Battle {
   history: BattleSample[];
 }
 export interface BattleSample {
+  stance?: Stance;
   hour: number;
   share: number;
   attackers: number;
   defenders: number;
   fronts: number;
+  weather?: Weather;
+  attack?: BattleLine;
+  defense?: BattleLine;
+}
+export interface BattleLine {
+  committed: number;
+  morale: number;
+  armor: boolean;
+  barrage: boolean;
 }
 export interface Combatant {
   breakdown?: CombatBreakdown;
