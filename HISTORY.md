@@ -11,6 +11,10 @@ early battle resolution and both exercises. Followed the shared global,
 TypeScript and Angular guides with the Expert Prompt Engineer, JavaScript
 Game Developer and UI/UX Designer personas.
 
+Kept mobile alerts clear of the army button beneath the objective row.
+Verified War Room login on desktop and phone layouts. Added a check that
+the right password with a different username keeps the campaign locked.
+
 # 2026.12.30-00003 · 30 December 2026
 
 R30 opens live battles from the map and contact alerts. Compare losses,

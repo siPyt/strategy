@@ -52,7 +52,13 @@ for (const width of [1366, 390]) {
       await page.keyboard.press('.');
       await expect(page.locator('.clock')).toContainText('06:00');
       await click('Issue march order');
-      if (width === 390) await page.locator('.open').click();
+      if (width === 390) {
+        const open = page.locator('.open');
+        const button = await open.boundingBox();
+        const notice = await page.locator('.toast').boundingBox();
+        expect(notice!.y).toBeGreaterThanOrEqual(button!.y + button!.height);
+        await open.click();
+      }
       await expect(page.locator('.orders')).toContainText('March to Dresden');
       await expect(page.locator('.orders')).toContainText('Prague');
       if (width === 390) await page.keyboard.press('.');

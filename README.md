@@ -6,6 +6,10 @@ The game starts paused on 1 September 1939, with **Medium** difficulty and
 while playing, or choose a nation to start again. Your troops wait for orders.
 Germany's five opening marches into Poland are optional when you play Germany.
 
+War Room sign-in checks both fields in the browser. On a shared device,
+clear **Keep me signed in on this device** and use **Campaign → Sign out
+of War Room** when finished. Signing out preserves saved campaigns.
+
 ## Play a quick battle
 
 Choose **Quick battle** on the opening map or in **Battles**. Select the

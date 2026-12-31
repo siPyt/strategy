@@ -1383,6 +1383,10 @@ article small {
   .levels:has(.directive) ~ .open {
     top: 108px;
   }
+  // The objective row moves the army button down. Keep alerts clear of it.
+  main:has(.levels .directive):has(.open) ~ .toast {
+    top: 224px;
+  }
   .levels .directive span {
     font-size: 12px;
     white-space: normal;
